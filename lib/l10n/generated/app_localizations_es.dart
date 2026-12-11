@@ -1534,6 +1534,54 @@ class AppLocalizationsEs extends AppLocalizations {
   String get theme => 'Tema';
 
   @override
+  String get searchSettings => 'Buscar ajustes...';
+
+  @override
+  String get clearSearch => 'Borrar búsqueda';
+
+  @override
+  String get customTheme => 'Tema personalizado (4 colores)';
+
+  @override
+  String get themeBackgroundColor => 'Fondo';
+
+  @override
+  String get themeSurfaceColor => 'Superficie';
+
+  @override
+  String get themeAccentColor => 'Acento';
+
+  @override
+  String get themeTextColor => 'Texto';
+
+  @override
+  String get hexColor => 'Color hexadecimal (RRGGBB o AARRGGBB)';
+
+  @override
+  String get invalidHexColor => 'Introduce 6 u 8 dígitos hexadecimales.';
+
+  @override
+  String get backgrounds => 'Fondos';
+
+  @override
+  String get backgroundPattern => 'Estilo de fondo';
+
+  @override
+  String get backgroundNone => 'Sin patrón';
+
+  @override
+  String get backgroundDots => 'Puntos';
+
+  @override
+  String get backgroundLines => 'Líneas';
+
+  @override
+  String get backgroundPaper => 'Papel cuadriculado';
+
+  @override
+  String get readingSpeedAdjustment => 'Ajuste fino (10–120 pág./h)';
+
+  @override
   String get manageLibraryData => 'Gestionar estantes y catálogos';
 
   @override

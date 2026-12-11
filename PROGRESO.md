@@ -37,7 +37,7 @@ Plan rector: `C:\Users\IKER GARCIA\Downloads\PLAN_PENDIENTE.md`
 | C8 | [x] | Reseñas por libro y capítulos totales/por sesión persistentes; estadística y pruebas de migración, persistencia e interfaz. |
 | C9 | [!] | Editor de lomo con cámara en Android, selector multiplataforma, recorte, giro, color y persistencia; falta validar build Windows porque Visual Studio no tiene ATL. |
 | C10 | [ ] | Decoraciones añadibles/editables por sliders; falta interacción drag-and-drop y resize táctil/ratón. |
-| C11 | [ ] | Presets y campos de ajustes existen; falta buscador, editor completo, fondos y velocidad con presets/ajuste fino. |
+| C11 | [x] | Buscador de ajustes, editor de cuatro colores, fondos seleccionables y velocidad con presets/ajuste fino; prueba de interfaz y persistencia pasa. |
 | C12 | [ ] | Existe analizador de duplicados; falta flujo UI con vista previa, confirmación y deshacer. |
 | C13 | [ ] | Parser Kobo importa libros/progreso/bookmarks; falta rating, tolerancia validada a columnas ausentes y prueba SQLite de ejemplo. |
 | C14 | [ ] | El escáner/campo ISBN existe; USB tipo teclado en Windows no está validado con dispositivo. |
@@ -235,6 +235,14 @@ Plan rector: `C:\Users\IKER GARCIA\Downloads\PLAN_PENDIENTE.md`
 - **Pendiente del plan:** C10–C14, D1–D2 y E1 siguen sin completar. C9 y E2 quedan `[!]` hasta resolver ATL y verificar en Windows.
 - **Verificación:** lectura de `PLAN_PENDIENTE.md`, `IMPLEMENTATION_STATUS.md`, `PROGRESO.md` y `BLOQUEOS.md`; `git diff --check`.
 - **Commit:** este registro se versiona junto con E3.
+
+### C11 — Configuración completa
+
+- **Estado:** [x] Hecho y verificado.
+- **Cambio:** se añadió búsqueda de secciones de ajustes, edición de los cuatro colores del tema por paleta o hexadecimal, fondos sin patrón/puntos/líneas/papel y selección de 20, 30, 40, 50 o 65 páginas por hora con ajuste fino de 10 a 120.
+- **Persistencia:** tema, colores, fondo y velocidad se guardan en preferencias y se conservan al reabrir la base.
+- **Verificación:** `flutter gen-l10n`; `dart format lib/app.dart lib/ui/core/theme/readlog_theme.dart test/settings_test.dart`; `flutter test test/settings_test.dart --reporter expanded`.
+- **Resultado:** las 2 pruebas enfocadas pasan, incluyendo búsqueda y edición desde la UI y reapertura de la base. El APK se compilará al final tras D1.
 
 ### Incidencia móvil — Arranque y alta desde biblioteca vacía
 

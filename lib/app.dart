@@ -13,6 +13,8 @@ import 'data/services/book_search_service.dart';
 import 'data/services/google_drive_sync_service.dart';
 import 'data/services/import_export_service.dart';
 import 'data/services/kobo_import_service_platform.dart';
+import 'core/constants/catalogs.dart';
+import 'domain/models/goal_and_profile.dart';
 import 'l10n/context_localizations.dart';
 import 'ui/core/theme/readlog_theme.dart';
 import 'ui/core/widgets/responsive_scaffold.dart';
@@ -184,6 +186,21 @@ class _ReadlogAppState extends State<ReadlogApp> with WidgetsBindingObserver {
           ],
           supportedLocales: AppLocalizations.supportedLocales,
           theme: ReadlogTheme.buildTheme(widget.repository.settings),
+          builder: (context, child) => Stack(
+            fit: StackFit.expand,
+            children: [
+              CustomPaint(
+                painter: _ReadlogBackgroundPainter(
+                  pattern: widget.repository.settings.backgroundPattern,
+                  background: ReadlogTheme.backgroundColorFor(
+                    widget.repository.settings,
+                  ),
+                  foreground: Theme.of(context).colorScheme.onSurface,
+                ),
+              ),
+              child ?? const SizedBox.shrink(),
+            ],
+          ),
           routerConfig: widget._router,
         );
       },
@@ -191,10 +208,168 @@ class _ReadlogAppState extends State<ReadlogApp> with WidgetsBindingObserver {
   }
 }
 
-class SettingsScreen extends StatelessWidget {
+class _ReadlogBackgroundPainter extends CustomPainter {
+  const _ReadlogBackgroundPainter({
+    required this.pattern,
+    required this.background,
+    required this.foreground,
+  });
+
+  final String pattern;
+  final Color background;
+  final Color foreground;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawColor(background, BlendMode.src);
+    final patternPaint = Paint()
+      ..color = foreground.withValues(alpha: 0.06)
+      ..strokeWidth = 1;
+    if (pattern == 'dots') {
+      for (var y = 12.0; y < size.height; y += 24) {
+        for (var x = 12.0; x < size.width; x += 24) {
+          canvas.drawCircle(Offset(x, y), 1.2, patternPaint);
+        }
+      }
+    } else if (pattern == 'lines' || pattern == 'paper') {
+      for (var y = 24.0; y < size.height; y += 24) {
+        canvas.drawLine(Offset(0, y), Offset(size.width, y), patternPaint);
+      }
+      if (pattern == 'paper') {
+        patternPaint.color = foreground.withValues(alpha: 0.035);
+        for (var x = 32.0; x < size.width; x += 32) {
+          canvas.drawLine(Offset(x, 0), Offset(x, size.height), patternPaint);
+        }
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_ReadlogBackgroundPainter oldDelegate) =>
+      pattern != oldDelegate.pattern ||
+      background != oldDelegate.background ||
+      foreground != oldDelegate.foreground;
+}
+
+class _ThemeColorPickerDialog extends StatefulWidget {
+  const _ThemeColorPickerDialog({
+    required this.title,
+    required this.initialColor,
+  });
+
+  final String title;
+  final int initialColor;
+
+  @override
+  State<_ThemeColorPickerDialog> createState() =>
+      _ThemeColorPickerDialogState();
+}
+
+class _ThemeColorPickerDialogState extends State<_ThemeColorPickerDialog> {
+  late final TextEditingController _controller;
+  String? _inputError;
+
+  static const _palette = [
+    0xFF0E1117,
+    0xFF171C26,
+    0xFFF8F4EC,
+    0xFFFFFFFF,
+    0xFF2B241E,
+    0xFFE6EAF2,
+    0xFF6C8EF5,
+    0xFFF4A261,
+    0xFF52B788,
+    0xFFB388EB,
+    0xFFE76F51,
+    0xFF4ECDC4,
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(
+      text: widget.initialColor.toRadixString(16).padLeft(8, '0').substring(2),
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _saveColor() {
+    final value = _controller.text.trim();
+    if (!RegExp(r'^(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$').hasMatch(value)) {
+      setState(() => _inputError = context.l10n.invalidHexColor);
+      return;
+    }
+    final parsed = int.parse(value, radix: 16);
+    Navigator.pop(context, value.length == 6 ? 0xFF000000 | parsed : parsed);
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: Text(widget.title),
+    content: SizedBox(
+      width: 320,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: _controller,
+            decoration: InputDecoration(
+              labelText: context.l10n.hexColor,
+              prefixText: '#',
+              errorText: _inputError,
+            ),
+            maxLength: 8,
+          ),
+          SizedBox(
+            height: 168,
+            child: GridView.count(
+              crossAxisCount: 4,
+              physics: const NeverScrollableScrollPhysics(),
+              children: [
+                for (final color in _palette)
+                  IconButton(
+                    tooltip: '#${color.toRadixString(16).toUpperCase()}',
+                    onPressed: () => Navigator.pop(context, color),
+                    icon: Icon(Icons.circle, color: Color(color)),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: Text(context.l10n.cancel),
+      ),
+      FilledButton(onPressed: _saveColor, child: Text(context.l10n.apply)),
+    ],
+  );
+}
+
+class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key, required this.repository});
 
   final ReadlogRepository repository;
+
+  @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen> {
+  ReadlogRepository get repository => widget.repository;
+
+  String _searchQuery = '';
+  int? _readingSpeedDraft;
+
+  bool _matchesSettings(String query, List<String> terms) =>
+      query.isEmpty || terms.any((term) => term.toLowerCase().contains(query));
 
   Future<void> _connectDrive(BuildContext context) async {
     if (kIsWeb) {
@@ -210,6 +385,7 @@ class SettingsScreen extends StatelessWidget {
           _showImportError(context, context.l10n.driveConnectError('$error'));
         }
       }
+
       return;
     }
     if (!Platform.isWindows) {
@@ -453,6 +629,41 @@ class SettingsScreen extends StatelessWidget {
         .showSnackBar(SnackBar(content: Text(message)));
   }
 
+  Future<void> _editThemeColor(
+    BuildContext context,
+    AppSettings settings,
+    int colorIndex,
+  ) async {
+    final colorLabels = [
+      context.l10n.themeBackgroundColor,
+      context.l10n.themeSurfaceColor,
+      context.l10n.themeAccentColor,
+      context.l10n.themeTextColor,
+    ];
+    final colors = settings.customColors.length == 4
+        ? settings.customColors
+        : const [0xFF0E1117, 0xFF171C26, 0xFF6C8EF5, 0xFFE6EAF2];
+    final selectedColor = await showDialog<int>(
+      context: context,
+      builder: (_) => _ThemeColorPickerDialog(
+        title: colorLabels[colorIndex],
+        initialColor: colors[colorIndex],
+      ),
+    );
+    if (selectedColor == null || !context.mounted) return;
+
+    final updatedColors = List<int>.of(colors)..[colorIndex] = selectedColor;
+    await repository.updateSettings(
+      settings.copyWith(
+        themePreset: 'custom',
+        customColors: updatedColors,
+        isDarkMode: colorIndex == 0
+            ? Color(selectedColor).computeLuminance() < 0.5
+            : settings.isDarkMode,
+      ),
+    );
+  }
+
   Future<void> _importKobo(BuildContext context) async {
     final files = await FilePicker.pickFiles(
       type: FileType.custom,
@@ -501,127 +712,347 @@ class SettingsScreen extends StatelessWidget {
       listenable: repository,
       builder: (context, _) {
         final settings = repository.settings;
+        final query = _searchQuery.trim().toLowerCase();
+        final speed = _readingSpeedDraft ?? settings.readingSpeedPagesPerHour;
         return Scaffold(
           appBar: AppBar(title: Text(context.l10n.configuration)),
           body: ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              Text(
+              TextField(
+                key: const ValueKey('settings-search'),
+                onChanged: (value) => setState(() => _searchQuery = value),
+                decoration: InputDecoration(
+                  labelText: context.l10n.searchSettings,
+                  prefixIcon: const Icon(Icons.search_rounded),
+                  suffixIcon: query.isEmpty
+                      ? null
+                      : IconButton(
+                          tooltip: context.l10n.clearSearch,
+                          onPressed: () => setState(() => _searchQuery = ''),
+                          icon: const Icon(Icons.close_rounded),
+                        ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              if (_matchesSettings(query, [
                 context.l10n.synchronization,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: 8),
-              Card(
-                child: Column(
-                  children: [
-                    ListTile(
-                      leading: const Icon(Icons.cloud_outlined),
-                      title: Text(repository.syncState.label),
-                      subtitle: Text(
-                        repository.syncError ??
-                            (repository.driveAccount == null
-                                ? context.l10n.driveNotConnected
-                                : context.l10n.driveAccount(
-                                    repository.driveAccount!.email,
-                                  )),
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: FilledButton.icon(
-                              onPressed:
-                                  repository.syncState ==
-                                      SyncConnectionState.syncing
-                                  ? null
-                                  : () => repository.syncWithDrive(),
-                              icon: const Icon(Icons.sync_rounded),
-                              label: Text(context.l10n.sync),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          OutlinedButton(
-                            onPressed: repository.driveAccount == null
-                                ? () => _connectDrive(context)
-                                : () => repository.disconnectGoogleDrive(),
-                            child: Text(
-                              repository.driveAccount == null
-                                  ? context.l10n.connect
-                                  : context.l10n.disconnect,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+                'drive',
+                'cuenta',
+                'sincronizar',
+              ])) ...[
+                Text(
+                  context.l10n.synchronization,
+                  style: Theme.of(context).textTheme.titleMedium,
                 ),
-              ),
-              const SizedBox(height: 24),
-              Text(
+                const SizedBox(height: 8),
+                Card(
+                  child: Column(
+                    children: [
+                      ListTile(
+                        leading: const Icon(Icons.cloud_outlined),
+                        title: Text(repository.syncState.label),
+                        subtitle: Text(
+                          repository.syncError ??
+                              (repository.driveAccount == null
+                                  ? context.l10n.driveNotConnected
+                                  : context.l10n.driveAccount(
+                                      repository.driveAccount!.email,
+                                    )),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: FilledButton.icon(
+                                onPressed:
+                                    repository.syncState ==
+                                        SyncConnectionState.syncing
+                                    ? null
+                                    : () => repository.syncWithDrive(),
+                                icon: const Icon(Icons.sync_rounded),
+                                label: Text(context.l10n.sync),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            OutlinedButton(
+                              onPressed: repository.driveAccount == null
+                                  ? () => _connectDrive(context)
+                                  : () => repository.disconnectGoogleDrive(),
+                              child: Text(
+                                repository.driveAccount == null
+                                    ? context.l10n.connect
+                                    : context.l10n.disconnect,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
+              ],
+              if (_matchesSettings(query, [
                 context.l10n.library,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: 8),
-              Card(
-                child: Column(
-                  children: [
-                    ListTile(
-                      leading: const Icon(Icons.upload_rounded),
-                      title: Text(context.l10n.exportLibrary),
-                      subtitle: Text(context.l10n.exportLibraryDescription),
-                      onTap: () => _exportLibrary(context),
-                    ),
-                    const Divider(height: 1),
-                    ListTile(
-                      leading: const Icon(Icons.download_rounded),
-                      title: Text(context.l10n.importCsvZip),
-                      subtitle: Text(context.l10n.importCsvZipDescription),
-                      onTap: () => _importCsv(context),
-                    ),
-                    const Divider(height: 1),
-                    ListTile(
-                      leading: const Icon(Icons.menu_book_outlined),
-                      title: Text(context.l10n.importKoboDatabase),
-                      subtitle: Text(context.l10n.importKoboDescription),
-                      onTap: () => _importKobo(context),
-                    ),
-                  ],
+                context.l10n.exportLibrary,
+                context.l10n.importCsvZip,
+                context.l10n.importKoboDatabase,
+              ])) ...[
+                Text(
+                  context.l10n.library,
+                  style: Theme.of(context).textTheme.titleMedium,
                 ),
-              ),
-              const SizedBox(height: 24),
-              Text(
+                const SizedBox(height: 8),
+                Card(
+                  child: Column(
+                    children: [
+                      ListTile(
+                        leading: const Icon(Icons.upload_rounded),
+                        title: Text(context.l10n.exportLibrary),
+                        subtitle: Text(context.l10n.exportLibraryDescription),
+                        onTap: () => _exportLibrary(context),
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
+                        leading: const Icon(Icons.download_rounded),
+                        title: Text(context.l10n.importCsvZip),
+                        subtitle: Text(context.l10n.importCsvZipDescription),
+                        onTap: () => _importCsv(context),
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
+                        leading: const Icon(Icons.menu_book_outlined),
+                        title: Text(context.l10n.importKoboDatabase),
+                        subtitle: Text(context.l10n.importKoboDescription),
+                        onTap: () => _importKobo(context),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
+              ],
+              if (_matchesSettings(query, [
                 context.l10n.searchServices,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              Card(
-                child: ListTile(
-                  leading: const Icon(Icons.key_outlined),
-                  title: Text(context.l10n.catalogKeys),
-                  subtitle: Text(context.l10n.googleBooksOptional),
-                  onTap: () => _configureCatalogKeys(context),
+                context.l10n.catalogKeys,
+                context.l10n.googleBooks,
+              ])) ...[
+                Text(
+                  context.l10n.searchServices,
+                  style: Theme.of(context).textTheme.titleMedium,
                 ),
-              ),
-              const SizedBox(height: 24),
-              Text(
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.key_outlined),
+                    title: Text(context.l10n.catalogKeys),
+                    subtitle: Text(context.l10n.googleBooksOptional),
+                    onTap: () => _configureCatalogKeys(context),
+                  ),
+                ),
+                const SizedBox(height: 24),
+              ],
+              if (_matchesSettings(query, [
                 context.l10n.theme,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: 8),
-              for (final preset in ReadlogTheme.presets)
-                RadioListTile<String>(
-                  title: Text(context.localizedThemePresetName(preset.id)),
-                  value: preset.id,
-                  groupValue: settings.themePreset,
-                  onChanged: (value) {
-                    if (value != null) {
-                      repository.updateSettings(
-                        settings.copyWith(themePreset: value),
-                      );
-                    }
-                  },
+                context.l10n.customTheme,
+                context.l10n.themeBackgroundColor,
+                context.l10n.themeSurfaceColor,
+                context.l10n.themeAccentColor,
+                context.l10n.themeTextColor,
+                ...ReadlogTheme.presets.map(
+                  (preset) => context.localizedThemePresetName(preset.id),
                 ),
+              ])) ...[
+                Text(
+                  context.l10n.theme,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 8),
+                Card(
+                  child: Column(
+                    children: [
+                      for (final preset in ReadlogTheme.presets)
+                        RadioListTile<String>(
+                          title: Text(
+                            context.localizedThemePresetName(preset.id),
+                          ),
+                          value: preset.id,
+                          groupValue: settings.themePreset,
+                          onChanged: (value) {
+                            if (value != null) {
+                              repository.updateSettings(
+                                settings.copyWith(themePreset: value),
+                              );
+                            }
+                          },
+                        ),
+                      RadioListTile<String>(
+                        title: Text(context.l10n.customTheme),
+                        value: 'custom',
+                        groupValue: settings.themePreset,
+                        onChanged: (value) {
+                          if (value != null) {
+                            repository.updateSettings(
+                              settings.copyWith(themePreset: value),
+                            );
+                          }
+                        },
+                      ),
+                      for (final (index, label) in [
+                        context.l10n.themeBackgroundColor,
+                        context.l10n.themeSurfaceColor,
+                        context.l10n.themeAccentColor,
+                        context.l10n.themeTextColor,
+                      ].indexed)
+                        ListTile(
+                          key: ValueKey('theme-color-$index'),
+                          title: Text(label),
+                          trailing: CircleAvatar(
+                            backgroundColor: Color(
+                              settings.customColors.length == 4
+                                  ? settings.customColors[index]
+                                  : const [
+                                      0xFF0E1117,
+                                      0xFF171C26,
+                                      0xFF6C8EF5,
+                                      0xFFE6EAF2,
+                                    ][index],
+                            ),
+                          ),
+                          onTap: () =>
+                              _editThemeColor(context, settings, index),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+              if (_matchesSettings(query, [
+                context.l10n.backgrounds,
+                context.l10n.backgroundPattern,
+                context.l10n.backgroundNone,
+                context.l10n.backgroundDots,
+                context.l10n.backgroundLines,
+                context.l10n.backgroundPaper,
+              ])) ...[
+                const SizedBox(height: 24),
+                Text(
+                  context.l10n.backgrounds,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: DropdownButtonFormField<String>(
+                      key: const ValueKey('background-pattern'),
+                      initialValue: settings.backgroundPattern,
+                      decoration: InputDecoration(
+                        labelText: context.l10n.backgroundPattern,
+                      ),
+                      items: [
+                        DropdownMenuItem(
+                          value: 'none',
+                          child: Text(context.l10n.backgroundNone),
+                        ),
+                        DropdownMenuItem(
+                          value: 'dots',
+                          child: Text(context.l10n.backgroundDots),
+                        ),
+                        DropdownMenuItem(
+                          value: 'lines',
+                          child: Text(context.l10n.backgroundLines),
+                        ),
+                        DropdownMenuItem(
+                          value: 'paper',
+                          child: Text(context.l10n.backgroundPaper),
+                        ),
+                      ],
+                      onChanged: (value) {
+                        if (value != null) {
+                          repository.updateSettings(
+                            settings.copyWith(backgroundPattern: value),
+                          );
+                        }
+                      },
+                    ),
+                  ),
+                ),
+              ],
+              if (_matchesSettings(query, [
+                context.l10n.readingSpeed,
+                context.l10n.readingSpeedAdjustment,
+                ...ReadlogCatalogs.readingSpeedPresets.map(
+                  (preset) => preset.label,
+                ),
+              ])) ...[
+                const SizedBox(height: 24),
+                Text(
+                  context.l10n.readingSpeed,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          context.l10n.pagesPerHour('$speed'),
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        Wrap(
+                          spacing: 8,
+                          children: [
+                            for (final preset
+                                in ReadlogCatalogs.readingSpeedPresets)
+                              ChoiceChip(
+                                key: ValueKey(
+                                  'reading-speed-${preset.pagesPerHour}',
+                                ),
+                                label: Text('${preset.pagesPerHour}'),
+                                selected: speed == preset.pagesPerHour,
+                                onSelected: (_) async {
+                                  await repository.updateSettings(
+                                    settings.copyWith(
+                                      readingSpeedPagesPerHour:
+                                          preset.pagesPerHour,
+                                    ),
+                                  );
+                                  if (mounted) {
+                                    setState(() => _readingSpeedDraft = null);
+                                  }
+                                },
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        Text(context.l10n.readingSpeedAdjustment),
+                        Slider(
+                          key: const ValueKey('reading-speed-slider'),
+                          min: 10,
+                          max: 120,
+                          divisions: 110,
+                          value: speed.clamp(10, 120).toDouble(),
+                          label: '$speed',
+                          onChanged: (value) => setState(
+                            () => _readingSpeedDraft = value.round(),
+                          ),
+                          onChangeEnd: (value) async {
+                            await repository.updateSettings(
+                              settings.copyWith(
+                                readingSpeedPagesPerHour: value.round(),
+                              ),
+                            );
+                            if (mounted) {
+                              setState(() => _readingSpeedDraft = null);
+                            }
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
         );

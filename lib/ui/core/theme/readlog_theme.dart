@@ -74,10 +74,9 @@ class ReadlogTheme {
     ),
   ];
 
-  static ThemeData buildTheme(AppSettings settings) {
-    ThemePresetInfo preset;
+  static ThemePresetInfo _presetFor(AppSettings settings) {
     if (settings.themePreset == 'custom' && settings.customColors.length >= 4) {
-      preset = ThemePresetInfo(
+      return ThemePresetInfo(
         id: 'custom',
         isDark: settings.isDarkMode,
         background: Color(settings.customColors[0]),
@@ -85,12 +84,18 @@ class ReadlogTheme {
         accent: Color(settings.customColors[2]),
         onSurface: Color(settings.customColors[3]),
       );
-    } else {
-      preset = presets.firstWhere(
-        (p) => p.id == settings.themePreset,
-        orElse: () => presets.first,
-      );
     }
+    return presets.firstWhere(
+      (preset) => preset.id == settings.themePreset,
+      orElse: () => presets.first,
+    );
+  }
+
+  static Color backgroundColorFor(AppSettings settings) =>
+      _presetFor(settings).background;
+
+  static ThemeData buildTheme(AppSettings settings) {
+    final preset = _presetFor(settings);
 
     final brightness = preset.isDark ? Brightness.dark : Brightness.light;
     final colorScheme = ColorScheme.fromSeed(
@@ -104,7 +109,9 @@ class ReadlogTheme {
       useMaterial3: true,
       brightness: brightness,
       colorScheme: colorScheme,
-      scaffoldBackgroundColor: preset.background,
+      scaffoldBackgroundColor: settings.backgroundPattern == 'none'
+          ? preset.background
+          : Colors.transparent,
       cardTheme: CardThemeData(
         color: preset.surface,
         elevation: 0,

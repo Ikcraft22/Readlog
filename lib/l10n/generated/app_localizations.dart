@@ -2743,6 +2743,102 @@ abstract class AppLocalizations {
   /// **'Tema'**
   String get theme;
 
+  /// No description provided for @searchSettings.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar ajustes...'**
+  String get searchSettings;
+
+  /// No description provided for @clearSearch.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar búsqueda'**
+  String get clearSearch;
+
+  /// No description provided for @customTheme.
+  ///
+  /// In es, this message translates to:
+  /// **'Tema personalizado (4 colores)'**
+  String get customTheme;
+
+  /// No description provided for @themeBackgroundColor.
+  ///
+  /// In es, this message translates to:
+  /// **'Fondo'**
+  String get themeBackgroundColor;
+
+  /// No description provided for @themeSurfaceColor.
+  ///
+  /// In es, this message translates to:
+  /// **'Superficie'**
+  String get themeSurfaceColor;
+
+  /// No description provided for @themeAccentColor.
+  ///
+  /// In es, this message translates to:
+  /// **'Acento'**
+  String get themeAccentColor;
+
+  /// No description provided for @themeTextColor.
+  ///
+  /// In es, this message translates to:
+  /// **'Texto'**
+  String get themeTextColor;
+
+  /// No description provided for @hexColor.
+  ///
+  /// In es, this message translates to:
+  /// **'Color hexadecimal (RRGGBB o AARRGGBB)'**
+  String get hexColor;
+
+  /// No description provided for @invalidHexColor.
+  ///
+  /// In es, this message translates to:
+  /// **'Introduce 6 u 8 dígitos hexadecimales.'**
+  String get invalidHexColor;
+
+  /// No description provided for @backgrounds.
+  ///
+  /// In es, this message translates to:
+  /// **'Fondos'**
+  String get backgrounds;
+
+  /// No description provided for @backgroundPattern.
+  ///
+  /// In es, this message translates to:
+  /// **'Estilo de fondo'**
+  String get backgroundPattern;
+
+  /// No description provided for @backgroundNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin patrón'**
+  String get backgroundNone;
+
+  /// No description provided for @backgroundDots.
+  ///
+  /// In es, this message translates to:
+  /// **'Puntos'**
+  String get backgroundDots;
+
+  /// No description provided for @backgroundLines.
+  ///
+  /// In es, this message translates to:
+  /// **'Líneas'**
+  String get backgroundLines;
+
+  /// No description provided for @backgroundPaper.
+  ///
+  /// In es, this message translates to:
+  /// **'Papel cuadriculado'**
+  String get backgroundPaper;
+
+  /// No description provided for @readingSpeedAdjustment.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajuste fino (10–120 pág./h)'**
+  String get readingSpeedAdjustment;
+
   /// No description provided for @manageLibraryData.
   ///
   /// In es, this message translates to:
