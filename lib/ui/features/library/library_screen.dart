@@ -260,7 +260,16 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 ),
               ),
               Expanded(
-                child: repo.books.isEmpty
+                child: _vm.searchError != null
+                    ? Center(
+                        child: Text(
+                          context.l10n.searchIndexError(_vm.searchError!),
+                          textAlign: TextAlign.center,
+                        ),
+                      )
+                    : _vm.isSearchLoading
+                    ? const Center(child: CircularProgressIndicator())
+                    : repo.books.isEmpty
                     ? _EmptyLibraryState(
                         onAddBook: () => context.push('/add-book'),
                       )

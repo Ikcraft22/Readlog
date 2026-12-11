@@ -922,6 +922,14 @@
   "themePaper": "Papel nórdico",
   "themeCustom": "Personalizado",
   "themeUnknown": "Tema",
+  "searchIndexError": "No se pudo buscar en la biblioteca: {error}",
+  "@searchIndexError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "driveAvailablePlatforms": "La sincronización de Google Drive está disponible en Android, iOS y Windows.",
   "driveConnectError": "No se pudo conectar Google Drive: {error}",
   "@driveConnectError": {

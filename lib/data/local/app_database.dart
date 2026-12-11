@@ -317,18 +317,93 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) async {
       await m.createAll();
+      await _createBooksFts();
       await _seedDefaults();
     },
     onUpgrade: (m, from, to) async {
       if (from < 2) await _migrateStableCatalogIds();
+      if (from < 3) await _createBooksFts();
     },
   );
+
+  Future<void> _createBooksFts() async {
+    await customStatement('''
+      CREATE VIRTUAL TABLE IF NOT EXISTS books_fts USING fts5(
+        book_id UNINDEXED,
+        title,
+        authors,
+        isbn10,
+        isbn13,
+        tokenize = 'unicode61 remove_diacritics 2'
+      )
+    ''');
+    await customStatement('''
+      CREATE TRIGGER IF NOT EXISTS books_fts_after_insert
+      AFTER INSERT ON books
+      WHEN NEW.deleted_at IS NULL
+      BEGIN
+        INSERT INTO books_fts(book_id, title, authors, isbn10, isbn13)
+        VALUES (
+          NEW.id,
+          NEW.title,
+          NEW.authors_json,
+          COALESCE(NEW.isbn10, ''),
+          COALESCE(NEW.isbn13, '')
+        );
+      END
+    ''');
+    await customStatement('''
+      CREATE TRIGGER IF NOT EXISTS books_fts_after_update
+      AFTER UPDATE OF id, title, authors_json, isbn10, isbn13, deleted_at ON books
+      BEGIN
+        DELETE FROM books_fts WHERE book_id = OLD.id;
+        INSERT INTO books_fts(book_id, title, authors, isbn10, isbn13)
+        SELECT
+          NEW.id,
+          NEW.title,
+          NEW.authors_json,
+          COALESCE(NEW.isbn10, ''),
+          COALESCE(NEW.isbn13, '')
+        WHERE NEW.deleted_at IS NULL;
+      END
+    ''');
+    await customStatement('''
+      CREATE TRIGGER IF NOT EXISTS books_fts_after_delete
+      AFTER DELETE ON books
+      BEGIN
+        DELETE FROM books_fts WHERE book_id = OLD.id;
+      END
+    ''');
+    await customStatement('''
+      DELETE FROM books_fts
+    ''');
+    await customStatement('''
+      INSERT INTO books_fts(book_id, title, authors, isbn10, isbn13)
+      SELECT id, title, authors_json, COALESCE(isbn10, ''), COALESCE(isbn13, '')
+      FROM books
+      WHERE deleted_at IS NULL
+    ''');
+  }
+
+  Future<Set<String>> searchBookIds(String query) async {
+    final trimmed = query.trim();
+    if (trimmed.isEmpty) return {};
+    final terms = trimmed
+        .split(RegExp(r'\s+'))
+        .map((term) => '"${term.replaceAll('"', '""')}"')
+        .join(' AND ');
+    final rows = await customSelect(
+      'SELECT book_id FROM books_fts WHERE books_fts MATCH ?',
+      variables: [Variable.withString(terms)],
+    ).get();
+    return rows.map((row) => row.read<String>('book_id')).toSet();
+  }
 
   Future<void> _seedDefaults() async {
     final now = DateTime.now().toUtc();

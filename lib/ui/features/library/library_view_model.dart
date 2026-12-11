@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
+import 'package:sqlite3/sqlite3.dart' show SqliteException;
 import 'package:uuid/uuid.dart';
 
 import '../../../domain/models/book.dart';
@@ -17,21 +20,67 @@ class LibraryViewModel extends ChangeNotifier {
   static const _uuid = Uuid();
 
   String _searchQuery = '';
+  Set<String> _matchingBookIds = {};
+  int _searchGeneration = 0;
+  bool _searchResultsReady = true;
+  String? _searchError;
   BookSortOption _sortOption = BookSortOption.manual;
   LibraryFilter _filter = const LibraryFilter();
   bool _selectionMode = false;
   final Set<String> _selectedBookIds = {};
 
   String get searchQuery => _searchQuery;
+  bool get isSearchLoading =>
+      _searchQuery.trim().isNotEmpty && !_searchResultsReady;
+  String? get searchError => _searchError;
   BookSortOption get sortOption => _sortOption;
   LibraryFilter get filter => _filter;
   bool get selectionMode => _selectionMode;
   Set<String> get selectedBookIds => Set.unmodifiable(_selectedBookIds);
 
-  void _onRepoChanged() => notifyListeners();
+  void _onRepoChanged() {
+    final query = _searchQuery.trim();
+    if (query.isEmpty) {
+      notifyListeners();
+    } else {
+      _startSearch(query);
+    }
+  }
 
   void setSearchQuery(String query) {
     _searchQuery = query;
+    final trimmed = query.trim();
+    if (trimmed.isEmpty) {
+      _searchGeneration++;
+      _matchingBookIds = {};
+      _searchResultsReady = true;
+      _searchError = null;
+      notifyListeners();
+      return;
+    }
+    _startSearch(trimmed);
+  }
+
+  void _startSearch(String query) {
+    final generation = ++_searchGeneration;
+    _matchingBookIds = {};
+    _searchResultsReady = false;
+    _searchError = null;
+    notifyListeners();
+    unawaited(_loadSearchResults(query, generation));
+  }
+
+  Future<void> _loadSearchResults(String query, int generation) async {
+    try {
+      final result = await _repo.searchBookIds(query);
+      if (generation != _searchGeneration) return;
+      _matchingBookIds = result;
+      _searchResultsReady = true;
+    } on SqliteException catch (error) {
+      if (generation != _searchGeneration) return;
+      _searchError = error.toString();
+      _searchResultsReady = true;
+    }
     notifyListeners();
   }
 
@@ -97,15 +146,11 @@ class LibraryViewModel extends ChangeNotifier {
     List<Book> source, {
     BookSortOption? overrideSort,
   }) {
-    final q = _searchQuery.trim().toLowerCase();
+    final isSearching = _searchQuery.trim().isNotEmpty;
     final filtered = source.where((b) {
-      if (q.isNotEmpty) {
-        final matchTitle = b.title.toLowerCase().contains(q);
-        final matchAuthor = b.authors.any((a) => a.toLowerCase().contains(q));
-        final matchIsbn =
-            (b.isbn13 ?? '').toLowerCase().contains(q) ||
-            (b.isbn10 ?? '').toLowerCase().contains(q);
-        if (!matchTitle && !matchAuthor && !matchIsbn) return false;
+      if (isSearching &&
+          (!_searchResultsReady || !_matchingBookIds.contains(b.id))) {
+        return false;
       }
 
       if (_filter.shelfIds.isNotEmpty &&

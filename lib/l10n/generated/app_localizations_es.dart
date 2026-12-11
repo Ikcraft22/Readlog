@@ -1235,6 +1235,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get themeUnknown => 'Tema';
 
   @override
+  String searchIndexError(String error) {
+    return 'No se pudo buscar en la biblioteca: $error';
+  }
+
+  @override
   String get driveAvailablePlatforms =>
       'La sincronización de Google Drive está disponible en Android, iOS y Windows.';
 

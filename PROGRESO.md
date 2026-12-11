@@ -28,7 +28,7 @@ Plan rector: `C:\Users\IKER GARCIA\Downloads\PLAN_PENDIENTE.md`
 | B3 | [x] | Cada dispositivo mantiene su propio archivo de cambios en `appDataFolder`; merge LWW/tombstones, desempate por `deviceId` y cola segura ante offline/reintentos. |
 | B4 | [x] | Android usa `flutter_secure_storage`/Keystore; las claves del JSON legado se migran y el archivo en claro se elimina tras completar la migración. |
 | C1 | [x] | Localización Flutter ARB generada; interfaz y ajustes usan mensajes españoles, sin textos fijos visibles en `lib/ui`. |
-| C2 | [ ] | Hay búsqueda en memoria; no hay FTS5 ni pruebas/migración para índice. |
+| C2 | [x] | Búsqueda FTS5 por título, autor e ISBN, insensible a tildes; triggers y migración versionada reconstruyen el índice. |
 | C3 | [ ] | Modelo de perfil tiene campos y tarjetas; faltan edición y UI para mostrar/ocultar/reordenar, además de prueba de persistencia. |
 | C4 | [ ] | Hay calendario mensual y campos de configuración; falta validar/completar selector de semana, días adyacentes y cronología. |
 | C5 | [ ] | Resúmenes mensual/anual existen, pero compartir es texto, no imagen guardable. |
@@ -132,3 +132,15 @@ Plan rector: `C:\Users\IKER GARCIA\Downloads\PLAN_PENDIENTE.md`
 - **Verificación:** `flutter gen-l10n`; `dart format` sobre los archivos modificados; `flutter analyze --no-fatal-infos`; `flutter test --reporter compact`.
 - **Resultado:** generación correcta; análisis sin errores ni warnings (32 diagnósticos informativos de Flutter); 20 pruebas pasan, incluida la prueba nueva de localización.
 - **Commit:** este registro se versiona en el commit `C1` de la tarea.
+
+### C2 — Búsqueda FTS5
+
+- **Estado:** [x] Hecho y verificado.
+- **Cambio:** se añadió `books_fts` con tokenizador `unicode61 remove_diacritics 2`, que indexa título, JSON de autores e ISBN-10/ISBN-13. Triggers sincronizan el índice al insertar, editar o borrar físicamente; las marcas de borrado también quitan el libro del índice.
+- **Integración:** la biblioteca y el detalle del estante consultan IDs FTS de forma asíncrona; las búsquedas obsoletas se descartan y los errores SQLite se muestran en la interfaz.
+- **Migración:** Drift `schemaVersion` 3 crea/reconstruye el índice y lo rellena a partir de libros existentes. El proceso es idempotente y se ejecuta después de las migraciones previas.
+- **Pruebas:** título, autor e ISBN; búsqueda sin tildes y con varias palabras; puntuación sin resultados; edición, borrado lógico, integración del `LibraryViewModel` y actualización desde una base existente.
+- **Verificación:** `dart format` sobre los archivos modificados; `flutter test test/catalog_migration_test.dart test/fts_search_test.dart --reporter expanded`; `flutter analyze --no-fatal-infos`; `flutter test --reporter compact`.
+- **Resultado:** migraciones y pruebas FTS dirigidas pasan; análisis sin errores ni warnings (32 diagnósticos informativos); 24 pruebas pasan en la suite completa.
+- **Esquema:** versión 3, con migración de índices FTS; no se alteraron las tablas relacionales.
+- **Commit:** este registro se versiona en el commit `C2` de la tarea.

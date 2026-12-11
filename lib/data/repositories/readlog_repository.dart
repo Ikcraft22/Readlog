@@ -195,6 +195,8 @@ class ReadlogRepository extends ChangeNotifier {
 
   // --- Consultas útiles ---
 
+  Future<Set<String>> searchBookIds(String query) => _db.searchBookIds(query);
+
   Shelf? shelfBySlug(ShelfSlug slug) {
     for (final s in _shelves) {
       if (s.slug == slug) return s;

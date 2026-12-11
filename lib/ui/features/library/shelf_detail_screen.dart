@@ -158,7 +158,16 @@ class _ShelfDetailScreenState extends State<ShelfDetailScreen> {
               ],
             ],
           ),
-          body: books.isEmpty
+          body: _vm.searchError != null
+              ? Center(
+                  child: Text(
+                    context.l10n.searchIndexError(_vm.searchError!),
+                    textAlign: TextAlign.center,
+                  ),
+                )
+              : _vm.isSearchLoading
+              ? const Center(child: CircularProgressIndicator())
+              : books.isEmpty
               ? Center(child: Text(context.l10n.noBooksInShelf(shelf.name)))
               : GridView.builder(
                   padding: const EdgeInsets.all(16),

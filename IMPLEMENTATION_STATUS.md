@@ -46,6 +46,7 @@ La presencia de código no implica que se haya validado manualmente cada caso de
 - IDs deterministas para estantes del sistema y géneros predeterminados; actualización de bases antiguas migra IDs y referencias relacionadas.
 - Shell adaptativo y rutas principales Android/desktop en [app.dart](./lib/app.dart) y [responsive_scaffold.dart](./lib/ui/core/widgets/responsive_scaffold.dart).
 - Biblioteca con estantes, búsqueda, filtros/orden, selección por lote y acciones para mover/apilar libros.
+- Búsqueda FTS5 por título, autor e ISBN, insensible a tildes; triggers mantienen el índice y la migración Drift v3 lo rellena para bases existentes.
 - Alta manual, búsqueda de catálogo y escaneo con cámara; existe modo de escaneo en lote.
 - Búsqueda online con Google Books y Open Library; Explore muestra recomendaciones sin exigir API key y comunica los límites de consulta HTTP 429.
 - Ficha de libro con progreso, sesiones/temporizador, relecturas, citas/notas y compras.
@@ -54,7 +55,6 @@ La presencia de código no implica que se haya validado manualmente cada caso de
 
 ### Parcial o pendiente
 
-- No se encontró tabla de búsqueda de texto completo FTS5; la búsqueda existente no satisface ese punto técnico del plan.
 - El plan pide compatibilidad de escáner USB/teclado y cámara de PC. El flujo móvil está presente; el flujo de escáner/cámara en Windows no se validó.
 - Los resúmenes mensuales/anuales se comparten como texto, no como tarjetas exportadas a imagen.
 - La interfaz y varios estilos tienen avisos informativos/deprecaciones de Flutter; no bloquean los builds.
@@ -104,11 +104,11 @@ La presencia de código no implica que se haya validado manualmente cada caso de
 
 ## Verificación ejecutada
 
-- `flutter test --reporter compact`: **20 pruebas pasan**. Incluyen estadísticas, merge/tombstones, restauración ZIP completa e idempotente, migración/merge de IDs, migración del almacenamiento seguro, localización, Goodreads, duplicados, deduplicación de autores, recomendaciones sin API key, respuestas HTTP 429 y sincronización Drive simulada.
+- `flutter test --reporter compact`: **24 pruebas pasan**. Incluyen estadísticas, merge/tombstones, restauración ZIP completa e idempotente, migraciones de IDs y FTS5, búsquedas insensibles a tildes, actualización/eliminación del índice, integración de biblioteca, migración del almacenamiento seguro, localización, importaciones, duplicados y sincronización Drive simulada.
 - `flutter build web`: **correcto**.
 - `flutter build apk --debug`: **correcto**; artefacto en `build/app/outputs/flutter-apk/app-debug.apk`.
 - `flutter build windows`: **correcto**; artefacto en `build/windows/x64/runner/Release/readlog.exe`. Se comprobó que el proceso inicia.
-- `flutter analyze --no-fatal-infos`: sin errores ni warnings; quedan diagnósticos informativos/deprecaciones. Tras C1: 20 pruebas y 32 diagnósticos informativos; ver el registro de C1 en `PROGRESO.md`.
+- `flutter analyze --no-fatal-infos`: sin errores ni warnings; quedan diagnósticos informativos/deprecaciones. Tras C2: 24 pruebas y 32 diagnósticos informativos; ver el registro de C2 en `PROGRESO.md`.
 
 ## Validaciones manuales pendientes
 

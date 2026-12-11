@@ -2239,6 +2239,12 @@ abstract class AppLocalizations {
   /// **'Tema'**
   String get themeUnknown;
 
+  /// No description provided for @searchIndexError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo buscar en la biblioteca: {error}'**
+  String searchIndexError(String error);
+
   /// No description provided for @driveAvailablePlatforms.
   ///
   /// In es, this message translates to:
