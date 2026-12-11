@@ -60,10 +60,9 @@ Basado en un video de la app. **(*)** = deducido, sin verlo funcionar.
 - Valoración media
 
 ## 5. Recomendaciones
-- Popular (community), navegable por mes
-- Popular (others)
-- NY Times: ficción y no ficción
-- NY Times: vista semanal, mensual o del último año
+- Tendencias de Open Library, navegables por semana, mes o año
+- Selecciones de ficción y no ficción de Google Books, con Open Library como respaldo
+- Clave de Google Books opcional; se muestran avisos cuando un catálogo limita las consultas
 - Libros presentados en estantes
 - Función Premium en el icono superior (no se abre en el video) (*)
 
@@ -72,5 +71,5 @@ Basado en un video de la app. **(*)** = deducido, sin verlo funcionar.
 - El mensaje de error menciona la API de Google Books, un detalle técnico para el usuario
 - El formulario manual trae por defecto Leyendo, Tapa dura, Action e Inglés
 - Géneros repetidos: Clásico, Clasico y Classics; Ficción y Fiction
-- Textos en inglés: filtros y opciones de orden, "IN LIBRARY", "Popular" y filtros de NY Times
+- Textos en inglés: filtros y opciones de orden, "IN LIBRARY" y "Popular"
 - Portadas lentas en Recomendaciones, sobre todo en "Popular (others)"

@@ -22,7 +22,7 @@ Plan rector: `C:\Users\IKER GARCIA\Downloads\PLAN_PENDIENTE.md`
 | A1 | [x] | Línea base registrada y formato aplicado. |
 | A2 | [x] | Auditoría completada en esta tabla. Comandos: lectura de ambos planes y estado; búsquedas y lecturas acotadas en `lib/`. |
 | A3 | [x] | Eliminada la dependencia directa antigua; `sqlite3` 3.x empaqueta SQLite. `drift_flutter` aún la requiere transitoriamente como compatibilidad no-op. |
-| A4 | [ ] | Sigue el servicio NYT, su API key y textos/UI de recomendaciones. |
+| A4 | [x] | Servicio NYT, ajuste y textos eliminados; recomendaciones funcionan sin clave y notifican límites 429. |
 | B1 | [ ] | ZIP exporta varias entidades; importador solo restaura libros desde `books.csv`. |
 | B2 | [ ] | Hay estantes y géneros predeterminados; no está demostrada la estabilidad de IDs entre instalaciones ni migración. |
 | B3 | [ ] | Hay cola y merge LWW, pero el sync actual usa un snapshot; falta el modelo de archivos de cambio por dispositivo y pruebas de Drive simulado completas. |
@@ -66,3 +66,14 @@ Plan rector: `C:\Users\IKER GARCIA\Downloads\PLAN_PENDIENTE.md`
 - **Resultado:** análisis sin errores/warnings (30 issues informativos); 8 pruebas pasan; APK Android y Windows Release compilan; persistencia tras reabrir verificada.
 - **Esquema:** sin cambio de esquema; `schemaVersion` no requería incremento ni migración.
 - **Commit:** este registro se versiona en el commit `A3` de la tarea.
+
+### A4 — Eliminar NY Times
+
+- **Estado:** [x] Hecho y verificado.
+- **Cambio:** eliminados el servicio NY Times, su API key del modelo de ajustes y sus textos. Explorar combina tendencias de Open Library con búsquedas de ficción/no ficción en Google Books y Open Library; la clave de Google Books es opcional.
+- **Límites:** las respuestas HTTP 429 se conservan como error tipado; Explorar muestra el aviso aun si usa el catálogo de respaldo, y la búsqueda online/escáner informa el error si ambos catálogos están limitados.
+- **Compatibilidad:** los ajustes guardados previamente con una clave NY Times se siguen leyendo porque el campo desconocido se ignora al deserializar.
+- **Pruebas:** dos pruebas con HTTP simulado comprueban recomendaciones sin API key y la comunicación del 429, sin solicitudes de red reales.
+- **Verificación:** búsqueda sin coincidencias `NYT|NY Times|nytApiKey|nytimes|nytimes\.com|nyt_` en `lib/`; formato Dart; `flutter analyze --no-fatal-infos`; `flutter test --reporter compact`.
+- **Resultado:** ninguna referencia NYT en `lib/`; 10 pruebas pasan; análisis sin errores ni warnings (30 diagnósticos informativos preexistentes).
+- **Commit:** este registro se versiona en el commit `A4` de la tarea.

@@ -269,28 +269,13 @@ class SettingsScreen extends StatelessWidget {
     final googleBooksController = TextEditingController(
       text: settings.googleBooksApiKey,
     );
-    final nytController = TextEditingController(text: settings.nytApiKey);
     final save = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Claves de catálogos'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: googleBooksController,
-              decoration: const InputDecoration(
-                labelText: 'Google Books API (opcional)',
-              ),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: nytController,
-              decoration: const InputDecoration(
-                labelText: 'NY Times Books API (opcional)',
-              ),
-            ),
-          ],
+        title: const Text('Google Books'),
+        content: TextField(
+          controller: googleBooksController,
+          decoration: const InputDecoration(labelText: 'API key (opcional)'),
         ),
         actions: [
           TextButton(
@@ -306,14 +291,10 @@ class SettingsScreen extends StatelessWidget {
     );
     if (save == true) {
       await repository.updateSettings(
-        settings.copyWith(
-          googleBooksApiKey: googleBooksController.text.trim(),
-          nytApiKey: nytController.text.trim(),
-        ),
+        settings.copyWith(googleBooksApiKey: googleBooksController.text.trim()),
       );
     }
     googleBooksController.dispose();
-    nytController.dispose();
   }
 
   Future<void> _exportLibrary(BuildContext context) async {
@@ -557,9 +538,7 @@ class SettingsScreen extends StatelessWidget {
                 child: ListTile(
                   leading: const Icon(Icons.key_outlined),
                   title: const Text('Claves de catálogos'),
-                  subtitle: const Text(
-                    'Google Books y listas oficiales de NY Times.',
-                  ),
+                  subtitle: const Text('Google Books (opcional).'),
                   onTap: () => _configureCatalogKeys(context),
                 ),
               ),

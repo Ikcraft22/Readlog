@@ -38,7 +38,7 @@ class OnlineBookResult {
   });
 
   final String externalId;
-  final String source; // google_books | open_library | nyt
+  final String source; // google_books | open_library
   final String title;
   final String? subtitle;
   final List<String> authors;
@@ -106,6 +106,26 @@ class RecommendationShelf {
   final String? note;
 }
 
+class RecommendationsResult {
+  const RecommendationsResult({required this.shelves, this.warning});
+
+  final List<RecommendationShelf> shelves;
+  final String? warning;
+}
+
+class CatalogRateLimitException implements Exception {
+  const CatalogRateLimitException(this.catalog);
+
+  final String catalog;
+
+  String get userMessage =>
+      'Se alcanzó el límite temporal de consultas de $catalog. '
+      'Espera un momento o configura una clave opcional de Google Books.';
+
+  @override
+  String toString() => userMessage;
+}
+
 class BookSearchService {
   BookSearchService({http.Client? client}) : _client = client ?? http.Client();
 
@@ -118,11 +138,16 @@ class BookSearchService {
     final cleanIsbn = rawIsbn.replaceAll(RegExp(r'[^0-9Xx]'), '');
     if (cleanIsbn.isEmpty) return null;
 
-    final googleResults = await searchGoogleBooks(
-      'isbn:$cleanIsbn',
-      apiKey: googleApiKey,
-      maxResults: 5,
-    );
+    List<OnlineBookResult> googleResults = [];
+    try {
+      googleResults = await searchGoogleBooks(
+        'isbn:$cleanIsbn',
+        apiKey: googleApiKey,
+        maxResults: 5,
+      );
+    } on CatalogRateLimitException {
+      // Try the fallback catalog before surfacing a rate limit.
+    }
     if (googleResults.isNotEmpty) return googleResults.first;
 
     final olResults = await searchOpenLibrary(cleanIsbn, limit: 5);
@@ -160,13 +185,18 @@ class BookSearchService {
     final builtQuery = parts.join(' ').trim();
     if (builtQuery.isEmpty) return [];
 
-    var results = await searchGoogleBooks(
-      builtQuery,
-      apiKey: googleApiKey,
-      languageRestrict: languageFilter,
-      orderBy: sort == OnlineSearchSort.newest ? 'newest' : 'relevance',
-      maxResults: 25,
-    );
+    var results = <OnlineBookResult>[];
+    try {
+      results = await searchGoogleBooks(
+        builtQuery,
+        apiKey: googleApiKey,
+        languageRestrict: languageFilter,
+        orderBy: sort == OnlineSearchSort.newest ? 'newest' : 'relevance',
+        maxResults: 25,
+      );
+    } on CatalogRateLimitException {
+      // Try the fallback catalog before surfacing a rate limit.
+    }
 
     if (results.isEmpty) {
       results = await searchOpenLibrary(
@@ -237,6 +267,9 @@ class BookSearchService {
       };
       final uri = Uri.https('www.googleapis.com', '/books/v1/volumes', params);
       final resp = await _client.get(uri).timeout(const Duration(seconds: 10));
+      if (resp.statusCode == 429) {
+        throw const CatalogRateLimitException('Google Books');
+      }
       if (resp.statusCode != 200) return [];
       final data = jsonDecode(resp.body) as Map<String, dynamic>;
       final items = data['items'] as List<dynamic>? ?? const [];
@@ -244,6 +277,8 @@ class BookSearchService {
           .map((item) => _parseGoogleVolume(item as Map<String, dynamic>))
           .whereType<OnlineBookResult>()
           .toList();
+    } on CatalogRateLimitException {
+      rethrow;
     } catch (_) {
       return [];
     }
@@ -319,6 +354,9 @@ class BookSearchService {
         'limit': '$limit',
       });
       final resp = await _client.get(uri).timeout(const Duration(seconds: 10));
+      if (resp.statusCode == 429) {
+        throw const CatalogRateLimitException('Open Library');
+      }
       if (resp.statusCode != 200) return [];
       final data = jsonDecode(resp.body) as Map<String, dynamic>;
       final docs = data['docs'] as List<dynamic>? ?? const [];
@@ -363,17 +401,20 @@ class BookSearchService {
           averageRating: (d['ratings_average'] as num?)?.toDouble(),
         );
       }).toList();
+    } on CatalogRateLimitException {
+      rethrow;
     } catch (_) {
       return [];
     }
   }
 
-  /// Carga recomendaciones públicas desde Open Library (trending/sujetos) y opcionalmente NY Times.
-  Future<List<RecommendationShelf>> fetchRecommendations({
+  /// Combina listas abiertas de Open Library y Google Books sin requerir API key.
+  Future<RecommendationsResult> fetchRecommendations({
     required String period, // weekly | monthly | yearly
-    String nytApiKey = '',
+    String googleApiKey = '',
   }) async {
     final shelves = <RecommendationShelf>[];
+    final rateLimitedCatalogs = <String>{};
 
     // 1. Populares de la comunidad (Open Library trending según periodo)
     final olPeriod = switch (period) {
@@ -381,7 +422,12 @@ class BookSearchService {
       'yearly' => 'yearly',
       _ => 'monthly',
     };
-    final trending = await _fetchOpenLibraryTrending(olPeriod);
+    List<OnlineBookResult> trending = [];
+    try {
+      trending = await _fetchOpenLibraryTrending(olPeriod);
+    } on CatalogRateLimitException catch (error) {
+      rateLimitedCatalogs.add(error.catalog);
+    }
     if (trending.isNotEmpty) {
       shelves.add(
         RecommendationShelf(
@@ -396,64 +442,68 @@ class BookSearchService {
       );
     }
 
-    // 2. NY Times Ficción y No Ficción (si hay API Key) o selección curada de ficción/no ficción
-    if (nytApiKey.trim().isNotEmpty) {
-      final fiction = await _fetchNytList(
-        'combined-print-and-e-book-fiction',
-        nytApiKey.trim(),
-      );
-      if (fiction.isNotEmpty) {
-        shelves.add(
-          RecommendationShelf(
-            title: 'NY Times · Ficción',
-            subtitle: 'Lista oficial de más vendidos',
-            books: fiction,
-          ),
+    Future<List<OnlineBookResult>> fetchCategory({
+      required String googleQuery,
+      required String openLibraryQuery,
+    }) async {
+      try {
+        final googleBooks = await searchGoogleBooks(
+          googleQuery,
+          apiKey: googleApiKey,
+          maxResults: 12,
         );
+        if (googleBooks.isNotEmpty) return googleBooks;
+      } on CatalogRateLimitException catch (error) {
+        rateLimitedCatalogs.add(error.catalog);
       }
-      final nonfiction = await _fetchNytList(
-        'combined-print-and-e-book-nonfiction',
-        nytApiKey.trim(),
-      );
-      if (nonfiction.isNotEmpty) {
-        shelves.add(
-          RecommendationShelf(
-            title: 'NY Times · No ficción',
-            subtitle: 'Lista oficial de más vendidos',
-            books: nonfiction,
-          ),
-        );
-      }
-    } else {
-      final fictionFallback = await searchOpenLibrary(
-        'subject:fiction bestseller',
-        limit: 12,
-      );
-      if (fictionFallback.isNotEmpty) {
-        shelves.add(
-          RecommendationShelf(
-            title: 'Destacados · Ficción',
-            subtitle: 'Catálogo público de Open Library (añade clave NYT en Configuración para listas oficiales)',
-            books: fictionFallback,
-          ),
-        );
-      }
-      final nonFictionFallback = await searchOpenLibrary(
-        'subject:nonfiction history science',
-        limit: 12,
-      );
-      if (nonFictionFallback.isNotEmpty) {
-        shelves.add(
-          RecommendationShelf(
-            title: 'Destacados · No ficción',
-            subtitle: 'Ensayo, historia y divulgación',
-            books: nonFictionFallback,
-          ),
-        );
+
+      try {
+        return await searchOpenLibrary(openLibraryQuery, limit: 12);
+      } on CatalogRateLimitException catch (error) {
+        rateLimitedCatalogs.add(error.catalog);
+        return [];
       }
     }
 
-    return shelves;
+    final fiction = await fetchCategory(
+      googleQuery: 'subject:fiction',
+      openLibraryQuery: 'subject:fiction',
+    );
+    if (fiction.isNotEmpty) {
+      shelves.add(
+        RecommendationShelf(
+          title: 'Ficción recomendada',
+          subtitle: fiction.first.source == 'google_books'
+              ? 'Selección de Google Books'
+              : 'Resultados de Open Library',
+          books: fiction,
+        ),
+      );
+    }
+
+    final nonfiction = await fetchCategory(
+      googleQuery: 'subject:nonfiction',
+      openLibraryQuery: 'subject:nonfiction',
+    );
+    if (nonfiction.isNotEmpty) {
+      shelves.add(
+        RecommendationShelf(
+          title: 'No ficción recomendada',
+          subtitle: nonfiction.first.source == 'google_books'
+              ? 'Selección de Google Books'
+              : 'Resultados de Open Library',
+          books: nonfiction,
+        ),
+      );
+    }
+
+    return RecommendationsResult(
+      shelves: shelves,
+      warning: rateLimitedCatalogs.isEmpty
+          ? null
+          : CatalogRateLimitException(rateLimitedCatalogs.join(' y '))
+                .userMessage,
+    );
   }
 
   Future<List<OnlineBookResult>> _fetchOpenLibraryTrending(
@@ -464,6 +514,9 @@ class BookSearchService {
         'limit': '16',
       });
       final resp = await _client.get(uri).timeout(const Duration(seconds: 10));
+      if (resp.statusCode == 429) {
+        throw const CatalogRateLimitException('Open Library');
+      }
       if (resp.statusCode != 200) return [];
       final data = jsonDecode(resp.body) as Map<String, dynamic>;
       final works = data['works'] as List<dynamic>? ?? const [];
@@ -485,40 +538,8 @@ class BookSearchService {
               : null,
         );
       }).toList();
-    } catch (_) {
-      return [];
-    }
-  }
-
-  Future<List<OnlineBookResult>> _fetchNytList(
-    String listName,
-    String apiKey,
-  ) async {
-    try {
-      final uri = Uri.https(
-        'api.nytimes.com',
-        '/svc/books/v3/lists/current/$listName.json',
-        {'api-key': apiKey},
-      );
-      final resp = await _client.get(uri).timeout(const Duration(seconds: 10));
-      if (resp.statusCode != 200) return [];
-      final data = jsonDecode(resp.body) as Map<String, dynamic>;
-      final results = data['results'] as Map<String, dynamic>?;
-      final books = results?['books'] as List<dynamic>? ?? const [];
-      return books.map((raw) {
-        final b = raw as Map<String, dynamic>;
-        return OnlineBookResult(
-          externalId: 'nyt_${b['primary_isbn13'] ?? b['title']}',
-          source: 'nyt',
-          title: (b['title'] as String?) ?? 'Sin título',
-          authors: [if (b['author'] != null) b['author'].toString()],
-          isbn10: b['primary_isbn10'] as String?,
-          isbn13: b['primary_isbn13'] as String?,
-          publisher: b['publisher'] as String?,
-          description: b['description'] as String?,
-          coverUrl: b['book_image'] as String?,
-        );
-      }).toList();
+    } on CatalogRateLimitException {
+      rethrow;
     } catch (_) {
       return [];
     }

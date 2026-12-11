@@ -318,7 +318,6 @@ class AppSettings {
     this.calendarShowAdjacentDays = false,
     this.calendarFirstDayOfWeek = DateTime.monday,
     this.readingSpeedPagesPerHour = 35,
-    this.nytApiKey = '',
     this.googleBooksApiKey = '',
     this.remindersEnabled = false,
     this.reminderHour = 20,
@@ -348,7 +347,6 @@ class AppSettings {
   final bool calendarShowAdjacentDays;
   final int calendarFirstDayOfWeek;
   final int readingSpeedPagesPerHour;
-  final String nytApiKey;
   final String googleBooksApiKey;
   final bool remindersEnabled;
   final int reminderHour;
@@ -378,7 +376,6 @@ class AppSettings {
     bool? calendarShowAdjacentDays,
     int? calendarFirstDayOfWeek,
     int? readingSpeedPagesPerHour,
-    String? nytApiKey,
     String? googleBooksApiKey,
     bool? remindersEnabled,
     int? reminderHour,
@@ -413,7 +410,6 @@ class AppSettings {
           calendarFirstDayOfWeek ?? this.calendarFirstDayOfWeek,
       readingSpeedPagesPerHour:
           readingSpeedPagesPerHour ?? this.readingSpeedPagesPerHour,
-      nytApiKey: nytApiKey ?? this.nytApiKey,
       googleBooksApiKey: googleBooksApiKey ?? this.googleBooksApiKey,
       remindersEnabled: remindersEnabled ?? this.remindersEnabled,
       reminderHour: reminderHour ?? this.reminderHour,
@@ -446,7 +442,6 @@ class AppSettings {
     'calendarShowAdjacentDays': calendarShowAdjacentDays,
     'calendarFirstDayOfWeek': calendarFirstDayOfWeek,
     'readingSpeedPagesPerHour': readingSpeedPagesPerHour,
-    'nytApiKey': nytApiKey,
     'googleBooksApiKey': googleBooksApiKey,
     'remindersEnabled': remindersEnabled,
     'reminderHour': reminderHour,
@@ -485,7 +480,6 @@ class AppSettings {
         (json['calendarFirstDayOfWeek'] as num?)?.toInt() ?? DateTime.monday,
     readingSpeedPagesPerHour:
         (json['readingSpeedPagesPerHour'] as num?)?.toInt() ?? 35,
-    nytApiKey: json['nytApiKey'] as String? ?? '',
     googleBooksApiKey: json['googleBooksApiKey'] as String? ?? '',
     remindersEnabled: json['remindersEnabled'] as bool? ?? false,
     reminderHour: (json['reminderHour'] as num?)?.toInt() ?? 20,

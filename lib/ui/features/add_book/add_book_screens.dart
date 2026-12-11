@@ -123,15 +123,25 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
       _notFoundIsbn = null;
     });
 
-    final result = await widget.searchService.lookupByIsbn(
-      clean,
-      googleApiKey: widget.repository.settings.googleBooksApiKey,
-    );
+    OnlineBookResult? result;
+    try {
+      result = await widget.searchService.lookupByIsbn(
+        clean,
+        googleApiKey: widget.repository.settings.googleBooksApiKey,
+      );
+    } on CatalogRateLimitException catch (error) {
+      if (!mounted) return;
+      setState(() => _loading = false);
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error.userMessage)));
+      return;
+    }
 
     if (!mounted) return;
     setState(() => _loading = false);
 
-    if (result == null) {
+    final found = result;
+    if (found == null) {
       setState(() => _notFoundIsbn = clean);
       return;
     }
@@ -139,13 +149,13 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
     if (_bulkMode) {
       setState(() {
         _scannedIsbns.add(clean);
-        _bulkQueue.add(result);
+        _bulkQueue.add(found);
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Añadido a lote: ${result.title}')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Añadido a lote: ${found.title}')));
     } else {
-      await _confirmAndSaveSingle(result);
+      await _confirmAndSaveSingle(found);
     }
   }
 
@@ -426,6 +436,7 @@ class _OnlineBookSearchScreenState extends State<OnlineBookSearchScreen> {
 
   bool _loading = false;
   bool _hasSearched = false;
+  String? _errorMessage;
   List<OnlineBookResult> _results = const [];
 
   @override
@@ -457,29 +468,37 @@ class _OnlineBookSearchScreenState extends State<OnlineBookSearchScreen> {
     setState(() {
       _loading = true;
       _hasSearched = true;
+      _errorMessage = null;
     });
     if (q.isNotEmpty) {
       await widget.repository.addRecentSearch(q);
     }
 
-    final found = await widget.searchService.searchBooks(
-      query: q,
-      authorFilter: _advAuthor,
-      titleFilter: _advTitle,
-      isbnFilter: _advIsbn,
-      languageFilter: _languageFilter,
-      yearFrom: _yearRange.start.round() > 1900
-          ? _yearRange.start.round()
-          : null,
-      yearTo: _yearRange.end.round() < 2030 ? _yearRange.end.round() : null,
-      genreFilter: _genreFilter,
-      sort: _sort,
-      googleApiKey: widget.repository.settings.googleBooksApiKey,
-    );
+    List<OnlineBookResult> found = [];
+    String? errorMessage;
+    try {
+      found = await widget.searchService.searchBooks(
+        query: q,
+        authorFilter: _advAuthor,
+        titleFilter: _advTitle,
+        isbnFilter: _advIsbn,
+        languageFilter: _languageFilter,
+        yearFrom: _yearRange.start.round() > 1900
+            ? _yearRange.start.round()
+            : null,
+        yearTo: _yearRange.end.round() < 2030 ? _yearRange.end.round() : null,
+        genreFilter: _genreFilter,
+        sort: _sort,
+        googleApiKey: widget.repository.settings.googleBooksApiKey,
+      );
+    } on CatalogRateLimitException catch (error) {
+      errorMessage = error.userMessage;
+    }
 
     if (!mounted) return;
     setState(() {
       _results = found;
+      _errorMessage = errorMessage;
       _loading = false;
     });
   }
@@ -624,6 +643,15 @@ class _OnlineBookSearchScreenState extends State<OnlineBookSearchScreen> {
               if (_loading)
                 const Expanded(
                   child: Center(child: CircularProgressIndicator()),
+                )
+              else if (_errorMessage != null)
+                Expanded(
+                  child: Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Text(_errorMessage!, textAlign: TextAlign.center),
+                    ),
+                  ),
                 )
               else if (_hasSearched && _results.isEmpty)
                 const Expanded(
@@ -1360,7 +1388,7 @@ class _ManualBookFormScreenState extends State<ManualBookFormScreen> {
 }
 
 // ============================================================================
-// 4. Explorar / Recomendaciones (Populares + NY Times / Open Library)
+// 4. Explorar / Recomendaciones (Open Library + Google Books)
 // ============================================================================
 
 class ExploreRecommendationsScreen extends StatefulWidget {
@@ -1383,6 +1411,7 @@ class _ExploreRecommendationsScreenState
   String _period = 'monthly';
   bool _loading = true;
   List<RecommendationShelf> _shelves = const [];
+  String? _warning;
 
   @override
   void initState() {
@@ -1394,11 +1423,12 @@ class _ExploreRecommendationsScreenState
     setState(() => _loading = true);
     final res = await widget.searchService.fetchRecommendations(
       period: _period,
-      nytApiKey: widget.repository.settings.nytApiKey,
+      googleApiKey: widget.repository.settings.googleBooksApiKey,
     );
     if (!mounted) return;
     setState(() {
-      _shelves = res;
+      _shelves = res.shelves;
+      _warning = res.warning;
       _loading = false;
     });
   }
@@ -1438,6 +1468,15 @@ class _ExploreRecommendationsScreenState
               },
             ),
           ),
+          if (_warning != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Text(
+                _warning!,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+                textAlign: TextAlign.center,
+              ),
+            ),
           Expanded(
             child: _loading
                 ? const Center(child: CircularProgressIndicator())

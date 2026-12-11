@@ -46,7 +46,7 @@ La presencia de código no implica que se haya validado manualmente cada caso de
 - Shell adaptativo y rutas principales Android/desktop en [app.dart](./lib/app.dart) y [responsive_scaffold.dart](./lib/ui/core/widgets/responsive_scaffold.dart).
 - Biblioteca con estantes, búsqueda, filtros/orden, selección por lote y acciones para mover/apilar libros.
 - Alta manual, búsqueda de catálogo y escaneo con cámara; existe modo de escaneo en lote.
-- Búsqueda online con Google Books y fallback de catálogo, además de una sección de recomendaciones. El acceso a NY Times requiere configurar una API key.
+- Búsqueda online con Google Books y Open Library; Explore muestra recomendaciones sin exigir API key y comunica los límites de consulta HTTP 429.
 - Ficha de libro con progreso, sesiones/temporizador, relecturas, citas/notas y compras.
 - Cálculo de estadísticas y UI de cinco pestañas (`Actividad`, `Hitos`, `Libros`, `Historial`, `Perspectivas`).
 - Vistas de portada/lomo 3D/mixta, tamaños y espaciado configurables; hay decoraciones de estante y apilado.
@@ -78,7 +78,6 @@ La presencia de código no implica que se haya validado manualmente cada caso de
 - El ZIP exportado incluye más entidades que las que restaura el importador: la importación ZIP actual busca `books.csv` e importa libros; no restaura sesiones, citas, estantes ni metas.
 - La sincronización real con Google Drive requiere Client ID/OAuth correctamente registrado en Google Cloud. No se conectó una cuenta real ni se verificó sincronización bidireccional entre dispositivos.
 - En Windows las credenciales se protegen con DPAPI. En Android se almacenan en un archivo privado de la app sin cifrado de Keystore; no equivale a `flutter_secure_storage`.
-- NY Times necesita API key. No se hizo una llamada autenticada real.
 - Kobo no se probó con un `KoboReader.sqlite` real; el lector importa progreso y marcadores/anotaciones, pero no se verificó toda la compatibilidad de versiones ni la importación de valoraciones descrita en el plan.
 - No se verificó el selector del primer día de semana ni todos los ajustes visuales del calendario en una prueba manual.
 
@@ -104,7 +103,7 @@ La presencia de código no implica que se haya validado manualmente cada caso de
 
 ## Verificación ejecutada
 
-- `flutter test --reporter compact`: **7 pruebas pasan**. Incluyen estadísticas, merge/tombstones, ZIP, Goodreads, duplicados y deduplicación de autores.
+- `flutter test --reporter compact`: **10 pruebas pasan**. Incluyen estadísticas, merge/tombstones, ZIP, Goodreads, duplicados, deduplicación de autores, recomendaciones de catálogo sin API key y respuestas HTTP 429 simuladas.
 - `flutter build web`: **correcto**.
 - `flutter build apk --debug`: **correcto**; artefacto en `build/app/outputs/flutter-apk/app-debug.apk`.
 - `flutter build windows`: **correcto**; artefacto en `build/windows/x64/runner/Release/readlog.exe`. Se comprobó que el proceso inicia.
@@ -114,6 +113,5 @@ La presencia de código no implica que se haya validado manualmente cada caso de
 
 - Ejecutar la app en un emulador/dispositivo Android y revisar cámara, permisos, importación y navegación táctil.
 - Probar login/sync real Android ↔ Windows con OAuth configurado.
-- Probar búsqueda NY Times con API key.
 - Probar importación con archivos reales de Goodreads/StoryGraph/Bookmory y una base Kobo real.
 - Validar las funciones visuales avanzadas y los tamaños de ventana en uso interactivo.
