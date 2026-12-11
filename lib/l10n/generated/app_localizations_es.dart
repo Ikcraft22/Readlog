@@ -542,6 +542,32 @@ class AppLocalizationsEs extends AppLocalizations {
   String get customSpine => 'Subir/ajustar lomo real';
 
   @override
+  String get takeSpinePhoto => 'Tomar foto del lomo';
+
+  @override
+  String get editSpinePhoto => 'Ajustar foto del lomo';
+
+  @override
+  String get rotateSpinePhoto => 'Girar 90°';
+
+  @override
+  String get spineCrop => 'Recorte';
+
+  @override
+  String get spineBrightness => 'Brillo';
+
+  @override
+  String get spineSaturation => 'Saturación';
+
+  @override
+  String get imageCouldNotBeEdited =>
+      'No se pudo procesar la imagen seleccionada.';
+
+  @override
+  String get spineImagePickFailed =>
+      'No se pudo abrir o guardar la foto del lomo.';
+
+  @override
   String get deleteBook => 'Eliminar libro';
 
   @override

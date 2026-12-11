@@ -4,17 +4,21 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/constants/catalogs.dart';
 import '../../../data/repositories/readlog_repository.dart';
 import '../../../data/services/cover_storage_service.dart';
+import '../../../data/services/spine_image_editor.dart';
 import '../../../domain/models/book.dart';
 import '../../../domain/models/reading_activity.dart';
 import '../../../l10n/context_localizations.dart';
 import '../../core/widgets/book_cover_widget.dart';
+import 'spine_image_editor_dialog.dart';
 
 class BookDetailScreen extends StatefulWidget {
   const BookDetailScreen({
@@ -127,6 +131,9 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                     if (v == 'edit') _openEditBookDialog(context, book);
                     if (v == 'reread') await repo.startReread(book.id);
                     if (v == 'spine_photo') await _pickCustomSpine(book);
+                    if (v == 'spine_camera') {
+                      await _pickCustomSpine(book, takePhoto: true);
+                    }
                     if (v == 'cover_photo') await _pickCustomCover(book);
                     if (v == 'delete') {
                       await repo.deleteBooks([book.id]);
@@ -150,6 +157,11 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                       value: 'spine_photo',
                       child: Text(menuContext.l10n.customSpine),
                     ),
+                    if (!kIsWeb && Platform.isAndroid)
+                      PopupMenuItem(
+                        value: 'spine_camera',
+                        child: Text(menuContext.l10n.takeSpinePhoto),
+                      ),
                     PopupMenuDivider(),
                     PopupMenuItem(
                       value: 'delete',
@@ -470,28 +482,73 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
     );
   }
 
-  Future<void> _pickCustomSpine(Book book) async {
-    final files = await FilePicker.pickFiles(type: FileType.image);
-    final path = files.isEmpty ? null : files.single.path;
-    if (path == null) return;
-    final saved = await widget.repository.coverService.persistLocalImage(
-      path,
-      book.id,
-      suffix: 'spine',
+  Future<void> _pickCustomSpine(Book book, {bool takePhoto = false}) async {
+    final sourceBytes = await _chooseSpineImage(takePhoto: takePhoto);
+    if (sourceBytes == null || !mounted) return;
+
+    final editedBytes = await showDialog<Uint8List>(
+      context: context,
+      builder: (_) => SpineImageEditorDialog(sourceBytes: sourceBytes),
     );
-    if (saved == null) return;
-    int? extractedColor;
-    if (!kIsWeb) {
-      final bytes = await File(saved).readAsBytes();
-      extractedColor = CoverStorageService.extractApproximateColor(bytes);
+    if (editedBytes == null || !mounted) return;
+
+    try {
+      final saved = await widget.repository.coverService.persistSpineImageBytes(
+        editedBytes,
+        book.id,
+      );
+      final extractedColor = SpineImageEditor.averageColor(editedBytes);
+      await widget.repository.upsertBook(
+        book.copyWith(localSpinePath: saved, spineColorHex: extractedColor),
+        cacheCover: false,
+      );
+    } on FileSystemException {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.spineImagePickFailed)),
+        );
+      }
     }
-    await widget.repository.upsertBook(
-      book.copyWith(
-        localSpinePath: saved,
-        spineColorHex: extractedColor ?? book.spineColorHex,
-      ),
-      cacheCover: false,
-    );
+  }
+
+  Future<Uint8List?> _chooseSpineImage({required bool takePhoto}) async {
+    try {
+      if (takePhoto) {
+        final photo = await ImagePicker().pickImage(
+          source: ImageSource.camera,
+          maxWidth: 2600,
+          maxHeight: 2600,
+          imageQuality: 95,
+        );
+        if (photo == null) return null;
+        return await photo.readAsBytes();
+      }
+
+      final files = await FilePicker.pickFiles(type: FileType.image);
+      if (files.isEmpty) return null;
+      final selected = files.single;
+      if (selected.path case final path?) return await File(path).readAsBytes();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.spineImagePickFailed)),
+        );
+      }
+      return null;
+    } on PlatformException {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.spineImagePickFailed)),
+        );
+      }
+      return null;
+    } on FileSystemException {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.spineImagePickFailed)),
+        );
+      }
+      return null;
+    }
   }
 
   Future<void> _openLogSessionDialog(

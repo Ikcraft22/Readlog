@@ -1051,6 +1051,54 @@ abstract class AppLocalizations {
   /// **'Subir/ajustar lomo real'**
   String get customSpine;
 
+  /// No description provided for @takeSpinePhoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Tomar foto del lomo'**
+  String get takeSpinePhoto;
+
+  /// No description provided for @editSpinePhoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajustar foto del lomo'**
+  String get editSpinePhoto;
+
+  /// No description provided for @rotateSpinePhoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Girar 90°'**
+  String get rotateSpinePhoto;
+
+  /// No description provided for @spineCrop.
+  ///
+  /// In es, this message translates to:
+  /// **'Recorte'**
+  String get spineCrop;
+
+  /// No description provided for @spineBrightness.
+  ///
+  /// In es, this message translates to:
+  /// **'Brillo'**
+  String get spineBrightness;
+
+  /// No description provided for @spineSaturation.
+  ///
+  /// In es, this message translates to:
+  /// **'Saturación'**
+  String get spineSaturation;
+
+  /// No description provided for @imageCouldNotBeEdited.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo procesar la imagen seleccionada.'**
+  String get imageCouldNotBeEdited;
+
+  /// No description provided for @spineImagePickFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo abrir o guardar la foto del lomo.'**
+  String get spineImagePickFailed;
+
   /// No description provided for @deleteBook.
   ///
   /// In es, this message translates to:

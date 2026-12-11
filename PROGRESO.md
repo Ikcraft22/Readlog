@@ -35,7 +35,7 @@ Plan rector: `C:\Users\IKER GARCIA\Downloads\PLAN_PENDIENTE.md`
 | C6 | [x] | Modo lista presenta título, autor, calificación, estado, todos los géneros y páginas; prueba widget y persistencia. |
 | C7 | [x] | Pantalla de gestión permite CRUD de géneros/etiquetas y estantes, ocultar/reordenar; borrado confirmado y traslado de libros; prueba de persistencia. |
 | C8 | [x] | Reseñas por libro y capítulos totales/por sesión persistentes; estadística y pruebas de migración, persistencia e interfaz. |
-| C9 | [ ] | Hay campos/selector de lomo local; falta recorte, giro y ajuste de color en Android y Windows. |
+| C9 | [!] | Editor de lomo con cámara en Android, selector multiplataforma, recorte, giro, color y persistencia; falta validar build Windows porque Visual Studio no tiene ATL. |
 | C10 | [ ] | Decoraciones añadibles/editables por sliders; falta interacción drag-and-drop y resize táctil/ratón. |
 | C11 | [ ] | Presets y campos de ajustes existen; falta buscador, editor completo, fondos y velocidad con presets/ajuste fino. |
 | C12 | [ ] | Existe analizador de duplicados; falta flujo UI con vista previa, confirmación y deshacer. |
@@ -210,3 +210,13 @@ Plan rector: `C:\Users\IKER GARCIA\Downloads\PLAN_PENDIENTE.md`
 - **Verificación:** `flutter gen-l10n`; `dart format` sobre archivos modificados; `flutter test test/book_review_chapters_test.dart test/domain_services_test.dart --reporter expanded`; `flutter analyze --no-fatal-infos`; `flutter test --reporter expanded`.
 - **Resultado:** 38 pruebas pasan; análisis sin errores ni warnings (49 diagnósticos informativos/deprecaciones).
 - **Commit:** este registro se versiona en el commit `C8` de la tarea.
+
+### C9 — Lomo fotográfico
+
+- **Estado:** [!] Implementado y probado; pendiente validar compilación Windows por componente ATL ausente.
+- **Cambio:** se puede elegir una imagen en Android/Windows y tomar una foto desde Android. El editor permite girar 90°, recortar desde el centro y ajustar brillo/saturación; el resultado JPEG y el color medio se guardan en la ficha del libro.
+- **Persistencia y pruebas:** `test/spine_image_editor_test.dart` comprueba el procesamiento de píxeles, errores de formato, controles de giro del editor y persistencia del archivo/ruta al reabrir Drift.
+- **Verificación:** `flutter gen-l10n`; `dart format` sobre archivos modificados; `flutter test test/spine_image_editor_test.dart --reporter expanded`; `flutter analyze --no-fatal-infos`; `flutter test --reporter expanded`; `flutter build apk --debug`; `flutter build windows`.
+- **Resultado:** 42 pruebas pasan; análisis sin errores ni warnings (53 diagnósticos informativos/deprecaciones); APK debug Android compila. Windows falla en `flutter_secure_storage_windows` porque falta `atlstr.h`. Se intentó modificar Visual Studio desde el shell, pero requiere elevación no disponible en esta sesión.
+- **Acción pendiente:** instalar como administrador el componente **C++ ATL for v143 build tools** de Visual Studio Build Tools 2022 y repetir `flutter build windows`. Ver `BLOQUEOS.md`.
+- **Commit:** este registro se versiona en el commit `C9` de la tarea.

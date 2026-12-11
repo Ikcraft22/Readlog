@@ -1,6 +1,6 @@
 # Estado de implementación de Readlog
 
-**Actualización:** C8 completada; el registro de tareas y verificaciones está en `PROGRESO.md`.
+**Actualización:** C9 implementada; la validación del build Windows está bloqueada por la instalación del componente ATL. Ver `PROGRESO.md` y `BLOQUEOS.md`.
 
 **Plan de referencia:** `implementation_plan.md` compartido desde Downloads. El plan original no se modificó.
 
@@ -49,6 +49,7 @@ La presencia de código no implica que se haya validado manualmente cada caso de
 - Modo lista con título, autor, calificación, estante/estado, géneros y páginas.
 - Pantalla de gestión de biblioteca para crear/renombrar/borrar géneros y etiquetas, y crear/renombrar/ordenar/ocultar estantes con confirmación al borrar.
 - Ficha de libro con reseña personal y capítulos totales opcionales; sesiones registran capítulos leídos y las estadísticas los agregan. Drift v4 migra los datos previos.
+- Editor de lomo fotográfico multiplataforma: selección de archivo Android/Windows, cámara Android, recorte central, giro y ajuste de brillo/saturación con persistencia local.
 - Búsqueda FTS5 por título, autor e ISBN, insensible a tildes; triggers mantienen el índice y la migración Drift v3 lo rellena para bases existentes.
 - Alta manual, búsqueda de catálogo y escaneo con cámara; existe modo de escaneo en lote.
 - Búsqueda online con Google Books y Open Library; Explore muestra recomendaciones sin exigir API key y comunica los límites de consulta HTTP 429.
@@ -105,10 +106,10 @@ La presencia de código no implica que se haya validado manualmente cada caso de
 ## Verificación ejecutada
 
 - `flutter test --reporter expanded`: **38 pruebas pasan**. Incluyen estadísticas de capítulos, migración Drift v3→v4, persistencia de reseñas/capítulos tras reapertura, flujos de detalle, merge/tombstones, restauración ZIP completa e idempotente, migraciones de IDs y FTS5, búsquedas insensibles a tildes, perfil y preferencias persistentes, calendario configurable, captura PNG, biblioteca en lista, administración de catálogos, almacenamiento seguro, localización, importaciones y sincronización Drive simulada.
-- `flutter build web`: **correcto**.
-- `flutter build apk --debug`: **correcto**; artefacto en `build/app/outputs/flutter-apk/app-debug.apk`.
-- `flutter build windows`: **correcto**; artefacto en `build/windows/x64/runner/Release/readlog.exe`. Se comprobó que el proceso inicia.
-- `flutter analyze --no-fatal-infos`: sin errores ni warnings; quedan diagnósticos informativos/deprecaciones. Tras C8: 38 pruebas y 49 diagnósticos informativos; ver el registro de C8 en `PROGRESO.md`.
+- `flutter test --reporter expanded`: tras C9 pasan **42 pruebas**, incluidas pruebas de recorte, giro, color y persistencia del lomo.
+- `flutter build apk --debug`: **correcto** tras C9; artefacto en `build/app/outputs/flutter-apk/app-debug.apk`.
+- `flutter build windows`: **bloqueado en la verificación actual**; falta el header ATL `atlstr.h` usado por `flutter_secure_storage_windows`. Requiere instalar el componente ATL para VS Build Tools 2022 con permisos de administrador; registrado en `BLOQUEOS.md`.
+- `flutter analyze --no-fatal-infos`: sin errores ni warnings; quedan diagnósticos informativos/deprecaciones. Tras C9: 42 pruebas y 53 diagnósticos informativos; ver el registro en `PROGRESO.md`.
 
 ## Validaciones manuales pendientes
 

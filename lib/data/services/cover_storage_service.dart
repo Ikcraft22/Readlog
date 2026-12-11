@@ -52,6 +52,16 @@ class CoverStorageService {
     return dest.path;
   }
 
+  Future<String> persistSpineImageBytes(Uint8List bytes, String bookId) async {
+    if (bytes.isEmpty) {
+      throw const FormatException('La imagen del lomo está vacía.');
+    }
+    final dir = await _coversDir();
+    final dest = File(p.join(dir.path, '${bookId}_spine.jpg'));
+    await dest.writeAsBytes(bytes, flush: true);
+    return dest.path;
+  }
+
   Future<String> persistBackupImage(
     Uint8List bytes, {
     required String kind,
