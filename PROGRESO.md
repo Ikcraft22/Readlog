@@ -33,7 +33,7 @@ Plan rector: `C:\Users\IKER GARCIA\Downloads\PLAN_PENDIENTE.md`
 | C4 | [x] | Calendario mensual configurable: primer día de semana, días de meses adyacentes y líneas de cronología; ajustes persistentes. |
 | C5 | [x] | Resúmenes mensual/anual capturables como PNG, compartibles y guardables; captura validada como PNG real. |
 | C6 | [x] | Modo lista presenta título, autor, calificación, estado, todos los géneros y páginas; prueba widget y persistencia. |
-| C7 | [ ] | Hay operaciones de estantes/tags; falta verificar el ciclo completo de géneros/etiquetas, ocultar/ordenar y confirmaciones de borrado. |
+| C7 | [x] | Pantalla de gestión permite CRUD de géneros/etiquetas y estantes, ocultar/reordenar; borrado confirmado y traslado de libros; prueba de persistencia. |
 | C8 | [ ] | No se encontró soporte completo de reseña y capítulos por sesión/estadística. |
 | C9 | [ ] | Hay campos/selector de lomo local; falta recorte, giro y ajuste de color en Android y Windows. |
 | C10 | [ ] | Decoraciones añadibles/editables por sliders; falta interacción drag-and-drop y resize táctil/ratón. |
@@ -189,3 +189,14 @@ Plan rector: `C:\Users\IKER GARCIA\Downloads\PLAN_PENDIENTE.md`
 - **Resultado:** prueba enfocada y suite completa pasan (33 pruebas); análisis sin errores ni warnings (42 diagnósticos informativos de Flutter).
 - **Esquema:** sin cambio de tablas.
 - **Commit:** este registro se versiona en el commit `C6` de la tarea.
+
+### C7 — Gestión de estantes, géneros y etiquetas
+
+- **Estado:** [x] Hecho y verificado.
+- **Interfaz:** se añadió una pantalla accesible desde el menú de biblioteca con pestañas para estantes, géneros y etiquetas. Permite crear y renombrar entradas, ordenar y ocultar estantes, y eliminar entradas tras confirmación.
+- **Integridad:** borrar un estante personalizado mueve sus libros a «Por Leer», elimina lógicamente sus decoraciones y sincroniza el tombstone; los estantes del sistema no se pueden borrar. Renombrar/eliminar géneros y etiquetas actualiza los libros afectados y conserva la sincronización de catálogos.
+- **Pruebas:** `test/library_catalog_manager_test.dart` recorre creación, renombrado, ocultación, reordenamiento, confirmación/borrado y cambios asociados en libros; otra prueba cierra y vuelve a abrir Drift para verificar orden, visibilidad y catálogos persistentes.
+- **Verificación:** `flutter gen-l10n`; `dart format` sobre archivos modificados; `flutter test test/library_catalog_manager_test.dart --reporter expanded`; `flutter analyze --no-fatal-infos`; `flutter test --reporter expanded`.
+- **Resultado:** 35 pruebas pasan en la suite completa; análisis sin errores ni warnings (46 diagnósticos informativos/deprecaciones).
+- **Esquema:** sin cambio de tablas; se reutilizan tablas existentes de estantes, géneros y etiquetas.
+- **Commit:** este registro se versiona en el commit `C7` de la tarea.

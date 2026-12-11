@@ -1,6 +1,6 @@
 # Estado de implementación de Readlog
 
-**Actualización:** C6 completada; el registro de tareas y verificaciones está en `PROGRESO.md`.
+**Actualización:** C7 completada; el registro de tareas y verificaciones está en `PROGRESO.md`.
 
 **Plan de referencia:** `implementation_plan.md` compartido desde Downloads. El plan original no se modificó.
 
@@ -47,6 +47,7 @@ La presencia de código no implica que se haya validado manualmente cada caso de
 - Shell adaptativo y rutas principales Android/desktop en [app.dart](./lib/app.dart) y [responsive_scaffold.dart](./lib/ui/core/widgets/responsive_scaffold.dart).
 - Biblioteca con estantes, búsqueda, filtros/orden, selección por lote y acciones para mover/apilar libros.
 - Modo lista con título, autor, calificación, estante/estado, géneros y páginas.
+- Pantalla de gestión de biblioteca para crear/renombrar/borrar géneros y etiquetas, y crear/renombrar/ordenar/ocultar estantes con confirmación al borrar.
 - Búsqueda FTS5 por título, autor e ISBN, insensible a tildes; triggers mantienen el índice y la migración Drift v3 lo rellena para bases existentes.
 - Alta manual, búsqueda de catálogo y escaneo con cámara; existe modo de escaneo en lote.
 - Búsqueda online con Google Books y Open Library; Explore muestra recomendaciones sin exigir API key y comunica los límites de consulta HTTP 429.
@@ -102,11 +103,11 @@ La presencia de código no implica que se haya validado manualmente cada caso de
 
 ## Verificación ejecutada
 
-- `flutter test --reporter expanded`: **33 pruebas pasan**. Incluyen estadísticas, merge/tombstones, restauración ZIP completa e idempotente, migraciones de IDs y FTS5, búsquedas insensibles a tildes, perfil y preferencias persistentes, calendario configurable, captura PNG, detalles de biblioteca en lista, migración del almacenamiento seguro, localización, importaciones y sincronización Drive simulada.
+- `flutter test --reporter expanded`: **35 pruebas pasan**. Incluyen estadísticas, merge/tombstones, restauración ZIP completa e idempotente, migraciones de IDs y FTS5, búsquedas insensibles a tildes, perfil y preferencias persistentes, calendario configurable, captura PNG, detalles de biblioteca en lista, administración de estantes/géneros/etiquetas, migración del almacenamiento seguro, localización, importaciones y sincronización Drive simulada.
 - `flutter build web`: **correcto**.
 - `flutter build apk --debug`: **correcto**; artefacto en `build/app/outputs/flutter-apk/app-debug.apk`.
 - `flutter build windows`: **correcto**; artefacto en `build/windows/x64/runner/Release/readlog.exe`. Se comprobó que el proceso inicia.
-- `flutter analyze --no-fatal-infos`: sin errores ni warnings; quedan diagnósticos informativos/deprecaciones. Tras C6: 33 pruebas y 42 diagnósticos informativos; ver el registro de C6 en `PROGRESO.md`.
+- `flutter analyze --no-fatal-infos`: sin errores ni warnings; quedan diagnósticos informativos/deprecaciones. Tras C7: 35 pruebas y 46 diagnósticos informativos; ver el registro de C7 en `PROGRESO.md`.
 
 ## Validaciones manuales pendientes
 

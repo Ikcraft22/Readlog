@@ -1506,4 +1506,70 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get theme => 'Tema';
+
+  @override
+  String get manageLibraryData => 'Gestionar estantes y catálogos';
+
+  @override
+  String get libraryCatalogsTitle => 'Estantes y catálogos';
+
+  @override
+  String get shelvesTab => 'Estantes';
+
+  @override
+  String get genresTab => 'Géneros';
+
+  @override
+  String get tagsTab => 'Etiquetas';
+
+  @override
+  String get newGenreName => 'Nombre del género';
+
+  @override
+  String get newTagName => 'Nombre de la etiqueta';
+
+  @override
+  String get renameShelfTitle => 'Renombrar estante';
+
+  @override
+  String get renameGenreTitle => 'Renombrar género';
+
+  @override
+  String get renameTagTitle => 'Renombrar etiqueta';
+
+  @override
+  String get renameAction => 'Renombrar';
+
+  @override
+  String get shelfHiddenStatus => 'Oculto';
+
+  @override
+  String get hideShelf => 'Ocultar estante';
+
+  @override
+  String get showShelf => 'Mostrar estante';
+
+  @override
+  String deleteShelfConfirmation(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sus # libros se moverán a \"Por Leer\".',
+      one: 'Su único libro se moverá a \"Por Leer\".',
+      zero: 'No contiene libros.',
+    );
+    return '¿Eliminar \"$name\"? $_temp0';
+  }
+
+  @override
+  String deleteCatalogConfirmation(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Se quitará de # libros.',
+      one: 'Se quitará de un libro.',
+      zero: 'No está asignado a ningún libro.',
+    );
+    return '¿Eliminar \"$name\"? $_temp0';
+  }
 }

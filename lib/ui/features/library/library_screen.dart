@@ -10,6 +10,7 @@ import '../../../domain/models/goal_and_profile.dart';
 import '../../../domain/models/shelf.dart';
 import '../../core/widgets/book_cover_widget.dart';
 import '../../../l10n/context_localizations.dart';
+import 'library_catalog_manager.dart';
 import 'library_view_model.dart';
 
 class LibraryScreen extends StatefulWidget {
@@ -123,6 +124,14 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       _openShelfAppearanceSheet(context);
                     } else if (value == 'new_shelf') {
                       _createCustomShelf(context);
+                    } else if (value == 'manage_library_data') {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => LibraryCatalogManager(
+                            repository: widget.repository,
+                          ),
+                        ),
+                      );
                     } else if (value == 'series') {
                       context.push('/library/series');
                     } else if (value == 'quotes') {
@@ -153,6 +162,14 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       child: ListTile(
                         leading: Icon(Icons.create_new_folder_outlined),
                         title: Text(menuContext.l10n.newShelf),
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                    ),
+                    PopupMenuItem(
+                      value: 'manage_library_data',
+                      child: ListTile(
+                        leading: Icon(Icons.tune_rounded),
+                        title: Text(menuContext.l10n.manageLibraryData),
                         contentPadding: EdgeInsets.zero,
                       ),
                     ),
@@ -570,6 +587,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
     );
     ctrl.dispose();
     if (tag != null && tag.isNotEmpty) {
+      await widget.repository.addCustomTag(tag);
       await widget.repository.batchUpdateBooks(
         ids,
         (b) => b.copyWith(tags: {...b.tags, tag}.toList()),

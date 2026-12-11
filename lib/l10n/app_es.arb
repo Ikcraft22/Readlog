@@ -1141,5 +1141,42 @@
   "searchServices": "Servicios de búsqueda",
   "catalogKeys": "Claves de catálogos",
   "googleBooksOptional": "Google Books (opcional).",
-  "theme": "Tema"
+  "theme": "Tema",
+  "manageLibraryData": "Gestionar estantes y catálogos",
+  "libraryCatalogsTitle": "Estantes y catálogos",
+  "shelvesTab": "Estantes",
+  "genresTab": "Géneros",
+  "tagsTab": "Etiquetas",
+  "newShelfName": "Nombre del estante",
+  "newGenreName": "Nombre del género",
+  "newTagName": "Nombre de la etiqueta",
+  "renameShelfTitle": "Renombrar estante",
+  "renameGenreTitle": "Renombrar género",
+  "renameTagTitle": "Renombrar etiqueta",
+  "renameAction": "Renombrar",
+  "shelfHiddenStatus": "Oculto",
+  "hideShelf": "Ocultar estante",
+  "showShelf": "Mostrar estante",
+  "deleteShelfConfirmation": "¿Eliminar \"{name}\"? {count, plural, =0{No contiene libros.} one{Su único libro se moverá a \"Por Leer\".} other{Sus # libros se moverán a \"Por Leer\".}}",
+  "@deleteShelfConfirmation": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteCatalogConfirmation": "¿Eliminar \"{name}\"? {count, plural, =0{No está asignado a ningún libro.} one{Se quitará de un libro.} other{Se quitará de # libros.}}",
+  "@deleteCatalogConfirmation": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

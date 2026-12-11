@@ -2694,6 +2694,102 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Tema'**
   String get theme;
+
+  /// No description provided for @manageLibraryData.
+  ///
+  /// In es, this message translates to:
+  /// **'Gestionar estantes y catálogos'**
+  String get manageLibraryData;
+
+  /// No description provided for @libraryCatalogsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Estantes y catálogos'**
+  String get libraryCatalogsTitle;
+
+  /// No description provided for @shelvesTab.
+  ///
+  /// In es, this message translates to:
+  /// **'Estantes'**
+  String get shelvesTab;
+
+  /// No description provided for @genresTab.
+  ///
+  /// In es, this message translates to:
+  /// **'Géneros'**
+  String get genresTab;
+
+  /// No description provided for @tagsTab.
+  ///
+  /// In es, this message translates to:
+  /// **'Etiquetas'**
+  String get tagsTab;
+
+  /// No description provided for @newGenreName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre del género'**
+  String get newGenreName;
+
+  /// No description provided for @newTagName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre de la etiqueta'**
+  String get newTagName;
+
+  /// No description provided for @renameShelfTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Renombrar estante'**
+  String get renameShelfTitle;
+
+  /// No description provided for @renameGenreTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Renombrar género'**
+  String get renameGenreTitle;
+
+  /// No description provided for @renameTagTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Renombrar etiqueta'**
+  String get renameTagTitle;
+
+  /// No description provided for @renameAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Renombrar'**
+  String get renameAction;
+
+  /// No description provided for @shelfHiddenStatus.
+  ///
+  /// In es, this message translates to:
+  /// **'Oculto'**
+  String get shelfHiddenStatus;
+
+  /// No description provided for @hideShelf.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocultar estante'**
+  String get hideShelf;
+
+  /// No description provided for @showShelf.
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrar estante'**
+  String get showShelf;
+
+  /// No description provided for @deleteShelfConfirmation.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar \"{name}\"? {count, plural, =0{No contiene libros.} one{Su único libro se moverá a \"Por Leer\".} other{Sus # libros se moverán a \"Por Leer\".}}'**
+  String deleteShelfConfirmation(String name, int count);
+
+  /// No description provided for @deleteCatalogConfirmation.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar \"{name}\"? {count, plural, =0{No está asignado a ningún libro.} one{Se quitará de un libro.} other{Se quitará de # libros.}}'**
+  String deleteCatalogConfirmation(String name, int count);
 }
 
 class _AppLocalizationsDelegate

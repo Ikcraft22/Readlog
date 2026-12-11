@@ -47,6 +47,7 @@ class ReadlogRepository extends ChangeNotifier {
   List<BookSeries> _series = const [];
   List<String> _recentSearches = const [];
   List<String> _genresCatalog = List.of(ReadlogCatalogs.defaultGenres);
+  List<String> _tagsCatalog = const [];
 
   UserProfile _profile = const UserProfile();
   AppSettings _settings = const AppSettings();
@@ -70,6 +71,7 @@ class ReadlogRepository extends ChangeNotifier {
   List<BookSeries> get series => _series;
   List<String> get recentSearches => _recentSearches;
   List<String> get genresCatalog => _genresCatalog;
+  List<String> get tagsCatalog => _tagsCatalog;
 
   UserProfile get profile => _profile;
   AppSettings get settings => _settings;
@@ -168,9 +170,14 @@ class ReadlogRepository extends ChangeNotifier {
               ..where((t) => t.deletedAt.isNull())
               ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]))
             .get();
-    if (genreRows.isNotEmpty) {
-      _genresCatalog = genreRows.map((r) => r.name).toList();
-    }
+    _genresCatalog = genreRows.map((r) => r.name).toList();
+    final tagRows = await (_db.select(
+      _db.tagsTable,
+    )..where((t) => t.deletedAt.isNull())).get();
+    _tagsCatalog = {
+      ...tagRows.map((r) => r.name),
+      ..._books.expand((book) => book.tags),
+    }.toList()..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
 
     await _loadPreferences();
     notifyListeners();
@@ -563,6 +570,56 @@ class ReadlogRepository extends ChangeNotifier {
     return updated;
   }
 
+  Future<void> createCustomShelf(String name) async {
+    final cleanName = name.trim();
+    if (cleanName.isEmpty) throw const FormatException('Shelf name is empty');
+    final now = DateTime.now().toUtc();
+    await upsertShelf(
+      Shelf(
+        id: _uuid.v4(),
+        name: cleanName,
+        slug: ShelfSlug.custom,
+        sortOrder: _shelves.length,
+        updatedAt: now,
+      ),
+    );
+  }
+
+  Future<void> reorderShelves(List<Shelf> orderedShelves) async {
+    final now = DateTime.now().toUtc();
+    for (var index = 0; index < orderedShelves.length; index++) {
+      final shelf = orderedShelves[index];
+      await (_db.update(
+        _db.shelvesTable,
+      )..where((t) => t.id.equals(shelf.id))).write(
+        ShelvesTableCompanion(sortOrder: Value(index), updatedAt: Value(now)),
+      );
+      await _enqueueSync('shelf', shelf.id, 'upsert');
+    }
+    await reloadAll();
+  }
+
+  Future<void> deleteShelf(Shelf shelf) async {
+    if (shelf.isSystem) {
+      throw StateError('System shelves cannot be deleted');
+    }
+    final fallback = shelfBySlug(ShelfSlug.toRead);
+    if (fallback == null || fallback.id == shelf.id) {
+      throw StateError('A fallback shelf is not available');
+    }
+    final bookIds = booksForShelf(shelf.id).map((book) => book.id).toList();
+    if (bookIds.isNotEmpty) {
+      await moveBooksToShelf(bookIds, fallback.id);
+    }
+    final decorations = _decorations
+        .where((decoration) => decoration.shelfId == shelf.id)
+        .toList();
+    for (final decoration in decorations) {
+      await deleteDecoration(decoration.id);
+    }
+    await upsertShelf(shelf.copyWith(deletedAt: DateTime.now().toUtc()));
+  }
+
   Future<void> upsertDecoration(ShelfDecoration decoration) async {
     final now = DateTime.now().toUtc();
     final updated = decoration.copyWith(updatedAt: now);
@@ -735,19 +792,208 @@ class ReadlogRepository extends ChangeNotifier {
 
   Future<void> addCustomGenre(String name) async {
     final normalized = ReadlogCatalogs.normalizeGenreName(name);
-    if (normalized.isEmpty || _genresCatalog.contains(normalized)) return;
-    final id = _uuid.v4();
+    if (normalized.isEmpty ||
+        _genresCatalog.any(
+          (genre) => genre.toLowerCase() == normalized.toLowerCase(),
+        )) {
+      return;
+    }
+    final allRows = await _db.select(_db.genresTable).get();
+    final existing = allRows.where(
+      (row) => row.name.toLowerCase() == normalized.toLowerCase(),
+    );
+    final prior = existing.isEmpty ? null : existing.first;
+    final id = prior?.id ?? _uuid.v4();
+    final now = DateTime.now().toUtc();
     await _db
         .into(_db.genresTable)
-        .insert(
+        .insertOnConflictUpdate(
           GenresTableCompanion.insert(
             id: id,
             name: normalized,
-            sortOrder: Value(_genresCatalog.length),
-            updatedAt: DateTime.now().toUtc(),
+            sortOrder: Value(prior?.sortOrder ?? _genresCatalog.length),
+            updatedAt: now,
+            deletedAt: const Value(null),
           ),
         );
     await _enqueueSync('genre', id, 'upsert');
+    await reloadAll();
+  }
+
+  Future<void> renameGenre(String oldName, String newName) async {
+    final oldClean = ReadlogCatalogs.normalizeGenreName(oldName);
+    final newClean = ReadlogCatalogs.normalizeGenreName(newName);
+    if (oldClean.isEmpty || newClean.isEmpty) {
+      throw const FormatException('Genre name is empty');
+    }
+    if (oldClean.toLowerCase() == newClean.toLowerCase()) return;
+
+    await batchUpdateBooks(
+      _books
+          .where((book) => book.genres.contains(oldClean))
+          .map((book) => book.id)
+          .toList(),
+      (book) => book.copyWith(
+        genres: {
+          ...book.genres.where((genre) => genre != oldClean),
+          newClean,
+        }.toList(),
+      ),
+    );
+
+    final rows = await _db.select(_db.genresTable).get();
+    final oldRow = rows.where(
+      (row) =>
+          row.deletedAt == null &&
+          row.name.toLowerCase() == oldClean.toLowerCase(),
+    );
+    final newRow = rows.where(
+      (row) =>
+          row.deletedAt == null &&
+          row.name.toLowerCase() == newClean.toLowerCase(),
+    );
+    final source = oldRow.isEmpty ? null : oldRow.first;
+    final target = newRow.isEmpty ? null : newRow.first;
+    final now = DateTime.now().toUtc();
+    if (source != null && target == null) {
+      await (_db.update(
+        _db.genresTable,
+      )..where((row) => row.id.equals(source.id))).write(
+        GenresTableCompanion(name: Value(newClean), updatedAt: Value(now)),
+      );
+      await _enqueueSync('genre', source.id, 'upsert');
+    } else if (source != null) {
+      await (_db.update(
+        _db.genresTable,
+      )..where((row) => row.id.equals(source.id))).write(
+        GenresTableCompanion(deletedAt: Value(now), updatedAt: Value(now)),
+      );
+      await _enqueueSync('genre', source.id, 'delete');
+    } else if (target == null) {
+      await addCustomGenre(newClean);
+    }
+    await reloadAll();
+  }
+
+  Future<void> deleteGenre(String name) async {
+    final cleanName = ReadlogCatalogs.normalizeGenreName(name);
+    await batchUpdateBooks(
+      _books
+          .where((book) => book.genres.contains(cleanName))
+          .map((book) => book.id)
+          .toList(),
+      (book) => book.copyWith(
+        genres: book.genres.where((genre) => genre != cleanName).toList(),
+      ),
+    );
+    final now = DateTime.now().toUtc();
+    final rows = await _db.select(_db.genresTable).get();
+    for (final row in rows.where(
+      (row) =>
+          row.deletedAt == null &&
+          row.name.toLowerCase() == cleanName.toLowerCase(),
+    )) {
+      await (_db.update(
+        _db.genresTable,
+      )..where((item) => item.id.equals(row.id))).write(
+        GenresTableCompanion(deletedAt: Value(now), updatedAt: Value(now)),
+      );
+      await _enqueueSync('genre', row.id, 'delete');
+    }
+    await reloadAll();
+  }
+
+  Future<void> addCustomTag(String name) async {
+    final cleanName = name.trim();
+    if (cleanName.isEmpty ||
+        _tagsCatalog.any(
+          (tag) => tag.toLowerCase() == cleanName.toLowerCase(),
+        )) {
+      return;
+    }
+    final rows = await _db.select(_db.tagsTable).get();
+    final existing = rows.where(
+      (row) => row.name.toLowerCase() == cleanName.toLowerCase(),
+    );
+    final prior = existing.isEmpty ? null : existing.first;
+    final id = prior?.id ?? _uuid.v4();
+    final now = DateTime.now().toUtc();
+    await _db
+        .into(_db.tagsTable)
+        .insertOnConflictUpdate(
+          TagsTableCompanion.insert(
+            id: id,
+            name: cleanName,
+            colorHex: Value(prior?.colorHex ?? 0xFF6C8EF5),
+            updatedAt: now,
+            deletedAt: const Value(null),
+          ),
+        );
+    await _enqueueSync('tag', id, 'upsert');
+    await reloadAll();
+  }
+
+  Future<void> renameTag(String oldName, String newName) async {
+    final oldClean = oldName.trim();
+    final newClean = newName.trim();
+    if (oldClean.isEmpty || newClean.isEmpty) {
+      throw const FormatException('Tag name is empty');
+    }
+    if (oldClean.toLowerCase() == newClean.toLowerCase()) return;
+
+    await addCustomTag(newClean);
+    await batchUpdateBooks(
+      _books
+          .where((book) => book.tags.contains(oldClean))
+          .map((book) => book.id)
+          .toList(),
+      (book) => book.copyWith(
+        tags: {...book.tags.where((tag) => tag != oldClean), newClean}.toList(),
+      ),
+    );
+    final rows = await _db.select(_db.tagsTable).get();
+    final existing = rows.where(
+      (row) =>
+          row.deletedAt == null &&
+          row.name.toLowerCase() == oldClean.toLowerCase(),
+    );
+    final now = DateTime.now().toUtc();
+    for (final row in existing) {
+      await (_db.update(
+        _db.tagsTable,
+      )..where((item) => item.id.equals(row.id))).write(
+        TagsTableCompanion(deletedAt: Value(now), updatedAt: Value(now)),
+      );
+      await _enqueueSync('tag', row.id, 'delete');
+    }
+    await reloadAll();
+  }
+
+  Future<void> deleteTag(String name) async {
+    final cleanName = name.trim();
+    await batchUpdateBooks(
+      _books
+          .where((book) => book.tags.contains(cleanName))
+          .map((book) => book.id)
+          .toList(),
+      (book) => book.copyWith(
+        tags: book.tags.where((tag) => tag != cleanName).toList(),
+      ),
+    );
+    final rows = await _db.select(_db.tagsTable).get();
+    final now = DateTime.now().toUtc();
+    for (final row in rows.where(
+      (row) =>
+          row.deletedAt == null &&
+          row.name.toLowerCase() == cleanName.toLowerCase(),
+    )) {
+      await (_db.update(
+        _db.tagsTable,
+      )..where((item) => item.id.equals(row.id))).write(
+        TagsTableCompanion(deletedAt: Value(now), updatedAt: Value(now)),
+      );
+      await _enqueueSync('tag', row.id, 'delete');
+    }
     await reloadAll();
   }
 
