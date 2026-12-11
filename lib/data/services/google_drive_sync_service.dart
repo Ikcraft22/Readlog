@@ -5,6 +5,7 @@ import 'dart:math';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
@@ -16,7 +17,17 @@ import 'windows_secret_protection_stub.dart'
     as windows_secret_protection;
 
 class LocalSecretStorage {
-  LocalSecretStorage();
+  LocalSecretStorage()
+    : _androidStore = const FlutterSecretKeyValueStore(),
+      _isAndroid = _isAndroidPlatform,
+      _fileProvider = null;
+
+  @visibleForTesting
+  LocalSecretStorage.forTesting(
+    this._androidStore,
+    this._isAndroid,
+    this._fileProvider,
+  );
 
   static const _windowsDpapiHeader = <int>[
     0x52,
@@ -30,6 +41,8 @@ class LocalSecretStorage {
   ];
 
   Future<File> get _file async {
+    final provider = _fileProvider;
+    if (provider != null) return provider();
     final dir = await getApplicationSupportDirectory();
     return File('${dir.path}${Platform.pathSeparator}readlog_secrets.json');
   }
@@ -54,10 +67,20 @@ class LocalSecretStorage {
     return value;
   }
 
-  Future<String?> read({required String key}) async =>
-      (await _readAll())[key]?.toString();
+  Future<String?> read({required String key}) async {
+    if (_isAndroid()) {
+      await _ensureAndroidMigration();
+      return _androidStore.read(key: key);
+    }
+    return (await _readAll())[key]?.toString();
+  }
 
   Future<void> write({required String key, required String value}) async {
+    if (_isAndroid()) {
+      await _ensureAndroidMigration();
+      await _androidStore.write(key: key, value: value);
+      return;
+    }
     final values = await _readAll();
     values[key] = value;
     final file = await _file;
@@ -68,6 +91,11 @@ class LocalSecretStorage {
   }
 
   Future<void> delete({required String key}) async {
+    if (_isAndroid()) {
+      await _ensureAndroidMigration();
+      await _androidStore.delete(key: key);
+      return;
+    }
     final values = await _readAll();
     values.remove(key);
     final file = await _file;
@@ -78,6 +106,36 @@ class LocalSecretStorage {
     final clearBytes = Uint8List.fromList(utf8.encode(jsonEncode(values)));
     final storedBytes = _encodeForStorage(clearBytes);
     await file.writeAsBytes(storedBytes, flush: true);
+  }
+
+  Future<void> _ensureAndroidMigration() async {
+    final migration = _androidMigration ??= _migrateAndroidFile();
+    try {
+      await migration;
+    } catch (_) {
+      _androidMigration = null;
+      rethrow;
+    }
+  }
+
+  Future<void> _migrateAndroidFile() async {
+    final file = await _file;
+    if (!await file.exists()) return;
+
+    final value = jsonDecode(await file.readAsString());
+    if (value is! Map<String, dynamic>) {
+      throw const FormatException(
+        'El almacén local de credenciales no es válido.',
+      );
+    }
+    for (final entry in value.entries) {
+      final secret = entry.value;
+      if (secret == null) continue;
+      if (await _androidStore.read(key: entry.key) == null) {
+        await _androidStore.write(key: entry.key, value: secret.toString());
+      }
+    }
+    await file.delete();
   }
 
   Uint8List _encodeForStorage(Uint8List clearBytes) {
@@ -102,6 +160,37 @@ class LocalSecretStorage {
       protect: protect,
     );
   }
+
+  final SecretKeyValueStore _androidStore;
+  final bool Function() _isAndroid;
+  final Future<File> Function()? _fileProvider;
+  Future<void>? _androidMigration;
+
+  static bool _isAndroidPlatform() => Platform.isAndroid;
+}
+
+abstract interface class SecretKeyValueStore {
+  Future<String?> read({required String key});
+  Future<void> write({required String key, required String value});
+  Future<void> delete({required String key});
+}
+
+class FlutterSecretKeyValueStore implements SecretKeyValueStore {
+  const FlutterSecretKeyValueStore([
+    FlutterSecureStorage storage = const FlutterSecureStorage(),
+  ]) : _storage = storage;
+
+  final FlutterSecureStorage _storage;
+
+  @override
+  Future<String?> read({required String key}) => _storage.read(key: key);
+
+  @override
+  Future<void> write({required String key, required String value}) =>
+      _storage.write(key: key, value: value);
+
+  @override
+  Future<void> delete({required String key}) => _storage.delete(key: key);
 }
 
 enum SyncConnectionState {

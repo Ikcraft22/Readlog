@@ -26,7 +26,7 @@ Plan rector: `C:\Users\IKER GARCIA\Downloads\PLAN_PENDIENTE.md`
 | B1 | [x] | ZIP restaura snapshot completo por IDs, preferencias y archivos de portada/lomo; importación repetida no duplica. |
 | B2 | [x] | IDs canónicos para estantes del sistema y géneros predeterminados; actualización migra IDs antiguos y relaciones. |
 | B3 | [x] | Cada dispositivo mantiene su propio archivo de cambios en `appDataFolder`; merge LWW/tombstones, desempate por `deviceId` y cola segura ante offline/reintentos. |
-| B4 | [ ] | DPAPI en Windows; en Android los secretos aún usan JSON en almacenamiento privado sin cifrar ni migración segura probada. |
+| B4 | [x] | Android usa `flutter_secure_storage`/Keystore; las claves del JSON legado se migran y el archivo en claro se elimina tras completar la migración. |
 | C1 | [ ] | No hay `l10n.yaml` ni ARB; textos de UI permanecen en Dart. |
 | C2 | [ ] | Hay búsqueda en memoria; no hay FTS5 ni pruebas/migración para índice. |
 | C3 | [ ] | Modelo de perfil tiene campos y tarjetas; faltan edición y UI para mostrar/ocultar/reordenar, además de prueba de persistencia. |
@@ -111,3 +111,15 @@ Plan rector: `C:\Users\IKER GARCIA\Downloads\PLAN_PENDIENTE.md`
 - **Verificación:** `dart format lib/data/repositories/readlog_repository.dart lib/data/services/google_drive_sync_service.dart lib/domain/use_cases/sync_merger.dart test/sync_repository_test.dart`; `flutter analyze --no-fatal-infos`; `flutter test --reporter compact`.
 - **Resultado:** análisis sin errores/warnings; 18 pruebas pasan. Quedan diagnósticos informativos de Flutter ya existentes.
 - **Commit:** este registro se versiona en el commit `B3` de la tarea.
+
+### B4 — Credenciales seguras en Android
+
+- **Estado:** [x] Hecho y verificado.
+- **Cambio:** se añadió `flutter_secure_storage` 11.2.0. Android guarda y lee credenciales mediante Keystore; Windows conserva su implementación DPAPI y las demás plataformas mantienen el comportamiento previo.
+- **Migración:** en el primer acceso Android se copian al almacenamiento seguro todas las claves del JSON anterior que aún no existan allí. El archivo se elimina solo cuando las escrituras finalizan; ante error se conserva para poder reintentar. Las claves seguras existentes prevalecen frente al JSON antiguo.
+- **Protección Android:** se deshabilitó el backup automático de la aplicación para evitar restaurar datos cifrados sin sus claves de Keystore.
+- **Prueba:** un almacenamiento seguro simulado comprueba migración, precedencia de claves existentes, eliminación del archivo en claro y persistencia de nuevas claves solo en el backend seguro.
+- **Verificación:** `flutter analyze --no-fatal-infos`; `flutter test --reporter compact`; `flutter build apk --debug`.
+- **Resultado:** análisis sin errores/warnings (30 diagnósticos informativos); 19 pruebas pasan; APK Android debug compila.
+- **Esquema:** sin cambio de Drift; no se requieren migración de base ni incremento de `schemaVersion`.
+- **Commit:** este registro se versiona en el commit `B4` de la tarea.

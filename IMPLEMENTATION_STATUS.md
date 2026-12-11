@@ -65,6 +65,7 @@ La presencia de código no implica que se haya validado manualmente cada caso de
 
 - Sincronización local-first con cola de cambios, push con debounce, pull al iniciar y acción manual. Cada dispositivo escribe un archivo propio en `appDataFolder`, lee los archivos de los demás y fusiona por `updatedAt` UTC, con desempate por `deviceId` y tombstones para borrados.
 - Los fallos de red/subida conservan la cola hasta completar el push. Las pruebas con Drive simulado cubren conflictos simultáneos, borrados, trabajo offline, reintentos y cambios locales concurrentes durante el pull.
+- En Android, los secretos se guardan mediante `flutter_secure_storage` sobre Keystore; el JSON legado se migra y elimina tras confirmar la copia. Windows mantiene protección DPAPI.
 - Pull al volver a primer plano mediante el ciclo de vida de Flutter.
 - Google Sign-In móvil y OAuth de escritorio con loopback/PKCE; Ajustes permite configurar el Client ID de escritorio.
 - Estado de sincronización y errores visibles en Configuración.
@@ -78,7 +79,6 @@ La presencia de código no implica que se haya validado manualmente cada caso de
 
 - El modelo de perfil contiene nombre, usuario, biografía y avatar, pero la pantalla no ofrece el flujo completo de edición del encabezado ni edición/reordenación de las tarjetas del perfil.
 - La sincronización real con Google Drive requiere Client ID/OAuth correctamente registrado en Google Cloud. No se conectó una cuenta real ni se verificó sincronización bidireccional entre dispositivos.
-- En Windows las credenciales se protegen con DPAPI. En Android se almacenan en un archivo privado de la app sin cifrado de Keystore; no equivale a `flutter_secure_storage`.
 - Kobo no se probó con un `KoboReader.sqlite` real; el lector importa progreso y marcadores/anotaciones, pero no se verificó toda la compatibilidad de versiones ni la importación de valoraciones descrita en el plan.
 - No se verificó el selector del primer día de semana ni todos los ajustes visuales del calendario en una prueba manual.
 
@@ -104,7 +104,7 @@ La presencia de código no implica que se haya validado manualmente cada caso de
 
 ## Verificación ejecutada
 
-- `flutter test --reporter compact`: **18 pruebas pasan**. Incluyen estadísticas, merge/tombstones, restauración ZIP completa e idempotente, migración/merge de IDs, Goodreads, duplicados, deduplicación de autores, recomendaciones sin API key, respuestas HTTP 429 y sincronización Drive simulada.
+- `flutter test --reporter compact`: **19 pruebas pasan**. Incluyen estadísticas, merge/tombstones, restauración ZIP completa e idempotente, migración/merge de IDs, migración del almacenamiento seguro, Goodreads, duplicados, deduplicación de autores, recomendaciones sin API key, respuestas HTTP 429 y sincronización Drive simulada.
 - `flutter build web`: **correcto**.
 - `flutter build apk --debug`: **correcto**; artefacto en `build/app/outputs/flutter-apk/app-debug.apk`.
 - `flutter build windows`: **correcto**; artefacto en `build/windows/x64/runner/Release/readlog.exe`. Se comprobó que el proceso inicia.
