@@ -43,9 +43,9 @@ Plan rector: `C:\Users\IKER GARCIA\Downloads\PLAN_PENDIENTE.md`
 | C14 | [ ] | El escáner/campo ISBN existe; USB tipo teclado en Windows no está validado con dispositivo. |
 | D1 | [ ] | Modelo contiene hora/activación de recordatorio, pero no servicio, permisos, días ni reprogramación tras reinicio. |
 | D2 | [ ] | No hay implementación de widgets Android con `home_widget`. |
-| E1 | [ ] | Hay 7 tests en dos archivos raíz; falta estructura y cobertura de flujos UI indicada. |
-| E2 | [ ] | Tests y builds pasaron en A1; análisis tiene issues informativos y debe quedar limpio al cierre. |
-| E3 | [ ] | Existe `IMPLEMENTATION_STATUS.md`; falta actualizarlo al cierre y crear `VALIDACION_MANUAL.md`. |
+| E1 | [ ] | Hay 42 pruebas en la raíz de `test/`; falta separar `unit/` y `widget/` y cubrir navegación móvil/escritorio. |
+| E2 | [!] | Formato, análisis, pruebas y APK verificados; build Windows bloqueado por ATL ausente en Visual Studio. |
+| E3 | [x] | Estado actualizado y `VALIDACION_MANUAL.md` creado; varias tareas funcionales siguen pendientes. |
 
 ### A2 — Auditoría
 
@@ -220,3 +220,18 @@ Plan rector: `C:\Users\IKER GARCIA\Downloads\PLAN_PENDIENTE.md`
 - **Resultado:** 42 pruebas pasan; análisis sin errores ni warnings (53 diagnósticos informativos/deprecaciones); APK debug Android compila. Windows falla en `flutter_secure_storage_windows` porque falta `atlstr.h`. Se intentó modificar Visual Studio desde el shell, pero requiere elevación no disponible en esta sesión.
 - **Acción pendiente:** instalar como administrador el componente **C++ ATL for v143 build tools** de Visual Studio Build Tools 2022 y repetir `flutter build windows`. Ver `BLOQUEOS.md`.
 - **Commit:** este registro se versiona en el commit `C9` de la tarea.
+
+### E2 — Verificación final (parcial)
+
+- **Estado:** [!] Verificado excepto el build Windows, bloqueado por ATL.
+- **Comandos:** `dart format lib test`; `flutter analyze --no-fatal-infos`; `flutter test --reporter expanded`; `flutter build apk --debug`; `flutter build windows` (intentado previamente).
+- **Resultado:** formato sin cambios; análisis exit 0, sin errores ni warnings y con 53 diagnósticos informativos/deprecaciones; 42 pruebas pasan; APK Android debug compila. Windows no compila por falta de `atlstr.h`; requiere el componente ATL para VS Build Tools 2022 con permisos de administrador.
+- **Bloqueo:** registrado en `BLOQUEOS.md`; no se repitió el build Windows sin haber instalado el componente.
+
+### E3 — Informe y validación manual
+
+- **Estado:** [x] Hecho.
+- **Cambio:** `IMPLEMENTATION_STATUS.md` refleja el estado actual y sus brechas; `VALIDACION_MANUAL.md` contiene pasos breves para OAuth/sync, cámara, notificaciones, widgets, lector USB e importaciones con archivos reales.
+- **Pendiente del plan:** C10–C14, D1–D2 y E1 siguen sin completar. C9 y E2 quedan `[!]` hasta resolver ATL y verificar en Windows.
+- **Verificación:** lectura de `PLAN_PENDIENTE.md`, `IMPLEMENTATION_STATUS.md`, `PROGRESO.md` y `BLOQUEOS.md`; `git diff --check`.
+- **Commit:** este registro se versiona junto con E3.

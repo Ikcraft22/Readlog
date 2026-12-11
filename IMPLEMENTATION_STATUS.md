@@ -1,6 +1,6 @@
 # Estado de implementación de Readlog
 
-**Actualización:** C9 implementada; la validación del build Windows está bloqueada por la instalación del componente ATL. Ver `PROGRESO.md` y `BLOQUEOS.md`.
+**Actualización:** E2 ejecutada (APK, análisis y pruebas correctos; Windows bloqueado por ATL) y E3 documentada. El plan global aún no está completo: C10–C14, D1–D2 y E1 siguen pendientes. Ver `PROGRESO.md`, `BLOQUEOS.md` y `VALIDACION_MANUAL.md`.
 
 **Plan de referencia:** `implementation_plan.md` compartido desde Downloads. El plan original no se modificó.
 
@@ -17,7 +17,7 @@ La presencia de código no implica que se haya validado manualmente cada caso de
 
 | Fase | Estado | Resumen |
 |---|---|---|
-| 0. Entorno y scaffolding | **Completada** | Flutter/Android están configurados, existe el proyecto Flutter y los builds principales funcionan. |
+| 0. Entorno y scaffolding | **Parcial** | Flutter/Android están configurados y el APK compila. Windows requiere instalar ATL para que compilen los plugins nativos. |
 | 1. MVP Core | **Implementada en gran parte** | Persistencia local, navegación, biblioteca, alta de libros, detalle de lectura, búsqueda FTS5 y estadísticas están conectados. Faltan partes de la especificación y pruebas de flujos UI completos. |
 | 2. Drive, perfil, metas e importación | **Parcial** | Hay sincronización, edición de perfil, metas, calendario y herramientas de importación/exportación. OAuth real no se probó. |
 | 3. Biblioteca avanzada, estadísticas y nativos | **Parcial** | Hay lomos 3D, apilado, decoraciones, cinco pestañas de estadísticas y Kobo. Faltan widgets y recordatorios Android, además de editores y comportamientos avanzados. |
@@ -36,6 +36,7 @@ La presencia de código no implica que se haya validado manualmente cada caso de
 ### Parcial o pendiente
 
 - La lista de pruebas no está dividida en `test/unit/` y `test/widget/` como propone el plan.
+- Quedan pendientes las funciones C10–C14, los recordatorios/widgets Android (D1–D2) y la reorganización/cobertura de pruebas (E1).
 
 ## Fase 1 — MVP Core
 
@@ -105,15 +106,14 @@ La presencia de código no implica que se haya validado manualmente cada caso de
 
 ## Verificación ejecutada
 
-- `flutter test --reporter expanded`: **38 pruebas pasan**. Incluyen estadísticas de capítulos, migración Drift v3→v4, persistencia de reseñas/capítulos tras reapertura, flujos de detalle, merge/tombstones, restauración ZIP completa e idempotente, migraciones de IDs y FTS5, búsquedas insensibles a tildes, perfil y preferencias persistentes, calendario configurable, captura PNG, biblioteca en lista, administración de catálogos, almacenamiento seguro, localización, importaciones y sincronización Drive simulada.
-- `flutter test --reporter expanded`: tras C9 pasan **42 pruebas**, incluidas pruebas de recorte, giro, color y persistencia del lomo.
-- `flutter build apk --debug`: **correcto** tras C9; artefacto en `build/app/outputs/flutter-apk/app-debug.apk`.
-- `flutter build windows`: **bloqueado en la verificación actual**; falta el header ATL `atlstr.h` usado por `flutter_secure_storage_windows`. Requiere instalar el componente ATL para VS Build Tools 2022 con permisos de administrador; registrado en `BLOQUEOS.md`.
-- `flutter analyze --no-fatal-infos`: sin errores ni warnings; quedan diagnósticos informativos/deprecaciones. Tras C9: 42 pruebas y 53 diagnósticos informativos; ver el registro en `PROGRESO.md`.
+- `dart format lib test`: **correcto**, 59 archivos comprobados y ninguno requirió cambios.
+- `flutter analyze --no-fatal-infos`: **correcto**, sin errores ni warnings; quedan 53 diagnósticos informativos/deprecaciones.
+- `flutter test --reporter expanded`: **42 pruebas pasan**. Incluyen migración Drift v3→v4, reseñas/capítulos, editor y persistencia del lomo, biblioteca, catálogos, sincronización simulada y restauración ZIP.
+- `flutter build apk --debug`: **correcto**; artefacto en `build/app/outputs/flutter-apk/app-debug.apk`.
+- `flutter build windows`: **bloqueado**; falta `atlstr.h` de ATL, requerido por `flutter_secure_storage_windows`. Hace falta instalar como administrador el componente **C++ ATL for v143 build tools**; ver `BLOQUEOS.md`.
 
-## Validaciones manuales pendientes
+## Pendientes funcionales y validación manual
 
-- Ejecutar la app en un emulador/dispositivo Android y revisar cámara, permisos, importación y navegación táctil.
-- Probar login/sync real Android ↔ Windows con OAuth configurado.
-- Probar importación con archivos reales de Goodreads/StoryGraph/Bookmory y una base Kobo real.
-- Validar las funciones visuales avanzadas y los tamaños de ventana en uso interactivo.
+- C10–C14 y D1–D2 no se implementaron en este cierre; E1 aún requiere reorganizar y ampliar la suite.
+- La validación interactiva de OAuth/sync real, cámara, notificaciones, widgets, escáner USB y archivos de importación reales queda pendiente. Los pasos están en `VALIDACION_MANUAL.md`.
+- La compilación Windows depende de resolver primero el bloqueo ATL indicado en `BLOQUEOS.md`.
