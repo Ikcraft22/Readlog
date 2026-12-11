@@ -32,7 +32,7 @@ Plan rector: `C:\Users\IKER GARCIA\Downloads\PLAN_PENDIENTE.md`
 | C3 | [x] | Perfil editable con foto local persistente, datos y tarjetas configurables (visibilidad/orden); verificado con prueba widget y reapertura de base. |
 | C4 | [x] | Calendario mensual configurable: primer día de semana, días de meses adyacentes y líneas de cronología; ajustes persistentes. |
 | C5 | [x] | Resúmenes mensual/anual capturables como PNG, compartibles y guardables; captura validada como PNG real. |
-| C6 | [ ] | Existe modo lista, pendiente confirmar que presenta todos los campos pedidos y cubrirlo con prueba. |
+| C6 | [x] | Modo lista presenta título, autor, calificación, estado, todos los géneros y páginas; prueba widget y persistencia. |
 | C7 | [ ] | Hay operaciones de estantes/tags; falta verificar el ciclo completo de géneros/etiquetas, ocultar/ordenar y confirmaciones de borrado. |
 | C8 | [ ] | No se encontró soporte completo de reseña y capítulos por sesión/estadística. |
 | C9 | [ ] | Hay campos/selector de lomo local; falta recorte, giro y ajuste de color en Android y Windows. |
@@ -178,3 +178,14 @@ Plan rector: `C:\Users\IKER GARCIA\Downloads\PLAN_PENDIENTE.md`
 - **Resultado:** análisis sin errores ni warnings (39 diagnósticos informativos); 31 pruebas pasan.
 - **Esquema:** sin cambio de datos.
 - **Commit:** este registro se versiona en el commit `C5` de la tarea.
+
+### C6 — Vista de biblioteca en lista
+
+- **Estado:** [x] Hecho y verificado.
+- **Cambio:** las tarjetas de lista muestran título, autor, calificación, estante/estado, cada género y páginas.
+- **Robustez visual:** la portada de reserva adapta su contenido al espacio real disponible y evita overflow en los leading pequeños de `ListTile`.
+- **Pruebas:** `test/library_list_test.dart` verifica los campos en la interfaz y la persistencia del modo lista tras reabrir la base.
+- **Verificación:** `dart format lib/ui/core/widgets/book_cover_widget.dart lib/ui/features/library/library_screen.dart test/library_list_test.dart`; `flutter test test/library_list_test.dart --reporter expanded`; `flutter analyze --no-fatal-infos`; `flutter test --reporter expanded`.
+- **Resultado:** prueba enfocada y suite completa pasan (33 pruebas); análisis sin errores ni warnings (42 diagnósticos informativos de Flutter).
+- **Esquema:** sin cambio de tablas.
+- **Commit:** este registro se versiona en el commit `C6` de la tarea.

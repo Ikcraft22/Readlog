@@ -308,31 +308,37 @@ class _FallbackCover extends StatelessWidget {
           colors: [baseColor, Color.lerp(baseColor, Colors.black, 0.45)!],
         ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            book.title,
-            maxLines: 4,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.bold,
-              fontSize: width < 65 ? 9 : 11.5,
-              height: 1.15,
-            ),
-          ),
-          Text(
-            book.primaryAuthor,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.78),
-              fontSize: width < 65 ? 8 : 9.5,
-            ),
-          ),
-        ],
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final compact = constraints.maxHeight < 48;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                book.title,
+                maxLines: compact ? 2 : 4,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: width < 65 ? 9 : 11.5,
+                  height: 1.15,
+                ),
+              ),
+              if (!compact)
+                Text(
+                  book.primaryAuthor,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.78),
+                    fontSize: width < 65 ? 8 : 9.5,
+                  ),
+                ),
+            ],
+          );
+        },
       ),
     );
   }

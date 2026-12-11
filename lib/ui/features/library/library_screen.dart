@@ -1674,18 +1674,39 @@ class _BookListTile extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 10),
       child: ListTile(
         selected: isSelected,
-        leading: BookCoverThumbnail(book: book, width: 44, height: 66),
+        leading: BookCoverThumbnail(book: book, width: 56, height: 84),
         title: Text(book.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-        subtitle: Text(
-          [
-            book.primaryAuthor,
-            shelfName,
-            if (book.genres.isNotEmpty) book.genres.first,
-            if (book.pageCount != null)
-              context.l10n.pageAbbreviation(book.pageCount!),
-          ].join(' · '),
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              book.primaryAuthor,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            Wrap(
+              spacing: 4,
+              children: [
+                Chip(
+                  visualDensity: VisualDensity.compact,
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  label: Text(context.l10n.bookListStatus(shelfName)),
+                ),
+                for (final genre in book.genres)
+                  Chip(
+                    visualDensity: VisualDensity.compact,
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    label: Text(context.l10n.bookListGenre(genre)),
+                  ),
+                if (book.pageCount != null)
+                  Chip(
+                    visualDensity: VisualDensity.compact,
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    label: Text(context.l10n.pageAbbreviation(book.pageCount!)),
+                  ),
+              ],
+            ),
+          ],
         ),
         trailing: selectionMode
             ? Icon(

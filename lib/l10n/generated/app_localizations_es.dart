@@ -297,6 +297,16 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String bookListStatus(String status) {
+    return 'Estado: $status';
+  }
+
+  @override
+  String bookListGenre(String genre) {
+    return 'Género: $genre';
+  }
+
+  @override
   String get libraryReady => 'Tu biblioteca está lista';
 
   @override

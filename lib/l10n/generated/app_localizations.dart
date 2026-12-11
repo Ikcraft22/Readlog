@@ -613,6 +613,18 @@ abstract class AppLocalizations {
   /// **'{count} pág.'**
   String pageAbbreviation(int count);
 
+  /// No description provided for @bookListStatus.
+  ///
+  /// In es, this message translates to:
+  /// **'Estado: {status}'**
+  String bookListStatus(String status);
+
+  /// No description provided for @bookListGenre.
+  ///
+  /// In es, this message translates to:
+  /// **'Género: {genre}'**
+  String bookListGenre(String genre);
+
   /// No description provided for @libraryReady.
   ///
   /// In es, this message translates to:

@@ -167,6 +167,22 @@
       }
     }
   },
+  "bookListStatus": "Estado: {status}",
+  "@bookListStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "bookListGenre": "Género: {genre}",
+  "@bookListGenre": {
+    "placeholders": {
+      "genre": {
+        "type": "String"
+      }
+    }
+  },
   "libraryReady": "Tu biblioteca está lista",
   "libraryEmptyDescription": "Escanea un ISBN, busca en línea o añade tu primer libro manualmente para organizar tus estantes y registrar lecturas.",
   "addFirstBook": "Agregar primer libro",
