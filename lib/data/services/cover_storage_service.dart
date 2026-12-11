@@ -6,16 +6,26 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+import 'package:uuid/uuid.dart';
 
 /// Almacena portadas y lomos localmente en caché para funcionamiento 100% offline
 /// y genera un color de acento determinista para lomos 3D y calendario.
 class CoverStorageService {
-  CoverStorageService({http.Client? client})
-    : _client = client ?? http.Client();
+  CoverStorageService({http.Client? client, Directory? coversDirectory})
+    : _client = client ?? http.Client(),
+      _providedCoversDirectory = coversDirectory;
 
   final http.Client _client;
+  final Directory? _providedCoversDirectory;
+  static const _uuid = Uuid();
 
   Future<Directory> _coversDir() async {
+    if (_providedCoversDirectory case final directory?) {
+      if (!await directory.exists()) {
+        await directory.create(recursive: true);
+      }
+      return directory;
+    }
     final base = await getApplicationSupportDirectory();
     final dir = Directory(p.join(base.path, 'covers'));
     if (!await dir.exists()) {
@@ -39,6 +49,32 @@ class CoverStorageService {
         : p.extension(sourcePath);
     final dest = File(p.join(dir.path, '${bookId}_$suffix$ext'));
     await src.copy(dest.path);
+    return dest.path;
+  }
+
+  Future<String> persistBackupImage(
+    Uint8List bytes, {
+    required String kind,
+    required String extension,
+  }) async {
+    if (kIsWeb) {
+      throw UnsupportedError(
+        'La restauración de imágenes no está disponible en Web.',
+      );
+    }
+    if (kind != 'cover' && kind != 'spine') {
+      throw ArgumentError.value(kind, 'kind', 'Tipo de imagen no válido.');
+    }
+    if (bytes.isEmpty) {
+      throw const FormatException('La imagen de respaldo está vacía.');
+    }
+
+    final safeExtension = RegExp(r'^\.[a-zA-Z0-9]{1,8}$').hasMatch(extension)
+        ? extension.toLowerCase()
+        : '.img';
+    final dir = await _coversDir();
+    final dest = File(p.join(dir.path, '${_uuid.v4()}_$kind$safeExtension'));
+    await dest.writeAsBytes(bytes, flush: true);
     return dest.path;
   }
 

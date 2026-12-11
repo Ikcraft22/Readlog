@@ -3,6 +3,76 @@ import '../models/goal_and_profile.dart';
 import '../models/reading_activity.dart';
 import '../models/shelf.dart';
 
+class CatalogGenreEntry {
+  const CatalogGenreEntry({
+    required this.id,
+    required this.name,
+    required this.sortOrder,
+    required this.updatedAt,
+    this.deletedAt,
+  });
+
+  final String id;
+  final String name;
+  final int sortOrder;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'name': name,
+    'sortOrder': sortOrder,
+    'updatedAt': updatedAt.toUtc().toIso8601String(),
+    'deletedAt': deletedAt?.toUtc().toIso8601String(),
+  };
+
+  factory CatalogGenreEntry.fromJson(Map<String, dynamic> json) =>
+      CatalogGenreEntry(
+        id: json['id'] as String,
+        name: json['name'] as String,
+        sortOrder: (json['sortOrder'] as num?)?.toInt() ?? 0,
+        updatedAt: DateTime.parse(json['updatedAt'] as String),
+        deletedAt: json['deletedAt'] == null
+            ? null
+            : DateTime.parse(json['deletedAt'] as String),
+      );
+}
+
+class CatalogTagEntry {
+  const CatalogTagEntry({
+    required this.id,
+    required this.name,
+    required this.colorHex,
+    required this.updatedAt,
+    this.deletedAt,
+  });
+
+  final String id;
+  final String name;
+  final int colorHex;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'name': name,
+    'colorHex': colorHex,
+    'updatedAt': updatedAt.toUtc().toIso8601String(),
+    'deletedAt': deletedAt?.toUtc().toIso8601String(),
+  };
+
+  factory CatalogTagEntry.fromJson(Map<String, dynamic> json) =>
+      CatalogTagEntry(
+        id: json['id'] as String,
+        name: json['name'] as String,
+        colorHex: (json['colorHex'] as num?)?.toInt() ?? 0xFF6C8EF5,
+        updatedAt: DateTime.parse(json['updatedAt'] as String),
+        deletedAt: json['deletedAt'] == null
+            ? null
+            : DateTime.parse(json['deletedAt'] as String),
+      );
+}
+
 /// Snapshot completo sincronizable con Google Drive (appDataFolder).
 class SyncSnapshot {
   const SyncSnapshot({
@@ -20,6 +90,8 @@ class SyncSnapshot {
     this.decorations = const [],
     this.goals = const [],
     this.series = const [],
+    this.genres = const [],
+    this.tags = const [],
   });
 
   final int schemaVersion;
@@ -36,6 +108,8 @@ class SyncSnapshot {
   final List<ShelfDecoration> decorations;
   final List<ReadingGoal> goals;
   final List<BookSeries> series;
+  final List<CatalogGenreEntry> genres;
+  final List<CatalogTagEntry> tags;
 
   Map<String, dynamic> toJson() => {
     'schemaVersion': schemaVersion,
@@ -52,6 +126,8 @@ class SyncSnapshot {
     'decorations': decorations.map((e) => e.toJson()).toList(),
     'goals': goals.map((e) => e.toJson()).toList(),
     'series': series.map((e) => e.toJson()).toList(),
+    'genres': genres.map((e) => e.toJson()).toList(),
+    'tags': tags.map((e) => e.toJson()).toList(),
   };
 
   factory SyncSnapshot.fromJson(Map<String, dynamic> json) => SyncSnapshot(
@@ -90,6 +166,12 @@ class SyncSnapshot {
         .toList(),
     series: (json['series'] as List<dynamic>? ?? const [])
         .map((e) => BookSeries.fromJson(e as Map<String, dynamic>))
+        .toList(),
+    genres: (json['genres'] as List<dynamic>? ?? const [])
+        .map((e) => CatalogGenreEntry.fromJson(e as Map<String, dynamic>))
+        .toList(),
+    tags: (json['tags'] as List<dynamic>? ?? const [])
+        .map((e) => CatalogTagEntry.fromJson(e as Map<String, dynamic>))
         .toList(),
   );
 }
@@ -167,6 +249,18 @@ class SyncMerger {
       series: _mergeList(
         local.series,
         remote.series,
+        idOf: (e) => e.id,
+        updatedAtOf: (e) => e.updatedAt,
+      ),
+      genres: _mergeList(
+        local.genres,
+        remote.genres,
+        idOf: (e) => e.id,
+        updatedAtOf: (e) => e.updatedAt,
+      ),
+      tags: _mergeList(
+        local.tags,
+        remote.tags,
         idOf: (e) => e.id,
         updatedAtOf: (e) => e.updatedAt,
       ),

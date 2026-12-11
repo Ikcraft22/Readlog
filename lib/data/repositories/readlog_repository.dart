@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
@@ -14,6 +15,7 @@ import '../../domain/use_cases/sync_merger.dart';
 import '../local/app_database.dart';
 import '../services/cover_storage_service.dart';
 import '../services/google_drive_sync_service.dart';
+import '../services/import_export_service.dart';
 
 /// Repositorio principal Local-First de Readlog.
 ///
@@ -861,6 +863,8 @@ class ReadlogRepository extends ChangeNotifier {
     final allDecos = await _db.select(_db.shelfDecorationsTable).get();
     final allGoals = await _db.select(_db.readingGoalsTable).get();
     final allSeries = await _db.select(_db.seriesTable).get();
+    final allGenres = await _db.select(_db.genresTable).get();
+    final allTags = await _db.select(_db.tagsTable).get();
 
     return SyncSnapshot(
       exportedAt: DateTime.now().toUtc(),
@@ -902,6 +906,30 @@ class ReadlogRepository extends ChangeNotifier {
       series: allSeries
           .map(_db.seriesFromRow)
           .where((e) => includeDeleted || e.deletedAt == null)
+          .toList(),
+      genres: allGenres
+          .map(
+            (row) => CatalogGenreEntry(
+              id: row.id,
+              name: row.name,
+              sortOrder: row.sortOrder,
+              updatedAt: row.updatedAt,
+              deletedAt: row.deletedAt,
+            ),
+          )
+          .where((entry) => includeDeleted || entry.deletedAt == null)
+          .toList(),
+      tags: allTags
+          .map(
+            (row) => CatalogTagEntry(
+              id: row.id,
+              name: row.name,
+              colorHex: row.colorHex,
+              updatedAt: row.updatedAt,
+              deletedAt: row.deletedAt,
+            ),
+          )
+          .where((entry) => includeDeleted || entry.deletedAt == null)
           .toList(),
     );
   }
@@ -970,6 +998,22 @@ class ReadlogRepository extends ChangeNotifier {
                 createdAt: b.createdAt,
                 updatedAt: b.updatedAt,
                 deletedAt: Value(b.deletedAt),
+              ),
+            );
+      }
+      for (final read in snapshot.bookReads) {
+        await _db
+            .into(_db.bookReadsTable)
+            .insertOnConflictUpdate(
+              BookReadsTableCompanion.insert(
+                id: read.id,
+                bookId: read.bookId,
+                readNumber: read.readNumber,
+                status: read.status,
+                startedAt: Value(read.startedAt),
+                finishedAt: Value(read.finishedAt),
+                updatedAt: read.updatedAt,
+                deletedAt: Value(read.deletedAt),
               ),
             );
       }
@@ -1068,13 +1112,219 @@ class ReadlogRepository extends ChangeNotifier {
               ),
             );
       }
+      for (final series in snapshot.series) {
+        await _db
+            .into(_db.seriesTable)
+            .insertOnConflictUpdate(
+              SeriesTableCompanion.insert(
+                id: series.id,
+                name: series.name,
+                description: Value(series.description),
+                updatedAt: series.updatedAt,
+                deletedAt: Value(series.deletedAt),
+              ),
+            );
+      }
+      for (final genre in snapshot.genres) {
+        await _db
+            .into(_db.genresTable)
+            .insertOnConflictUpdate(
+              GenresTableCompanion.insert(
+                id: genre.id,
+                name: genre.name,
+                sortOrder: Value(genre.sortOrder),
+                updatedAt: genre.updatedAt,
+                deletedAt: Value(genre.deletedAt),
+              ),
+            );
+      }
+      for (final tag in snapshot.tags) {
+        await _db
+            .into(_db.tagsTable)
+            .insertOnConflictUpdate(
+              TagsTableCompanion.insert(
+                id: tag.id,
+                name: tag.name,
+                colorHex: Value(tag.colorHex),
+                updatedAt: tag.updatedAt,
+                deletedAt: Value(tag.deletedAt),
+              ),
+            );
+      }
       if (snapshot.profile != null) {
         _profile = snapshot.profile!;
+        await _db
+            .into(_db.appPreferencesTable)
+            .insertOnConflictUpdate(
+              AppPreferencesTableCompanion.insert(
+                key: 'user_profile',
+                valueJson: jsonEncode(_profile.toJson()),
+                updatedAt: DateTime.now().toUtc(),
+              ),
+            );
       }
       if (snapshot.settings != null) {
         _settings = snapshot.settings!;
+        await _db
+            .into(_db.appPreferencesTable)
+            .insertOnConflictUpdate(
+              AppPreferencesTableCompanion.insert(
+                key: 'app_settings',
+                valueJson: jsonEncode(_settings.toJson()),
+                updatedAt: DateTime.now().toUtc(),
+              ),
+            );
       }
     });
+  }
+
+  Future<void> importBackup({
+    required SyncSnapshot snapshot,
+    required List<BackupMediaAsset> mediaAssets,
+  }) async {
+    final current = await buildSnapshot(includeDeleted: true);
+    final assetsByKey = {
+      for (final asset in mediaAssets) '${asset.bookId}:${asset.kind}': asset,
+    };
+    final currentBooksById = {for (final book in current.books) book.id: book};
+    final importedBooks = <Book>[];
+
+    Future<String?> restoreImage(
+      BackupMediaAsset? asset,
+      String? currentPath,
+      String kind,
+    ) async {
+      if (asset == null) return null;
+      if (currentPath != null) {
+        final currentFile = File(currentPath);
+        if (await currentFile.exists() &&
+            listEquals(await currentFile.readAsBytes(), asset.bytes)) {
+          return currentPath;
+        }
+      }
+      return _covers.persistBackupImage(
+        asset.bytes,
+        kind: kind,
+        extension: asset.extension,
+      );
+    }
+
+    for (final book in snapshot.books) {
+      final currentBook = currentBooksById[book.id];
+      final cover = await restoreImage(
+        assetsByKey['${book.id}:cover'],
+        currentBook?.localCoverPath,
+        'cover',
+      );
+      final spine = await restoreImage(
+        assetsByKey['${book.id}:spine'],
+        currentBook?.localSpinePath,
+        'spine',
+      );
+      importedBooks.add(
+        book.copyWith(
+          localCoverPath: cover,
+          clearLocalCoverPath: cover == null,
+          localSpinePath: spine,
+          clearLocalSpinePath: spine == null,
+        ),
+      );
+    }
+
+    final mediaRestoredSnapshot = SyncSnapshot(
+      schemaVersion: snapshot.schemaVersion,
+      exportedAt: snapshot.exportedAt,
+      deviceId: snapshot.deviceId,
+      profile: snapshot.profile,
+      settings: snapshot.settings,
+      shelves: snapshot.shelves,
+      books: importedBooks,
+      bookReads: snapshot.bookReads,
+      sessions: snapshot.sessions,
+      quotes: snapshot.quotes,
+      purchases: snapshot.purchases,
+      decorations: snapshot.decorations,
+      goals: snapshot.goals,
+      series: snapshot.series,
+      genres: snapshot.genres,
+      tags: snapshot.tags,
+    );
+    List<T> mergeBackupEntities<T>(
+      List<T> currentItems,
+      List<T> importedItems,
+      String Function(T item) idOf,
+    ) {
+      final entities = {for (final item in currentItems) idOf(item): item};
+      for (final item in importedItems) {
+        entities[idOf(item)] = item;
+      }
+      return entities.values.toList();
+    }
+
+    final mergedSnapshot = SyncSnapshot(
+      schemaVersion: mediaRestoredSnapshot.schemaVersion,
+      exportedAt: DateTime.now().toUtc(),
+      deviceId: current.deviceId,
+      profile: snapshot.profile ?? current.profile,
+      settings: snapshot.settings ?? current.settings,
+      shelves: mergeBackupEntities(
+        current.shelves,
+        mediaRestoredSnapshot.shelves,
+        (item) => item.id,
+      ),
+      books: mergeBackupEntities(
+        current.books,
+        mediaRestoredSnapshot.books,
+        (item) => item.id,
+      ),
+      bookReads: mergeBackupEntities(
+        current.bookReads,
+        mediaRestoredSnapshot.bookReads,
+        (item) => item.id,
+      ),
+      sessions: mergeBackupEntities(
+        current.sessions,
+        mediaRestoredSnapshot.sessions,
+        (item) => item.id,
+      ),
+      quotes: mergeBackupEntities(
+        current.quotes,
+        mediaRestoredSnapshot.quotes,
+        (item) => item.id,
+      ),
+      purchases: mergeBackupEntities(
+        current.purchases,
+        mediaRestoredSnapshot.purchases,
+        (item) => item.id,
+      ),
+      decorations: mergeBackupEntities(
+        current.decorations,
+        mediaRestoredSnapshot.decorations,
+        (item) => item.id,
+      ),
+      goals: mergeBackupEntities(
+        current.goals,
+        mediaRestoredSnapshot.goals,
+        (item) => item.id,
+      ),
+      series: mergeBackupEntities(
+        current.series,
+        mediaRestoredSnapshot.series,
+        (item) => item.id,
+      ),
+      genres: mergeBackupEntities(
+        current.genres,
+        mediaRestoredSnapshot.genres,
+        (item) => item.id,
+      ),
+      tags: mergeBackupEntities(
+        current.tags,
+        mediaRestoredSnapshot.tags,
+        (item) => item.id,
+      ),
+    );
+    await applyMergedSnapshot(mergedSnapshot);
+    await reloadAll();
   }
 
   Future<void> _enqueueSync(

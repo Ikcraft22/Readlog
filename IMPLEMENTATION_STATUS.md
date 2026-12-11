@@ -68,14 +68,13 @@ La presencia de código no implica que se haya validado manualmente cada caso de
 - Estado de sincronización y errores visibles en Configuración.
 - Perfil con estadísticas resumidas, accesos a estantes, calendario mensual y opción para compartir el resumen en texto.
 - Modelos/editor de metas con métricas, periodos, cantidad objetivo, selección de libros, color y nota.
-- Exportación ZIP con CSV de libros, sesiones, citas/notas, estantes, géneros, etiquetas y metas.
+- Exportación ZIP con CSVs legibles y snapshot restaurable completo: todas las entidades, perfil/configuración y archivos locales de portadas/lomos.
 - Importación CSV de Goodreads, StoryGraph, Bookmory y Readlog, deduplicación y confirmación previa a aplicar.
 - Importación de Kobo desde archivo SQLite seleccionado, con lectura de libros/progreso y marcadores/anotaciones.
 
 ### Parcial, pendiente o no verificado
 
 - El modelo de perfil contiene nombre, usuario, biografía y avatar, pero la pantalla no ofrece el flujo completo de edición del encabezado ni edición/reordenación de las tarjetas del perfil.
-- El ZIP exportado incluye más entidades que las que restaura el importador: la importación ZIP actual busca `books.csv` e importa libros; no restaura sesiones, citas, estantes ni metas.
 - La sincronización real con Google Drive requiere Client ID/OAuth correctamente registrado en Google Cloud. No se conectó una cuenta real ni se verificó sincronización bidireccional entre dispositivos.
 - En Windows las credenciales se protegen con DPAPI. En Android se almacenan en un archivo privado de la app sin cifrado de Keystore; no equivale a `flutter_secure_storage`.
 - Kobo no se probó con un `KoboReader.sqlite` real; el lector importa progreso y marcadores/anotaciones, pero no se verificó toda la compatibilidad de versiones ni la importación de valoraciones descrita en el plan.
@@ -103,7 +102,7 @@ La presencia de código no implica que se haya validado manualmente cada caso de
 
 ## Verificación ejecutada
 
-- `flutter test --reporter compact`: **10 pruebas pasan**. Incluyen estadísticas, merge/tombstones, ZIP, Goodreads, duplicados, deduplicación de autores, recomendaciones de catálogo sin API key y respuestas HTTP 429 simuladas.
+- `flutter test --reporter compact`: **11 pruebas pasan**. Incluyen estadísticas, merge/tombstones, restauración ZIP completa e idempotente, Goodreads, duplicados, deduplicación de autores, recomendaciones sin API key y respuestas HTTP 429 simuladas.
 - `flutter build web`: **correcto**.
 - `flutter build apk --debug`: **correcto**; artefacto en `build/app/outputs/flutter-apk/app-debug.apk`.
 - `flutter build windows`: **correcto**; artefacto en `build/windows/x64/runner/Release/readlog.exe`. Se comprobó que el proceso inicia.

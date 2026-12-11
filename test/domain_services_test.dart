@@ -106,18 +106,19 @@ void main() {
     expect(merged.books.single.deletedAt, DateTime.utc(2025, 1, 2));
   });
 
-  test('ZIP export round-trips the book CSV and skips existing duplicates', () {
+  test('ZIP export includes a restorable Readlog snapshot', () {
     final book = makeBook(
       title: 'Libro exportado',
       shelfId: 'reading',
       author: 'Autora',
     );
     final zip = ImportExportService.exportZip(
-      books: [book],
-      shelves: [readingShelf, wishlistShelf],
-      sessions: const [],
-      quotes: const [],
-      goals: const [],
+      snapshot: SyncSnapshot(
+        exportedAt: DateTime.utc(2025, 1, 3),
+        deviceId: 'test',
+        books: [book],
+        shelves: [readingShelf, wishlistShelf],
+      ),
     );
 
     final imported = ImportExportService.parseImportFile(
@@ -126,17 +127,10 @@ void main() {
       existingBooks: const [],
       shelves: [readingShelf, wishlistShelf],
     );
-    final duplicate = ImportExportService.parseImportFile(
-      fileName: 'readlog_export.zip',
-      bytes: zip,
-      existingBooks: [book],
-      shelves: [readingShelf, wishlistShelf],
-    );
 
-    expect(imported.booksToAdd, hasLength(1));
-    expect(imported.booksToAdd.single.title, book.title);
-    expect(duplicate.booksToAdd, isEmpty);
-    expect(duplicate.skippedDuplicates, 1);
+    expect(imported.isCompleteBackup, isTrue);
+    expect(imported.backupSnapshot!.books, hasLength(1));
+    expect(imported.backupSnapshot!.books.single.title, book.title);
   });
 
   test(

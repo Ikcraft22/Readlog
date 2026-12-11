@@ -147,7 +147,9 @@ class Book {
     String? description,
     String? coverUrl,
     String? localCoverPath,
+    bool clearLocalCoverPath = false,
     String? localSpinePath,
+    bool clearLocalSpinePath = false,
     int? spineColorHex,
     BookFormat? format,
     String? seriesId,
@@ -190,8 +192,12 @@ class Book {
       languageCode: languageCode ?? this.languageCode,
       description: description ?? this.description,
       coverUrl: coverUrl ?? this.coverUrl,
-      localCoverPath: localCoverPath ?? this.localCoverPath,
-      localSpinePath: localSpinePath ?? this.localSpinePath,
+      localCoverPath: clearLocalCoverPath
+          ? null
+          : (localCoverPath ?? this.localCoverPath),
+      localSpinePath: clearLocalSpinePath
+          ? null
+          : (localSpinePath ?? this.localSpinePath),
       spineColorHex: spineColorHex ?? this.spineColorHex,
       format: format ?? this.format,
       seriesId: clearSeries ? null : (seriesId ?? this.seriesId),

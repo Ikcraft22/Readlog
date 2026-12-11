@@ -23,7 +23,7 @@ Plan rector: `C:\Users\IKER GARCIA\Downloads\PLAN_PENDIENTE.md`
 | A2 | [x] | Auditoría completada en esta tabla. Comandos: lectura de ambos planes y estado; búsquedas y lecturas acotadas en `lib/`. |
 | A3 | [x] | Eliminada la dependencia directa antigua; `sqlite3` 3.x empaqueta SQLite. `drift_flutter` aún la requiere transitoriamente como compatibilidad no-op. |
 | A4 | [x] | Servicio NYT, ajuste y textos eliminados; recomendaciones funcionan sin clave y notifican límites 429. |
-| B1 | [ ] | ZIP exporta varias entidades; importador solo restaura libros desde `books.csv`. |
+| B1 | [x] | ZIP restaura snapshot completo por IDs, preferencias y archivos de portada/lomo; importación repetida no duplica. |
 | B2 | [ ] | Hay estantes y géneros predeterminados; no está demostrada la estabilidad de IDs entre instalaciones ni migración. |
 | B3 | [ ] | Hay cola y merge LWW, pero el sync actual usa un snapshot; falta el modelo de archivos de cambio por dispositivo y pruebas de Drive simulado completas. |
 | B4 | [ ] | DPAPI en Windows; en Android los secretos aún usan JSON en almacenamiento privado sin cifrar ni migración segura probada. |
@@ -77,3 +77,14 @@ Plan rector: `C:\Users\IKER GARCIA\Downloads\PLAN_PENDIENTE.md`
 - **Verificación:** búsqueda sin coincidencias `NYT|NY Times|nytApiKey|nytimes|nytimes\.com|nyt_` en `lib/`; formato Dart; `flutter analyze --no-fatal-infos`; `flutter test --reporter compact`.
 - **Resultado:** ninguna referencia NYT en `lib/`; 10 pruebas pasan; análisis sin errores ni warnings (30 diagnósticos informativos preexistentes).
 - **Commit:** este registro se versiona en el commit `A4` de la tarea.
+
+### B1 — Restauración completa del ZIP
+
+- **Estado:** [x] Hecho y verificado.
+- **Cambio:** el ZIP conserva sus CSV legibles y añade un snapshot JSON completo con libros, relecturas, sesiones, citas/notas, compras, estantes, catálogos de géneros/etiquetas, series, metas, decoraciones, perfil y ajustes. Las portadas/lomos locales se empaquetan como archivos y se restauran al almacenamiento privado local con rutas nuevas.
+- **Importación:** los backups completos se fusionan por ID (la copia importada prevalece para entidades con el mismo ID); los registros ajenos a la copia se mantienen. CSV y ZIP antiguos que solo contienen `books.csv` conservan la importación anterior.
+- **Prueba:** exportar snapshot de Drift con todas las entidades y dos imágenes, restaurar en una base vacía, comparar cada colección y preferencias, volver a importar y comprobar que las cantidades siguen iguales y los bytes de ambas imágenes se conservan.
+- **Verificación:** `dart format` sobre archivos modificados; `flutter analyze --no-fatal-infos`; `flutter test --reporter compact`.
+- **Resultado:** análisis sin errores ni warnings (30 diagnósticos informativos); 11 pruebas pasan. La prueba de integración verifica restauración completa y repetida sin duplicados.
+- **Esquema:** sin cambio de tablas/columnas; se amplía el JSON del snapshot con catálogos opcionales compatibles con snapshots previos.
+- **Commit:** este registro se versiona en el commit `B1` de la tarea.

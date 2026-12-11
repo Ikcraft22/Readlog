@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:path/path.dart' as p;
 
 import 'data/repositories/readlog_repository.dart';
 import 'data/services/book_search_service.dart';
@@ -298,19 +299,51 @@ class SettingsScreen extends StatelessWidget {
   }
 
   Future<void> _exportLibrary(BuildContext context) async {
-    final bytes = ImportExportService.exportZip(
-      books: repository.books,
-      shelves: repository.shelves,
-      sessions: repository.sessions,
-      quotes: repository.quotes,
-      goals: repository.goals,
-    );
-    await FilePicker.saveFile(
-      dialogTitle: 'Guardar exportacion de Readlog',
-      fileName: 'readlog_export.zip',
-      bytes: bytes,
-      mimeType: 'application/zip',
-    );
+    try {
+      final snapshot = await repository.buildSnapshot(includeDeleted: false);
+      final mediaAssets = <BackupMediaAsset>[];
+      for (final book in snapshot.books) {
+        for (final (kind, path) in [
+          ('cover', book.localCoverPath),
+          ('spine', book.localSpinePath),
+        ]) {
+          if (path == null) continue;
+          final file = File(path);
+          if (!await file.exists()) {
+            throw FileSystemException(
+              'No se encontró una imagen local para exportar.',
+              path,
+            );
+          }
+          mediaAssets.add(
+            BackupMediaAsset(
+              bookId: book.id,
+              kind: kind,
+              extension: p.extension(path),
+              bytes: await file.readAsBytes(),
+            ),
+          );
+        }
+      }
+      final bytes = ImportExportService.exportZip(
+        snapshot: snapshot,
+        mediaAssets: mediaAssets,
+      );
+      await FilePicker.saveFile(
+        dialogTitle: 'Guardar exportacion de Readlog',
+        fileName: 'readlog_export.zip',
+        bytes: bytes,
+        mimeType: 'application/zip',
+      );
+    } on Exception catch (error) {
+      if (context.mounted) {
+        _showImportError(context, 'No se pudo crear la copia: $error');
+      }
+    } on ArgumentError catch (error) {
+      if (context.mounted) {
+        _showImportError(context, 'No se pudo crear la copia: $error');
+      }
+    }
   }
 
   Future<void> _importCsv(BuildContext context) async {
@@ -355,8 +388,13 @@ class SettingsScreen extends StatelessWidget {
       builder: (dialogContext) => AlertDialog(
         title: Text('Importar ${result.sourceName}'),
         content: Text(
-          '${result.booksToAdd.length} libros nuevos y '
-          '${result.skippedDuplicates} duplicados que se omitirán.',
+          result.isCompleteBackup
+              ? 'La copia contiene ${result.backupSnapshot!.books.length} libros, '
+                    '${result.backupSnapshot!.sessions.length} sesiones, '
+                    '${result.backupSnapshot!.quotes.length} citas/notas y el resto '
+                    'de tus datos y ajustes. Se fusionará por ID sin duplicar registros.'
+              : '${result.booksToAdd.length} libros nuevos y '
+                    '${result.skippedDuplicates} duplicados que se omitirán.',
         ),
         actions: [
           TextButton(
@@ -371,15 +409,30 @@ class SettingsScreen extends StatelessWidget {
       ),
     );
     if (confirmed != true || !context.mounted) return;
-    for (final book in result.booksToAdd) {
-      await repository.upsertBook(book);
+    try {
+      if (result.backupSnapshot case final snapshot?) {
+        await repository.importBackup(
+          snapshot: snapshot,
+          mediaAssets: result.mediaAssets,
+        );
+      } else {
+        for (final book in result.booksToAdd) {
+          await repository.upsertBook(book);
+        }
+      }
+    } on Exception catch (error) {
+      if (!context.mounted) return;
+      _showImportError(context, 'No se pudo restaurar la copia: $error');
+      return;
     }
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          '${result.sourceName}: ${result.booksToAdd.length} agregados, '
-          '${result.skippedDuplicates} duplicados omitidos.',
+          result.isCompleteBackup
+              ? 'Copia completa de Readlog restaurada.'
+              : '${result.sourceName}: ${result.booksToAdd.length} agregados, '
+                    '${result.skippedDuplicates} duplicados omitidos.',
         ),
       ),
     );
