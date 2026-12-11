@@ -69,7 +69,7 @@ La presencia de código no implica que se haya validado manualmente cada caso de
 - Pull al volver a primer plano mediante el ciclo de vida de Flutter.
 - Google Sign-In móvil y OAuth de escritorio con loopback/PKCE; Ajustes permite configurar el Client ID de escritorio.
 - Estado de sincronización y errores visibles en Configuración.
-- Perfil editable con foto persistente, nombre, usuario, biografía y controles para mostrar/ocultar y reordenar tarjetas; conserva además estadísticas, accesos a estantes, calendario mensual y opción de compartir resumen en texto.
+- Perfil editable con foto persistente, nombre, usuario, biografía y controles para mostrar/ocultar y reordenar tarjetas; conserva además estadísticas, accesos a estantes y resumen compartible. Calendario configurable por primer día de semana, días adyacentes y líneas de cronología.
 - Modelos/editor de metas con métricas, periodos, cantidad objetivo, selección de libros, color y nota.
 - Exportación ZIP con CSVs legibles y snapshot restaurable completo: todas las entidades, perfil/configuración y archivos locales de portadas/lomos.
 - Importación CSV de Goodreads, StoryGraph, Bookmory y Readlog, deduplicación y confirmación previa a aplicar.
@@ -79,7 +79,6 @@ La presencia de código no implica que se haya validado manualmente cada caso de
 
 - La sincronización real con Google Drive requiere Client ID/OAuth correctamente registrado en Google Cloud. No se conectó una cuenta real ni se verificó sincronización bidireccional entre dispositivos.
 - Kobo no se probó con un `KoboReader.sqlite` real; el lector importa progreso y marcadores/anotaciones, pero no se verificó toda la compatibilidad de versiones ni la importación de valoraciones descrita en el plan.
-- No se verificó el selector del primer día de semana ni todos los ajustes visuales del calendario en una prueba manual.
 
 ## Fase 3 — Biblioteca avanzada, estadísticas, apariencia, Kobo y widgets
 
@@ -103,11 +102,11 @@ La presencia de código no implica que se haya validado manualmente cada caso de
 
 ## Verificación ejecutada
 
-- `flutter test --reporter compact`: **27 pruebas pasan**. Incluyen estadísticas, merge/tombstones, restauración ZIP completa e idempotente, migraciones de IDs y FTS5, búsquedas insensibles a tildes, perfil y preferencias persistentes, integración de biblioteca, migración del almacenamiento seguro, localización, importaciones y sincronización Drive simulada.
+- `flutter test --reporter compact`: **30 pruebas pasan**. Incluyen estadísticas, merge/tombstones, restauración ZIP completa e idempotente, migraciones de IDs y FTS5, búsquedas insensibles a tildes, perfil y preferencias persistentes, calendario configurable, integración de biblioteca, migración del almacenamiento seguro, localización, importaciones y sincronización Drive simulada.
 - `flutter build web`: **correcto**.
 - `flutter build apk --debug`: **correcto**; artefacto en `build/app/outputs/flutter-apk/app-debug.apk`.
 - `flutter build windows`: **correcto**; artefacto en `build/windows/x64/runner/Release/readlog.exe`. Se comprobó que el proceso inicia.
-- `flutter analyze --no-fatal-infos`: sin errores ni warnings; quedan diagnósticos informativos/deprecaciones. Tras C3: 27 pruebas y 35 diagnósticos informativos; ver el registro de C3 en `PROGRESO.md`.
+- `flutter analyze --no-fatal-infos`: sin errores ni warnings; quedan diagnósticos informativos/deprecaciones. Tras C4: 30 pruebas y 38 diagnósticos informativos; ver el registro de C4 en `PROGRESO.md`.
 
 ## Validaciones manuales pendientes
 

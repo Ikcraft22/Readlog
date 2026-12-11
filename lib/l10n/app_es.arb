@@ -934,6 +934,25 @@
     }
   },
   "readingCalendar": "Calendario de lectura",
+  "calendarOptions": "Opciones del calendario",
+  "calendarFirstDay": "Primer día de la semana",
+  "calendarAdjacentDays": "Mostrar días de meses adyacentes",
+  "calendarTimelineLines": "Mostrar líneas de cronología",
+  "monday": "Lunes",
+  "tuesday": "Martes",
+  "wednesday": "Miércoles",
+  "thursday": "Jueves",
+  "friday": "Viernes",
+  "saturday": "Sábado",
+  "sunday": "Domingo",
+  "calendarSaveError": "No se pudieron guardar las opciones: {error}",
+  "@calendarSaveError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "pagesReadForYear": "Páginas leídas · {year}",
   "@pagesReadForYear": {
     "placeholders": {

@@ -1253,6 +1253,44 @@ class AppLocalizationsEs extends AppLocalizations {
   String get readingCalendar => 'Calendario de lectura';
 
   @override
+  String get calendarOptions => 'Opciones del calendario';
+
+  @override
+  String get calendarFirstDay => 'Primer día de la semana';
+
+  @override
+  String get calendarAdjacentDays => 'Mostrar días de meses adyacentes';
+
+  @override
+  String get calendarTimelineLines => 'Mostrar líneas de cronología';
+
+  @override
+  String get monday => 'Lunes';
+
+  @override
+  String get tuesday => 'Martes';
+
+  @override
+  String get wednesday => 'Miércoles';
+
+  @override
+  String get thursday => 'Jueves';
+
+  @override
+  String get friday => 'Viernes';
+
+  @override
+  String get saturday => 'Sábado';
+
+  @override
+  String get sunday => 'Domingo';
+
+  @override
+  String calendarSaveError(String error) {
+    return 'No se pudieron guardar las opciones: $error';
+  }
+
+  @override
   String pagesReadForYear(int year) {
     return 'Páginas leídas · $year';
   }

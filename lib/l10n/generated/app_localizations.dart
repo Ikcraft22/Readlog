@@ -2269,6 +2269,78 @@ abstract class AppLocalizations {
   /// **'Calendario de lectura'**
   String get readingCalendar;
 
+  /// No description provided for @calendarOptions.
+  ///
+  /// In es, this message translates to:
+  /// **'Opciones del calendario'**
+  String get calendarOptions;
+
+  /// No description provided for @calendarFirstDay.
+  ///
+  /// In es, this message translates to:
+  /// **'Primer día de la semana'**
+  String get calendarFirstDay;
+
+  /// No description provided for @calendarAdjacentDays.
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrar días de meses adyacentes'**
+  String get calendarAdjacentDays;
+
+  /// No description provided for @calendarTimelineLines.
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrar líneas de cronología'**
+  String get calendarTimelineLines;
+
+  /// No description provided for @monday.
+  ///
+  /// In es, this message translates to:
+  /// **'Lunes'**
+  String get monday;
+
+  /// No description provided for @tuesday.
+  ///
+  /// In es, this message translates to:
+  /// **'Martes'**
+  String get tuesday;
+
+  /// No description provided for @wednesday.
+  ///
+  /// In es, this message translates to:
+  /// **'Miércoles'**
+  String get wednesday;
+
+  /// No description provided for @thursday.
+  ///
+  /// In es, this message translates to:
+  /// **'Jueves'**
+  String get thursday;
+
+  /// No description provided for @friday.
+  ///
+  /// In es, this message translates to:
+  /// **'Viernes'**
+  String get friday;
+
+  /// No description provided for @saturday.
+  ///
+  /// In es, this message translates to:
+  /// **'Sábado'**
+  String get saturday;
+
+  /// No description provided for @sunday.
+  ///
+  /// In es, this message translates to:
+  /// **'Domingo'**
+  String get sunday;
+
+  /// No description provided for @calendarSaveError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudieron guardar las opciones: {error}'**
+  String calendarSaveError(String error);
+
   /// No description provided for @pagesReadForYear.
   ///
   /// In es, this message translates to:

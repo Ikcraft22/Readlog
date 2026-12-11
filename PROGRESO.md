@@ -30,7 +30,7 @@ Plan rector: `C:\Users\IKER GARCIA\Downloads\PLAN_PENDIENTE.md`
 | C1 | [x] | Localización Flutter ARB generada; interfaz y ajustes usan mensajes españoles, sin textos fijos visibles en `lib/ui`. |
 | C2 | [x] | Búsqueda FTS5 por título, autor e ISBN, insensible a tildes; triggers y migración versionada reconstruyen el índice. |
 | C3 | [x] | Perfil editable con foto local persistente, datos y tarjetas configurables (visibilidad/orden); verificado con prueba widget y reapertura de base. |
-| C4 | [ ] | Hay calendario mensual y campos de configuración; falta validar/completar selector de semana, días adyacentes y cronología. |
+| C4 | [x] | Calendario mensual configurable: primer día de semana, días de meses adyacentes y líneas de cronología; ajustes persistentes. |
 | C5 | [ ] | Resúmenes mensual/anual existen, pero compartir es texto, no imagen guardable. |
 | C6 | [ ] | Existe modo lista, pendiente confirmar que presenta todos los campos pedidos y cubrirlo con prueba. |
 | C7 | [ ] | Hay operaciones de estantes/tags; falta verificar el ciclo completo de géneros/etiquetas, ocultar/ordenar y confirmaciones de borrado. |
@@ -156,3 +156,14 @@ Plan rector: `C:\Users\IKER GARCIA\Downloads\PLAN_PENDIENTE.md`
 - **Resultado:** análisis sin errores ni warnings (35 diagnósticos informativos); 27 pruebas pasan.
 - **Esquema:** sin cambio de tablas; datos de perfil siguen guardándose en preferencias JSON.
 - **Commit:** este registro se versiona en el commit `C3` de la tarea.
+
+### C4 — Calendario
+
+- **Estado:** [x] Hecho y verificado.
+- **Cambio:** el calendario ordena los encabezados y calcula las celdas según el primer día de semana configurado; permite incluir días de meses contiguos y dibuja/oculta las líneas de cronología.
+- **Interfaz:** el botón de opciones ofrece lunes-domingo, días adyacentes y líneas de cronología; la configuración se persiste mediante `updateSettings`.
+- **Pruebas:** `test/calendar_test.dart` verifica semana iniciada en domingo, meses adyacentes anterior/siguiente, encabezados, control de interfaz, líneas visibles y persistencia de ajustes tras reabrir Drift.
+- **Verificación:** `flutter gen-l10n`; `dart format lib/domain/use_cases/calendar_layout.dart lib/ui/features/profile/profile_screen.dart test/calendar_test.dart`; `flutter analyze --no-fatal-infos`; `flutter test --reporter compact`.
+- **Resultado:** análisis sin errores ni warnings (38 diagnósticos informativos); 30 pruebas pasan.
+- **Esquema:** sin cambio de tablas; se reutilizan preferencias JSON existentes.
+- **Commit:** este registro se versiona en el commit `C4` de la tarea.

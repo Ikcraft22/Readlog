@@ -11,6 +11,7 @@ import '../../../core/constants/catalogs.dart';
 import '../../../data/repositories/readlog_repository.dart';
 import '../../../domain/models/book.dart';
 import '../../../domain/models/goal_and_profile.dart';
+import '../../../domain/use_cases/calendar_layout.dart';
 import '../../../l10n/context_localizations.dart';
 import '../../../domain/use_cases/stats_calculator.dart';
 import '../../core/widgets/book_cover_widget.dart';
@@ -263,6 +264,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   _calendarMonth.month + delta,
                 );
               }),
+              onOpenSettings: () => showDialog<void>(
+                context: context,
+                builder: (_) => _CalendarSettingsDialog(repository: repo),
+              ),
             ),
           ),
         );
@@ -746,46 +751,51 @@ class _MonthlyReadingCalendar extends StatelessWidget {
     required this.month,
     required this.repo,
     required this.onChangeMonth,
+    required this.onOpenSettings,
   });
 
   final DateTime month;
   final ReadlogRepository repo;
   final ValueChanged<int> onChangeMonth;
+  final VoidCallback onOpenSettings;
 
   @override
   Widget build(BuildContext context) {
-    final firstDay = DateTime(month.year, month.month, 1);
-    final daysInMonth = DateUtils.getDaysInMonth(month.year, month.month);
-    final startWeekday =
-        repo.settings.calendarFirstDayOfWeek; // 1 = lun, 7 = dom
-    final leadingBlanks = (firstDay.weekday - startWeekday + 7) % 7;
-
+    final settings = repo.settings;
+    final dates = CalendarMonthLayout.monthCells(
+      year: month.year,
+      month: month.month,
+      firstDayOfWeek: settings.calendarFirstDayOfWeek,
+      showAdjacentDays: settings.calendarShowAdjacentDays,
+    );
     final booksById = {for (final b in repo.books) b.id: b};
-    final dayBooks = <int, Book>{};
+    final dayBooks = <DateTime, Book>{};
 
     for (final s in repo.sessions) {
       final local = s.startedAt.toLocal();
-      if (local.year == month.year && local.month == month.month) {
-        final b = booksById[s.bookId];
-        if (b != null) dayBooks[local.day] = b;
+      final b = booksById[s.bookId];
+      if (b != null) {
+        dayBooks[DateTime(local.year, local.month, local.day)] = b;
       }
     }
     for (final b in repo.books) {
       if (b.finishedAt != null) {
         final local = b.finishedAt!.toLocal();
-        if (local.year == month.year && local.month == month.month) {
-          dayBooks.putIfAbsent(local.day, () => b);
-        }
+        dayBooks.putIfAbsent(
+          DateTime(local.year, local.month, local.day),
+          () => b,
+        );
       }
     }
 
-    final weekdayHeaders = List.generate(7, (index) {
-      final weekday = ((startWeekday - 1 + index) % 7) + 1;
-      return DateFormat.E('es')
-          .format(DateTime(2024, 1, weekday))
-          .substring(0, 1)
-          .toUpperCase();
-    });
+    final weekdayHeaders =
+        CalendarMonthLayout.weekdays(settings.calendarFirstDayOfWeek).map(
+          (weekday) =>
+              DateFormat.E('es')
+                  .format(DateTime(2024, 1, weekday))
+                  .substring(0, 1)
+                  .toUpperCase(),
+        );
 
     final monthLabel = DateFormat.yMMMM('es').format(month);
 
@@ -801,6 +811,13 @@ class _MonthlyReadingCalendar extends StatelessWidget {
             ),
             Row(
               children: [
+                IconButton(
+                  key: const ValueKey('calendar-options'),
+                  tooltip: context.l10n.calendarOptions,
+                  visualDensity: VisualDensity.compact,
+                  icon: const Icon(Icons.tune),
+                  onPressed: onOpenSettings,
+                ),
                 IconButton(
                   visualDensity: VisualDensity.compact,
                   icon: const Icon(Icons.chevron_left),
@@ -840,19 +857,22 @@ class _MonthlyReadingCalendar extends StatelessWidget {
             crossAxisSpacing: 4,
             childAspectRatio: 0.85,
           ),
-          itemCount: leadingBlanks + daysInMonth,
+          itemCount: dates.length,
           itemBuilder: (context, idx) {
-            if (idx < leadingBlanks) return const SizedBox.shrink();
-            final day = idx - leadingBlanks + 1;
-            final activeBook = dayBooks[day];
+            final date = dates[idx];
+            if (date == null) return const SizedBox.shrink();
+            final isCurrentMonth =
+                date.year == month.year && date.month == month.month;
+            final activeBook =
+                dayBooks[DateTime(date.year, date.month, date.day)];
             return Container(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(8),
                 color: activeBook != null
                     ? Theme.of(context).colorScheme.primary
-                          .withValues(alpha: 0.16)
+                          .withValues(alpha: isCurrentMonth ? 0.16 : 0.08)
                     : Theme.of(context).colorScheme.surfaceContainerHighest
-                          .withValues(alpha: 0.35),
+                          .withValues(alpha: isCurrentMonth ? 0.35 : 0.16),
               ),
               child: Stack(
                 alignment: Alignment.center,
@@ -878,19 +898,168 @@ class _MonthlyReadingCalendar extends StatelessWidget {
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
-                        '$day',
+                        '${date.day}',
                         style: TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.w600,
-                          color: activeBook != null ? Colors.white : null,
+                          color: activeBook != null
+                              ? Colors.white
+                              : (isCurrentMonth
+                                    ? null
+                                    : Theme.of(context).colorScheme.onSurface
+                                          .withValues(alpha: 0.45)),
                         ),
                       ),
                     ),
                   ),
+                  if (settings.calendarShowTimelineLines)
+                    Positioned(
+                      left: 4,
+                      right: 4,
+                      bottom: 3,
+                      child: Container(
+                        key: ValueKey(
+                          'calendar-timeline-${date.toIso8601String()}',
+                        ),
+                        height: 1,
+                        color: Theme.of(context).colorScheme.primary.withValues(
+                          alpha: activeBook == null ? 0.22 : 0.72,
+                        ),
+                      ),
+                    ),
                 ],
               ),
             );
           },
+        ),
+      ],
+    );
+  }
+}
+
+class _CalendarSettingsDialog extends StatefulWidget {
+  const _CalendarSettingsDialog({required this.repository});
+
+  final ReadlogRepository repository;
+
+  @override
+  State<_CalendarSettingsDialog> createState() =>
+      _CalendarSettingsDialogState();
+}
+
+class _CalendarSettingsDialogState extends State<_CalendarSettingsDialog> {
+  late int _firstDayOfWeek;
+  late bool _showAdjacentDays;
+  late bool _showTimelineLines;
+  bool _isSaving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final settings = widget.repository.settings;
+    _firstDayOfWeek = CalendarMonthLayout.normalizedWeekday(
+      settings.calendarFirstDayOfWeek,
+    );
+    _showAdjacentDays = settings.calendarShowAdjacentDays;
+    _showTimelineLines = settings.calendarShowTimelineLines;
+  }
+
+  Future<void> _save() async {
+    setState(() => _isSaving = true);
+    try {
+      await widget.repository.updateSettings(
+        widget.repository.settings.copyWith(
+          calendarFirstDayOfWeek: _firstDayOfWeek,
+          calendarShowAdjacentDays: _showAdjacentDays,
+          calendarShowTimelineLines: _showTimelineLines,
+        ),
+      );
+      if (mounted) Navigator.of(context).pop();
+    } on Exception catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(context.l10n.calendarSaveError(error.toString())),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final weekdays = [
+      context.l10n.monday,
+      context.l10n.tuesday,
+      context.l10n.wednesday,
+      context.l10n.thursday,
+      context.l10n.friday,
+      context.l10n.saturday,
+      context.l10n.sunday,
+    ];
+
+    return AlertDialog(
+      title: Text(context.l10n.calendarOptions),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          DropdownButtonFormField<int>(
+            initialValue: _firstDayOfWeek,
+            decoration: InputDecoration(
+              labelText: context.l10n.calendarFirstDay,
+            ),
+            items: [
+              for (
+                var weekday = DateTime.monday;
+                weekday <= DateTime.sunday;
+                weekday++
+              )
+                DropdownMenuItem(
+                  value: weekday,
+                  child: Text(weekdays[weekday - 1]),
+                ),
+            ],
+            onChanged: _isSaving
+                ? null
+                : (value) {
+                    if (value != null) {
+                      setState(() => _firstDayOfWeek = value);
+                    }
+                  },
+          ),
+          SwitchListTile.adaptive(
+            contentPadding: EdgeInsets.zero,
+            title: Text(context.l10n.calendarAdjacentDays),
+            value: _showAdjacentDays,
+            onChanged: _isSaving
+                ? null
+                : (value) => setState(() => _showAdjacentDays = value),
+          ),
+          SwitchListTile.adaptive(
+            contentPadding: EdgeInsets.zero,
+            title: Text(context.l10n.calendarTimelineLines),
+            value: _showTimelineLines,
+            onChanged: _isSaving
+                ? null
+                : (value) => setState(() => _showTimelineLines = value),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: _isSaving ? null : () => Navigator.of(context).pop(),
+          child: Text(context.l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: _isSaving ? null : _save,
+          child: _isSaving
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : Text(context.l10n.save),
         ),
       ],
     );
