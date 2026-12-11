@@ -2107,6 +2107,102 @@ abstract class AppLocalizations {
     int days,
   );
 
+  /// No description provided for @editProfile.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar perfil'**
+  String get editProfile;
+
+  /// No description provided for @profileName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get profileName;
+
+  /// No description provided for @profileUsername.
+  ///
+  /// In es, this message translates to:
+  /// **'Usuario'**
+  String get profileUsername;
+
+  /// No description provided for @profileBio.
+  ///
+  /// In es, this message translates to:
+  /// **'Biografía'**
+  String get profileBio;
+
+  /// No description provided for @changeProfilePhoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar foto'**
+  String get changeProfilePhoto;
+
+  /// No description provided for @profileCardsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tarjetas del perfil'**
+  String get profileCardsTitle;
+
+  /// No description provided for @profileCardsDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Activa, oculta y ordena las tarjetas del perfil.'**
+  String get profileCardsDescription;
+
+  /// No description provided for @profileCardStats.
+  ///
+  /// In es, this message translates to:
+  /// **'Estadísticas'**
+  String get profileCardStats;
+
+  /// No description provided for @profileCardGoal.
+  ///
+  /// In es, this message translates to:
+  /// **'Meta de lectura'**
+  String get profileCardGoal;
+
+  /// No description provided for @profileCardCalendar.
+  ///
+  /// In es, this message translates to:
+  /// **'Calendario'**
+  String get profileCardCalendar;
+
+  /// No description provided for @profileCardShelves.
+  ///
+  /// In es, this message translates to:
+  /// **'Estantes'**
+  String get profileCardShelves;
+
+  /// No description provided for @profileCardReadingNow.
+  ///
+  /// In es, this message translates to:
+  /// **'Leyendo ahora'**
+  String get profileCardReadingNow;
+
+  /// No description provided for @moveCardUp.
+  ///
+  /// In es, this message translates to:
+  /// **'Mover tarjeta arriba'**
+  String get moveCardUp;
+
+  /// No description provided for @moveCardDown.
+  ///
+  /// In es, this message translates to:
+  /// **'Mover tarjeta abajo'**
+  String get moveCardDown;
+
+  /// No description provided for @profilePhotoError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo seleccionar la foto: {error}'**
+  String profilePhotoError(String error);
+
+  /// No description provided for @profileSaveError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo guardar el perfil: {error}'**
+  String profileSaveError(String error);
+
   /// No description provided for @summaryStatistics.
   ///
   /// In es, this message translates to:

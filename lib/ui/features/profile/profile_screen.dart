@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -54,6 +55,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
           appBar: AppBar(
             title: Text(context.l10n.profile),
             actions: [
+              IconButton(
+                tooltip: context.l10n.editProfile,
+                icon: const Icon(Icons.edit_outlined),
+                onPressed: () => showDialog<void>(
+                  context: context,
+                  builder: (_) =>
+                      _ProfileEditorDialog(repository: repo, profile: profile),
+                ),
+              ),
               IconButton(
                 tooltip: context.l10n.shareProfile,
                 icon: const Icon(Icons.share_rounded),
@@ -324,6 +334,293 @@ class _ProfileScreenState extends State<ProfileScreen> {
       default:
         return const SizedBox.shrink();
     }
+  }
+}
+
+const _profileCardIds = [
+  'quick_stats',
+  'goal',
+  'calendar',
+  'shelves',
+  'reading_now',
+];
+
+class _ProfileEditorDialog extends StatefulWidget {
+  const _ProfileEditorDialog({required this.repository, required this.profile});
+
+  final ReadlogRepository repository;
+  final UserProfile profile;
+
+  @override
+  State<_ProfileEditorDialog> createState() => _ProfileEditorDialogState();
+}
+
+class _ProfileEditorDialogState extends State<_ProfileEditorDialog> {
+  late final TextEditingController _nameController;
+  late final TextEditingController _usernameController;
+  late final TextEditingController _bioController;
+  late final List<String> _cardOrder;
+  late final Set<String> _hiddenCards;
+  Uint8List? _avatarBytes;
+  String? _avatarExtension;
+  bool _isSaving = false;
+  bool _isPickingAvatar = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameController = TextEditingController(text: widget.profile.displayName);
+    _usernameController = TextEditingController(text: widget.profile.username);
+    _bioController = TextEditingController(text: widget.profile.bio);
+    _cardOrder = widget.profile.profileCardsOrder
+        .where(_profileCardIds.contains)
+        .toSet()
+        .toList();
+    for (final id in _profileCardIds) {
+      if (!_cardOrder.contains(id)) _cardOrder.add(id);
+    }
+    _hiddenCards = widget.profile.hiddenProfileCards
+        .where(_profileCardIds.contains)
+        .toSet();
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _usernameController.dispose();
+    _bioController.dispose();
+    super.dispose();
+  }
+
+  Map<String, String> _cardLabels(BuildContext context) => {
+    'quick_stats': context.l10n.profileCardStats,
+    'goal': context.l10n.profileCardGoal,
+    'calendar': context.l10n.profileCardCalendar,
+    'shelves': context.l10n.profileCardShelves,
+    'reading_now': context.l10n.profileCardReadingNow,
+  };
+
+  Future<void> _selectAvatar() async {
+    setState(() => _isPickingAvatar = true);
+    try {
+      final file = await FilePicker.pickFile(type: FileType.image);
+      if (!mounted || file == null) return;
+      final bytes = await file.readAsBytes();
+      if (bytes.isEmpty) {
+        throw const FormatException(
+          'El archivo seleccionado no contiene datos.',
+        );
+      }
+      setState(() {
+        _avatarBytes = bytes;
+        _avatarExtension = file.extension == null
+            ? '.img'
+            : '.${file.extension}';
+      });
+    } on Exception catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(context.l10n.profilePhotoError(error.toString())),
+        ),
+      );
+    } on UnsupportedError catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(context.l10n.profilePhotoError(error.toString())),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _isPickingAvatar = false);
+    }
+  }
+
+  Future<void> _save() async {
+    setState(() => _isSaving = true);
+    try {
+      var avatarPath = widget.profile.avatarPath;
+      if (_avatarBytes case final bytes?) {
+        avatarPath = await widget.repository.coverService.persistProfileAvatar(
+          bytes,
+          extension: _avatarExtension ?? '.img',
+        );
+      }
+      await widget.repository.updateProfile(
+        widget.profile.copyWith(
+          displayName: _nameController.text.trim(),
+          username: _usernameController.text.trim(),
+          bio: _bioController.text.trim(),
+          avatarPath: avatarPath,
+          profileCardsOrder: _cardOrder,
+          hiddenProfileCards: _hiddenCards.toList(),
+        ),
+      );
+      if (mounted) Navigator.of(context).pop();
+    } on Exception catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(context.l10n.profileSaveError(error.toString())),
+        ),
+      );
+    } on UnsupportedError catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(context.l10n.profileSaveError(error.toString())),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final labels = _cardLabels(context);
+    final avatarPath = widget.profile.avatarPath;
+    ImageProvider? avatarImage;
+    if (_avatarBytes case final bytes?) {
+      avatarImage = MemoryImage(bytes);
+    } else if (!kIsWeb && avatarPath != null && File(avatarPath).existsSync()) {
+      avatarImage = FileImage(File(avatarPath));
+    }
+
+    return AlertDialog(
+      title: Text(context.l10n.editProfile),
+      content: SizedBox(
+        width: 520,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Column(
+                  children: [
+                    CircleAvatar(
+                      radius: 36,
+                      backgroundImage: avatarImage,
+                      child: avatarImage == null
+                          ? Text(
+                              _nameController.text.isEmpty
+                                  ? 'R'
+                                  : _nameController.text[0].toUpperCase(),
+                              style: const TextStyle(fontSize: 26),
+                            )
+                          : null,
+                    ),
+                    TextButton.icon(
+                      onPressed: _isPickingAvatar ? null : _selectAvatar,
+                      icon: _isPickingAvatar
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.photo_outlined),
+                      label: Text(context.l10n.changeProfilePhoto),
+                    ),
+                  ],
+                ),
+              ),
+              TextField(
+                controller: _nameController,
+                decoration: InputDecoration(
+                  labelText: context.l10n.profileName,
+                ),
+              ),
+              TextField(
+                controller: _usernameController,
+                decoration: InputDecoration(
+                  labelText: context.l10n.profileUsername,
+                ),
+              ),
+              TextField(
+                controller: _bioController,
+                minLines: 2,
+                maxLines: 4,
+                decoration: InputDecoration(labelText: context.l10n.profileBio),
+              ),
+              const SizedBox(height: 20),
+              Text(
+                context.l10n.profileCardsTitle,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              Text(
+                context.l10n.profileCardsDescription,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              for (var index = 0; index < _cardOrder.length; index++)
+                ListTile(
+                  key: ValueKey('profile-card-${_cardOrder[index]}'),
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(labels[_cardOrder[index]]!),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        key: ValueKey('profile-card-up-${_cardOrder[index]}'),
+                        tooltip: context.l10n.moveCardUp,
+                        visualDensity: VisualDensity.compact,
+                        onPressed: index == 0
+                            ? null
+                            : () => setState(() {
+                                final id = _cardOrder.removeAt(index);
+                                _cardOrder.insert(index - 1, id);
+                              }),
+                        icon: const Icon(Icons.arrow_upward, size: 18),
+                      ),
+                      IconButton(
+                        key: ValueKey('profile-card-down-${_cardOrder[index]}'),
+                        tooltip: context.l10n.moveCardDown,
+                        visualDensity: VisualDensity.compact,
+                        onPressed: index == _cardOrder.length - 1
+                            ? null
+                            : () => setState(() {
+                                final id = _cardOrder.removeAt(index);
+                                _cardOrder.insert(index + 1, id);
+                              }),
+                        icon: const Icon(Icons.arrow_downward, size: 18),
+                      ),
+                      Switch(
+                        key: ValueKey(
+                          'profile-card-visible-${_cardOrder[index]}',
+                        ),
+                        value: !_hiddenCards.contains(_cardOrder[index]),
+                        onChanged: (visible) => setState(() {
+                          if (visible) {
+                            _hiddenCards.remove(_cardOrder[index]);
+                          } else {
+                            _hiddenCards.add(_cardOrder[index]);
+                          }
+                        }),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _isSaving ? null : () => Navigator.of(context).pop(),
+          child: Text(context.l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: _isSaving ? null : _save,
+          child: _isSaving
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : Text(context.l10n.save),
+        ),
+      ],
+    );
   }
 }
 

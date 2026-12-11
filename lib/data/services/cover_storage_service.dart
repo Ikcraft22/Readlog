@@ -78,6 +78,28 @@ class CoverStorageService {
     return dest.path;
   }
 
+  Future<String> persistProfileAvatar(
+    Uint8List bytes, {
+    required String extension,
+  }) async {
+    if (kIsWeb) {
+      throw UnsupportedError(
+        'El almacenamiento de fotos de perfil no está disponible en Web.',
+      );
+    }
+    if (bytes.isEmpty) {
+      throw const FormatException('La foto de perfil está vacía.');
+    }
+
+    final safeExtension = RegExp(r'^\.[a-zA-Z0-9]{1,8}$').hasMatch(extension)
+        ? extension.toLowerCase()
+        : '.img';
+    final dir = await _coversDir();
+    final dest = File(p.join(dir.path, '${_uuid.v4()}_profile$safeExtension'));
+    await dest.writeAsBytes(bytes, flush: true);
+    return dest.path;
+  }
+
   /// Descarga y cachea una portada remota si aún no existe en disco.
   Future<String?> cacheNetworkCover(String url, String bookId) async {
     if (kIsWeb || url.trim().isEmpty) return null;

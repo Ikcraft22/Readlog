@@ -852,6 +852,36 @@
       }
     }
   },
+  "editProfile": "Editar perfil",
+  "profileName": "Nombre",
+  "profileUsername": "Usuario",
+  "profileBio": "Biografía",
+  "changeProfilePhoto": "Cambiar foto",
+  "profileCardsTitle": "Tarjetas del perfil",
+  "profileCardsDescription": "Activa, oculta y ordena las tarjetas del perfil.",
+  "profileCardStats": "Estadísticas",
+  "profileCardGoal": "Meta de lectura",
+  "profileCardCalendar": "Calendario",
+  "profileCardShelves": "Estantes",
+  "profileCardReadingNow": "Leyendo ahora",
+  "moveCardUp": "Mover tarjeta arriba",
+  "moveCardDown": "Mover tarjeta abajo",
+  "profilePhotoError": "No se pudo seleccionar la foto: {error}",
+  "@profilePhotoError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "profileSaveError": "No se pudo guardar el perfil: {error}",
+  "@profileSaveError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "summaryStatistics": "Estadísticas resumidas",
   "booksReading": "Libros (lectura)",
   "libraryTotalWishlist": "Total en biblioteca (incluyendo Lista de Deseos): {count}",

@@ -29,7 +29,7 @@ Plan rector: `C:\Users\IKER GARCIA\Downloads\PLAN_PENDIENTE.md`
 | B4 | [x] | Android usa `flutter_secure_storage`/Keystore; las claves del JSON legado se migran y el archivo en claro se elimina tras completar la migración. |
 | C1 | [x] | Localización Flutter ARB generada; interfaz y ajustes usan mensajes españoles, sin textos fijos visibles en `lib/ui`. |
 | C2 | [x] | Búsqueda FTS5 por título, autor e ISBN, insensible a tildes; triggers y migración versionada reconstruyen el índice. |
-| C3 | [ ] | Modelo de perfil tiene campos y tarjetas; faltan edición y UI para mostrar/ocultar/reordenar, además de prueba de persistencia. |
+| C3 | [x] | Perfil editable con foto local persistente, datos y tarjetas configurables (visibilidad/orden); verificado con prueba widget y reapertura de base. |
 | C4 | [ ] | Hay calendario mensual y campos de configuración; falta validar/completar selector de semana, días adyacentes y cronología. |
 | C5 | [ ] | Resúmenes mensual/anual existen, pero compartir es texto, no imagen guardable. |
 | C6 | [ ] | Existe modo lista, pendiente confirmar que presenta todos los campos pedidos y cubrirlo con prueba. |
@@ -144,3 +144,15 @@ Plan rector: `C:\Users\IKER GARCIA\Downloads\PLAN_PENDIENTE.md`
 - **Resultado:** migraciones y pruebas FTS dirigidas pasan; análisis sin errores ni warnings (32 diagnósticos informativos); 24 pruebas pasan en la suite completa.
 - **Esquema:** versión 3, con migración de índices FTS; no se alteraron las tablas relacionales.
 - **Commit:** este registro se versiona en el commit `C2` de la tarea.
+
+### C3 — Perfil editable
+
+- **Estado:** [x] Hecho y verificado.
+- **Cambio:** el perfil tiene una acción para editar foto, nombre, usuario y biografía. La foto elegida se copia al almacenamiento local persistente y su ruta se guarda junto al perfil.
+- **Tarjetas:** el editor permite activar/ocultar y reordenar con controles de subir/bajar las tarjetas visibles del perfil.
+- **Persistencia:** el repositorio guarda datos y preferencias de tarjetas; una prueba cierra y vuelve a abrir la base Drift y comprueba que nombre, usuario, biografía, ruta de foto, orden y ocultación se conservan.
+- **Pruebas:** `test/profile_test.dart` verifica el editor desde la interfaz, controles de tarjetas, persistencia al reiniciar y escritura local de bytes de foto.
+- **Verificación:** `dart format lib/data/services/cover_storage_service.dart lib/ui/features/profile/profile_screen.dart test/profile_test.dart`; `flutter analyze --no-fatal-infos`; `flutter test --reporter compact`.
+- **Resultado:** análisis sin errores ni warnings (35 diagnósticos informativos); 27 pruebas pasan.
+- **Esquema:** sin cambio de tablas; datos de perfil siguen guardándose en preferencias JSON.
+- **Commit:** este registro se versiona en el commit `C3` de la tarea.

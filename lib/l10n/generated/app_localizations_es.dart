@@ -1156,6 +1156,59 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get editProfile => 'Editar perfil';
+
+  @override
+  String get profileName => 'Nombre';
+
+  @override
+  String get profileUsername => 'Usuario';
+
+  @override
+  String get profileBio => 'Biografía';
+
+  @override
+  String get changeProfilePhoto => 'Cambiar foto';
+
+  @override
+  String get profileCardsTitle => 'Tarjetas del perfil';
+
+  @override
+  String get profileCardsDescription =>
+      'Activa, oculta y ordena las tarjetas del perfil.';
+
+  @override
+  String get profileCardStats => 'Estadísticas';
+
+  @override
+  String get profileCardGoal => 'Meta de lectura';
+
+  @override
+  String get profileCardCalendar => 'Calendario';
+
+  @override
+  String get profileCardShelves => 'Estantes';
+
+  @override
+  String get profileCardReadingNow => 'Leyendo ahora';
+
+  @override
+  String get moveCardUp => 'Mover tarjeta arriba';
+
+  @override
+  String get moveCardDown => 'Mover tarjeta abajo';
+
+  @override
+  String profilePhotoError(String error) {
+    return 'No se pudo seleccionar la foto: $error';
+  }
+
+  @override
+  String profileSaveError(String error) {
+    return 'No se pudo guardar el perfil: $error';
+  }
+
+  @override
   String get summaryStatistics => 'Estadísticas resumidas';
 
   @override

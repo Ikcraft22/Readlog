@@ -18,8 +18,8 @@ La presencia de código no implica que se haya validado manualmente cada caso de
 | Fase | Estado | Resumen |
 |---|---|---|
 | 0. Entorno y scaffolding | **Completada** | Flutter/Android están configurados, existe el proyecto Flutter y los builds principales funcionan. |
-| 1. MVP Core | **Implementada en gran parte** | Persistencia local, navegación, biblioteca, alta de libros, detalle de lectura y estadísticas están conectados. Faltan partes de la especificación, FTS5 y pruebas de flujos UI completos. |
-| 2. Drive, perfil, metas e importación | **Parcial** | Hay sincronización, perfil, metas, calendario y herramientas de importación/exportación. OAuth real no se probó y el perfil no tiene todos los editores previstos. |
+| 1. MVP Core | **Implementada en gran parte** | Persistencia local, navegación, biblioteca, alta de libros, detalle de lectura, búsqueda FTS5 y estadísticas están conectados. Faltan partes de la especificación y pruebas de flujos UI completos. |
+| 2. Drive, perfil, metas e importación | **Parcial** | Hay sincronización, edición de perfil, metas, calendario y herramientas de importación/exportación. OAuth real no se probó. |
 | 3. Biblioteca avanzada, estadísticas y nativos | **Parcial** | Hay lomos 3D, apilado, decoraciones, cinco pestañas de estadísticas y Kobo. Faltan widgets y recordatorios Android, además de editores y comportamientos avanzados. |
 
 ## Fase 0 — Preparación del entorno y scaffolding
@@ -69,7 +69,7 @@ La presencia de código no implica que se haya validado manualmente cada caso de
 - Pull al volver a primer plano mediante el ciclo de vida de Flutter.
 - Google Sign-In móvil y OAuth de escritorio con loopback/PKCE; Ajustes permite configurar el Client ID de escritorio.
 - Estado de sincronización y errores visibles en Configuración.
-- Perfil con estadísticas resumidas, accesos a estantes, calendario mensual y opción para compartir el resumen en texto.
+- Perfil editable con foto persistente, nombre, usuario, biografía y controles para mostrar/ocultar y reordenar tarjetas; conserva además estadísticas, accesos a estantes, calendario mensual y opción de compartir resumen en texto.
 - Modelos/editor de metas con métricas, periodos, cantidad objetivo, selección de libros, color y nota.
 - Exportación ZIP con CSVs legibles y snapshot restaurable completo: todas las entidades, perfil/configuración y archivos locales de portadas/lomos.
 - Importación CSV de Goodreads, StoryGraph, Bookmory y Readlog, deduplicación y confirmación previa a aplicar.
@@ -77,7 +77,6 @@ La presencia de código no implica que se haya validado manualmente cada caso de
 
 ### Parcial, pendiente o no verificado
 
-- El modelo de perfil contiene nombre, usuario, biografía y avatar, pero la pantalla no ofrece el flujo completo de edición del encabezado ni edición/reordenación de las tarjetas del perfil.
 - La sincronización real con Google Drive requiere Client ID/OAuth correctamente registrado en Google Cloud. No se conectó una cuenta real ni se verificó sincronización bidireccional entre dispositivos.
 - Kobo no se probó con un `KoboReader.sqlite` real; el lector importa progreso y marcadores/anotaciones, pero no se verificó toda la compatibilidad de versiones ni la importación de valoraciones descrita en el plan.
 - No se verificó el selector del primer día de semana ni todos los ajustes visuales del calendario en una prueba manual.
@@ -104,11 +103,11 @@ La presencia de código no implica que se haya validado manualmente cada caso de
 
 ## Verificación ejecutada
 
-- `flutter test --reporter compact`: **24 pruebas pasan**. Incluyen estadísticas, merge/tombstones, restauración ZIP completa e idempotente, migraciones de IDs y FTS5, búsquedas insensibles a tildes, actualización/eliminación del índice, integración de biblioteca, migración del almacenamiento seguro, localización, importaciones, duplicados y sincronización Drive simulada.
+- `flutter test --reporter compact`: **27 pruebas pasan**. Incluyen estadísticas, merge/tombstones, restauración ZIP completa e idempotente, migraciones de IDs y FTS5, búsquedas insensibles a tildes, perfil y preferencias persistentes, integración de biblioteca, migración del almacenamiento seguro, localización, importaciones y sincronización Drive simulada.
 - `flutter build web`: **correcto**.
 - `flutter build apk --debug`: **correcto**; artefacto en `build/app/outputs/flutter-apk/app-debug.apk`.
 - `flutter build windows`: **correcto**; artefacto en `build/windows/x64/runner/Release/readlog.exe`. Se comprobó que el proceso inicia.
-- `flutter analyze --no-fatal-infos`: sin errores ni warnings; quedan diagnósticos informativos/deprecaciones. Tras C2: 24 pruebas y 32 diagnósticos informativos; ver el registro de C2 en `PROGRESO.md`.
+- `flutter analyze --no-fatal-infos`: sin errores ni warnings; quedan diagnósticos informativos/deprecaciones. Tras C3: 27 pruebas y 35 diagnósticos informativos; ver el registro de C3 en `PROGRESO.md`.
 
 ## Validaciones manuales pendientes
 
