@@ -43,7 +43,7 @@ Plan rector: `C:\Users\IKER GARCIA\Downloads\PLAN_PENDIENTE.md`
 | C14 | [ ] | El escáner/campo ISBN existe; USB tipo teclado en Windows no está validado con dispositivo. |
 | D1 | [ ] | Modelo contiene hora/activación de recordatorio, pero no servicio, permisos, días ni reprogramación tras reinicio. |
 | D2 | [ ] | No hay implementación de widgets Android con `home_widget`. |
-| E1 | [ ] | Hay 42 pruebas en la raíz de `test/`; falta separar `unit/` y `widget/` y cubrir navegación móvil/escritorio. |
+| E1 | [ ] | Hay 43 pruebas en la raíz de `test/`; falta separar `unit/` y `widget/` y cubrir navegación móvil/escritorio. |
 | E2 | [!] | Formato, análisis, pruebas y APK verificados; build Windows bloqueado por ATL ausente en Visual Studio. |
 | E3 | [x] | Estado actualizado y `VALIDACION_MANUAL.md` creado; varias tareas funcionales siguen pendientes. |
 
@@ -235,3 +235,12 @@ Plan rector: `C:\Users\IKER GARCIA\Downloads\PLAN_PENDIENTE.md`
 - **Pendiente del plan:** C10–C14, D1–D2 y E1 siguen sin completar. C9 y E2 quedan `[!]` hasta resolver ATL y verificar en Windows.
 - **Verificación:** lectura de `PLAN_PENDIENTE.md`, `IMPLEMENTATION_STATUS.md`, `PROGRESO.md` y `BLOQUEOS.md`; `git diff --check`.
 - **Commit:** este registro se versiona junto con E3.
+
+### Incidencia móvil — Arranque y alta desde biblioteca vacía
+
+- **Estado:** Corregida y verificada.
+- **Causa:** Android entregaba `/` como ruta inicial, que prevalecía sobre `/library`; además, la app mezclaba los delegates de `material_ui` con widgets legacy de `flutter/material.dart`. El botón de biblioteca vacía navegaba a `/add-book`, ruta inexistente.
+- **Cambio:** se fuerza `initialLocation` de GoRouter, se registran los delegates de `flutter_localizations`, el botón abre el selector existente y el selector se puede desplazar en pantallas bajas.
+- **Prueba:** `test/widget_test.dart` abre la app desde la ruta de plataforma `/`, verifica Biblioteca y el selector «Buscar en línea».
+- **Verificación:** `dart format` sobre los archivos modificados; `flutter analyze --no-fatal-infos`; `flutter test --reporter expanded`; `flutter build apk --debug`.
+- **Resultado:** análisis exit 0, sin errores ni warnings (55 infos/deprecaciones); 43 pruebas pasan; APK debug Android compila. El build Windows permanece bloqueado por ATL (BLOQUEOS.md).

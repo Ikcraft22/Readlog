@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:readlog/app.dart';
 import 'package:readlog/data/local/app_database.dart';
 import 'package:readlog/data/repositories/readlog_repository.dart';
+import 'package:readlog/ui/features/library/library_screen.dart';
 
 void main() {
   test('Readlog app root can be created', () async {
@@ -22,5 +23,23 @@ void main() {
 
     repository.dispose();
     await database.close();
+  });
+
+  testWidgets('mobile platform root route opens the library', (tester) async {
+    final database = AppDatabase(NativeDatabase.memory());
+    final repository = ReadlogRepository(database: database);
+    addTearDown(() async {
+      repository.dispose();
+      await tester.runAsync(database.close);
+    });
+    await tester.runAsync(repository.reloadAll);
+
+    await tester.pumpWidget(ReadlogApp(repository: repository));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(LibraryScreen), findsOneWidget);
+    await tester.tap(find.text('Agregar primer libro'));
+    await tester.pumpAndSettle();
+    expect(find.text('Buscar en línea'), findsOneWidget);
   });
 }

@@ -21,50 +21,54 @@ Future<void> showAddBookOptionsSheet(
   await showModalBottomSheet<void>(
     context: context,
     builder: (ctx) => SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(ctx.l10n.addBook, style: Theme.of(ctx).textTheme.titleLarge),
-            const SizedBox(height: 8),
-            ListTile(
-              leading: const CircleAvatar(child: Icon(Icons.qr_code_scanner)),
-              title: Text(ctx.l10n.scanBarcode),
-              subtitle: Text(ctx.l10n.isbnCameraOrScanner),
-              onTap: () {
-                Navigator.pop(ctx);
-                context.push('/add-book/scanner');
-              },
-            ),
-            ListTile(
-              leading: const CircleAvatar(child: Icon(Icons.search_rounded)),
-              title: Text(ctx.l10n.searchOnline),
-              subtitle: Text(ctx.l10n.searchTitleAuthorIsbnFilters),
-              onTap: () {
-                Navigator.pop(ctx);
-                context.push('/add-book/online');
-              },
-            ),
-            ListTile(
-              leading: const CircleAvatar(child: Icon(Icons.edit_note_rounded)),
-              title: Text(ctx.l10n.addManually),
-              subtitle: Text(ctx.l10n.manualBookSubtitle),
-              onTap: () {
-                Navigator.pop(ctx);
-                context.push('/add-book/manual');
-              },
-            ),
-            ListTile(
-              leading: const CircleAvatar(child: Icon(Icons.auto_awesome)),
-              title: Text(ctx.l10n.recommendations),
-              subtitle: Text(ctx.l10n.recommendationsSubtitle),
-              onTap: () {
-                Navigator.pop(ctx);
-                context.go('/explore');
-              },
-            ),
-          ],
+      child: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(ctx.l10n.addBook, style: Theme.of(ctx).textTheme.titleLarge),
+              const SizedBox(height: 8),
+              ListTile(
+                leading: const CircleAvatar(child: Icon(Icons.qr_code_scanner)),
+                title: Text(ctx.l10n.scanBarcode),
+                subtitle: Text(ctx.l10n.isbnCameraOrScanner),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  context.push('/add-book/scanner');
+                },
+              ),
+              ListTile(
+                leading: const CircleAvatar(child: Icon(Icons.search_rounded)),
+                title: Text(ctx.l10n.searchOnline),
+                subtitle: Text(ctx.l10n.searchTitleAuthorIsbnFilters),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  context.push('/add-book/online');
+                },
+              ),
+              ListTile(
+                leading: const CircleAvatar(
+                  child: Icon(Icons.edit_note_rounded),
+                ),
+                title: Text(ctx.l10n.addManually),
+                subtitle: Text(ctx.l10n.manualBookSubtitle),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  context.push('/add-book/manual');
+                },
+              ),
+              ListTile(
+                leading: const CircleAvatar(child: Icon(Icons.auto_awesome)),
+                title: Text(ctx.l10n.recommendations),
+                subtitle: Text(ctx.l10n.recommendationsSubtitle),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  context.go('/explore');
+                },
+              ),
+            ],
+          ),
         ),
       ),
     ),

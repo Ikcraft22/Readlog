@@ -1,6 +1,6 @@
 # Estado de implementación de Readlog
 
-**Actualización:** E2 ejecutada (APK, análisis y pruebas correctos; Windows bloqueado por ATL) y E3 documentada. El plan global aún no está completo: C10–C14, D1–D2 y E1 siguen pendientes. Ver `PROGRESO.md`, `BLOQUEOS.md` y `VALIDACION_MANUAL.md`.
+**Actualización:** corregido el arranque en móvil y el flujo de biblioteca vacía. E2: APK, análisis y pruebas correctos; Windows bloqueado por ATL. E3 documentada. El plan global aún no está completo: C10–C14, D1–D2 y E1 siguen pendientes. Ver `PROGRESO.md`, `BLOQUEOS.md` y `VALIDACION_MANUAL.md`.
 
 **Plan de referencia:** `implementation_plan.md` compartido desde Downloads. El plan original no se modificó.
 
@@ -51,6 +51,7 @@ La presencia de código no implica que se haya validado manualmente cada caso de
 - Pantalla de gestión de biblioteca para crear/renombrar/borrar géneros y etiquetas, y crear/renombrar/ordenar/ocultar estantes con confirmación al borrar.
 - Ficha de libro con reseña personal y capítulos totales opcionales; sesiones registran capítulos leídos y las estadísticas los agregan. Drift v4 migra los datos previos.
 - Editor de lomo fotográfico multiplataforma: selección de archivo Android/Windows, cámara Android, recorte central, giro y ajuste de brillo/saturación con persistencia local.
+- Arranque móvil fuerza la ruta inicial de biblioteca y carga los delegates de localización compatibles con los widgets Material usados; el flujo de biblioteca vacía abre el selector de alta existente.
 - Búsqueda FTS5 por título, autor e ISBN, insensible a tildes; triggers mantienen el índice y la migración Drift v3 lo rellena para bases existentes.
 - Alta manual, búsqueda de catálogo y escaneo con cámara; existe modo de escaneo en lote.
 - Búsqueda online con Google Books y Open Library; Explore muestra recomendaciones sin exigir API key y comunica los límites de consulta HTTP 429.
@@ -107,9 +108,9 @@ La presencia de código no implica que se haya validado manualmente cada caso de
 ## Verificación ejecutada
 
 - `dart format lib test`: **correcto**, 59 archivos comprobados y ninguno requirió cambios.
-- `flutter analyze --no-fatal-infos`: **correcto**, sin errores ni warnings; quedan 53 diagnósticos informativos/deprecaciones.
-- `flutter test --reporter expanded`: **42 pruebas pasan**. Incluyen migración Drift v3→v4, reseñas/capítulos, editor y persistencia del lomo, biblioteca, catálogos, sincronización simulada y restauración ZIP.
-- `flutter build apk --debug`: **correcto**; artefacto en `build/app/outputs/flutter-apk/app-debug.apk`.
+- `flutter analyze --no-fatal-infos`: **correcto**, sin errores ni warnings; quedan 55 diagnósticos informativos/deprecaciones.
+- `flutter test --reporter expanded`: **43 pruebas pasan**. Incluyen migración Drift v3→v4, reseñas/capítulos, editor y persistencia del lomo, arranque móvil, alta desde biblioteca vacía, catálogos, sincronización simulada y restauración ZIP.
+- `flutter build apk --debug`: **correcto** tras el arreglo móvil; artefacto en `build/app/outputs/flutter-apk/app-debug.apk`.
 - `flutter build windows`: **bloqueado**; falta `atlstr.h` de ATL, requerido por `flutter_secure_storage_windows`. Hace falta instalar como administrador el componente **C++ ATL for v143 build tools**; ver `BLOQUEOS.md`.
 
 ## Pendientes funcionales y validación manual

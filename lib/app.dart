@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:path/path.dart' as p;
 
 import 'data/repositories/readlog_repository.dart';
@@ -40,6 +41,7 @@ class ReadlogApp extends StatefulWidget {
 
     return GoRouter(
       initialLocation: '/library',
+      overridePlatformDefaultLocation: true,
       routes: [
         StatefulShellRoute.indexedStack(
           builder: (context, state, navigationShell) {
@@ -174,7 +176,12 @@ class _ReadlogAppState extends State<ReadlogApp> with WidgetsBindingObserver {
         return MaterialApp.router(
           title: 'Readlog',
           debugShowCheckedModeBanner: false,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           theme: ReadlogTheme.buildTheme(widget.repository.settings),
           routerConfig: widget._router,

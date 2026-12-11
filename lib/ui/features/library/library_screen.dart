@@ -10,6 +10,7 @@ import '../../../domain/models/goal_and_profile.dart';
 import '../../../domain/models/shelf.dart';
 import '../../core/widgets/book_cover_widget.dart';
 import '../../../l10n/context_localizations.dart';
+import '../add_book/add_book_screens.dart';
 import 'library_catalog_manager.dart';
 import 'library_view_model.dart';
 
@@ -288,7 +289,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     ? const Center(child: CircularProgressIndicator())
                     : repo.books.isEmpty
                     ? _EmptyLibraryState(
-                        onAddBook: () => context.push('/add-book'),
+                        onAddBook: () => showAddBookOptionsSheet(context, repo),
                       )
                     : showAllMerged
                     ? _MergedSearchResultsView(
