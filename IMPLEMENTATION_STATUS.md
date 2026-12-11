@@ -56,7 +56,6 @@ La presencia de código no implica que se haya validado manualmente cada caso de
 ### Parcial o pendiente
 
 - El plan pide compatibilidad de escáner USB/teclado y cámara de PC. El flujo móvil está presente; el flujo de escáner/cámara en Windows no se validó.
-- Los resúmenes mensuales/anuales se comparten como texto, no como tarjetas exportadas a imagen.
 - La interfaz y varios estilos tienen avisos informativos/deprecaciones de Flutter; no bloquean los builds.
 
 ## Fase 2 — Sincronización, perfil, metas, calendario e import/export
@@ -69,7 +68,7 @@ La presencia de código no implica que se haya validado manualmente cada caso de
 - Pull al volver a primer plano mediante el ciclo de vida de Flutter.
 - Google Sign-In móvil y OAuth de escritorio con loopback/PKCE; Ajustes permite configurar el Client ID de escritorio.
 - Estado de sincronización y errores visibles en Configuración.
-- Perfil editable con foto persistente, nombre, usuario, biografía y controles para mostrar/ocultar y reordenar tarjetas; conserva además estadísticas, accesos a estantes y resumen compartible. Calendario configurable por primer día de semana, días adyacentes y líneas de cronología.
+- Perfil editable con foto persistente, nombre, usuario, biografía y controles para mostrar/ocultar y reordenar tarjetas; conserva además estadísticas, accesos a estantes y resumen compartible. Calendario configurable por primer día de semana, días adyacentes y líneas de cronología. Resúmenes mensual/anual se pueden compartir y guardar como PNG.
 - Modelos/editor de metas con métricas, periodos, cantidad objetivo, selección de libros, color y nota.
 - Exportación ZIP con CSVs legibles y snapshot restaurable completo: todas las entidades, perfil/configuración y archivos locales de portadas/lomos.
 - Importación CSV de Goodreads, StoryGraph, Bookmory y Readlog, deduplicación y confirmación previa a aplicar.
@@ -102,11 +101,11 @@ La presencia de código no implica que se haya validado manualmente cada caso de
 
 ## Verificación ejecutada
 
-- `flutter test --reporter compact`: **30 pruebas pasan**. Incluyen estadísticas, merge/tombstones, restauración ZIP completa e idempotente, migraciones de IDs y FTS5, búsquedas insensibles a tildes, perfil y preferencias persistentes, calendario configurable, integración de biblioteca, migración del almacenamiento seguro, localización, importaciones y sincronización Drive simulada.
+- `flutter test --reporter compact`: **31 pruebas pasan**. Incluyen estadísticas, merge/tombstones, restauración ZIP completa e idempotente, migraciones de IDs y FTS5, búsquedas insensibles a tildes, perfil y preferencias persistentes, calendario configurable, captura PNG, integración de biblioteca, migración del almacenamiento seguro, localización, importaciones y sincronización Drive simulada.
 - `flutter build web`: **correcto**.
 - `flutter build apk --debug`: **correcto**; artefacto en `build/app/outputs/flutter-apk/app-debug.apk`.
 - `flutter build windows`: **correcto**; artefacto en `build/windows/x64/runner/Release/readlog.exe`. Se comprobó que el proceso inicia.
-- `flutter analyze --no-fatal-infos`: sin errores ni warnings; quedan diagnósticos informativos/deprecaciones. Tras C4: 30 pruebas y 38 diagnósticos informativos; ver el registro de C4 en `PROGRESO.md`.
+- `flutter analyze --no-fatal-infos`: sin errores ni warnings; quedan diagnósticos informativos/deprecaciones. Tras C5: 31 pruebas y 39 diagnósticos informativos; ver el registro de C5 en `PROGRESO.md`.
 
 ## Validaciones manuales pendientes
 

@@ -1567,6 +1567,24 @@ abstract class AppLocalizations {
   /// **'Compartir tarjeta'**
   String get shareCard;
 
+  /// No description provided for @shareSummaryImage.
+  ///
+  /// In es, this message translates to:
+  /// **'Compartir imagen'**
+  String get shareSummaryImage;
+
+  /// No description provided for @saveSummaryImage.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar imagen'**
+  String get saveSummaryImage;
+
+  /// No description provided for @summaryImageError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo generar o compartir la imagen: {error}'**
+  String summaryImageError(String error);
+
   /// No description provided for @includeWishlist.
   ///
   /// In es, this message translates to:

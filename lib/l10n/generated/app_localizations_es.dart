@@ -832,6 +832,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get shareCard => 'Compartir tarjeta';
 
   @override
+  String get shareSummaryImage => 'Compartir imagen';
+
+  @override
+  String get saveSummaryImage => 'Guardar imagen';
+
+  @override
+  String summaryImageError(String error) {
+    return 'No se pudo generar o compartir la imagen: $error';
+  }
+
+  @override
   String get includeWishlist => 'Incluir Lista de Deseos';
 
   @override

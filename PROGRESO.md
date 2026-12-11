@@ -31,7 +31,7 @@ Plan rector: `C:\Users\IKER GARCIA\Downloads\PLAN_PENDIENTE.md`
 | C2 | [x] | Búsqueda FTS5 por título, autor e ISBN, insensible a tildes; triggers y migración versionada reconstruyen el índice. |
 | C3 | [x] | Perfil editable con foto local persistente, datos y tarjetas configurables (visibilidad/orden); verificado con prueba widget y reapertura de base. |
 | C4 | [x] | Calendario mensual configurable: primer día de semana, días de meses adyacentes y líneas de cronología; ajustes persistentes. |
-| C5 | [ ] | Resúmenes mensual/anual existen, pero compartir es texto, no imagen guardable. |
+| C5 | [x] | Resúmenes mensual/anual capturables como PNG, compartibles y guardables; captura validada como PNG real. |
 | C6 | [ ] | Existe modo lista, pendiente confirmar que presenta todos los campos pedidos y cubrirlo con prueba. |
 | C7 | [ ] | Hay operaciones de estantes/tags; falta verificar el ciclo completo de géneros/etiquetas, ocultar/ordenar y confirmaciones de borrado. |
 | C8 | [ ] | No se encontró soporte completo de reseña y capítulos por sesión/estadística. |
@@ -167,3 +167,14 @@ Plan rector: `C:\Users\IKER GARCIA\Downloads\PLAN_PENDIENTE.md`
 - **Resultado:** análisis sin errores ni warnings (38 diagnósticos informativos); 30 pruebas pasan.
 - **Esquema:** sin cambio de tablas; se reutilizan preferencias JSON existentes.
 - **Commit:** este registro se versiona en el commit `C4` de la tarea.
+
+### C5 — Resúmenes como imagen
+
+- **Estado:** [x] Hecho y verificado.
+- **Cambio:** las tarjetas mensual y anual se renderizan dentro de `RepaintBoundary`; se pueden compartir como PNG o guardar con el selector de archivos. Se mantiene la opción anterior de compartir el resumen como texto.
+- **Errores:** fallos de captura, guardado o compartición se comunican mediante SnackBar localizado.
+- **Prueba:** `test/summary_image_test.dart` captura un widget renderizado y verifica la firma PNG; ejecución del test enfocada y suite completa.
+- **Verificación:** `dart format lib/ui/features/stats/stats_screen.dart lib/ui/features/stats/summary_image.dart test/summary_image_test.dart`; `flutter analyze --no-fatal-infos`; `flutter test --reporter compact`.
+- **Resultado:** análisis sin errores ni warnings (39 diagnósticos informativos); 31 pruebas pasan.
+- **Esquema:** sin cambio de datos.
+- **Commit:** este registro se versiona en el commit `C5` de la tarea.

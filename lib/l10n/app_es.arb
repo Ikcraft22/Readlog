@@ -561,6 +561,16 @@
     }
   },
   "shareCard": "Compartir tarjeta",
+  "shareSummaryImage": "Compartir imagen",
+  "saveSummaryImage": "Guardar imagen",
+  "summaryImageError": "No se pudo generar o compartir la imagen: {error}",
+  "@summaryImageError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "includeWishlist": "Incluir Lista de Deseos",
   "applyStatisticsFilters": "Aplicar filtros",
   "booksInMetrics": "Libros en métricas",

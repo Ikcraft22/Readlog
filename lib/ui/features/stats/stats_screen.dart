@@ -1,5 +1,7 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
@@ -8,6 +10,7 @@ import '../../../data/repositories/readlog_repository.dart';
 import '../../../domain/models/book.dart';
 import '../../../domain/use_cases/stats_calculator.dart';
 import '../../../l10n/context_localizations.dart';
+import 'summary_image.dart';
 
 class StatsScreen extends StatefulWidget {
   const StatsScreen({super.key, required this.repository});
@@ -129,6 +132,8 @@ class _StatsScreenState extends State<StatsScreen> {
           stats.totalSessions,
           stats.currentStreakDays,
         ),
+        fileName:
+            'readlog_resumen_${now.year}_${now.month.toString().padLeft(2, '0')}.png',
       ),
       (
         title: context.l10n.yearlySummaryTitle(_selectedYear),
@@ -137,8 +142,10 @@ class _StatsScreenState extends State<StatsScreen> {
           stats.totalPagesRead,
           stats.bestStreakDays,
         ),
+        fileName: 'readlog_resumen_anual_$_selectedYear.png',
       ),
     ];
+    final cardKeys = List.generate(cards.length, (_) => GlobalKey());
 
     await showModalBottomSheet<void>(
       context: context,
@@ -158,41 +165,73 @@ class _StatsScreenState extends State<StatsScreen> {
                 itemCount: cards.length,
                 itemBuilder: (ctx, i) {
                   final c = cards[i];
-                  return Card(
-                    color: Theme.of(ctx).colorScheme.primaryContainer
-                        .withValues(alpha: 0.35),
-                    child: Padding(
-                      padding: const EdgeInsets.all(20),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            c.title,
-                            style: Theme.of(ctx).textTheme.titleMedium,
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            c.value,
-                            style: Theme.of(ctx).textTheme.headlineSmall
-                                ?.copyWith(fontWeight: FontWeight.bold),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(c.detail, textAlign: TextAlign.center),
-                          const SizedBox(height: 10),
-                          TextButton.icon(
-                            onPressed: () => SharePlus.instance.share(
-                              ShareParams(
-                                text: context.l10n.shareSummaryText(
-                                  c.title,
-                                  c.value,
-                                  c.detail,
-                                ),
-                              ),
+                  return RepaintBoundary(
+                    key: cardKeys[i],
+                    child: Card(
+                      color: Theme.of(ctx).colorScheme.primaryContainer
+                          .withValues(alpha: 0.35),
+                      child: Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              c.title,
+                              style: Theme.of(ctx).textTheme.titleMedium,
                             ),
-                            icon: const Icon(Icons.share_rounded, size: 18),
-                            label: Text(ctx.l10n.shareCard),
-                          ),
-                        ],
+                            const SizedBox(height: 8),
+                            Text(
+                              c.value,
+                              style: Theme.of(ctx).textTheme.headlineSmall
+                                  ?.copyWith(fontWeight: FontWeight.bold),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(c.detail, textAlign: TextAlign.center),
+                            const SizedBox(height: 10),
+                            Wrap(
+                              alignment: WrapAlignment.center,
+                              spacing: 4,
+                              children: [
+                                IconButton(
+                                  tooltip: ctx.l10n.shareSummaryImage,
+                                  onPressed: () => _exportSummaryImage(
+                                    ctx,
+                                    cardKeys[i],
+                                    c.fileName,
+                                    share: true,
+                                  ),
+                                  icon: const Icon(Icons.image_outlined),
+                                ),
+                                IconButton(
+                                  tooltip: ctx.l10n.saveSummaryImage,
+                                  onPressed: () => _exportSummaryImage(
+                                    ctx,
+                                    cardKeys[i],
+                                    c.fileName,
+                                    share: false,
+                                  ),
+                                  icon: const Icon(Icons.download_outlined),
+                                ),
+                                TextButton.icon(
+                                  onPressed: () => SharePlus.instance.share(
+                                    ShareParams(
+                                      text: ctx.l10n.shareSummaryText(
+                                        c.title,
+                                        c.value,
+                                        c.detail,
+                                      ),
+                                    ),
+                                  ),
+                                  icon: const Icon(
+                                    Icons.share_rounded,
+                                    size: 18,
+                                  ),
+                                  label: Text(ctx.l10n.shareCard),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   );
@@ -202,6 +241,55 @@ class _StatsScreenState extends State<StatsScreen> {
           ],
         ),
       ),
+    );
+  }
+
+  Future<void> _exportSummaryImage(
+    BuildContext context,
+    GlobalKey boundaryKey,
+    String fileName, {
+    required bool share,
+  }) async {
+    final saveDialogTitle = context.l10n.saveSummaryImage;
+    try {
+      final renderObject = boundaryKey.currentContext?.findRenderObject();
+      if (renderObject is! RenderRepaintBoundary) {
+        throw const FormatException('No se encontró la tarjeta del resumen.');
+      }
+      final bytes = await captureSummaryPng(renderObject);
+      if (share) {
+        await SharePlus.instance.share(
+          ShareParams(
+            files: [
+              XFile.fromData(bytes, mimeType: 'image/png', name: fileName),
+            ],
+            fileNameOverrides: [fileName],
+          ),
+        );
+      } else {
+        await FilePicker.saveFile(
+          dialogTitle: saveDialogTitle,
+          fileName: fileName,
+          bytes: bytes,
+          mimeType: 'image/png',
+        );
+      }
+    } on Exception catch (error) {
+      if (!context.mounted) return;
+      _showSummaryImageError(context, error);
+    } on UnimplementedError catch (error) {
+      if (!context.mounted) return;
+      _showSummaryImageError(context, error);
+    } on UnsupportedError catch (error) {
+      if (!context.mounted) return;
+      _showSummaryImageError(context, error);
+    }
+  }
+
+  void _showSummaryImageError(BuildContext context, Object error) {
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(context.l10n.summaryImageError(error.toString()))),
     );
   }
 
