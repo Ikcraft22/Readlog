@@ -81,6 +81,7 @@ class ReadingSession {
     this.endedAt,
     required this.durationMinutes,
     required this.pagesRead,
+    this.chaptersRead = 0,
     this.startPage,
     this.endPage,
     this.isListening = false,
@@ -96,6 +97,7 @@ class ReadingSession {
   final DateTime? endedAt;
   final int durationMinutes;
   final int pagesRead;
+  final int chaptersRead;
   final int? startPage;
   final int? endPage;
   final bool isListening;
@@ -111,6 +113,7 @@ class ReadingSession {
     DateTime? endedAt,
     int? durationMinutes,
     int? pagesRead,
+    int? chaptersRead,
     int? startPage,
     int? endPage,
     bool? isListening,
@@ -126,6 +129,7 @@ class ReadingSession {
       endedAt: endedAt ?? this.endedAt,
       durationMinutes: durationMinutes ?? this.durationMinutes,
       pagesRead: pagesRead ?? this.pagesRead,
+      chaptersRead: chaptersRead ?? this.chaptersRead,
       startPage: startPage ?? this.startPage,
       endPage: endPage ?? this.endPage,
       isListening: isListening ?? this.isListening,
@@ -143,6 +147,7 @@ class ReadingSession {
     'endedAt': endedAt?.toUtc().toIso8601String(),
     'durationMinutes': durationMinutes,
     'pagesRead': pagesRead,
+    'chaptersRead': chaptersRead,
     'startPage': startPage,
     'endPage': endPage,
     'isListening': isListening,
@@ -161,6 +166,7 @@ class ReadingSession {
         : null,
     durationMinutes: (json['durationMinutes'] as num?)?.toInt() ?? 0,
     pagesRead: (json['pagesRead'] as num?)?.toInt() ?? 0,
+    chaptersRead: (json['chaptersRead'] as num?)?.toInt() ?? 0,
     startPage: (json['startPage'] as num?)?.toInt(),
     endPage: (json['endPage'] as num?)?.toInt(),
     isListening: json['isListening'] as bool? ?? false,

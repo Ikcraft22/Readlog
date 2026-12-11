@@ -1234,6 +1234,17 @@ class $BooksTableTable extends BooksTable
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _chaptersTotalMeta = const VerificationMeta(
+    'chaptersTotal',
+  );
+  @override
+  late final GeneratedColumn<int> chaptersTotal = GeneratedColumn<int>(
+    'chapters_total',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _languageCodeMeta = const VerificationMeta(
     'languageCode',
   );
@@ -1251,6 +1262,15 @@ class $BooksTableTable extends BooksTable
   @override
   late final GeneratedColumn<String> description = GeneratedColumn<String>(
     'description',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _reviewMeta = const VerificationMeta('review');
+  @override
+  late final GeneratedColumn<String> review = GeneratedColumn<String>(
+    'review',
     aliasedName,
     true,
     type: DriftSqlType.string,
@@ -1553,8 +1573,10 @@ class $BooksTableTable extends BooksTable
     publisher,
     publishedDate,
     pageCount,
+    chaptersTotal,
     languageCode,
     description,
+    review,
     coverUrl,
     localCoverPath,
     localSpinePath,
@@ -1654,6 +1676,15 @@ class $BooksTableTable extends BooksTable
         pageCount.isAcceptableOrUnknown(data['page_count']!, _pageCountMeta),
       );
     }
+    if (data.containsKey('chapters_total')) {
+      context.handle(
+        _chaptersTotalMeta,
+        chaptersTotal.isAcceptableOrUnknown(
+          data['chapters_total']!,
+          _chaptersTotalMeta,
+        ),
+      );
+    }
     if (data.containsKey('language_code')) {
       context.handle(
         _languageCodeMeta,
@@ -1670,6 +1701,12 @@ class $BooksTableTable extends BooksTable
           data['description']!,
           _descriptionMeta,
         ),
+      );
+    }
+    if (data.containsKey('review')) {
+      context.handle(
+        _reviewMeta,
+        review.isAcceptableOrUnknown(data['review']!, _reviewMeta),
       );
     }
     if (data.containsKey('cover_url')) {
@@ -1903,6 +1940,10 @@ class $BooksTableTable extends BooksTable
         DriftSqlType.int,
         data['${effectivePrefix}page_count'],
       ),
+      chaptersTotal: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}chapters_total'],
+      ),
       languageCode: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}language_code'],
@@ -1910,6 +1951,10 @@ class $BooksTableTable extends BooksTable
       description: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}description'],
+      ),
+      review: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}review'],
       ),
       coverUrl: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -2030,8 +2075,10 @@ class BooksTableData extends DataClass implements Insertable<BooksTableData> {
   final String? publisher;
   final String? publishedDate;
   final int? pageCount;
+  final int? chaptersTotal;
   final String? languageCode;
   final String? description;
+  final String? review;
   final String? coverUrl;
   final String? localCoverPath;
   final String? localSpinePath;
@@ -2067,8 +2114,10 @@ class BooksTableData extends DataClass implements Insertable<BooksTableData> {
     this.publisher,
     this.publishedDate,
     this.pageCount,
+    this.chaptersTotal,
     this.languageCode,
     this.description,
+    this.review,
     this.coverUrl,
     this.localCoverPath,
     this.localSpinePath,
@@ -2119,11 +2168,17 @@ class BooksTableData extends DataClass implements Insertable<BooksTableData> {
     if (!nullToAbsent || pageCount != null) {
       map['page_count'] = Variable<int>(pageCount);
     }
+    if (!nullToAbsent || chaptersTotal != null) {
+      map['chapters_total'] = Variable<int>(chaptersTotal);
+    }
     if (!nullToAbsent || languageCode != null) {
       map['language_code'] = Variable<String>(languageCode);
     }
     if (!nullToAbsent || description != null) {
       map['description'] = Variable<String>(description);
+    }
+    if (!nullToAbsent || review != null) {
+      map['review'] = Variable<String>(review);
     }
     if (!nullToAbsent || coverUrl != null) {
       map['cover_url'] = Variable<String>(coverUrl);
@@ -2204,12 +2259,18 @@ class BooksTableData extends DataClass implements Insertable<BooksTableData> {
       pageCount: pageCount == null && nullToAbsent
           ? const Value.absent()
           : Value(pageCount),
+      chaptersTotal: chaptersTotal == null && nullToAbsent
+          ? const Value.absent()
+          : Value(chaptersTotal),
       languageCode: languageCode == null && nullToAbsent
           ? const Value.absent()
           : Value(languageCode),
       description: description == null && nullToAbsent
           ? const Value.absent()
           : Value(description),
+      review: review == null && nullToAbsent
+          ? const Value.absent()
+          : Value(review),
       coverUrl: coverUrl == null && nullToAbsent
           ? const Value.absent()
           : Value(coverUrl),
@@ -2281,8 +2342,10 @@ class BooksTableData extends DataClass implements Insertable<BooksTableData> {
       publisher: serializer.fromJson<String?>(json['publisher']),
       publishedDate: serializer.fromJson<String?>(json['publishedDate']),
       pageCount: serializer.fromJson<int?>(json['pageCount']),
+      chaptersTotal: serializer.fromJson<int?>(json['chaptersTotal']),
       languageCode: serializer.fromJson<String?>(json['languageCode']),
       description: serializer.fromJson<String?>(json['description']),
+      review: serializer.fromJson<String?>(json['review']),
       coverUrl: serializer.fromJson<String?>(json['coverUrl']),
       localCoverPath: serializer.fromJson<String?>(json['localCoverPath']),
       localSpinePath: serializer.fromJson<String?>(json['localSpinePath']),
@@ -2327,8 +2390,10 @@ class BooksTableData extends DataClass implements Insertable<BooksTableData> {
       'publisher': serializer.toJson<String?>(publisher),
       'publishedDate': serializer.toJson<String?>(publishedDate),
       'pageCount': serializer.toJson<int?>(pageCount),
+      'chaptersTotal': serializer.toJson<int?>(chaptersTotal),
       'languageCode': serializer.toJson<String?>(languageCode),
       'description': serializer.toJson<String?>(description),
+      'review': serializer.toJson<String?>(review),
       'coverUrl': serializer.toJson<String?>(coverUrl),
       'localCoverPath': serializer.toJson<String?>(localCoverPath),
       'localSpinePath': serializer.toJson<String?>(localSpinePath),
@@ -2369,8 +2434,10 @@ class BooksTableData extends DataClass implements Insertable<BooksTableData> {
     Value<String?> publisher = const Value.absent(),
     Value<String?> publishedDate = const Value.absent(),
     Value<int?> pageCount = const Value.absent(),
+    Value<int?> chaptersTotal = const Value.absent(),
     Value<String?> languageCode = const Value.absent(),
     Value<String?> description = const Value.absent(),
+    Value<String?> review = const Value.absent(),
     Value<String?> coverUrl = const Value.absent(),
     Value<String?> localCoverPath = const Value.absent(),
     Value<String?> localSpinePath = const Value.absent(),
@@ -2408,8 +2475,12 @@ class BooksTableData extends DataClass implements Insertable<BooksTableData> {
         ? publishedDate.value
         : this.publishedDate,
     pageCount: pageCount.present ? pageCount.value : this.pageCount,
+    chaptersTotal: chaptersTotal.present
+        ? chaptersTotal.value
+        : this.chaptersTotal,
     languageCode: languageCode.present ? languageCode.value : this.languageCode,
     description: description.present ? description.value : this.description,
+    review: review.present ? review.value : this.review,
     coverUrl: coverUrl.present ? coverUrl.value : this.coverUrl,
     localCoverPath: localCoverPath.present
         ? localCoverPath.value
@@ -2460,12 +2531,16 @@ class BooksTableData extends DataClass implements Insertable<BooksTableData> {
           ? data.publishedDate.value
           : this.publishedDate,
       pageCount: data.pageCount.present ? data.pageCount.value : this.pageCount,
+      chaptersTotal: data.chaptersTotal.present
+          ? data.chaptersTotal.value
+          : this.chaptersTotal,
       languageCode: data.languageCode.present
           ? data.languageCode.value
           : this.languageCode,
       description: data.description.present
           ? data.description.value
           : this.description,
+      review: data.review.present ? data.review.value : this.review,
       coverUrl: data.coverUrl.present ? data.coverUrl.value : this.coverUrl,
       localCoverPath: data.localCoverPath.present
           ? data.localCoverPath.value
@@ -2536,8 +2611,10 @@ class BooksTableData extends DataClass implements Insertable<BooksTableData> {
           ..write('publisher: $publisher, ')
           ..write('publishedDate: $publishedDate, ')
           ..write('pageCount: $pageCount, ')
+          ..write('chaptersTotal: $chaptersTotal, ')
           ..write('languageCode: $languageCode, ')
           ..write('description: $description, ')
+          ..write('review: $review, ')
           ..write('coverUrl: $coverUrl, ')
           ..write('localCoverPath: $localCoverPath, ')
           ..write('localSpinePath: $localSpinePath, ')
@@ -2578,8 +2655,10 @@ class BooksTableData extends DataClass implements Insertable<BooksTableData> {
     publisher,
     publishedDate,
     pageCount,
+    chaptersTotal,
     languageCode,
     description,
+    review,
     coverUrl,
     localCoverPath,
     localSpinePath,
@@ -2619,8 +2698,10 @@ class BooksTableData extends DataClass implements Insertable<BooksTableData> {
           other.publisher == this.publisher &&
           other.publishedDate == this.publishedDate &&
           other.pageCount == this.pageCount &&
+          other.chaptersTotal == this.chaptersTotal &&
           other.languageCode == this.languageCode &&
           other.description == this.description &&
+          other.review == this.review &&
           other.coverUrl == this.coverUrl &&
           other.localCoverPath == this.localCoverPath &&
           other.localSpinePath == this.localSpinePath &&
@@ -2658,8 +2739,10 @@ class BooksTableCompanion extends UpdateCompanion<BooksTableData> {
   final Value<String?> publisher;
   final Value<String?> publishedDate;
   final Value<int?> pageCount;
+  final Value<int?> chaptersTotal;
   final Value<String?> languageCode;
   final Value<String?> description;
+  final Value<String?> review;
   final Value<String?> coverUrl;
   final Value<String?> localCoverPath;
   final Value<String?> localSpinePath;
@@ -2696,8 +2779,10 @@ class BooksTableCompanion extends UpdateCompanion<BooksTableData> {
     this.publisher = const Value.absent(),
     this.publishedDate = const Value.absent(),
     this.pageCount = const Value.absent(),
+    this.chaptersTotal = const Value.absent(),
     this.languageCode = const Value.absent(),
     this.description = const Value.absent(),
+    this.review = const Value.absent(),
     this.coverUrl = const Value.absent(),
     this.localCoverPath = const Value.absent(),
     this.localSpinePath = const Value.absent(),
@@ -2735,8 +2820,10 @@ class BooksTableCompanion extends UpdateCompanion<BooksTableData> {
     this.publisher = const Value.absent(),
     this.publishedDate = const Value.absent(),
     this.pageCount = const Value.absent(),
+    this.chaptersTotal = const Value.absent(),
     this.languageCode = const Value.absent(),
     this.description = const Value.absent(),
+    this.review = const Value.absent(),
     this.coverUrl = const Value.absent(),
     this.localCoverPath = const Value.absent(),
     this.localSpinePath = const Value.absent(),
@@ -2778,8 +2865,10 @@ class BooksTableCompanion extends UpdateCompanion<BooksTableData> {
     Expression<String>? publisher,
     Expression<String>? publishedDate,
     Expression<int>? pageCount,
+    Expression<int>? chaptersTotal,
     Expression<String>? languageCode,
     Expression<String>? description,
+    Expression<String>? review,
     Expression<String>? coverUrl,
     Expression<String>? localCoverPath,
     Expression<String>? localSpinePath,
@@ -2817,8 +2906,10 @@ class BooksTableCompanion extends UpdateCompanion<BooksTableData> {
       if (publisher != null) 'publisher': publisher,
       if (publishedDate != null) 'published_date': publishedDate,
       if (pageCount != null) 'page_count': pageCount,
+      if (chaptersTotal != null) 'chapters_total': chaptersTotal,
       if (languageCode != null) 'language_code': languageCode,
       if (description != null) 'description': description,
+      if (review != null) 'review': review,
       if (coverUrl != null) 'cover_url': coverUrl,
       if (localCoverPath != null) 'local_cover_path': localCoverPath,
       if (localSpinePath != null) 'local_spine_path': localSpinePath,
@@ -2860,8 +2951,10 @@ class BooksTableCompanion extends UpdateCompanion<BooksTableData> {
     Value<String?>? publisher,
     Value<String?>? publishedDate,
     Value<int?>? pageCount,
+    Value<int?>? chaptersTotal,
     Value<String?>? languageCode,
     Value<String?>? description,
+    Value<String?>? review,
     Value<String?>? coverUrl,
     Value<String?>? localCoverPath,
     Value<String?>? localSpinePath,
@@ -2899,8 +2992,10 @@ class BooksTableCompanion extends UpdateCompanion<BooksTableData> {
       publisher: publisher ?? this.publisher,
       publishedDate: publishedDate ?? this.publishedDate,
       pageCount: pageCount ?? this.pageCount,
+      chaptersTotal: chaptersTotal ?? this.chaptersTotal,
       languageCode: languageCode ?? this.languageCode,
       description: description ?? this.description,
+      review: review ?? this.review,
       coverUrl: coverUrl ?? this.coverUrl,
       localCoverPath: localCoverPath ?? this.localCoverPath,
       localSpinePath: localSpinePath ?? this.localSpinePath,
@@ -2962,11 +3057,17 @@ class BooksTableCompanion extends UpdateCompanion<BooksTableData> {
     if (pageCount.present) {
       map['page_count'] = Variable<int>(pageCount.value);
     }
+    if (chaptersTotal.present) {
+      map['chapters_total'] = Variable<int>(chaptersTotal.value);
+    }
     if (languageCode.present) {
       map['language_code'] = Variable<String>(languageCode.value);
     }
     if (description.present) {
       map['description'] = Variable<String>(description.value);
+    }
+    if (review.present) {
+      map['review'] = Variable<String>(review.value);
     }
     if (coverUrl.present) {
       map['cover_url'] = Variable<String>(coverUrl.value);
@@ -3065,8 +3166,10 @@ class BooksTableCompanion extends UpdateCompanion<BooksTableData> {
           ..write('publisher: $publisher, ')
           ..write('publishedDate: $publishedDate, ')
           ..write('pageCount: $pageCount, ')
+          ..write('chaptersTotal: $chaptersTotal, ')
           ..write('languageCode: $languageCode, ')
           ..write('description: $description, ')
+          ..write('review: $review, ')
           ..write('coverUrl: $coverUrl, ')
           ..write('localCoverPath: $localCoverPath, ')
           ..write('localSpinePath: $localSpinePath, ')
@@ -3695,6 +3798,18 @@ class $ReadingSessionsTableTable extends ReadingSessionsTable
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _chaptersReadMeta = const VerificationMeta(
+    'chaptersRead',
+  );
+  @override
+  late final GeneratedColumn<int> chaptersRead = GeneratedColumn<int>(
+    'chapters_read',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _startPageMeta = const VerificationMeta(
     'startPage',
   );
@@ -3772,6 +3887,7 @@ class $ReadingSessionsTableTable extends ReadingSessionsTable
     endedAt,
     durationMinutes,
     pagesRead,
+    chaptersRead,
     startPage,
     endPage,
     isListening,
@@ -3840,6 +3956,15 @@ class $ReadingSessionsTableTable extends ReadingSessionsTable
       context.handle(
         _pagesReadMeta,
         pagesRead.isAcceptableOrUnknown(data['pages_read']!, _pagesReadMeta),
+      );
+    }
+    if (data.containsKey('chapters_read')) {
+      context.handle(
+        _chaptersReadMeta,
+        chaptersRead.isAcceptableOrUnknown(
+          data['chapters_read']!,
+          _chaptersReadMeta,
+        ),
       );
     }
     if (data.containsKey('start_page')) {
@@ -3923,6 +4048,10 @@ class $ReadingSessionsTableTable extends ReadingSessionsTable
         DriftSqlType.int,
         data['${effectivePrefix}pages_read'],
       )!,
+      chaptersRead: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}chapters_read'],
+      )!,
       startPage: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}start_page'],
@@ -3965,6 +4094,7 @@ class ReadingSessionsTableData extends DataClass
   final DateTime? endedAt;
   final int durationMinutes;
   final int pagesRead;
+  final int chaptersRead;
   final int? startPage;
   final int? endPage;
   final bool isListening;
@@ -3979,6 +4109,7 @@ class ReadingSessionsTableData extends DataClass
     this.endedAt,
     required this.durationMinutes,
     required this.pagesRead,
+    required this.chaptersRead,
     this.startPage,
     this.endPage,
     required this.isListening,
@@ -4000,6 +4131,7 @@ class ReadingSessionsTableData extends DataClass
     }
     map['duration_minutes'] = Variable<int>(durationMinutes);
     map['pages_read'] = Variable<int>(pagesRead);
+    map['chapters_read'] = Variable<int>(chaptersRead);
     if (!nullToAbsent || startPage != null) {
       map['start_page'] = Variable<int>(startPage);
     }
@@ -4030,6 +4162,7 @@ class ReadingSessionsTableData extends DataClass
           : Value(endedAt),
       durationMinutes: Value(durationMinutes),
       pagesRead: Value(pagesRead),
+      chaptersRead: Value(chaptersRead),
       startPage: startPage == null && nullToAbsent
           ? const Value.absent()
           : Value(startPage),
@@ -4058,6 +4191,7 @@ class ReadingSessionsTableData extends DataClass
       endedAt: serializer.fromJson<DateTime?>(json['endedAt']),
       durationMinutes: serializer.fromJson<int>(json['durationMinutes']),
       pagesRead: serializer.fromJson<int>(json['pagesRead']),
+      chaptersRead: serializer.fromJson<int>(json['chaptersRead']),
       startPage: serializer.fromJson<int?>(json['startPage']),
       endPage: serializer.fromJson<int?>(json['endPage']),
       isListening: serializer.fromJson<bool>(json['isListening']),
@@ -4077,6 +4211,7 @@ class ReadingSessionsTableData extends DataClass
       'endedAt': serializer.toJson<DateTime?>(endedAt),
       'durationMinutes': serializer.toJson<int>(durationMinutes),
       'pagesRead': serializer.toJson<int>(pagesRead),
+      'chaptersRead': serializer.toJson<int>(chaptersRead),
       'startPage': serializer.toJson<int?>(startPage),
       'endPage': serializer.toJson<int?>(endPage),
       'isListening': serializer.toJson<bool>(isListening),
@@ -4094,6 +4229,7 @@ class ReadingSessionsTableData extends DataClass
     Value<DateTime?> endedAt = const Value.absent(),
     int? durationMinutes,
     int? pagesRead,
+    int? chaptersRead,
     Value<int?> startPage = const Value.absent(),
     Value<int?> endPage = const Value.absent(),
     bool? isListening,
@@ -4108,6 +4244,7 @@ class ReadingSessionsTableData extends DataClass
     endedAt: endedAt.present ? endedAt.value : this.endedAt,
     durationMinutes: durationMinutes ?? this.durationMinutes,
     pagesRead: pagesRead ?? this.pagesRead,
+    chaptersRead: chaptersRead ?? this.chaptersRead,
     startPage: startPage.present ? startPage.value : this.startPage,
     endPage: endPage.present ? endPage.value : this.endPage,
     isListening: isListening ?? this.isListening,
@@ -4130,6 +4267,9 @@ class ReadingSessionsTableData extends DataClass
           ? data.durationMinutes.value
           : this.durationMinutes,
       pagesRead: data.pagesRead.present ? data.pagesRead.value : this.pagesRead,
+      chaptersRead: data.chaptersRead.present
+          ? data.chaptersRead.value
+          : this.chaptersRead,
       startPage: data.startPage.present ? data.startPage.value : this.startPage,
       endPage: data.endPage.present ? data.endPage.value : this.endPage,
       isListening: data.isListening.present
@@ -4151,6 +4291,7 @@ class ReadingSessionsTableData extends DataClass
           ..write('endedAt: $endedAt, ')
           ..write('durationMinutes: $durationMinutes, ')
           ..write('pagesRead: $pagesRead, ')
+          ..write('chaptersRead: $chaptersRead, ')
           ..write('startPage: $startPage, ')
           ..write('endPage: $endPage, ')
           ..write('isListening: $isListening, ')
@@ -4170,6 +4311,7 @@ class ReadingSessionsTableData extends DataClass
     endedAt,
     durationMinutes,
     pagesRead,
+    chaptersRead,
     startPage,
     endPage,
     isListening,
@@ -4188,6 +4330,7 @@ class ReadingSessionsTableData extends DataClass
           other.endedAt == this.endedAt &&
           other.durationMinutes == this.durationMinutes &&
           other.pagesRead == this.pagesRead &&
+          other.chaptersRead == this.chaptersRead &&
           other.startPage == this.startPage &&
           other.endPage == this.endPage &&
           other.isListening == this.isListening &&
@@ -4205,6 +4348,7 @@ class ReadingSessionsTableCompanion
   final Value<DateTime?> endedAt;
   final Value<int> durationMinutes;
   final Value<int> pagesRead;
+  final Value<int> chaptersRead;
   final Value<int?> startPage;
   final Value<int?> endPage;
   final Value<bool> isListening;
@@ -4220,6 +4364,7 @@ class ReadingSessionsTableCompanion
     this.endedAt = const Value.absent(),
     this.durationMinutes = const Value.absent(),
     this.pagesRead = const Value.absent(),
+    this.chaptersRead = const Value.absent(),
     this.startPage = const Value.absent(),
     this.endPage = const Value.absent(),
     this.isListening = const Value.absent(),
@@ -4236,6 +4381,7 @@ class ReadingSessionsTableCompanion
     this.endedAt = const Value.absent(),
     this.durationMinutes = const Value.absent(),
     this.pagesRead = const Value.absent(),
+    this.chaptersRead = const Value.absent(),
     this.startPage = const Value.absent(),
     this.endPage = const Value.absent(),
     this.isListening = const Value.absent(),
@@ -4255,6 +4401,7 @@ class ReadingSessionsTableCompanion
     Expression<DateTime>? endedAt,
     Expression<int>? durationMinutes,
     Expression<int>? pagesRead,
+    Expression<int>? chaptersRead,
     Expression<int>? startPage,
     Expression<int>? endPage,
     Expression<bool>? isListening,
@@ -4271,6 +4418,7 @@ class ReadingSessionsTableCompanion
       if (endedAt != null) 'ended_at': endedAt,
       if (durationMinutes != null) 'duration_minutes': durationMinutes,
       if (pagesRead != null) 'pages_read': pagesRead,
+      if (chaptersRead != null) 'chapters_read': chaptersRead,
       if (startPage != null) 'start_page': startPage,
       if (endPage != null) 'end_page': endPage,
       if (isListening != null) 'is_listening': isListening,
@@ -4289,6 +4437,7 @@ class ReadingSessionsTableCompanion
     Value<DateTime?>? endedAt,
     Value<int>? durationMinutes,
     Value<int>? pagesRead,
+    Value<int>? chaptersRead,
     Value<int?>? startPage,
     Value<int?>? endPage,
     Value<bool>? isListening,
@@ -4305,6 +4454,7 @@ class ReadingSessionsTableCompanion
       endedAt: endedAt ?? this.endedAt,
       durationMinutes: durationMinutes ?? this.durationMinutes,
       pagesRead: pagesRead ?? this.pagesRead,
+      chaptersRead: chaptersRead ?? this.chaptersRead,
       startPage: startPage ?? this.startPage,
       endPage: endPage ?? this.endPage,
       isListening: isListening ?? this.isListening,
@@ -4338,6 +4488,9 @@ class ReadingSessionsTableCompanion
     }
     if (pagesRead.present) {
       map['pages_read'] = Variable<int>(pagesRead.value);
+    }
+    if (chaptersRead.present) {
+      map['chapters_read'] = Variable<int>(chaptersRead.value);
     }
     if (startPage.present) {
       map['start_page'] = Variable<int>(startPage.value);
@@ -4373,6 +4526,7 @@ class ReadingSessionsTableCompanion
           ..write('endedAt: $endedAt, ')
           ..write('durationMinutes: $durationMinutes, ')
           ..write('pagesRead: $pagesRead, ')
+          ..write('chaptersRead: $chaptersRead, ')
           ..write('startPage: $startPage, ')
           ..write('endPage: $endPage, ')
           ..write('isListening: $isListening, ')
@@ -9178,8 +9332,10 @@ typedef $$BooksTableTableCreateCompanionBuilder = BooksTableCompanion Function({
   Value<String?> publisher,
   Value<String?> publishedDate,
   Value<int?> pageCount,
+  Value<int?> chaptersTotal,
   Value<String?> languageCode,
   Value<String?> description,
+  Value<String?> review,
   Value<String?> coverUrl,
   Value<String?> localCoverPath,
   Value<String?> localSpinePath,
@@ -9217,8 +9373,10 @@ typedef $$BooksTableTableUpdateCompanionBuilder = BooksTableCompanion Function({
   Value<String?> publisher,
   Value<String?> publishedDate,
   Value<int?> pageCount,
+  Value<int?> chaptersTotal,
   Value<String?> languageCode,
   Value<String?> description,
+  Value<String?> review,
   Value<String?> coverUrl,
   Value<String?> localCoverPath,
   Value<String?> localSpinePath,
@@ -9301,6 +9459,11 @@ class $$BooksTableTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<int> get chaptersTotal => $composableBuilder(
+    column: $table.chaptersTotal,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get languageCode => $composableBuilder(
     column: $table.languageCode,
     builder: (column) => ColumnFilters(column),
@@ -9308,6 +9471,11 @@ class $$BooksTableTableFilterComposer
 
   ColumnFilters<String> get description => $composableBuilder(
     column: $table.description,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get review => $composableBuilder(
+    column: $table.review,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -9491,6 +9659,11 @@ class $$BooksTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get chaptersTotal => $composableBuilder(
+    column: $table.chaptersTotal,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get languageCode => $composableBuilder(
     column: $table.languageCode,
     builder: (column) => ColumnOrderings(column),
@@ -9498,6 +9671,11 @@ class $$BooksTableTableOrderingComposer
 
   ColumnOrderings<String> get description => $composableBuilder(
     column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get review => $composableBuilder(
+    column: $table.review,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -9667,6 +9845,11 @@ class $$BooksTableTableAnnotationComposer
   GeneratedColumn<int> get pageCount =>
       $composableBuilder(column: $table.pageCount, builder: (column) => column);
 
+  GeneratedColumn<int> get chaptersTotal => $composableBuilder(
+    column: $table.chaptersTotal,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get languageCode => $composableBuilder(
     column: $table.languageCode,
     builder: (column) => column,
@@ -9676,6 +9859,9 @@ class $$BooksTableTableAnnotationComposer
     column: $table.description,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get review =>
+      $composableBuilder(column: $table.review, builder: (column) => column);
 
   GeneratedColumn<String> get coverUrl =>
       $composableBuilder(column: $table.coverUrl, builder: (column) => column);
@@ -9823,8 +10009,10 @@ class $$BooksTableTableTableManager
                 Value<String?> publisher = const Value.absent(),
                 Value<String?> publishedDate = const Value.absent(),
                 Value<int?> pageCount = const Value.absent(),
+                Value<int?> chaptersTotal = const Value.absent(),
                 Value<String?> languageCode = const Value.absent(),
                 Value<String?> description = const Value.absent(),
+                Value<String?> review = const Value.absent(),
                 Value<String?> coverUrl = const Value.absent(),
                 Value<String?> localCoverPath = const Value.absent(),
                 Value<String?> localSpinePath = const Value.absent(),
@@ -9861,8 +10049,10 @@ class $$BooksTableTableTableManager
                 publisher: publisher,
                 publishedDate: publishedDate,
                 pageCount: pageCount,
+                chaptersTotal: chaptersTotal,
                 languageCode: languageCode,
                 description: description,
+                review: review,
                 coverUrl: coverUrl,
                 localCoverPath: localCoverPath,
                 localSpinePath: localSpinePath,
@@ -9901,8 +10091,10 @@ class $$BooksTableTableTableManager
                 Value<String?> publisher = const Value.absent(),
                 Value<String?> publishedDate = const Value.absent(),
                 Value<int?> pageCount = const Value.absent(),
+                Value<int?> chaptersTotal = const Value.absent(),
                 Value<String?> languageCode = const Value.absent(),
                 Value<String?> description = const Value.absent(),
+                Value<String?> review = const Value.absent(),
                 Value<String?> coverUrl = const Value.absent(),
                 Value<String?> localCoverPath = const Value.absent(),
                 Value<String?> localSpinePath = const Value.absent(),
@@ -9939,8 +10131,10 @@ class $$BooksTableTableTableManager
                 publisher: publisher,
                 publishedDate: publishedDate,
                 pageCount: pageCount,
+                chaptersTotal: chaptersTotal,
                 languageCode: languageCode,
                 description: description,
+                review: review,
                 coverUrl: coverUrl,
                 localCoverPath: localCoverPath,
                 localSpinePath: localSpinePath,
@@ -10287,6 +10481,7 @@ typedef $$ReadingSessionsTableTableCreateCompanionBuilder =
       Value<DateTime?> endedAt,
       Value<int> durationMinutes,
       Value<int> pagesRead,
+      Value<int> chaptersRead,
       Value<int?> startPage,
       Value<int?> endPage,
       Value<bool> isListening,
@@ -10304,6 +10499,7 @@ typedef $$ReadingSessionsTableTableUpdateCompanionBuilder =
       Value<DateTime?> endedAt,
       Value<int> durationMinutes,
       Value<int> pagesRead,
+      Value<int> chaptersRead,
       Value<int?> startPage,
       Value<int?> endPage,
       Value<bool> isListening,
@@ -10354,6 +10550,11 @@ class $$ReadingSessionsTableTableFilterComposer
 
   ColumnFilters<int> get pagesRead => $composableBuilder(
     column: $table.pagesRead,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get chaptersRead => $composableBuilder(
+    column: $table.chaptersRead,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -10432,6 +10633,11 @@ class $$ReadingSessionsTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get chaptersRead => $composableBuilder(
+    column: $table.chaptersRead,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get startPage => $composableBuilder(
     column: $table.startPage,
     builder: (column) => ColumnOrderings(column),
@@ -10496,6 +10702,11 @@ class $$ReadingSessionsTableTableAnnotationComposer
 
   GeneratedColumn<int> get pagesRead =>
       $composableBuilder(column: $table.pagesRead, builder: (column) => column);
+
+  GeneratedColumn<int> get chaptersRead => $composableBuilder(
+    column: $table.chaptersRead,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get startPage =>
       $composableBuilder(column: $table.startPage, builder: (column) => column);
@@ -10568,6 +10779,7 @@ class $$ReadingSessionsTableTableTableManager
                 Value<DateTime?> endedAt = const Value.absent(),
                 Value<int> durationMinutes = const Value.absent(),
                 Value<int> pagesRead = const Value.absent(),
+                Value<int> chaptersRead = const Value.absent(),
                 Value<int?> startPage = const Value.absent(),
                 Value<int?> endPage = const Value.absent(),
                 Value<bool> isListening = const Value.absent(),
@@ -10583,6 +10795,7 @@ class $$ReadingSessionsTableTableTableManager
                 endedAt: endedAt,
                 durationMinutes: durationMinutes,
                 pagesRead: pagesRead,
+                chaptersRead: chaptersRead,
                 startPage: startPage,
                 endPage: endPage,
                 isListening: isListening,
@@ -10600,6 +10813,7 @@ class $$ReadingSessionsTableTableTableManager
                 Value<DateTime?> endedAt = const Value.absent(),
                 Value<int> durationMinutes = const Value.absent(),
                 Value<int> pagesRead = const Value.absent(),
+                Value<int> chaptersRead = const Value.absent(),
                 Value<int?> startPage = const Value.absent(),
                 Value<int?> endPage = const Value.absent(),
                 Value<bool> isListening = const Value.absent(),
@@ -10615,6 +10829,7 @@ class $$ReadingSessionsTableTableTableManager
                 endedAt: endedAt,
                 durationMinutes: durationMinutes,
                 pagesRead: pagesRead,
+                chaptersRead: chaptersRead,
                 startPage: startPage,
                 endPage: endPage,
                 isListening: isListening,

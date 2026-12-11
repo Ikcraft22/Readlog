@@ -119,6 +119,15 @@ void main() {
           'DROP TRIGGER books_fts_after_delete',
         );
         await legacyDatabase.customStatement('DROP TABLE books_fts');
+        await legacyDatabase.customStatement(
+          'ALTER TABLE books DROP COLUMN review',
+        );
+        await legacyDatabase.customStatement(
+          'ALTER TABLE books DROP COLUMN chapters_total',
+        );
+        await legacyDatabase.customStatement(
+          'ALTER TABLE reading_sessions DROP COLUMN chapters_read',
+        );
         await legacyDatabase.customStatement('PRAGMA user_version = 2');
       } finally {
         await legacyDatabase.close();

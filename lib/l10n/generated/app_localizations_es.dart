@@ -1572,4 +1572,41 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '¿Eliminar \"$name\"? $_temp0';
   }
+
+  @override
+  String get personalReview => 'Reseña personal';
+
+  @override
+  String get chaptersTotalOptional => 'Capítulos totales (opcional)';
+
+  @override
+  String get chaptersReadOptional => 'Capítulos leídos (opcional)';
+
+  @override
+  String chaptersTotalCount(int count) {
+    return 'Capítulos totales: $count';
+  }
+
+  @override
+  String get chaptersRead => 'Capítulos leídos';
+
+  @override
+  String chapterCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '# capítulos',
+      one: '1 capítulo',
+      zero: '0 capítulos',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chapterCountMustBePositive =>
+      'El total de capítulos debe ser un número mayor que cero.';
+
+  @override
+  String get chaptersReadMustBeNonNegative =>
+      'Los capítulos leídos deben ser cero o más.';
 }

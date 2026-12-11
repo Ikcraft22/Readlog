@@ -64,6 +64,7 @@ void main() {
       startedAt: DateTime.utc(2025, 1, 2, 12),
       durationMinutes: 30,
       pagesRead: 12,
+      chaptersRead: 2,
       updatedAt: DateTime.utc(2025, 1, 2, 12),
     );
 
@@ -78,6 +79,7 @@ void main() {
 
     expect(stats.totalBooksFiltered, 1);
     expect(stats.totalPagesRead, 12);
+    expect(stats.totalChaptersRead, 2);
     expect(stats.daysReadCount, 1);
   });
 

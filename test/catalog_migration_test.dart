@@ -87,6 +87,15 @@ void main() {
               createdAt: legacyTime,
             ),
           );
+      await legacyDatabase.customStatement(
+        'ALTER TABLE books DROP COLUMN review',
+      );
+      await legacyDatabase.customStatement(
+        'ALTER TABLE books DROP COLUMN chapters_total',
+      );
+      await legacyDatabase.customStatement(
+        'ALTER TABLE reading_sessions DROP COLUMN chapters_read',
+      );
       await legacyDatabase.customStatement('PRAGMA user_version = 1');
     } finally {
       await legacyDatabase.close();

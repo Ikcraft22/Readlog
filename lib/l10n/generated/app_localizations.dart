@@ -2790,6 +2790,54 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'¿Eliminar \"{name}\"? {count, plural, =0{No está asignado a ningún libro.} one{Se quitará de un libro.} other{Se quitará de # libros.}}'**
   String deleteCatalogConfirmation(String name, int count);
+
+  /// No description provided for @personalReview.
+  ///
+  /// In es, this message translates to:
+  /// **'Reseña personal'**
+  String get personalReview;
+
+  /// No description provided for @chaptersTotalOptional.
+  ///
+  /// In es, this message translates to:
+  /// **'Capítulos totales (opcional)'**
+  String get chaptersTotalOptional;
+
+  /// No description provided for @chaptersReadOptional.
+  ///
+  /// In es, this message translates to:
+  /// **'Capítulos leídos (opcional)'**
+  String get chaptersReadOptional;
+
+  /// No description provided for @chaptersTotalCount.
+  ///
+  /// In es, this message translates to:
+  /// **'Capítulos totales: {count}'**
+  String chaptersTotalCount(int count);
+
+  /// No description provided for @chaptersRead.
+  ///
+  /// In es, this message translates to:
+  /// **'Capítulos leídos'**
+  String get chaptersRead;
+
+  /// No description provided for @chapterCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{0 capítulos} one{1 capítulo} other{# capítulos}}'**
+  String chapterCount(int count);
+
+  /// No description provided for @chapterCountMustBePositive.
+  ///
+  /// In es, this message translates to:
+  /// **'El total de capítulos debe ser un número mayor que cero.'**
+  String get chapterCountMustBePositive;
+
+  /// No description provided for @chaptersReadMustBeNonNegative.
+  ///
+  /// In es, this message translates to:
+  /// **'Los capítulos leídos deben ser cero o más.'**
+  String get chaptersReadMustBeNonNegative;
 }
 
 class _AppLocalizationsDelegate

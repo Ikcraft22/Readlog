@@ -499,9 +499,10 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
     Book book, {
     int prefillMinutes = 20,
   }) async {
-    final minsCtrl = TextEditingController(text: '$prefillMinutes');
-    final endPageCtrl = TextEditingController(text: '${book.currentPage}');
-    final noteCtrl = TextEditingController();
+    var durationText = '$prefillMinutes';
+    var endPageText = '${book.currentPage}';
+    var chaptersReadText = '';
+    var noteText = '';
     var isListening = book.format == BookFormat.audiobook;
 
     await showDialog<void>(
@@ -519,27 +520,39 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                   value: isListening,
                   onChanged: (v) => setModalState(() => isListening = v),
                 ),
-                TextField(
-                  controller: minsCtrl,
+                TextFormField(
+                  initialValue: durationText,
                   keyboardType: TextInputType.number,
                   decoration: InputDecoration(
                     labelText: ctx.l10n.durationMinutes,
                   ),
+                  onChanged: (value) => durationText = value,
                 ),
                 const SizedBox(height: 10),
-                TextField(
-                  controller: endPageCtrl,
+                TextFormField(
+                  initialValue: endPageText,
                   keyboardType: TextInputType.number,
                   decoration: InputDecoration(
                     labelText: ctx.l10n.pageReached(book.currentPage),
                   ),
+                  onChanged: (value) => endPageText = value,
                 ),
                 const SizedBox(height: 10),
-                TextField(
-                  controller: noteCtrl,
+                TextFormField(
+                  initialValue: chaptersReadText,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(
+                    labelText: ctx.l10n.chaptersReadOptional,
+                  ),
+                  onChanged: (value) => chaptersReadText = value,
+                ),
+                const SizedBox(height: 10),
+                TextFormField(
+                  initialValue: noteText,
                   decoration: InputDecoration(
                     labelText: ctx.l10n.shortNoteOptional,
                   ),
+                  onChanged: (value) => noteText = value,
                 ),
               ],
             ),
@@ -551,19 +564,30 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
             ),
             FilledButton(
               onPressed: () async {
-                final mins = int.tryParse(minsCtrl.text.trim()) ?? 0;
+                final mins = int.tryParse(durationText.trim()) ?? 0;
                 final newPage =
-                    int.tryParse(endPageCtrl.text.trim()) ?? book.currentPage;
+                    int.tryParse(endPageText.trim()) ?? book.currentPage;
                 final pagesDelta = (newPage - book.currentPage).clamp(0, 99999);
+                final cleanChaptersRead = chaptersReadText.trim();
+                final chaptersRead = cleanChaptersRead.isEmpty
+                    ? 0
+                    : int.tryParse(cleanChaptersRead);
+                if (chaptersRead == null || chaptersRead < 0) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(ctx.l10n.chaptersReadMustBeNonNegative),
+                    ),
+                  );
+                  return;
+                }
                 await widget.repository.logReadingSession(
                   bookId: book.id,
                   durationMinutes: mins,
                   pagesRead: pagesDelta,
+                  chaptersRead: chaptersRead,
                   newCurrentPage: newPage,
                   isListening: isListening,
-                  note: noteCtrl.text.trim().isEmpty
-                      ? null
-                      : noteCtrl.text.trim(),
+                  note: noteText.trim().isEmpty ? null : noteText.trim(),
                 );
                 setState(() => _elapsedSeconds = 0);
                 if (ctx.mounted) Navigator.pop(ctx);
@@ -574,9 +598,6 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
         ),
       ),
     );
-    minsCtrl.dispose();
-    endPageCtrl.dispose();
-    noteCtrl.dispose();
   }
 
   Future<void> _openAddQuoteDialog(BuildContext context, Book book) async {
@@ -730,15 +751,15 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
   }
 
   Future<void> _openEditBookDialog(BuildContext context, Book book) async {
-    final titleCtrl = TextEditingController(text: book.title);
-    final authorsCtrl = TextEditingController(text: book.authors.join(', '));
-    final pagesCtrl = TextEditingController(
-      text: book.pageCount?.toString() ?? '',
-    );
-    final seriesCtrl = TextEditingController(text: book.seriesName ?? '');
-    final isbnCtrl = TextEditingController(text: book.bestIsbn ?? '');
-    final publisherCtrl = TextEditingController(text: book.publisher ?? '');
-    final descCtrl = TextEditingController(text: book.description ?? '');
+    var title = book.title;
+    var authors = book.authors.join(', ');
+    var pageCount = book.pageCount?.toString() ?? '';
+    var chaptersTotalText = book.chaptersTotal?.toString() ?? '';
+    var seriesName = book.seriesName ?? '';
+    var isbn = book.bestIsbn ?? '';
+    var publisher = book.publisher ?? '';
+    var description = book.description ?? '';
+    var review = book.review ?? '';
     var format = book.format;
     var lang = book.languageCode ?? 'es';
 
@@ -753,33 +774,37 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  TextField(
-                    controller: titleCtrl,
+                  TextFormField(
+                    initialValue: title,
                     decoration: InputDecoration(labelText: ctx.l10n.title),
+                    onChanged: (value) => title = value,
                   ),
                   const SizedBox(height: 10),
-                  TextField(
-                    controller: authorsCtrl,
+                  TextFormField(
+                    initialValue: authors,
                     decoration: InputDecoration(
                       labelText: ctx.l10n.authorsSeparatedByComma,
                     ),
+                    onChanged: (value) => authors = value,
                   ),
                   const SizedBox(height: 10),
                   Row(
                     children: [
                       Expanded(
-                        child: TextField(
-                          controller: pagesCtrl,
+                        child: TextFormField(
+                          initialValue: pageCount,
                           keyboardType: TextInputType.number,
                           decoration: InputDecoration(
                             labelText: ctx.l10n.pages,
                           ),
+                          onChanged: (value) => pageCount = value,
                         ),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: DropdownButtonFormField<BookFormat>(
                           initialValue: format,
+                          isExpanded: true,
                           decoration: InputDecoration(
                             labelText: ctx.l10n.format,
                           ),
@@ -793,6 +818,15 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                         ),
                       ),
                     ],
+                  ),
+                  const SizedBox(height: 10),
+                  TextFormField(
+                    initialValue: chaptersTotalText,
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(
+                      labelText: ctx.l10n.chaptersTotalOptional,
+                    ),
+                    onChanged: (value) => chaptersTotalText = value,
                   ),
                   const SizedBox(height: 10),
                   DropdownButtonFormField<String>(
@@ -809,29 +843,42 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                     },
                   ),
                   const SizedBox(height: 10),
-                  TextField(
-                    controller: seriesCtrl,
+                  TextFormField(
+                    initialValue: seriesName,
                     decoration: InputDecoration(
                       labelText: ctx.l10n.seriesNameLabel,
                     ),
+                    onChanged: (value) => seriesName = value,
                   ),
                   const SizedBox(height: 10),
-                  TextField(
-                    controller: isbnCtrl,
+                  TextFormField(
+                    initialValue: isbn,
                     decoration: InputDecoration(labelText: ctx.l10n.isbn),
+                    onChanged: (value) => isbn = value,
                   ),
                   const SizedBox(height: 10),
-                  TextField(
-                    controller: publisherCtrl,
+                  TextFormField(
+                    initialValue: publisher,
                     decoration: InputDecoration(labelText: ctx.l10n.publisher),
+                    onChanged: (value) => publisher = value,
                   ),
                   const SizedBox(height: 10),
-                  TextField(
-                    controller: descCtrl,
+                  TextFormField(
+                    initialValue: description,
                     maxLines: 3,
                     decoration: InputDecoration(
                       labelText: ctx.l10n.description,
                     ),
+                    onChanged: (value) => description = value,
+                  ),
+                  const SizedBox(height: 10),
+                  TextFormField(
+                    initialValue: review,
+                    maxLines: 4,
+                    decoration: InputDecoration(
+                      labelText: ctx.l10n.personalReview,
+                    ),
+                    onChanged: (value) => review = value,
                   ),
                 ],
               ),
@@ -844,33 +891,46 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
             ),
             FilledButton(
               onPressed: () async {
-                final isbnClean = isbnCtrl.text.replaceAll(
-                  RegExp(r'[^0-9Xx]'),
-                  '',
+                final isbnClean = isbn.replaceAll(RegExp(r'[^0-9Xx]'), '');
+                final chaptersTotal = int.tryParse(chaptersTotalText.trim());
+                if (chaptersTotalText.trim().isNotEmpty &&
+                    (chaptersTotal == null || chaptersTotal <= 0)) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(ctx.l10n.chapterCountMustBePositive),
+                    ),
+                  );
+                  return;
+                }
+                final reviewText = review.trim();
+                final updatedBook = book.copyWith(
+                  title: title.trim(),
+                  authors: authors
+                      .split(',')
+                      .map((e) => e.trim())
+                      .where((e) => e.isNotEmpty)
+                      .toList(),
+                  pageCount: int.tryParse(pageCount.trim()),
+                  chaptersTotal: chaptersTotal != null && chaptersTotal > 0
+                      ? chaptersTotal
+                      : null,
+                  clearChaptersTotal: chaptersTotal == null,
+                  format: format,
+                  languageCode: lang,
+                  seriesName: seriesName.trim().isEmpty
+                      ? null
+                      : seriesName.trim(),
+                  isbn13: isbnClean.length == 13 ? isbnClean : book.isbn13,
+                  isbn10: isbnClean.length == 10 ? isbnClean : book.isbn10,
+                  publisher: publisher.trim().isEmpty ? null : publisher.trim(),
+                  description: description.trim().isEmpty
+                      ? null
+                      : description.trim(),
+                  review: reviewText.isEmpty ? null : reviewText,
+                  clearReview: reviewText.isEmpty,
                 );
                 await widget.repository.upsertBook(
-                  book.copyWith(
-                    title: titleCtrl.text.trim(),
-                    authors: authorsCtrl.text
-                        .split(',')
-                        .map((e) => e.trim())
-                        .where((e) => e.isNotEmpty)
-                        .toList(),
-                    pageCount: int.tryParse(pagesCtrl.text.trim()),
-                    format: format,
-                    languageCode: lang,
-                    seriesName: seriesCtrl.text.trim().isEmpty
-                        ? null
-                        : seriesCtrl.text.trim(),
-                    isbn13: isbnClean.length == 13 ? isbnClean : book.isbn13,
-                    isbn10: isbnClean.length == 10 ? isbnClean : book.isbn10,
-                    publisher: publisherCtrl.text.trim().isEmpty
-                        ? null
-                        : publisherCtrl.text.trim(),
-                    description: descCtrl.text.trim().isEmpty
-                        ? null
-                        : descCtrl.text.trim(),
-                  ),
+                  updatedBook,
                   cacheCover: false,
                 );
                 if (ctx.mounted) Navigator.pop(ctx);
@@ -881,13 +941,6 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
         ),
       ),
     );
-    titleCtrl.dispose();
-    authorsCtrl.dispose();
-    pagesCtrl.dispose();
-    seriesCtrl.dispose();
-    isbnCtrl.dispose();
-    publisherCtrl.dispose();
-    descCtrl.dispose();
   }
 }
 
@@ -911,6 +964,22 @@ class _BookInfoTab extends StatelessWidget {
           const SizedBox(height: 6),
           Text(book.description!),
           const SizedBox(height: 16),
+        ],
+        if (book.review != null && book.review!.isNotEmpty) ...[
+          Text(
+            context.l10n.personalReview,
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+          const SizedBox(height: 6),
+          Text(book.review!),
+          const SizedBox(height: 16),
+        ],
+        if (book.chaptersTotal != null) ...[
+          Text(
+            context.l10n.chaptersTotalCount(book.chaptersTotal!),
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+          const SizedBox(height: 12),
         ],
         if (book.genres.isNotEmpty) ...[
           Text(
@@ -1056,6 +1125,8 @@ class _BookSessionsTab extends StatelessWidget {
             subtitle: Text(
               [
                 DateFormat('dd/MM/yyyy HH:mm').format(s.startedAt.toLocal()),
+                if (s.chaptersRead > 0)
+                  context.l10n.chapterCount(s.chaptersRead),
                 if (s.note != null) s.note!,
               ].join(' · '),
             ),

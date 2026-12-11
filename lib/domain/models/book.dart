@@ -52,8 +52,10 @@ class Book {
     this.publisher,
     this.publishedDate,
     this.pageCount,
+    this.chaptersTotal,
     this.languageCode,
     this.description,
+    this.review,
     this.coverUrl,
     this.localCoverPath,
     this.localSpinePath,
@@ -90,8 +92,10 @@ class Book {
   final String? publisher;
   final String? publishedDate;
   final int? pageCount;
+  final int? chaptersTotal;
   final String? languageCode;
   final String? description;
+  final String? review;
   final String? coverUrl;
   final String? localCoverPath;
   final String? localSpinePath;
@@ -143,8 +147,12 @@ class Book {
     String? publishedDate,
     int? pageCount,
     bool clearPageCount = false,
+    int? chaptersTotal,
+    bool clearChaptersTotal = false,
     String? languageCode,
     String? description,
+    String? review,
+    bool clearReview = false,
     String? coverUrl,
     String? localCoverPath,
     bool clearLocalCoverPath = false,
@@ -189,8 +197,12 @@ class Book {
       publisher: publisher ?? this.publisher,
       publishedDate: publishedDate ?? this.publishedDate,
       pageCount: clearPageCount ? null : (pageCount ?? this.pageCount),
+      chaptersTotal: clearChaptersTotal
+          ? null
+          : (chaptersTotal ?? this.chaptersTotal),
       languageCode: languageCode ?? this.languageCode,
       description: description ?? this.description,
+      review: clearReview ? null : (review ?? this.review),
       coverUrl: coverUrl ?? this.coverUrl,
       localCoverPath: clearLocalCoverPath
           ? null
@@ -237,8 +249,10 @@ class Book {
     'publisher': publisher,
     'publishedDate': publishedDate,
     'pageCount': pageCount,
+    'chaptersTotal': chaptersTotal,
     'languageCode': languageCode,
     'description': description,
+    'review': review,
     'coverUrl': coverUrl,
     'localCoverPath': localCoverPath,
     'localSpinePath': localSpinePath,
@@ -278,8 +292,10 @@ class Book {
     publisher: json['publisher'] as String?,
     publishedDate: json['publishedDate'] as String?,
     pageCount: (json['pageCount'] as num?)?.toInt(),
+    chaptersTotal: (json['chaptersTotal'] as num?)?.toInt(),
     languageCode: json['languageCode'] as String?,
     description: json['description'] as String?,
+    review: json['review'] as String?,
     coverUrl: json['coverUrl'] as String?,
     localCoverPath: json['localCoverPath'] as String?,
     localSpinePath: json['localSpinePath'] as String?,

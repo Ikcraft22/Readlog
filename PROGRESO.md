@@ -34,7 +34,7 @@ Plan rector: `C:\Users\IKER GARCIA\Downloads\PLAN_PENDIENTE.md`
 | C5 | [x] | Resúmenes mensual/anual capturables como PNG, compartibles y guardables; captura validada como PNG real. |
 | C6 | [x] | Modo lista presenta título, autor, calificación, estado, todos los géneros y páginas; prueba widget y persistencia. |
 | C7 | [x] | Pantalla de gestión permite CRUD de géneros/etiquetas y estantes, ocultar/reordenar; borrado confirmado y traslado de libros; prueba de persistencia. |
-| C8 | [ ] | No se encontró soporte completo de reseña y capítulos por sesión/estadística. |
+| C8 | [x] | Reseñas por libro y capítulos totales/por sesión persistentes; estadística y pruebas de migración, persistencia e interfaz. |
 | C9 | [ ] | Hay campos/selector de lomo local; falta recorte, giro y ajuste de color en Android y Windows. |
 | C10 | [ ] | Decoraciones añadibles/editables por sliders; falta interacción drag-and-drop y resize táctil/ratón. |
 | C11 | [ ] | Presets y campos de ajustes existen; falta buscador, editor completo, fondos y velocidad con presets/ajuste fino. |
@@ -200,3 +200,13 @@ Plan rector: `C:\Users\IKER GARCIA\Downloads\PLAN_PENDIENTE.md`
 - **Resultado:** 35 pruebas pasan en la suite completa; análisis sin errores ni warnings (46 diagnósticos informativos/deprecaciones).
 - **Esquema:** sin cambio de tablas; se reutilizan tablas existentes de estantes, géneros y etiquetas.
 - **Commit:** este registro se versiona en el commit `C7` de la tarea.
+
+### C8 — Reseña y capítulos
+
+- **Estado:** [x] Hecho y verificado.
+- **Cambio:** la ficha permite guardar reseñas y capítulos totales opcionales por libro, registrar capítulos leídos en cada sesión y consultar el total en estadísticas. La entrada de capítulos inválida se rechaza con un mensaje localizado.
+- **Persistencia y migración:** Drift sube a schema v4; la migración añade los campos sin perder datos de versiones anteriores. Reseñas y contadores se conservan al cerrar y reabrir la base.
+- **Pruebas:** `test/book_review_chapters_test.dart` comprueba migración v3→v4, persistencia tras reapertura y flujos de edición/sesión/estadística. Se ajustaron los fixtures de migración existentes para representar correctamente esquemas anteriores sin las columnas nuevas.
+- **Verificación:** `flutter gen-l10n`; `dart format` sobre archivos modificados; `flutter test test/book_review_chapters_test.dart test/domain_services_test.dart --reporter expanded`; `flutter analyze --no-fatal-infos`; `flutter test --reporter expanded`.
+- **Resultado:** 38 pruebas pasan; análisis sin errores ni warnings (49 diagnósticos informativos/deprecaciones).
+- **Commit:** este registro se versiona en el commit `C8` de la tarea.

@@ -848,6 +848,11 @@ class _InsightsTab extends StatelessWidget {
               icon: Icons.star_rounded,
             ),
             _StatMetricCard(
+              title: context.l10n.chaptersRead,
+              value: context.l10n.chapterCount(stats.totalChaptersRead),
+              icon: Icons.menu_book_outlined,
+            ),
+            _StatMetricCard(
               title: context.l10n.abandonmentRate,
               value: '${stats.abandonmentRatePercent.toStringAsFixed(1)}%',
               icon: Icons.pause_circle_outline_rounded,

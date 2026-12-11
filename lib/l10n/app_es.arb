@@ -1178,5 +1178,27 @@
         "type": "int"
       }
     }
+  },
+  "personalReview": "Reseña personal",
+  "chaptersTotalOptional": "Capítulos totales (opcional)",
+  "chaptersReadOptional": "Capítulos leídos (opcional)",
+  "chaptersTotalCount": "Capítulos totales: {count}",
+  "@chaptersTotalCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chaptersRead": "Capítulos leídos",
+  "chapterCount": "{count, plural, =0{0 capítulos} one{1 capítulo} other{# capítulos}}",
+  "chapterCountMustBePositive": "El total de capítulos debe ser un número mayor que cero.",
+  "chaptersReadMustBeNonNegative": "Los capítulos leídos deben ser cero o más.",
+  "@chapterCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

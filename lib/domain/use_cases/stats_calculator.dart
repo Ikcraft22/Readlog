@@ -77,6 +77,7 @@ class ReadlogStatsSnapshot {
     required this.abandonedBooksCount,
     required this.startedBooksCount,
     required this.totalPagesRead,
+    required this.totalChaptersRead,
     required this.totalMinutesRead,
     required this.totalMinutesListened,
     required this.totalSessions,
@@ -110,6 +111,7 @@ class ReadlogStatsSnapshot {
   final int abandonedBooksCount;
   final int startedBooksCount;
   final int totalPagesRead;
+  final int totalChaptersRead;
   final int totalMinutesRead;
   final int totalMinutesListened;
   final int totalSessions;
@@ -212,6 +214,7 @@ class StatsCalculator {
     // Páginas leídas: suma de sesiones si existen, o currentPage/pageCount de libros sin sesiones
     final sessionBookIds = eligibleSessions.map((s) => s.bookId).toSet();
     var totalPages = 0;
+    var totalChaptersRead = 0;
     var totalMinutesRead = 0;
     var totalMinutesListened = 0;
 
@@ -222,6 +225,7 @@ class StatsCalculator {
 
     for (final s in eligibleSessions) {
       totalPages += s.pagesRead;
+      totalChaptersRead += s.chaptersRead.clamp(0, 99999).toInt();
       if (s.isListening) {
         totalMinutesListened += s.durationMinutes;
       } else {
@@ -495,6 +499,7 @@ class StatsCalculator {
       abandonedBooksCount: abandonedBooks.length,
       startedBooksCount: startedBooks.length,
       totalPagesRead: totalPages,
+      totalChaptersRead: totalChaptersRead,
       totalMinutesRead: totalMinutesRead,
       totalMinutesListened: totalMinutesListened,
       totalSessions: eligibleSessions.length,

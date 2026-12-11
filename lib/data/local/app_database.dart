@@ -72,8 +72,10 @@ class BooksTable extends Table {
   TextColumn get publisher => text().nullable()();
   TextColumn get publishedDate => text().nullable()();
   IntColumn get pageCount => integer().nullable()();
+  IntColumn get chaptersTotal => integer().nullable()();
   TextColumn get languageCode => text().nullable()();
   TextColumn get description => text().nullable()();
+  TextColumn get review => text().nullable()();
   TextColumn get coverUrl => text().nullable()();
   TextColumn get localCoverPath => text().nullable()();
   TextColumn get localSpinePath => text().nullable()();
@@ -134,6 +136,7 @@ class ReadingSessionsTable extends Table {
   DateTimeColumn get endedAt => dateTime().nullable()();
   IntColumn get durationMinutes => integer().withDefault(const Constant(0))();
   IntColumn get pagesRead => integer().withDefault(const Constant(0))();
+  IntColumn get chaptersRead => integer().withDefault(const Constant(0))();
   IntColumn get startPage => integer().nullable()();
   IntColumn get endPage => integer().nullable()();
   BoolColumn get isListening => boolean().withDefault(const Constant(false))();
@@ -317,7 +320,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -329,6 +332,14 @@ class AppDatabase extends _$AppDatabase {
     onUpgrade: (m, from, to) async {
       if (from < 2) await _migrateStableCatalogIds();
       if (from < 3) await _createBooksFts();
+      if (from < 4) {
+        await m.addColumn(booksTable, booksTable.chaptersTotal);
+        await m.addColumn(booksTable, booksTable.review);
+        await m.addColumn(
+          readingSessionsTable,
+          readingSessionsTable.chaptersRead,
+        );
+      }
     },
   );
 
@@ -644,8 +655,10 @@ class AppDatabase extends _$AppDatabase {
     publisher: r.publisher,
     publishedDate: r.publishedDate,
     pageCount: r.pageCount,
+    chaptersTotal: r.chaptersTotal,
     languageCode: r.languageCode,
     description: r.description,
+    review: r.review,
     coverUrl: r.coverUrl,
     localCoverPath: r.localCoverPath,
     localSpinePath: r.localSpinePath,
@@ -685,6 +698,7 @@ class AppDatabase extends _$AppDatabase {
     endedAt: r.endedAt,
     durationMinutes: r.durationMinutes,
     pagesRead: r.pagesRead,
+    chaptersRead: r.chaptersRead,
     startPage: r.startPage,
     endPage: r.endPage,
     isListening: r.isListening,
