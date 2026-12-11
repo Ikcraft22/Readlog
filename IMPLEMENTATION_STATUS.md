@@ -1,6 +1,6 @@
 # Estado de implementación de Readlog
 
-**Fecha de revisión:** 10 de diciembre de 2026
+**Actualización:** B3 completada; el registro de tareas y verificaciones está en `PROGRESO.md`.
 
 **Plan de referencia:** `implementation_plan.md` compartido desde Downloads. El plan original no se modificó.
 
@@ -63,7 +63,8 @@ La presencia de código no implica que se haya validado manualmente cada caso de
 
 ### Completado en código
 
-- Sincronización local-first con cola de cambios, push con debounce, pull al iniciar y acción manual.
+- Sincronización local-first con cola de cambios, push con debounce, pull al iniciar y acción manual. Cada dispositivo escribe un archivo propio en `appDataFolder`, lee los archivos de los demás y fusiona por `updatedAt` UTC, con desempate por `deviceId` y tombstones para borrados.
+- Los fallos de red/subida conservan la cola hasta completar el push. Las pruebas con Drive simulado cubren conflictos simultáneos, borrados, trabajo offline, reintentos y cambios locales concurrentes durante el pull.
 - Pull al volver a primer plano mediante el ciclo de vida de Flutter.
 - Google Sign-In móvil y OAuth de escritorio con loopback/PKCE; Ajustes permite configurar el Client ID de escritorio.
 - Estado de sincronización y errores visibles en Configuración.
@@ -103,11 +104,11 @@ La presencia de código no implica que se haya validado manualmente cada caso de
 
 ## Verificación ejecutada
 
-- `flutter test --reporter compact`: **13 pruebas pasan**. Incluyen estadísticas, merge/tombstones, restauración ZIP completa e idempotente, migración/merge de IDs, Goodreads, duplicados, deduplicación de autores, recomendaciones sin API key y respuestas HTTP 429 simuladas.
+- `flutter test --reporter compact`: **18 pruebas pasan**. Incluyen estadísticas, merge/tombstones, restauración ZIP completa e idempotente, migración/merge de IDs, Goodreads, duplicados, deduplicación de autores, recomendaciones sin API key, respuestas HTTP 429 y sincronización Drive simulada.
 - `flutter build web`: **correcto**.
 - `flutter build apk --debug`: **correcto**; artefacto en `build/app/outputs/flutter-apk/app-debug.apk`.
 - `flutter build windows`: **correcto**; artefacto en `build/windows/x64/runner/Release/readlog.exe`. Se comprobó que el proceso inicia.
-- `flutter analyze --no-fatal-infos`: sin errores ni warnings; quedan avisos informativos/deprecaciones. El análisis global de formato detecta archivos preexistentes que el formateador cambiaría, por lo que no se reformateó todo el proyecto.
+- `flutter analyze --no-fatal-infos`: sin errores ni warnings; quedan avisos informativos/deprecaciones. Tras B3: 18 pruebas y diagnósticos informativos; ver el registro de B3 en `PROGRESO.md`.
 
 ## Validaciones manuales pendientes
 

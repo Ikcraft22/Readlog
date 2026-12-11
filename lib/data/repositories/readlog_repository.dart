@@ -57,6 +57,7 @@ class ReadlogRepository extends ChangeNotifier {
   String? _syncError;
   Timer? _pushDebounce;
   bool _initialized = false;
+  bool _syncInProgress = false;
 
   List<Shelf> get shelves => _shelves;
   List<Book> get books => _books;
@@ -479,11 +480,12 @@ class ReadlogRepository extends ChangeNotifier {
               1);
 
     if (existingReads.isEmpty && book.finishedAt != null) {
+      final finishedReadId = _uuid.v4();
       await _db
           .into(_db.bookReadsTable)
           .insert(
             BookReadsTableCompanion.insert(
-              id: _uuid.v4(),
+              id: finishedReadId,
               bookId: bookId,
               readNumber: 1,
               status: 'finished',
@@ -492,6 +494,7 @@ class ReadlogRepository extends ChangeNotifier {
               updatedAt: now,
             ),
           );
+      await _enqueueSync('book_read', finishedReadId, 'upsert');
     }
 
     final reread = BookRead(
@@ -514,6 +517,7 @@ class ReadlogRepository extends ChangeNotifier {
             updatedAt: reread.updatedAt,
           ),
         );
+    await _enqueueSync('book_read', reread.id, 'upsert');
 
     final readingShelf = shelfBySlug(ShelfSlug.reading);
     await upsertBook(
@@ -730,16 +734,18 @@ class ReadlogRepository extends ChangeNotifier {
   Future<void> addCustomGenre(String name) async {
     final normalized = ReadlogCatalogs.normalizeGenreName(name);
     if (normalized.isEmpty || _genresCatalog.contains(normalized)) return;
+    final id = _uuid.v4();
     await _db
         .into(_db.genresTable)
         .insert(
           GenresTableCompanion.insert(
-            id: _uuid.v4(),
+            id: id,
             name: normalized,
             sortOrder: Value(_genresCatalog.length),
             updatedAt: DateTime.now().toUtc(),
           ),
         );
+    await _enqueueSync('genre', id, 'upsert');
     await reloadAll();
   }
 
@@ -808,23 +814,98 @@ class ReadlogRepository extends ChangeNotifier {
   }
 
   Future<void> syncWithDrive() async {
-    if (_driveAccount == null) return;
+    if (_driveAccount == null || _syncInProgress) return;
+    _syncInProgress = true;
     _syncState = SyncConnectionState.syncing;
     _syncError = null;
     notifyListeners();
 
     try {
       final local = await buildSnapshot(includeDeleted: true);
-      final remote = await _drive.pullRemoteSnapshot();
-      final merged = remote == null
-          ? local
-          : SyncMerger.merge(local: local, remote: remote);
+      final pendingOps = await _db.select(_db.pendingSyncOpsTable).get();
+      final remoteSnapshots = await _drive.pullRemoteDeviceSnapshots();
+      final ownSnapshots =
+          remoteSnapshots
+              .where((snapshot) => snapshot.deviceId == local.deviceId)
+              .toList()
+            ..sort((a, b) => a.exportedAt.compareTo(b.exportedAt));
+      final ownSnapshot = ownSnapshots.isEmpty ? null : ownSnapshots.last;
 
-      if (remote != null) {
-        await applyMergedSnapshot(merged);
+      final SyncSnapshot outgoingOwnSnapshot;
+      final bool shouldPushOwnSnapshot;
+      if (ownSnapshot == null) {
+        outgoingOwnSnapshot = SyncSnapshot(
+          schemaVersion: local.schemaVersion,
+          exportedAt: local.exportedAt,
+          deviceId: local.deviceId,
+          profile: local.profile,
+          profileUpdatedAt: local.profileUpdatedAt ?? local.exportedAt,
+          settings: local.settings,
+          settingsUpdatedAt: local.settingsUpdatedAt ?? local.exportedAt,
+          shelves: local.shelves,
+          books: local.books,
+          bookReads: local.bookReads,
+          sessions: local.sessions,
+          quotes: local.quotes,
+          purchases: local.purchases,
+          decorations: local.decorations,
+          goals: local.goals,
+          series: local.series,
+          genres: local.genres,
+          tags: local.tags,
+        );
+        shouldPushOwnSnapshot = true;
+      } else if (pendingOps.isNotEmpty) {
+        final changes = _snapshotForPendingOps(local, pendingOps);
+        outgoingOwnSnapshot = SyncMerger.mergeAll(
+          snapshots: [ownSnapshot, changes],
+          deviceId: local.deviceId,
+        );
+        shouldPushOwnSnapshot = true;
+      } else {
+        outgoingOwnSnapshot = ownSnapshot;
+        shouldPushOwnSnapshot = false;
       }
-      await _drive.pushSnapshot(merged);
-      await _db.delete(_db.pendingSyncOpsTable).go();
+
+      final snapshotsToMerge =
+          remoteSnapshots
+              .where((snapshot) => snapshot.deviceId != local.deviceId)
+              .toList()
+            ..add(outgoingOwnSnapshot);
+      final merged = SyncMerger.mergeAll(
+        snapshots: snapshotsToMerge,
+        deviceId: local.deviceId,
+      );
+      final capturedOpIds = pendingOps
+          .map((operation) => operation.opId)
+          .toSet();
+      final latestLocal = await buildSnapshot(includeDeleted: true);
+      final latestPendingOps = await _db.select(_db.pendingSyncOpsTable).get();
+      final concurrentOps = latestPendingOps
+          .where((operation) => !capturedOpIds.contains(operation.opId))
+          .toList();
+      final snapshotsToApply = List<SyncSnapshot>.of(snapshotsToMerge);
+      if (concurrentOps.isNotEmpty) {
+        snapshotsToApply.add(
+          _snapshotForPendingOps(latestLocal, concurrentOps),
+        );
+      }
+      final mergedWithLatestLocal = concurrentOps.isEmpty
+          ? merged
+          : SyncMerger.mergeAll(
+              snapshots: snapshotsToApply,
+              deviceId: local.deviceId,
+            );
+      await applyMergedSnapshot(mergedWithLatestLocal);
+      if (shouldPushOwnSnapshot) {
+        await _drive.pushDeviceSnapshot(outgoingOwnSnapshot);
+        if (pendingOps.isNotEmpty) {
+          final processedOpIds = pendingOps.map((operation) => operation.opId);
+          await (_db.delete(
+            _db.pendingSyncOpsTable,
+          )..where((table) => table.opId.isIn(processedOpIds))).go();
+        }
+      }
 
       final now = DateTime.now().toUtc();
       _lastSyncAt = now;
@@ -839,11 +920,97 @@ class ReadlogRepository extends ChangeNotifier {
           );
       _syncState = SyncConnectionState.idle;
       await reloadAll();
+      final remainingOps = await _db.select(_db.pendingSyncOpsTable).get();
+      if (remainingOps.isNotEmpty) _scheduleSync();
     } catch (e) {
       _syncState = SyncConnectionState.offlinePending;
       _syncError = 'No se pudo sincronizar ahora. Tus cambios siguen guardados localmente.';
       notifyListeners();
+    } finally {
+      _syncInProgress = false;
     }
+  }
+
+  SyncSnapshot _snapshotForPendingOps(
+    SyncSnapshot snapshot,
+    List<PendingSyncOpsTableData> operations,
+  ) {
+    final idsByType = <String, Set<String>>{};
+    const supportedTypes = {
+      'book',
+      'book_read',
+      'session',
+      'quote',
+      'purchase',
+      'decoration',
+      'goal',
+      'series',
+      'shelf',
+      'genre',
+      'tag',
+      'profile',
+      'settings',
+    };
+    for (final operation in operations) {
+      if (!supportedTypes.contains(operation.entityType) ||
+          (operation.action != 'upsert' && operation.action != 'delete')) {
+        throw StateError(
+          'Operación de sincronización no reconocida: '
+          '${operation.entityType}/${operation.action}.',
+        );
+      }
+      idsByType
+          .putIfAbsent(operation.entityType, () => {})
+          .add(operation.entityId);
+    }
+
+    bool contains(String type, String id) =>
+        idsByType[type]?.contains(id) ?? false;
+    final hasProfile = contains('profile', 'user_profile');
+    final hasSettings = contains('settings', 'app_settings');
+    return SyncSnapshot(
+      schemaVersion: snapshot.schemaVersion,
+      exportedAt: DateTime.now().toUtc(),
+      deviceId: snapshot.deviceId,
+      profile: hasProfile ? snapshot.profile : null,
+      profileUpdatedAt: hasProfile ? snapshot.profileUpdatedAt : null,
+      settings: hasSettings ? snapshot.settings : null,
+      settingsUpdatedAt: hasSettings ? snapshot.settingsUpdatedAt : null,
+      shelves: snapshot.shelves
+          .where((item) => contains('shelf', item.id))
+          .toList(),
+      books: snapshot.books.where((item) => contains('book', item.id)).toList(),
+      bookReads: snapshot.bookReads
+          .where((item) => contains('book_read', item.id))
+          .toList(),
+      sessions: snapshot.sessions
+          .where((item) => contains('session', item.id))
+          .toList(),
+      quotes: snapshot.quotes
+          .where((item) => contains('quote', item.id))
+          .toList(),
+      purchases: snapshot.purchases
+          .where((item) => contains('purchase', item.id))
+          .toList(),
+      decorations: snapshot.decorations
+          .where((item) => contains('decoration', item.id))
+          .toList(),
+      goals: snapshot.goals.where((item) => contains('goal', item.id)).toList(),
+      series: snapshot.series
+          .where((item) => contains('series', item.id))
+          .toList(),
+      genres: snapshot.genres
+          .where((item) => contains('genre', item.id))
+          .toList(),
+      tags: snapshot.tags.where((item) => contains('tag', item.id)).toList(),
+    );
+  }
+
+  void _scheduleSync() {
+    _pushDebounce?.cancel();
+    _pushDebounce = Timer(const Duration(seconds: 3), () {
+      unawaited(syncWithDrive());
+    });
   }
 
   Future<SyncSnapshot> buildSnapshot({bool includeDeleted = true}) async {
@@ -853,6 +1020,12 @@ class ReadlogRepository extends ChangeNotifier {
     final deviceId = devicePref != null
         ? jsonDecode(devicePref.valueJson) as String
         : 'local';
+    final profilePref = await (_db.select(
+      _db.appPreferencesTable,
+    )..where((t) => t.key.equals('user_profile'))).getSingleOrNull();
+    final settingsPref = await (_db.select(
+      _db.appPreferencesTable,
+    )..where((t) => t.key.equals('app_settings'))).getSingleOrNull();
 
     final allShelves = await _db.select(_db.shelvesTable).get();
     final allBooks = await _db.select(_db.booksTable).get();
@@ -870,7 +1043,9 @@ class ReadlogRepository extends ChangeNotifier {
       exportedAt: DateTime.now().toUtc(),
       deviceId: deviceId,
       profile: _profile,
+      profileUpdatedAt: profilePref?.updatedAt,
       settings: _settings,
+      settingsUpdatedAt: settingsPref?.updatedAt,
       shelves: allShelves
           .map(_db.shelfFromRow)
           .where((e) => includeDeleted || e.deletedAt == null)
@@ -1159,7 +1334,7 @@ class ReadlogRepository extends ChangeNotifier {
               AppPreferencesTableCompanion.insert(
                 key: 'user_profile',
                 valueJson: jsonEncode(_profile.toJson()),
-                updatedAt: DateTime.now().toUtc(),
+                updatedAt: snapshot.profileUpdatedAt ?? DateTime.now().toUtc(),
               ),
             );
       }
@@ -1171,7 +1346,7 @@ class ReadlogRepository extends ChangeNotifier {
               AppPreferencesTableCompanion.insert(
                 key: 'app_settings',
                 valueJson: jsonEncode(_settings.toJson()),
-                updatedAt: DateTime.now().toUtc(),
+                updatedAt: snapshot.settingsUpdatedAt ?? DateTime.now().toUtc(),
               ),
             );
       }
@@ -1236,7 +1411,9 @@ class ReadlogRepository extends ChangeNotifier {
       exportedAt: snapshot.exportedAt,
       deviceId: snapshot.deviceId,
       profile: snapshot.profile,
+      profileUpdatedAt: snapshot.profileUpdatedAt,
       settings: snapshot.settings,
+      settingsUpdatedAt: snapshot.settingsUpdatedAt,
       shelves: snapshot.shelves,
       books: importedBooks,
       bookReads: snapshot.bookReads,
@@ -1266,7 +1443,10 @@ class ReadlogRepository extends ChangeNotifier {
       exportedAt: DateTime.now().toUtc(),
       deviceId: current.deviceId,
       profile: snapshot.profile ?? current.profile,
+      profileUpdatedAt: snapshot.profileUpdatedAt ?? current.profileUpdatedAt,
       settings: snapshot.settings ?? current.settings,
+      settingsUpdatedAt:
+          snapshot.settingsUpdatedAt ?? current.settingsUpdatedAt,
       shelves: mergeBackupEntities(
         current.shelves,
         mediaRestoredSnapshot.shelves,
@@ -1324,6 +1504,45 @@ class ReadlogRepository extends ChangeNotifier {
       ),
     );
     await applyMergedSnapshot(mergedSnapshot);
+    for (final entity in snapshot.books) {
+      await _enqueueSync('book', entity.id, 'upsert');
+    }
+    for (final entity in snapshot.shelves) {
+      await _enqueueSync('shelf', entity.id, 'upsert');
+    }
+    for (final entity in snapshot.bookReads) {
+      await _enqueueSync('book_read', entity.id, 'upsert');
+    }
+    for (final entity in snapshot.sessions) {
+      await _enqueueSync('session', entity.id, 'upsert');
+    }
+    for (final entity in snapshot.quotes) {
+      await _enqueueSync('quote', entity.id, 'upsert');
+    }
+    for (final entity in snapshot.purchases) {
+      await _enqueueSync('purchase', entity.id, 'upsert');
+    }
+    for (final entity in snapshot.decorations) {
+      await _enqueueSync('decoration', entity.id, 'upsert');
+    }
+    for (final entity in snapshot.goals) {
+      await _enqueueSync('goal', entity.id, 'upsert');
+    }
+    for (final entity in snapshot.series) {
+      await _enqueueSync('series', entity.id, 'upsert');
+    }
+    for (final entity in snapshot.genres) {
+      await _enqueueSync('genre', entity.id, 'upsert');
+    }
+    for (final entity in snapshot.tags) {
+      await _enqueueSync('tag', entity.id, 'upsert');
+    }
+    if (snapshot.profile != null) {
+      await _enqueueSync('profile', 'user_profile', 'upsert');
+    }
+    if (snapshot.settings != null) {
+      await _enqueueSync('settings', 'app_settings', 'upsert');
+    }
     await reloadAll();
   }
 

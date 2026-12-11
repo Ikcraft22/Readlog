@@ -136,6 +136,10 @@ class GoogleDriveSyncService {
 
   static const driveScope = 'https://www.googleapis.com/auth/drive.appdata';
   static const snapshotFileName = 'readlog_snapshot_v1.json';
+  static const deviceChangesPrefix = 'readlog_changes_';
+
+  static String deviceSnapshotFileName(String deviceId) =>
+      '$deviceChangesPrefix${base64Url.encode(utf8.encode(deviceId)).replaceAll('=', '')}.json';
 
   static const _kTokenKey = 'readlog_gdrive_access_token';
   static const _kRefreshTokenKey = 'readlog_gdrive_refresh_token';
@@ -383,24 +387,53 @@ class GoogleDriveSyncService {
     return token;
   }
 
-  /// Busca el archivo `readlog_snapshot_v1.json` en `appDataFolder`.
-  Future<String?> findRemoteSnapshotFileId(String accessToken) async {
-    final uri = Uri.https('www.googleapis.com', '/drive/v3/files', {
-      'spaces': 'appDataFolder',
-      'q': "name = '$snapshotFileName' and trashed = false",
-      'fields': 'files(id, name, modifiedTime)',
-    });
-    final resp = await _client.get(
-      uri,
-      headers: {'Authorization': 'Bearer $accessToken'},
+  Future<List<Map<String, dynamic>>> _listRemoteFiles(
+    String accessToken, {
+    required String query,
+  }) async {
+    final files = <Map<String, dynamic>>[];
+    String? pageToken;
+    do {
+      final queryParameters = <String, String>{
+        'spaces': 'appDataFolder',
+        'q': query,
+        'fields': 'nextPageToken,files(id,name,modifiedTime)',
+      };
+      if (pageToken != null) queryParameters['pageToken'] = pageToken;
+      final uri = Uri.https(
+        'www.googleapis.com',
+        '/drive/v3/files',
+        queryParameters,
+      );
+      final resp = await _client.get(
+        uri,
+        headers: {'Authorization': 'Bearer $accessToken'},
+      );
+      if (resp.statusCode != 200) {
+        throw HttpException('Drive list error: ${resp.statusCode}');
+      }
+      final data = jsonDecode(resp.body) as Map<String, dynamic>;
+      files.addAll(
+        (data['files'] as List<dynamic>? ?? const []).map(
+          (raw) => raw as Map<String, dynamic>,
+        ),
+      );
+      pageToken = data['nextPageToken'] as String?;
+    } while (pageToken != null);
+    return files;
+  }
+
+  /// Busca un archivo propio por nombre dentro de `appDataFolder`.
+  Future<String?> findRemoteSnapshotFileId(
+    String accessToken, {
+    String fileName = snapshotFileName,
+  }) async {
+    final files = await _listRemoteFiles(
+      accessToken,
+      query: "name = '$fileName' and trashed = false",
     );
-    if (resp.statusCode != 200) {
-      throw HttpException('Drive list error: ${resp.statusCode}');
-    }
-    final data = jsonDecode(resp.body) as Map<String, dynamic>;
-    final files = data['files'] as List<dynamic>? ?? const [];
     if (files.isEmpty) return null;
-    return (files.first as Map<String, dynamic>)['id'] as String?;
+    return files.first['id'] as String?;
   }
 
   /// Descarga el snapshot remoto de Google Drive si existe.
@@ -425,9 +458,73 @@ class GoogleDriveSyncService {
     return SyncSnapshot.fromJson(map);
   }
 
-  /// Sube el snapshot fusionado a Google Drive (`appDataFolder`).
+  /// Descarga los archivos de cambios de todos los dispositivos y el snapshot legado.
+  Future<List<SyncSnapshot>> pullRemoteDeviceSnapshots({
+    String? tokenOverride,
+  }) async {
+    final token = tokenOverride ?? await _getValidAccessToken();
+    if (token == null) return [];
+
+    final files = await _listRemoteFiles(
+      token,
+      query: "name contains '$deviceChangesPrefix' and trashed = false",
+    );
+    final legacyId = await findRemoteSnapshotFileId(token);
+    if (legacyId != null) {
+      files.add({'id': legacyId, 'name': snapshotFileName});
+    }
+    final snapshots = <SyncSnapshot>[];
+    final seenFileIds = <String>{};
+    for (final file in files) {
+      final id = file['id'] as String?;
+      if (id == null || !seenFileIds.add(id)) continue;
+      snapshots.add(await _downloadSnapshot(id, token));
+    }
+    return snapshots;
+  }
+
+  Future<SyncSnapshot> _downloadSnapshot(String fileId, String token) async {
+    final uri = Uri.https('www.googleapis.com', '/drive/v3/files/$fileId', {
+      'alt': 'media',
+    });
+    final resp = await _client.get(
+      uri,
+      headers: {'Authorization': 'Bearer $token'},
+    );
+    if (resp.statusCode != 200) {
+      throw HttpException('Drive download error: ${resp.statusCode}');
+    }
+    final map = jsonDecode(utf8.decode(resp.bodyBytes)) as Map<String, dynamic>;
+    return SyncSnapshot.fromJson(map);
+  }
+
+  /// Mantiene la subida del snapshot compartido para compatibilidad con versiones previas.
   Future<void> pushSnapshot(
     SyncSnapshot snapshot, {
+    String? tokenOverride,
+  }) async {
+    await _pushSnapshotNamed(
+      snapshot,
+      fileName: snapshotFileName,
+      tokenOverride: tokenOverride,
+    );
+  }
+
+  /// Crea o actualiza solo el archivo de cambios de este dispositivo.
+  Future<void> pushDeviceSnapshot(
+    SyncSnapshot snapshot, {
+    String? tokenOverride,
+  }) async {
+    await _pushSnapshotNamed(
+      snapshot,
+      fileName: deviceSnapshotFileName(snapshot.deviceId),
+      tokenOverride: tokenOverride,
+    );
+  }
+
+  Future<void> _pushSnapshotNamed(
+    SyncSnapshot snapshot, {
+    required String fileName,
     String? tokenOverride,
   }) async {
     final token = tokenOverride ?? await _getValidAccessToken();
@@ -435,7 +532,10 @@ class GoogleDriveSyncService {
       throw StateError('No hay sesión activa de Google Drive.');
     }
 
-    final existingId = await findRemoteSnapshotFileId(token);
+    final existingId = await findRemoteSnapshotFileId(
+      token,
+      fileName: fileName,
+    );
     final payloadBytes = utf8.encode(jsonEncode(snapshot.toJson()));
 
     if (existingId == null) {
@@ -443,7 +543,7 @@ class GoogleDriveSyncService {
       final boundary =
           'readlog_boundary_${DateTime.now().millisecondsSinceEpoch}';
       final metadata = jsonEncode({
-        'name': snapshotFileName,
+        'name': fileName,
         'parents': ['appDataFolder'],
         'mimeType': 'application/json',
       });

@@ -80,7 +80,9 @@ class SyncSnapshot {
     required this.exportedAt,
     required this.deviceId,
     this.profile,
+    this.profileUpdatedAt,
     this.settings,
+    this.settingsUpdatedAt,
     this.shelves = const [],
     this.books = const [],
     this.bookReads = const [],
@@ -98,7 +100,9 @@ class SyncSnapshot {
   final DateTime exportedAt;
   final String deviceId;
   final UserProfile? profile;
+  final DateTime? profileUpdatedAt;
   final AppSettings? settings;
+  final DateTime? settingsUpdatedAt;
   final List<Shelf> shelves;
   final List<Book> books;
   final List<BookRead> bookReads;
@@ -116,7 +120,9 @@ class SyncSnapshot {
     'exportedAt': exportedAt.toUtc().toIso8601String(),
     'deviceId': deviceId,
     'profile': profile?.toJson(),
+    'profileUpdatedAt': profileUpdatedAt?.toUtc().toIso8601String(),
     'settings': settings?.toJson(),
+    'settingsUpdatedAt': settingsUpdatedAt?.toUtc().toIso8601String(),
     'shelves': shelves.map((e) => e.toJson()).toList(),
     'books': books.map((e) => e.toJson()).toList(),
     'bookReads': bookReads.map((e) => e.toJson()).toList(),
@@ -137,9 +143,15 @@ class SyncSnapshot {
     profile: json['profile'] != null
         ? UserProfile.fromJson(json['profile'] as Map<String, dynamic>)
         : null,
+    profileUpdatedAt: json['profileUpdatedAt'] == null
+        ? null
+        : DateTime.parse(json['profileUpdatedAt'] as String),
     settings: json['settings'] != null
         ? AppSettings.fromJson(json['settings'] as Map<String, dynamic>)
         : null,
+    settingsUpdatedAt: json['settingsUpdatedAt'] == null
+        ? null
+        : DateTime.parse(json['settingsUpdatedAt'] as String),
     shelves: (json['shelves'] as List<dynamic>? ?? const [])
         .map((e) => Shelf.fromJson(e as Map<String, dynamic>))
         .toList(),
@@ -183,110 +195,158 @@ class SyncMerger {
   static SyncSnapshot merge({
     required SyncSnapshot local,
     required SyncSnapshot remote,
-  }) {
-    final useRemotePrefs = remote.exportedAt.isAfter(local.exportedAt);
+  }) => mergeAll(snapshots: [local, remote], deviceId: local.deviceId);
 
+  static SyncSnapshot mergeAll({
+    required Iterable<SyncSnapshot> snapshots,
+    required String deviceId,
+  }) {
+    final ordered = snapshots.toList()
+      ..sort((a, b) {
+        final deviceOrder = a.deviceId.compareTo(b.deviceId);
+        if (deviceOrder != 0) return deviceOrder;
+        return a.exportedAt.compareTo(b.exportedAt);
+      });
+    final profile = _pickPreference(
+      ordered,
+      (snapshot) => snapshot.profile,
+      (snapshot) => snapshot.profileUpdatedAt ?? snapshot.exportedAt,
+    );
+    final settings = _pickPreference(
+      ordered,
+      (snapshot) => snapshot.settings,
+      (snapshot) => snapshot.settingsUpdatedAt ?? snapshot.exportedAt,
+    );
     return SyncSnapshot(
-      schemaVersion: local.schemaVersion,
+      schemaVersion: ordered.isEmpty
+          ? 1
+          : ordered
+                .map((snapshot) => snapshot.schemaVersion)
+                .reduce((a, b) => a > b ? a : b),
       exportedAt: DateTime.now().toUtc(),
-      deviceId: local.deviceId,
-      profile:
-          (useRemotePrefs ? remote.profile : local.profile) ??
-          local.profile ??
-          remote.profile,
-      settings:
-          (useRemotePrefs ? remote.settings : local.settings) ??
-          local.settings ??
-          remote.settings,
-      shelves: _mergeList(
-        local.shelves,
-        remote.shelves,
+      deviceId: deviceId,
+      profile: profile?.value,
+      profileUpdatedAt: profile?.updatedAt,
+      settings: settings?.value,
+      settingsUpdatedAt: settings?.updatedAt,
+      shelves: _mergeSnapshotLists(
+        ordered,
+        (snapshot) => snapshot.shelves,
         idOf: (e) => e.id,
         updatedAtOf: (e) => e.updatedAt,
       ),
-      books: _mergeList(
-        local.books,
-        remote.books,
+      books: _mergeSnapshotLists(
+        ordered,
+        (snapshot) => snapshot.books,
         idOf: (e) => e.id,
         updatedAtOf: (e) => e.updatedAt,
       ),
-      bookReads: _mergeList(
-        local.bookReads,
-        remote.bookReads,
+      bookReads: _mergeSnapshotLists(
+        ordered,
+        (snapshot) => snapshot.bookReads,
         idOf: (e) => e.id,
         updatedAtOf: (e) => e.updatedAt,
       ),
-      sessions: _mergeList(
-        local.sessions,
-        remote.sessions,
+      sessions: _mergeSnapshotLists(
+        ordered,
+        (snapshot) => snapshot.sessions,
         idOf: (e) => e.id,
         updatedAtOf: (e) => e.updatedAt,
       ),
-      quotes: _mergeList(
-        local.quotes,
-        remote.quotes,
+      quotes: _mergeSnapshotLists(
+        ordered,
+        (snapshot) => snapshot.quotes,
         idOf: (e) => e.id,
         updatedAtOf: (e) => e.updatedAt,
       ),
-      purchases: _mergeList(
-        local.purchases,
-        remote.purchases,
+      purchases: _mergeSnapshotLists(
+        ordered,
+        (snapshot) => snapshot.purchases,
         idOf: (e) => e.id,
         updatedAtOf: (e) => e.updatedAt,
       ),
-      decorations: _mergeList(
-        local.decorations,
-        remote.decorations,
+      decorations: _mergeSnapshotLists(
+        ordered,
+        (snapshot) => snapshot.decorations,
         idOf: (e) => e.id,
         updatedAtOf: (e) => e.updatedAt,
       ),
-      goals: _mergeList(
-        local.goals,
-        remote.goals,
+      goals: _mergeSnapshotLists(
+        ordered,
+        (snapshot) => snapshot.goals,
         idOf: (e) => e.id,
         updatedAtOf: (e) => e.updatedAt,
       ),
-      series: _mergeList(
-        local.series,
-        remote.series,
+      series: _mergeSnapshotLists(
+        ordered,
+        (snapshot) => snapshot.series,
         idOf: (e) => e.id,
         updatedAtOf: (e) => e.updatedAt,
       ),
-      genres: _mergeList(
-        local.genres,
-        remote.genres,
+      genres: _mergeSnapshotLists(
+        ordered,
+        (snapshot) => snapshot.genres,
         idOf: (e) => e.id,
         updatedAtOf: (e) => e.updatedAt,
       ),
-      tags: _mergeList(
-        local.tags,
-        remote.tags,
+      tags: _mergeSnapshotLists(
+        ordered,
+        (snapshot) => snapshot.tags,
         idOf: (e) => e.id,
         updatedAtOf: (e) => e.updatedAt,
       ),
     );
   }
 
-  static List<T> _mergeList<T>(
-    List<T> local,
-    List<T> remote, {
+  static ({T value, DateTime updatedAt})? _pickPreference<T>(
+    List<SyncSnapshot> snapshots,
+    T? Function(SyncSnapshot snapshot) valueOf,
+    DateTime Function(SyncSnapshot snapshot) updatedAtOf,
+  ) {
+    ({T value, DateTime updatedAt, String deviceId})? winner;
+    for (final snapshot in snapshots) {
+      final value = valueOf(snapshot);
+      if (value == null) continue;
+      final updatedAt = updatedAtOf(snapshot).toUtc();
+      if (winner == null ||
+          updatedAt.isAfter(winner.updatedAt) ||
+          updatedAt.isAtSameMomentAs(winner.updatedAt) &&
+              snapshot.deviceId.compareTo(winner.deviceId) >= 0) {
+        winner = (
+          value: value,
+          updatedAt: updatedAt,
+          deviceId: snapshot.deviceId,
+        );
+      }
+    }
+    if (winner == null) return null;
+    return (value: winner.value, updatedAt: winner.updatedAt);
+  }
+
+  static List<T> _mergeSnapshotLists<T>(
+    List<SyncSnapshot> snapshots,
+    List<T> Function(SyncSnapshot snapshot) valuesOf, {
     required String Function(T item) idOf,
     required DateTime Function(T item) updatedAtOf,
   }) {
-    final map = <String, T>{for (final item in local) idOf(item): item};
-    for (final r in remote) {
-      final id = idOf(r);
-      final existing = map[id];
-      if (existing == null) {
-        map[id] = r;
-      } else {
-        final rTime = updatedAtOf(r).toUtc();
-        final lTime = updatedAtOf(existing).toUtc();
-        if (rTime.isAfter(lTime)) {
-          map[id] = r;
+    final winners = <String, (T, String)>{};
+    for (final snapshot in snapshots) {
+      for (final item in valuesOf(snapshot)) {
+        final id = idOf(item);
+        final existing = winners[id];
+        final updatedAt = updatedAtOf(item).toUtc();
+        if (existing == null) {
+          winners[id] = (item, snapshot.deviceId);
+          continue;
+        }
+        final existingUpdatedAt = updatedAtOf(existing.$1).toUtc();
+        if (updatedAt.isAfter(existingUpdatedAt) ||
+            updatedAt.isAtSameMomentAs(existingUpdatedAt) &&
+                snapshot.deviceId.compareTo(existing.$2) >= 0) {
+          winners[id] = (item, snapshot.deviceId);
         }
       }
     }
-    return map.values.toList();
+    return winners.values.map((winner) => winner.$1).toList();
   }
 }

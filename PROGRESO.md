@@ -25,7 +25,7 @@ Plan rector: `C:\Users\IKER GARCIA\Downloads\PLAN_PENDIENTE.md`
 | A4 | [x] | Servicio NYT, ajuste y textos eliminados; recomendaciones funcionan sin clave y notifican límites 429. |
 | B1 | [x] | ZIP restaura snapshot completo por IDs, preferencias y archivos de portada/lomo; importación repetida no duplica. |
 | B2 | [x] | IDs canónicos para estantes del sistema y géneros predeterminados; actualización migra IDs antiguos y relaciones. |
-| B3 | [ ] | Hay cola y merge LWW, pero el sync actual usa un snapshot; falta el modelo de archivos de cambio por dispositivo y pruebas de Drive simulado completas. |
+| B3 | [x] | Cada dispositivo mantiene su propio archivo de cambios en `appDataFolder`; merge LWW/tombstones, desempate por `deviceId` y cola segura ante offline/reintentos. |
 | B4 | [ ] | DPAPI en Windows; en Android los secretos aún usan JSON en almacenamiento privado sin cifrar ni migración segura probada. |
 | C1 | [ ] | No hay `l10n.yaml` ni ARB; textos de UI permanecen en Dart. |
 | C2 | [ ] | Hay búsqueda en memoria; no hay FTS5 ni pruebas/migración para índice. |
@@ -98,3 +98,16 @@ Plan rector: `C:\Users\IKER GARCIA\Downloads\PLAN_PENDIENTE.md`
 - **Verificación:** `dart format` sobre cambios; `flutter analyze --no-fatal-infos`; `flutter test --reporter compact`.
 - **Resultado:** análisis sin errores ni warnings (30 diagnósticos informativos); 13 pruebas pasan, incluidas las dos nuevas de migración/merge.
 - **Commit:** este registro se versiona en el commit `B2` de la tarea.
+
+### B3 — Sincronización sin sobrescrituras
+
+- **Estado:** [x] Hecho y verificado.
+- **Cambio:** Google Drive lista y descarga todos los archivos `readlog_changes_<deviceId>` paginando resultados; también lee el snapshot compartido legado. Cada cliente crea/actualiza exclusivamente el archivo con su propio ID de dispositivo dentro de `appDataFolder`.
+- **Merge:** las entidades se fusionan por `updatedAt` UTC; los empates se resuelven de forma determinista con `deviceId`. Los borrados viajan como tombstones y se conservan. Perfil y ajustes incluyen sus marcas de tiempo.
+- **Cola y reintentos:** cada sync captura las operaciones pendientes y solo las elimina después de subir correctamente el archivo propio; fallos de lectura/subida no descartan la cola. Las operaciones nuevas durante un sync se conservan para el siguiente intento. Las ediciones realizadas durante el pull también se protegen al aplicar el merge.
+- **Cobertura Drive simulado:** cinco pruebas cubren cambios simultáneos con empate de fecha, propagación de borrados, trabajo offline, reintento tras fallo de subida y edición local concurrente durante el pull.
+- **Integridad:** se añadió encolado para relecturas, géneros personalizados e importaciones de backup, que antes no generaban operaciones de sync.
+- **Esquema:** sin cambio requerido; todas las entidades relacionales sincronizables ya tienen `updatedAt` y `deletedAt` desde el esquema Drift existente.
+- **Verificación:** `dart format lib/data/repositories/readlog_repository.dart lib/data/services/google_drive_sync_service.dart lib/domain/use_cases/sync_merger.dart test/sync_repository_test.dart`; `flutter analyze --no-fatal-infos`; `flutter test --reporter compact`.
+- **Resultado:** análisis sin errores/warnings; 18 pruebas pasan. Quedan diagnósticos informativos de Flutter ya existentes.
+- **Commit:** este registro se versiona en el commit `B3` de la tarea.
