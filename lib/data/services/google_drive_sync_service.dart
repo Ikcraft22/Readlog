@@ -1,0 +1,498 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math';
+
+import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+import 'package:http/http.dart' as http;
+import 'package:path_provider/path_provider.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../domain/use_cases/sync_merger.dart';
+import 'windows_secret_protection_stub.dart'
+    if (dart.library.ffi) 'windows_secret_protection_io.dart'
+    as windows_secret_protection;
+
+class LocalSecretStorage {
+  LocalSecretStorage();
+
+  static const _windowsDpapiHeader = <int>[
+    0x52,
+    0x4c,
+    0x44,
+    0x50,
+    0x41,
+    0x50,
+    0x49,
+    0x31,
+  ];
+
+  Future<File> get _file async {
+    final dir = await getApplicationSupportDirectory();
+    return File('${dir.path}${Platform.pathSeparator}readlog_secrets.json');
+  }
+
+  Future<Map<String, dynamic>> _readAll() async {
+    final file = await _file;
+    if (!await file.exists()) return {};
+    final storedBytes = await file.readAsBytes();
+    final clearBytes =
+        Platform.isWindows && _startsWithWindowsDpapiHeader(storedBytes)
+        ? _protectWithWindowsDpapi(
+            Uint8List.sublistView(storedBytes, _windowsDpapiHeader.length),
+            protect: false,
+          )
+        : storedBytes;
+    final value = jsonDecode(utf8.decode(clearBytes));
+    if (value is! Map<String, dynamic>) {
+      throw const FormatException(
+        'El almacén local de credenciales no es válido.',
+      );
+    }
+    return value;
+  }
+
+  Future<String?> read({required String key}) async =>
+      (await _readAll())[key]?.toString();
+
+  Future<void> write({required String key, required String value}) async {
+    final values = await _readAll();
+    values[key] = value;
+    final file = await _file;
+    await file.parent.create(recursive: true);
+    final clearBytes = Uint8List.fromList(utf8.encode(jsonEncode(values)));
+    final storedBytes = _encodeForStorage(clearBytes);
+    await file.writeAsBytes(storedBytes, flush: true);
+  }
+
+  Future<void> delete({required String key}) async {
+    final values = await _readAll();
+    values.remove(key);
+    final file = await _file;
+    if (values.isEmpty) {
+      if (await file.exists()) await file.delete();
+      return;
+    }
+    final clearBytes = Uint8List.fromList(utf8.encode(jsonEncode(values)));
+    final storedBytes = _encodeForStorage(clearBytes);
+    await file.writeAsBytes(storedBytes, flush: true);
+  }
+
+  Uint8List _encodeForStorage(Uint8List clearBytes) {
+    if (!Platform.isWindows) return clearBytes;
+    return Uint8List.fromList([
+      ..._windowsDpapiHeader,
+      ..._protectWithWindowsDpapi(clearBytes, protect: true),
+    ]);
+  }
+
+  bool _startsWithWindowsDpapiHeader(Uint8List bytes) {
+    if (bytes.length < _windowsDpapiHeader.length) return false;
+    for (var index = 0; index < _windowsDpapiHeader.length; index++) {
+      if (bytes[index] != _windowsDpapiHeader[index]) return false;
+    }
+    return true;
+  }
+
+  Uint8List _protectWithWindowsDpapi(Uint8List input, {required bool protect}) {
+    return windows_secret_protection.protectWindowsData(
+      input,
+      protect: protect,
+    );
+  }
+}
+
+enum SyncConnectionState {
+  disconnected('Desconectado'),
+  connecting('Conectando...'),
+  idle('Sincronizado'),
+  syncing('Sincronizando...'),
+  offlinePending('Pendiente sin conexión'),
+  error('Error de sincronización');
+
+  const SyncConnectionState(this.label);
+  final String label;
+}
+
+class DriveSyncAccount {
+  const DriveSyncAccount({required this.email, this.displayName});
+
+  final String email;
+  final String? displayName;
+}
+
+/// Servicio de sincronización Local-First <-> Google Drive (`appDataFolder`).
+///
+/// Usa Google Drive REST API v3 directamente sobre HTTP para mantener el cliente
+/// ligero, multiplataforma (Android/iOS + Windows Desktop) y fácil de probar.
+class GoogleDriveSyncService {
+  GoogleDriveSyncService({
+    http.Client? client,
+    LocalSecretStorage? secureStorage,
+  }) : _client = client ?? http.Client(),
+       _storage = secureStorage ?? LocalSecretStorage();
+
+  static const driveScope = 'https://www.googleapis.com/auth/drive.appdata';
+  static const snapshotFileName = 'readlog_snapshot_v1.json';
+
+  static const _kTokenKey = 'readlog_gdrive_access_token';
+  static const _kRefreshTokenKey = 'readlog_gdrive_refresh_token';
+  static const _kExpiryKey = 'readlog_gdrive_token_expiry';
+  static const _kEmailKey = 'readlog_gdrive_email';
+  static const _kDesktopClientIdKey = 'readlog_gdrive_desktop_client_id';
+  static const _kDesktopClientSecretKey =
+      'readlog_gdrive_desktop_client_secret';
+
+  final http.Client _client;
+  final LocalSecretStorage _storage;
+
+  bool _googleSignInInitialized = false;
+
+  Future<void> _ensureMobileInitialized() async {
+    if (_googleSignInInitialized) return;
+    await GoogleSignIn.instance.initialize();
+    _googleSignInInitialized = true;
+  }
+
+  Future<DriveSyncAccount?> getSavedAccount() async {
+    final email = await _storage.read(key: _kEmailKey);
+    if (email == null || email.isEmpty) return null;
+    return DriveSyncAccount(email: email);
+  }
+
+  Future<void> saveDesktopOAuthCredentials({
+    required String clientId,
+    String? clientSecret,
+  }) async {
+    await _storage.write(key: _kDesktopClientIdKey, value: clientId.trim());
+    if (clientSecret != null && clientSecret.trim().isNotEmpty) {
+      await _storage.write(
+        key: _kDesktopClientSecretKey,
+        value: clientSecret.trim(),
+      );
+    }
+  }
+
+  Future<String?> getSavedDesktopClientId() =>
+      _storage.read(key: _kDesktopClientIdKey);
+
+  Future<DriveSyncAccount> signIn({String? desktopClientIdOverride}) async {
+    if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) {
+      await _ensureMobileInitialized();
+      final user = await GoogleSignIn.instance.authenticate(
+        scopeHint: const [driveScope, 'email'],
+      );
+      final authz = await user.authorizationClient.authorizeScopes(const [
+        driveScope,
+      ]);
+      await _storage.write(key: _kTokenKey, value: authz.accessToken);
+      await _storage.write(key: _kEmailKey, value: user.email);
+      await _storage.write(
+        key: _kExpiryKey,
+        value: DateTime.now()
+            .toUtc()
+            .add(const Duration(minutes: 50))
+            .toIso8601String(),
+      );
+      return DriveSyncAccount(email: user.email, displayName: user.displayName);
+    }
+
+    // Flujo OAuth2 PKCE con loopback local para Windows / Desktop
+    final clientId =
+        desktopClientIdOverride ??
+        await _storage.read(key: _kDesktopClientIdKey);
+    if (clientId == null || clientId.trim().isEmpty) {
+      throw StateError(
+        'Configura primero el OAuth Client ID de Google Drive para escritorio en Configuración.',
+      );
+    }
+    final clientSecret = await _storage.read(key: _kDesktopClientSecretKey);
+
+    final verifier = _generateCodeVerifier();
+    final challenge = base64UrlEncode(
+      sha256.convert(utf8.encode(verifier)).bytes,
+    ).replaceAll('=', '');
+
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    final redirectUri = 'http://127.0.0.1:${server.port}/oauth2callback';
+
+    try {
+      final authUri = Uri.https('accounts.google.com', '/o/oauth2/v2/auth', {
+        'client_id': clientId.trim(),
+        'redirect_uri': redirectUri,
+        'response_type': 'code',
+        'scope': '$driveScope email profile',
+        'code_challenge': challenge,
+        'code_challenge_method': 'S256',
+        'access_type': 'offline',
+        'prompt': 'consent',
+      });
+
+      final launched = await launchUrl(
+        authUri,
+        mode: LaunchMode.externalApplication,
+      );
+      if (!launched) {
+        throw StateError('No se pudo abrir el navegador para iniciar sesión.');
+      }
+
+      final request = await server.first.timeout(const Duration(minutes: 3));
+      final code = request.uri.queryParameters['code'];
+      final err = request.uri.queryParameters['error'];
+
+      request.response
+        ..statusCode = HttpStatus.ok
+        ..headers.contentType = ContentType.html
+        ..write(
+          '<html><body style="font-family:sans-serif;text-align:center;padding:48px;">'
+          '<h2>Readlog</h2>'
+          '<p>${err == null ? "Autorización completada. Ya puedes volver a Readlog." : "Error: $err"}</p>'
+          '</body></html>',
+        );
+      await request.response.close();
+
+      if (err != null || code == null) {
+        throw StateError('Autorización cancelada o fallida ($err).');
+      }
+
+      final tokenResp = await _client.post(
+        Uri.https('oauth2.googleapis.com', '/token'),
+        body: {
+          'client_id': clientId.trim(),
+          if (clientSecret != null && clientSecret.isNotEmpty)
+            'client_secret': clientSecret,
+          'code': code,
+          'code_verifier': verifier,
+          'grant_type': 'authorization_code',
+          'redirect_uri': redirectUri,
+        },
+      );
+
+      if (tokenResp.statusCode != 200) {
+        throw StateError(
+          'No se pudo obtener el token de acceso (${tokenResp.statusCode}).',
+        );
+      }
+
+      final tokenData = jsonDecode(tokenResp.body) as Map<String, dynamic>;
+      final accessToken = tokenData['access_token'] as String;
+      final refreshToken = tokenData['refresh_token'] as String?;
+      final expiresIn = (tokenData['expires_in'] as num?)?.toInt() ?? 3600;
+
+      await _storage.write(key: _kTokenKey, value: accessToken);
+      if (refreshToken != null) {
+        await _storage.write(key: _kRefreshTokenKey, value: refreshToken);
+      }
+      await _storage.write(
+        key: _kExpiryKey,
+        value: DateTime.now()
+            .toUtc()
+            .add(Duration(seconds: expiresIn - 60))
+            .toIso8601String(),
+      );
+
+      final userInfoResp = await _client.get(
+        Uri.https('www.googleapis.com', '/oauth2/v2/userinfo'),
+        headers: {'Authorization': 'Bearer $accessToken'},
+      );
+      var email = 'Cuenta Google';
+      String? name;
+      if (userInfoResp.statusCode == 200) {
+        final info = jsonDecode(userInfoResp.body) as Map<String, dynamic>;
+        email = (info['email'] as String?) ?? email;
+        name = info['name'] as String?;
+      }
+      await _storage.write(key: _kEmailKey, value: email);
+      return DriveSyncAccount(email: email, displayName: name);
+    } finally {
+      await server.close(force: true);
+    }
+  }
+
+  Future<void> signOut() async {
+    await _storage.delete(key: _kTokenKey);
+    await _storage.delete(key: _kRefreshTokenKey);
+    await _storage.delete(key: _kExpiryKey);
+    await _storage.delete(key: _kEmailKey);
+    if (!kIsWeb &&
+        (Platform.isAndroid || Platform.isIOS) &&
+        _googleSignInInitialized) {
+      await GoogleSignIn.instance.signOut();
+    }
+  }
+
+  Future<String?> _getValidAccessToken() async {
+    final token = await _storage.read(key: _kTokenKey);
+    final expiryRaw = await _storage.read(key: _kExpiryKey);
+    if (token != null && expiryRaw != null) {
+      final expiry = DateTime.tryParse(expiryRaw);
+      if (expiry != null && DateTime.now().toUtc().isBefore(expiry)) {
+        return token;
+      }
+    }
+
+    // Intentar refresh en desktop
+    final refreshToken = await _storage.read(key: _kRefreshTokenKey);
+    final clientId = await _storage.read(key: _kDesktopClientIdKey);
+    if (refreshToken != null && clientId != null && clientId.isNotEmpty) {
+      final clientSecret = await _storage.read(key: _kDesktopClientSecretKey);
+      final resp = await _client.post(
+        Uri.https('oauth2.googleapis.com', '/token'),
+        body: {
+          'client_id': clientId,
+          if (clientSecret != null && clientSecret.isNotEmpty)
+            'client_secret': clientSecret,
+          'refresh_token': refreshToken,
+          'grant_type': 'refresh_token',
+        },
+      );
+      if (resp.statusCode == 200) {
+        final data = jsonDecode(resp.body) as Map<String, dynamic>;
+        final newToken = data['access_token'] as String;
+        final expiresIn = (data['expires_in'] as num?)?.toInt() ?? 3600;
+        await _storage.write(key: _kTokenKey, value: newToken);
+        await _storage.write(
+          key: _kExpiryKey,
+          value: DateTime.now()
+              .toUtc()
+              .add(Duration(seconds: expiresIn - 60))
+              .toIso8601String(),
+        );
+        return newToken;
+      }
+    }
+
+    // Intentar silencioso en móvil
+    if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) {
+      await _ensureMobileInitialized();
+      final user = await GoogleSignIn.instance
+          .attemptLightweightAuthentication();
+      if (user != null) {
+        final authz = await user.authorizationClient.authorizationForScopes(
+          const [driveScope],
+        );
+        if (authz != null) {
+          await _storage.write(key: _kTokenKey, value: authz.accessToken);
+          return authz.accessToken;
+        }
+      }
+    }
+
+    return token;
+  }
+
+  /// Busca el archivo `readlog_snapshot_v1.json` en `appDataFolder`.
+  Future<String?> findRemoteSnapshotFileId(String accessToken) async {
+    final uri = Uri.https('www.googleapis.com', '/drive/v3/files', {
+      'spaces': 'appDataFolder',
+      'q': "name = '$snapshotFileName' and trashed = false",
+      'fields': 'files(id, name, modifiedTime)',
+    });
+    final resp = await _client.get(
+      uri,
+      headers: {'Authorization': 'Bearer $accessToken'},
+    );
+    if (resp.statusCode != 200) {
+      throw HttpException('Drive list error: ${resp.statusCode}');
+    }
+    final data = jsonDecode(resp.body) as Map<String, dynamic>;
+    final files = data['files'] as List<dynamic>? ?? const [];
+    if (files.isEmpty) return null;
+    return (files.first as Map<String, dynamic>)['id'] as String?;
+  }
+
+  /// Descarga el snapshot remoto de Google Drive si existe.
+  Future<SyncSnapshot?> pullRemoteSnapshot({String? tokenOverride}) async {
+    final token = tokenOverride ?? await _getValidAccessToken();
+    if (token == null) return null;
+
+    final fileId = await findRemoteSnapshotFileId(token);
+    if (fileId == null) return null;
+
+    final uri = Uri.https('www.googleapis.com', '/drive/v3/files/$fileId', {
+      'alt': 'media',
+    });
+    final resp = await _client.get(
+      uri,
+      headers: {'Authorization': 'Bearer $token'},
+    );
+    if (resp.statusCode != 200) {
+      throw HttpException('Drive download error: ${resp.statusCode}');
+    }
+    final map = jsonDecode(utf8.decode(resp.bodyBytes)) as Map<String, dynamic>;
+    return SyncSnapshot.fromJson(map);
+  }
+
+  /// Sube el snapshot fusionado a Google Drive (`appDataFolder`).
+  Future<void> pushSnapshot(
+    SyncSnapshot snapshot, {
+    String? tokenOverride,
+  }) async {
+    final token = tokenOverride ?? await _getValidAccessToken();
+    if (token == null) {
+      throw StateError('No hay sesión activa de Google Drive.');
+    }
+
+    final existingId = await findRemoteSnapshotFileId(token);
+    final payloadBytes = utf8.encode(jsonEncode(snapshot.toJson()));
+
+    if (existingId == null) {
+      // Multipart upload para crear archivo en appDataFolder
+      final boundary =
+          'readlog_boundary_${DateTime.now().millisecondsSinceEpoch}';
+      final metadata = jsonEncode({
+        'name': snapshotFileName,
+        'parents': ['appDataFolder'],
+        'mimeType': 'application/json',
+      });
+      final body = <int>[
+        ...utf8.encode(
+          '--$boundary\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n$metadata\r\n',
+        ),
+        ...utf8.encode('--$boundary\r\nContent-Type: application/json\r\n\r\n'),
+        ...payloadBytes,
+        ...utf8.encode('\r\n--$boundary--'),
+      ];
+      final uri = Uri.https('www.googleapis.com', '/upload/drive/v3/files', {
+        'uploadType': 'multipart',
+      });
+      final resp = await _client.post(
+        uri,
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'multipart/related; boundary=$boundary',
+        },
+        body: body,
+      );
+      if (resp.statusCode != 200 && resp.statusCode != 201) {
+        throw HttpException('Drive upload create error: ${resp.statusCode}');
+      }
+    } else {
+      final uri = Uri.https(
+        'www.googleapis.com',
+        '/upload/drive/v3/files/$existingId',
+        {'uploadType': 'media'},
+      );
+      final resp = await _client.patch(
+        uri,
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json; charset=UTF-8',
+        },
+        body: payloadBytes,
+      );
+      if (resp.statusCode != 200) {
+        throw HttpException('Drive upload patch error: ${resp.statusCode}');
+      }
+    }
+  }
+
+  String _generateCodeVerifier() {
+    const chars =
+        'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
+    final rand = Random.secure();
+    return List.generate(64, (_) => chars[rand.nextInt(chars.length)]).join();
+  }
+}

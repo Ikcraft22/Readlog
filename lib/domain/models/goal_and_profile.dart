@@ -1,0 +1,587 @@
+enum GoalMetric {
+  books('books', 'Libros'),
+  pages('pages', 'Páginas'),
+  minutes('minutes', 'Tiempo (minutos)');
+
+  const GoalMetric(this.code, this.label);
+  final String code;
+  final String label;
+
+  static GoalMetric fromCode(String? code) => GoalMetric.values.firstWhere(
+    (m) => m.code == code,
+    orElse: () => GoalMetric.books,
+  );
+}
+
+enum GoalActivityFilter {
+  both('both', 'Lectura y escucha'),
+  readingOnly('readingOnly', 'Solo lectura'),
+  listeningOnly('listeningOnly', 'Solo escucha');
+
+  const GoalActivityFilter(this.code, this.label);
+  final String code;
+  final String label;
+
+  static GoalActivityFilter fromCode(String? code) => GoalActivityFilter.values
+      .firstWhere((f) => f.code == code, orElse: () => GoalActivityFilter.both);
+}
+
+enum GoalPeriodType {
+  daily('daily', 'Cada día'),
+  weekly('weekly', 'Cada semana'),
+  monthly('monthly', 'Cada mes'),
+  yearly('yearly', 'Este año'),
+  custom('custom', 'Personalizado');
+
+  const GoalPeriodType(this.code, this.label);
+  final String code;
+  final String label;
+
+  static GoalPeriodType fromCode(String? code) => GoalPeriodType.values
+      .firstWhere((p) => p.code == code, orElse: () => GoalPeriodType.yearly);
+}
+
+class ReadingGoal {
+  const ReadingGoal({
+    required this.id,
+    this.title,
+    this.metric = GoalMetric.books,
+    this.activityFilter = GoalActivityFilter.both,
+    this.periodType = GoalPeriodType.yearly,
+    required this.startDate,
+    required this.endDate,
+    required this.targetAmount,
+    this.ringColorHex = 0xFF6C8EF5,
+    this.isPinnedToProfile = true,
+    this.selectedBookIds = const [],
+    this.personalNote,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+  });
+
+  final String id;
+  final String? title;
+  final GoalMetric metric;
+  final GoalActivityFilter activityFilter;
+  final GoalPeriodType periodType;
+  final DateTime startDate;
+  final DateTime endDate;
+  final int targetAmount;
+  final int ringColorHex;
+  final bool isPinnedToProfile;
+  final List<String> selectedBookIds;
+  final String? personalNote;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+
+  ReadingGoal copyWith({
+    String? id,
+    String? title,
+    GoalMetric? metric,
+    GoalActivityFilter? activityFilter,
+    GoalPeriodType? periodType,
+    DateTime? startDate,
+    DateTime? endDate,
+    int? targetAmount,
+    int? ringColorHex,
+    bool? isPinnedToProfile,
+    List<String>? selectedBookIds,
+    String? personalNote,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    DateTime? deletedAt,
+  }) {
+    return ReadingGoal(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      metric: metric ?? this.metric,
+      activityFilter: activityFilter ?? this.activityFilter,
+      periodType: periodType ?? this.periodType,
+      startDate: startDate ?? this.startDate,
+      endDate: endDate ?? this.endDate,
+      targetAmount: targetAmount ?? this.targetAmount,
+      ringColorHex: ringColorHex ?? this.ringColorHex,
+      isPinnedToProfile: isPinnedToProfile ?? this.isPinnedToProfile,
+      selectedBookIds: selectedBookIds ?? this.selectedBookIds,
+      personalNote: personalNote ?? this.personalNote,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'title': title,
+    'metric': metric.code,
+    'activityFilter': activityFilter.code,
+    'periodType': periodType.code,
+    'startDate': startDate.toUtc().toIso8601String(),
+    'endDate': endDate.toUtc().toIso8601String(),
+    'targetAmount': targetAmount,
+    'ringColorHex': ringColorHex,
+    'isPinnedToProfile': isPinnedToProfile,
+    'selectedBookIds': selectedBookIds,
+    'personalNote': personalNote,
+    'createdAt': createdAt.toUtc().toIso8601String(),
+    'updatedAt': updatedAt.toUtc().toIso8601String(),
+    'deletedAt': deletedAt?.toUtc().toIso8601String(),
+  };
+
+  factory ReadingGoal.fromJson(Map<String, dynamic> json) => ReadingGoal(
+    id: json['id'] as String,
+    title: json['title'] as String?,
+    metric: GoalMetric.fromCode(json['metric'] as String?),
+    activityFilter: GoalActivityFilter.fromCode(
+      json['activityFilter'] as String?,
+    ),
+    periodType: GoalPeriodType.fromCode(json['periodType'] as String?),
+    startDate: DateTime.parse(json['startDate'] as String),
+    endDate: DateTime.parse(json['endDate'] as String),
+    targetAmount: (json['targetAmount'] as num).toInt(),
+    ringColorHex: (json['ringColorHex'] as num?)?.toInt() ?? 0xFF6C8EF5,
+    isPinnedToProfile: json['isPinnedToProfile'] as bool? ?? true,
+    selectedBookIds: (json['selectedBookIds'] as List<dynamic>? ?? const [])
+        .map((e) => e.toString())
+        .toList(),
+    personalNote: json['personalNote'] as String?,
+    createdAt: DateTime.parse(json['createdAt'] as String),
+    updatedAt: DateTime.parse(json['updatedAt'] as String),
+    deletedAt: json['deletedAt'] != null
+        ? DateTime.parse(json['deletedAt'] as String)
+        : null,
+  );
+}
+
+class UserProfile {
+  const UserProfile({
+    this.displayName = 'Lector de Readlog',
+    this.username = '@lector',
+    this.bio = 'Organizando mi biblioteca personal y metas de lectura.',
+    this.avatarPath,
+    this.quoteOfTheDay,
+    this.profileCardsOrder = const [
+      'quick_stats',
+      'goal',
+      'calendar',
+      'shelves',
+      'reading_now',
+      'library_summary',
+      'reading_identity',
+    ],
+    this.hiddenProfileCards = const [],
+  });
+
+  final String displayName;
+  final String username;
+  final String bio;
+  final String? avatarPath;
+  final String? quoteOfTheDay;
+  final List<String> profileCardsOrder;
+  final List<String> hiddenProfileCards;
+
+  UserProfile copyWith({
+    String? displayName,
+    String? username,
+    String? bio,
+    String? avatarPath,
+    String? quoteOfTheDay,
+    List<String>? profileCardsOrder,
+    List<String>? hiddenProfileCards,
+  }) {
+    return UserProfile(
+      displayName: displayName ?? this.displayName,
+      username: username ?? this.username,
+      bio: bio ?? this.bio,
+      avatarPath: avatarPath ?? this.avatarPath,
+      quoteOfTheDay: quoteOfTheDay ?? this.quoteOfTheDay,
+      profileCardsOrder: profileCardsOrder ?? this.profileCardsOrder,
+      hiddenProfileCards: hiddenProfileCards ?? this.hiddenProfileCards,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'displayName': displayName,
+    'username': username,
+    'bio': bio,
+    'avatarPath': avatarPath,
+    'quoteOfTheDay': quoteOfTheDay,
+    'profileCardsOrder': profileCardsOrder,
+    'hiddenProfileCards': hiddenProfileCards,
+  };
+
+  factory UserProfile.fromJson(Map<String, dynamic> json) => UserProfile(
+    displayName: json['displayName'] as String? ?? 'Lector de Readlog',
+    username: json['username'] as String? ?? '@lector',
+    bio: json['bio'] as String? ?? '',
+    avatarPath: json['avatarPath'] as String?,
+    quoteOfTheDay: json['quoteOfTheDay'] as String?,
+    profileCardsOrder:
+        (json['profileCardsOrder'] as List<dynamic>? ??
+                const [
+                  'quick_stats',
+                  'goal',
+                  'calendar',
+                  'shelves',
+                  'reading_now',
+                  'library_summary',
+                  'reading_identity',
+                ])
+            .map((e) => e.toString())
+            .toList(),
+    hiddenProfileCards:
+        (json['hiddenProfileCards'] as List<dynamic>? ?? const [])
+            .map((e) => e.toString())
+            .toList(),
+  );
+}
+
+enum ShelfViewMode {
+  cover('cover', 'Portada'),
+  spine3d('spine3d', 'Lomo 3D'),
+  mixed('mixed', 'Mezclar portadas y lomos');
+
+  const ShelfViewMode(this.code, this.label);
+  final String code;
+  final String label;
+
+  static ShelfViewMode fromCode(String? code) => ShelfViewMode.values
+      .firstWhere((v) => v.code == code, orElse: () => ShelfViewMode.cover);
+}
+
+enum ShelfLayoutMode {
+  shelf('shelf', 'Estante'),
+  list('list', 'Lista');
+
+  const ShelfLayoutMode(this.code, this.label);
+  final String code;
+  final String label;
+
+  static ShelfLayoutMode fromCode(String? code) => ShelfLayoutMode.values
+      .firstWhere((l) => l.code == code, orElse: () => ShelfLayoutMode.shelf);
+}
+
+enum BookHeightSize {
+  small('small', 'S', 132.0),
+  medium('medium', 'M', 158.0),
+  large('large', 'L', 186.0);
+
+  const BookHeightSize(this.code, this.label, this.height);
+  final String code;
+  final String label;
+  final double height;
+
+  static BookHeightSize fromCode(String? code) => BookHeightSize.values
+      .firstWhere((s) => s.code == code, orElse: () => BookHeightSize.medium);
+}
+
+enum ShelfSpacing {
+  tight('tight', 'Ajustado', 6.0),
+  small('small', 'Pequeño', 10.0),
+  medium('medium', 'Mediano', 14.0),
+  large('large', 'Grande', 20.0);
+
+  const ShelfSpacing(this.code, this.label, this.gap);
+  final String code;
+  final String label;
+  final double gap;
+
+  static ShelfSpacing fromCode(String? code) => ShelfSpacing.values.firstWhere(
+    (s) => s.code == code,
+    orElse: () => ShelfSpacing.small,
+  );
+}
+
+class AppSettings {
+  const AppSettings({
+    this.themePreset = 'midnight',
+    this.isDarkMode = true,
+    this.customColors = const [0xFF0E1117, 0xFF171C26, 0xFF6C8EF5, 0xFFE6EAF2],
+    this.backgroundPattern = 'none',
+    this.localeCode = 'es',
+    this.viewMode = ShelfViewMode.cover,
+    this.layoutMode = ShelfLayoutMode.shelf,
+    this.bookHeight = BookHeightSize.medium,
+    this.shelfSpacing = ShelfSpacing.small,
+    this.showProgressReading = true,
+    this.showProgressToRead = false,
+    this.showRatingFinished = true,
+    this.showProgressAbandoned = true,
+    this.showShelfBookCount = true,
+    this.showGoalBadges = true,
+    this.showFavoriteBadges = true,
+    this.showShelfColors = true,
+    this.extractCoverColors = true,
+    this.calendarShowTimelineLines = true,
+    this.calendarShowAdjacentDays = false,
+    this.calendarFirstDayOfWeek = DateTime.monday,
+    this.readingSpeedPagesPerHour = 35,
+    this.nytApiKey = '',
+    this.googleBooksApiKey = '',
+    this.remindersEnabled = false,
+    this.reminderHour = 20,
+    this.reminderMinute = 30,
+    this.monthlySummaryNotification = true,
+  });
+
+  final String themePreset;
+  final bool isDarkMode;
+  final List<int> customColors;
+  final String backgroundPattern;
+  final String localeCode;
+  final ShelfViewMode viewMode;
+  final ShelfLayoutMode layoutMode;
+  final BookHeightSize bookHeight;
+  final ShelfSpacing shelfSpacing;
+  final bool showProgressReading;
+  final bool showProgressToRead;
+  final bool showRatingFinished;
+  final bool showProgressAbandoned;
+  final bool showShelfBookCount;
+  final bool showGoalBadges;
+  final bool showFavoriteBadges;
+  final bool showShelfColors;
+  final bool extractCoverColors;
+  final bool calendarShowTimelineLines;
+  final bool calendarShowAdjacentDays;
+  final int calendarFirstDayOfWeek;
+  final int readingSpeedPagesPerHour;
+  final String nytApiKey;
+  final String googleBooksApiKey;
+  final bool remindersEnabled;
+  final int reminderHour;
+  final int reminderMinute;
+  final bool monthlySummaryNotification;
+
+  AppSettings copyWith({
+    String? themePreset,
+    bool? isDarkMode,
+    List<int>? customColors,
+    String? backgroundPattern,
+    String? localeCode,
+    ShelfViewMode? viewMode,
+    ShelfLayoutMode? layoutMode,
+    BookHeightSize? bookHeight,
+    ShelfSpacing? shelfSpacing,
+    bool? showProgressReading,
+    bool? showProgressToRead,
+    bool? showRatingFinished,
+    bool? showProgressAbandoned,
+    bool? showShelfBookCount,
+    bool? showGoalBadges,
+    bool? showFavoriteBadges,
+    bool? showShelfColors,
+    bool? extractCoverColors,
+    bool? calendarShowTimelineLines,
+    bool? calendarShowAdjacentDays,
+    int? calendarFirstDayOfWeek,
+    int? readingSpeedPagesPerHour,
+    String? nytApiKey,
+    String? googleBooksApiKey,
+    bool? remindersEnabled,
+    int? reminderHour,
+    int? reminderMinute,
+    bool? monthlySummaryNotification,
+  }) {
+    return AppSettings(
+      themePreset: themePreset ?? this.themePreset,
+      isDarkMode: isDarkMode ?? this.isDarkMode,
+      customColors: customColors ?? this.customColors,
+      backgroundPattern: backgroundPattern ?? this.backgroundPattern,
+      localeCode: localeCode ?? this.localeCode,
+      viewMode: viewMode ?? this.viewMode,
+      layoutMode: layoutMode ?? this.layoutMode,
+      bookHeight: bookHeight ?? this.bookHeight,
+      shelfSpacing: shelfSpacing ?? this.shelfSpacing,
+      showProgressReading: showProgressReading ?? this.showProgressReading,
+      showProgressToRead: showProgressToRead ?? this.showProgressToRead,
+      showRatingFinished: showRatingFinished ?? this.showRatingFinished,
+      showProgressAbandoned:
+          showProgressAbandoned ?? this.showProgressAbandoned,
+      showShelfBookCount: showShelfBookCount ?? this.showShelfBookCount,
+      showGoalBadges: showGoalBadges ?? this.showGoalBadges,
+      showFavoriteBadges: showFavoriteBadges ?? this.showFavoriteBadges,
+      showShelfColors: showShelfColors ?? this.showShelfColors,
+      extractCoverColors: extractCoverColors ?? this.extractCoverColors,
+      calendarShowTimelineLines:
+          calendarShowTimelineLines ?? this.calendarShowTimelineLines,
+      calendarShowAdjacentDays:
+          calendarShowAdjacentDays ?? this.calendarShowAdjacentDays,
+      calendarFirstDayOfWeek:
+          calendarFirstDayOfWeek ?? this.calendarFirstDayOfWeek,
+      readingSpeedPagesPerHour:
+          readingSpeedPagesPerHour ?? this.readingSpeedPagesPerHour,
+      nytApiKey: nytApiKey ?? this.nytApiKey,
+      googleBooksApiKey: googleBooksApiKey ?? this.googleBooksApiKey,
+      remindersEnabled: remindersEnabled ?? this.remindersEnabled,
+      reminderHour: reminderHour ?? this.reminderHour,
+      reminderMinute: reminderMinute ?? this.reminderMinute,
+      monthlySummaryNotification:
+          monthlySummaryNotification ?? this.monthlySummaryNotification,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'themePreset': themePreset,
+    'isDarkMode': isDarkMode,
+    'customColors': customColors,
+    'backgroundPattern': backgroundPattern,
+    'localeCode': localeCode,
+    'viewMode': viewMode.code,
+    'layoutMode': layoutMode.code,
+    'bookHeight': bookHeight.code,
+    'shelfSpacing': shelfSpacing.code,
+    'showProgressReading': showProgressReading,
+    'showProgressToRead': showProgressToRead,
+    'showRatingFinished': showRatingFinished,
+    'showProgressAbandoned': showProgressAbandoned,
+    'showShelfBookCount': showShelfBookCount,
+    'showGoalBadges': showGoalBadges,
+    'showFavoriteBadges': showFavoriteBadges,
+    'showShelfColors': showShelfColors,
+    'extractCoverColors': extractCoverColors,
+    'calendarShowTimelineLines': calendarShowTimelineLines,
+    'calendarShowAdjacentDays': calendarShowAdjacentDays,
+    'calendarFirstDayOfWeek': calendarFirstDayOfWeek,
+    'readingSpeedPagesPerHour': readingSpeedPagesPerHour,
+    'nytApiKey': nytApiKey,
+    'googleBooksApiKey': googleBooksApiKey,
+    'remindersEnabled': remindersEnabled,
+    'reminderHour': reminderHour,
+    'reminderMinute': reminderMinute,
+    'monthlySummaryNotification': monthlySummaryNotification,
+  };
+
+  factory AppSettings.fromJson(Map<String, dynamic> json) => AppSettings(
+    themePreset: json['themePreset'] as String? ?? 'midnight',
+    isDarkMode: json['isDarkMode'] as bool? ?? true,
+    customColors:
+        (json['customColors'] as List<dynamic>? ??
+                const [0xFF0E1117, 0xFF171C26, 0xFF6C8EF5, 0xFFE6EAF2])
+            .map((e) => (e as num).toInt())
+            .toList(),
+    backgroundPattern: json['backgroundPattern'] as String? ?? 'none',
+    localeCode: json['localeCode'] as String? ?? 'es',
+    viewMode: ShelfViewMode.fromCode(json['viewMode'] as String?),
+    layoutMode: ShelfLayoutMode.fromCode(json['layoutMode'] as String?),
+    bookHeight: BookHeightSize.fromCode(json['bookHeight'] as String?),
+    shelfSpacing: ShelfSpacing.fromCode(json['shelfSpacing'] as String?),
+    showProgressReading: json['showProgressReading'] as bool? ?? true,
+    showProgressToRead: json['showProgressToRead'] as bool? ?? false,
+    showRatingFinished: json['showRatingFinished'] as bool? ?? true,
+    showProgressAbandoned: json['showProgressAbandoned'] as bool? ?? true,
+    showShelfBookCount: json['showShelfBookCount'] as bool? ?? true,
+    showGoalBadges: json['showGoalBadges'] as bool? ?? true,
+    showFavoriteBadges: json['showFavoriteBadges'] as bool? ?? true,
+    showShelfColors: json['showShelfColors'] as bool? ?? true,
+    extractCoverColors: json['extractCoverColors'] as bool? ?? true,
+    calendarShowTimelineLines:
+        json['calendarShowTimelineLines'] as bool? ?? true,
+    calendarShowAdjacentDays:
+        json['calendarShowAdjacentDays'] as bool? ?? false,
+    calendarFirstDayOfWeek:
+        (json['calendarFirstDayOfWeek'] as num?)?.toInt() ?? DateTime.monday,
+    readingSpeedPagesPerHour:
+        (json['readingSpeedPagesPerHour'] as num?)?.toInt() ?? 35,
+    nytApiKey: json['nytApiKey'] as String? ?? '',
+    googleBooksApiKey: json['googleBooksApiKey'] as String? ?? '',
+    remindersEnabled: json['remindersEnabled'] as bool? ?? false,
+    reminderHour: (json['reminderHour'] as num?)?.toInt() ?? 20,
+    reminderMinute: (json['reminderMinute'] as num?)?.toInt() ?? 30,
+    monthlySummaryNotification:
+        json['monthlySummaryNotification'] as bool? ?? true,
+  );
+}
+
+enum BookSortOption {
+  manual('manual', 'Manual'),
+  title('title', 'Título'),
+  authorLast('author_last', 'Autor'),
+  authorFirst('author_first', 'Autor (nombre)'),
+  dateAdded('date_added', 'Fecha agregada'),
+  dateStarted('date_started', 'Fecha de inicio'),
+  dateFinished('date_finished', 'Fecha de finalización'),
+  lastRead('last_read', 'Última fecha de lectura'),
+  rating('rating', 'Calificación'),
+  publishedDate('published_date', 'Fecha de publicación'),
+  tags('tags', 'Etiquetas'),
+  pages('pages', 'Páginas'),
+  genres('genres', 'Géneros');
+
+  const BookSortOption(this.code, this.label);
+  final String code;
+  final String label;
+
+  static BookSortOption fromCode(String? code) => BookSortOption.values
+      .firstWhere((s) => s.code == code, orElse: () => BookSortOption.manual);
+}
+
+enum FilterDateField {
+  none('none', 'Ninguna'),
+  added('added', 'Libro agregado'),
+  started('started', 'Inicio'),
+  finished('finished', 'Finalización');
+
+  const FilterDateField(this.code, this.label);
+  final String code;
+  final String label;
+}
+
+class LibraryFilter {
+  const LibraryFilter({
+    this.shelfIds = const {},
+    this.genres = const {},
+    this.authors = const {},
+    this.formats = const {},
+    this.tags = const {},
+    this.dateField = FilterDateField.none,
+    this.dateFrom,
+    this.dateTo,
+    this.onlyWithoutPageCount = false,
+  });
+
+  final Set<String> shelfIds;
+  final Set<String> genres;
+  final Set<String> authors;
+  final Set<String> formats;
+  final Set<String> tags;
+  final FilterDateField dateField;
+  final DateTime? dateFrom;
+  final DateTime? dateTo;
+  final bool onlyWithoutPageCount;
+
+  bool get isEmpty =>
+      shelfIds.isEmpty &&
+      genres.isEmpty &&
+      authors.isEmpty &&
+      formats.isEmpty &&
+      tags.isEmpty &&
+      dateField == FilterDateField.none &&
+      !onlyWithoutPageCount;
+
+  LibraryFilter copyWith({
+    Set<String>? shelfIds,
+    Set<String>? genres,
+    Set<String>? authors,
+    Set<String>? formats,
+    Set<String>? tags,
+    FilterDateField? dateField,
+    DateTime? dateFrom,
+    DateTime? dateTo,
+    bool? onlyWithoutPageCount,
+  }) {
+    return LibraryFilter(
+      shelfIds: shelfIds ?? this.shelfIds,
+      genres: genres ?? this.genres,
+      authors: authors ?? this.authors,
+      formats: formats ?? this.formats,
+      tags: tags ?? this.tags,
+      dateField: dateField ?? this.dateField,
+      dateFrom: dateFrom ?? this.dateFrom,
+      dateTo: dateTo ?? this.dateTo,
+      onlyWithoutPageCount: onlyWithoutPageCount ?? this.onlyWithoutPageCount,
+    );
+  }
+}

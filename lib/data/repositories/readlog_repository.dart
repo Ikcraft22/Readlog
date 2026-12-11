@@ -1,0 +1,1109 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart';
+import 'package:uuid/uuid.dart';
+
+import '../../core/constants/catalogs.dart';
+import '../../domain/models/book.dart';
+import '../../domain/models/goal_and_profile.dart';
+import '../../domain/models/reading_activity.dart';
+import '../../domain/models/shelf.dart';
+import '../../domain/use_cases/sync_merger.dart';
+import '../local/app_database.dart';
+import '../services/cover_storage_service.dart';
+import '../services/google_drive_sync_service.dart';
+
+/// Repositorio principal Local-First de Readlog.
+///
+/// Centraliza lecturas/escrituras en SQLite (Drift), expone streams y estado
+/// para ViewModels, encola cambios locales y coordina push/pull con Google Drive.
+class ReadlogRepository extends ChangeNotifier {
+  ReadlogRepository({
+    required AppDatabase database,
+    GoogleDriveSyncService? driveService,
+    CoverStorageService? coverService,
+  }) : _db = database,
+       _drive = driveService ?? GoogleDriveSyncService(),
+       _covers = coverService ?? CoverStorageService();
+
+  static const _uuid = Uuid();
+
+  final AppDatabase _db;
+  final GoogleDriveSyncService _drive;
+  final CoverStorageService _covers;
+
+  List<Shelf> _shelves = const [];
+  List<Book> _books = const [];
+  List<BookRead> _bookReads = const [];
+  List<ReadingSession> _sessions = const [];
+  List<QuoteNote> _quotes = const [];
+  List<PurchaseRecord> _purchases = const [];
+  List<ShelfDecoration> _decorations = const [];
+  List<ReadingGoal> _goals = const [];
+  List<BookSeries> _series = const [];
+  List<String> _recentSearches = const [];
+  List<String> _genresCatalog = List.of(ReadlogCatalogs.defaultGenres);
+
+  UserProfile _profile = const UserProfile();
+  AppSettings _settings = const AppSettings();
+
+  SyncConnectionState _syncState = SyncConnectionState.disconnected;
+  DriveSyncAccount? _driveAccount;
+  DateTime? _lastSyncAt;
+  String? _syncError;
+  Timer? _pushDebounce;
+  bool _initialized = false;
+
+  List<Shelf> get shelves => _shelves;
+  List<Book> get books => _books;
+  List<BookRead> get bookReads => _bookReads;
+  List<ReadingSession> get sessions => _sessions;
+  List<QuoteNote> get quotes => _quotes;
+  List<PurchaseRecord> get purchases => _purchases;
+  List<ShelfDecoration> get decorations => _decorations;
+  List<ReadingGoal> get goals => _goals;
+  List<BookSeries> get series => _series;
+  List<String> get recentSearches => _recentSearches;
+  List<String> get genresCatalog => _genresCatalog;
+
+  UserProfile get profile => _profile;
+  AppSettings get settings => _settings;
+
+  SyncConnectionState get syncState => _syncState;
+  DriveSyncAccount? get driveAccount => _driveAccount;
+  DateTime? get lastSyncAt => _lastSyncAt;
+  String? get syncError => _syncError;
+  bool get isInitialized => _initialized;
+
+  GoogleDriveSyncService get driveService => _drive;
+  CoverStorageService get coverService => _covers;
+
+  Future<void> initialize() async {
+    await reloadAll();
+    _driveAccount = await _drive.getSavedAccount();
+    if (_driveAccount != null) {
+      _syncState = SyncConnectionState.idle;
+      notifyListeners();
+      // Pull silencioso al iniciar si hay sesión de Google Drive activa
+      unawaited(syncWithDrive());
+    }
+    _initialized = true;
+    notifyListeners();
+  }
+
+  Future<void> reloadAll() async {
+    final shelfRows =
+        await (_db.select(_db.shelvesTable)
+              ..where((t) => t.deletedAt.isNull())
+              ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]))
+            .get();
+    _shelves = shelfRows.map(_db.shelfFromRow).toList();
+
+    final bookRows =
+        await (_db.select(_db.booksTable)
+              ..where((t) => t.deletedAt.isNull())
+              ..orderBy([(t) => OrderingTerm.asc(t.manualOrder)]))
+            .get();
+    _books = bookRows.map(_db.bookFromRow).toList();
+
+    final readRows = await (_db.select(
+      _db.bookReadsTable,
+    )..where((t) => t.deletedAt.isNull())).get();
+    _bookReads = readRows.map(_db.bookReadFromRow).toList();
+
+    final sessionRows =
+        await (_db.select(_db.readingSessionsTable)
+              ..where((t) => t.deletedAt.isNull())
+              ..orderBy([(t) => OrderingTerm.desc(t.startedAt)]))
+            .get();
+    _sessions = sessionRows.map(_db.sessionFromRow).toList();
+
+    final quoteRows =
+        await (_db.select(_db.quoteNotesTable)
+              ..where((t) => t.deletedAt.isNull())
+              ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
+            .get();
+    _quotes = quoteRows.map(_db.quoteNoteFromRow).toList();
+
+    final purchaseRows =
+        await (_db.select(_db.purchaseRecordsTable)
+              ..where((t) => t.deletedAt.isNull())
+              ..orderBy([(t) => OrderingTerm.desc(t.date)]))
+            .get();
+    _purchases = purchaseRows.map(_db.purchaseFromRow).toList();
+
+    final decoRows = await (_db.select(
+      _db.shelfDecorationsTable,
+    )..where((t) => t.deletedAt.isNull())).get();
+    _decorations = decoRows.map(_db.decorationFromRow).toList();
+
+    final goalRows =
+        await (_db.select(_db.readingGoalsTable)
+              ..where((t) => t.deletedAt.isNull())
+              ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
+            .get();
+    _goals = goalRows.map(_db.goalFromRow).toList();
+
+    final seriesRows =
+        await (_db.select(_db.seriesTable)
+              ..where((t) => t.deletedAt.isNull())
+              ..orderBy([(t) => OrderingTerm.asc(t.name)]))
+            .get();
+    _series = seriesRows.map(_db.seriesFromRow).toList();
+
+    final recentRows =
+        await (_db.select(_db.recentSearchesTable)
+              ..orderBy([(t) => OrderingTerm.desc(t.searchedAt)])
+              ..limit(12))
+            .get();
+    _recentSearches = recentRows.map((r) => r.query).toList();
+
+    final genreRows =
+        await (_db.select(_db.genresTable)
+              ..where((t) => t.deletedAt.isNull())
+              ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]))
+            .get();
+    if (genreRows.isNotEmpty) {
+      _genresCatalog = genreRows.map((r) => r.name).toList();
+    }
+
+    await _loadPreferences();
+    notifyListeners();
+  }
+
+  Future<void> _loadPreferences() async {
+    final prefs = await _db.select(_db.appPreferencesTable).get();
+    for (final row in prefs) {
+      if (row.key == 'user_profile') {
+        _profile = UserProfile.fromJson(
+          jsonDecode(row.valueJson) as Map<String, dynamic>,
+        );
+      } else if (row.key == 'app_settings') {
+        _settings = AppSettings.fromJson(
+          jsonDecode(row.valueJson) as Map<String, dynamic>,
+        );
+      } else if (row.key == 'last_sync_at') {
+        _lastSyncAt = DateTime.tryParse(jsonDecode(row.valueJson) as String);
+      }
+    }
+  }
+
+  // --- Consultas útiles ---
+
+  Shelf? shelfBySlug(ShelfSlug slug) {
+    for (final s in _shelves) {
+      if (s.slug == slug) return s;
+    }
+    return null;
+  }
+
+  Shelf? shelfById(String id) {
+    for (final s in _shelves) {
+      if (s.id == id) return s;
+    }
+    return null;
+  }
+
+  List<Book> booksForShelf(String shelfId) =>
+      _books.where((b) => b.shelfId == shelfId).toList();
+
+  bool isBookInLibrary({
+    String? isbn13,
+    String? isbn10,
+    required String title,
+  }) {
+    final clean13 = isbn13?.replaceAll(RegExp(r'[^0-9Xx]'), '');
+    final clean10 = isbn10?.replaceAll(RegExp(r'[^0-9Xx]'), '');
+    final titleLower = title.toLowerCase().trim();
+    return _books.any((b) {
+      if (clean13 != null && clean13.isNotEmpty && b.isbn13 == clean13) {
+        return true;
+      }
+      if (clean10 != null && clean10.isNotEmpty && b.isbn10 == clean10) {
+        return true;
+      }
+      return b.title.toLowerCase().trim() == titleLower;
+    });
+  }
+
+  List<String> get allAuthors {
+    final set = <String>{};
+    for (final b in _books) {
+      for (final a in b.authors) {
+        if (a.trim().isNotEmpty) set.add(a.trim());
+      }
+    }
+    final list = set.toList()..sort();
+    return list;
+  }
+
+  List<String> get allTags {
+    final set = <String>{};
+    for (final b in _books) {
+      for (final t in b.tags) {
+        if (t.trim().isNotEmpty) set.add(t.trim());
+      }
+    }
+    final list = set.toList()..sort();
+    return list;
+  }
+
+  // --- Mutaciones de Libros ---
+
+  Future<Book> upsertBook(Book book, {bool cacheCover = true}) async {
+    final now = DateTime.now().toUtc();
+    var finalBook = book.copyWith(
+      genres: book.genres
+          .map(ReadlogCatalogs.normalizeGenreName)
+          .where((g) => g.isNotEmpty)
+          .toSet()
+          .toList(),
+      spineColorHex:
+          book.spineColorHex ??
+          CoverStorageService.deterministicSpineColor(book.title),
+      updatedAt: now,
+    );
+
+    if (cacheCover &&
+        finalBook.coverUrl != null &&
+        finalBook.localCoverPath == null) {
+      final cached = await _covers.cacheNetworkCover(
+        finalBook.coverUrl!,
+        finalBook.id,
+      );
+      if (cached != null) {
+        finalBook = finalBook.copyWith(localCoverPath: cached);
+      }
+    }
+
+    await _db
+        .into(_db.booksTable)
+        .insertOnConflictUpdate(
+          BooksTableCompanion.insert(
+            id: finalBook.id,
+            title: finalBook.title,
+            subtitle: Value(finalBook.subtitle),
+            authorsJson: Value(jsonEncode(finalBook.authors)),
+            isbn10: Value(finalBook.isbn10),
+            isbn13: Value(finalBook.isbn13),
+            publisher: Value(finalBook.publisher),
+            publishedDate: Value(finalBook.publishedDate),
+            pageCount: Value(finalBook.pageCount),
+            languageCode: Value(finalBook.languageCode),
+            description: Value(finalBook.description),
+            coverUrl: Value(finalBook.coverUrl),
+            localCoverPath: Value(finalBook.localCoverPath),
+            localSpinePath: Value(finalBook.localSpinePath),
+            spineColorHex: Value(finalBook.spineColorHex),
+            formatCode: Value(finalBook.format.code),
+            seriesId: Value(finalBook.seriesId),
+            seriesName: Value(finalBook.seriesName),
+            seriesIndex: Value(finalBook.seriesIndex),
+            rating: Value(finalBook.rating),
+            averageExternalRating: Value(finalBook.averageExternalRating),
+            isFavorite: Value(finalBook.isFavorite),
+            isPrivate: Value(finalBook.isPrivate),
+            shelfId: finalBook.shelfId,
+            manualOrder: Value(finalBook.manualOrder),
+            stackGroupId: Value(finalBook.stackGroupId),
+            currentPage: Value(finalBook.currentPage),
+            currentDurationMinutes: Value(finalBook.currentDurationMinutes),
+            startedAt: Value(finalBook.startedAt),
+            finishedAt: Value(finalBook.finishedAt),
+            lastReadAt: Value(finalBook.lastReadAt),
+            genresJson: Value(jsonEncode(finalBook.genres)),
+            tagsJson: Value(jsonEncode(finalBook.tags)),
+            createdAt: finalBook.createdAt,
+            updatedAt: finalBook.updatedAt,
+            deletedAt: Value(finalBook.deletedAt),
+          ),
+        );
+
+    await _enqueueSync('book', finalBook.id, 'upsert');
+    await reloadAll();
+    return finalBook;
+  }
+
+  Future<void> deleteBooks(List<String> bookIds) async {
+    final now = DateTime.now().toUtc();
+    for (final id in bookIds) {
+      await (_db.update(_db.booksTable)..where((t) => t.id.equals(id))).write(
+        BooksTableCompanion(deletedAt: Value(now), updatedAt: Value(now)),
+      );
+      await _enqueueSync('book', id, 'delete');
+    }
+    await reloadAll();
+  }
+
+  Future<void> moveBooksToShelf(
+    List<String> bookIds,
+    String targetShelfId,
+  ) async {
+    final targetShelf = shelfById(targetShelfId);
+    final now = DateTime.now().toUtc();
+    for (final id in bookIds) {
+      final book = _books.firstWhere((b) => b.id == id);
+      var updated = book.copyWith(
+        shelfId: targetShelfId,
+        clearStackGroup: true,
+        updatedAt: now,
+      );
+      if (targetShelf?.slug == ShelfSlug.reading && updated.startedAt == null) {
+        updated = updated.copyWith(startedAt: now);
+      } else if (targetShelf?.slug == ShelfSlug.finished) {
+        updated = updated.copyWith(
+          finishedAt: updated.finishedAt ?? now,
+          startedAt: updated.startedAt ?? now,
+          currentPage: updated.pageCount ?? updated.currentPage,
+        );
+      }
+      await upsertBook(updated, cacheCover: false);
+    }
+  }
+
+  Future<void> batchUpdateBooks(
+    List<String> bookIds,
+    Book Function(Book current) transform,
+  ) async {
+    for (final id in bookIds) {
+      final idx = _books.indexWhere((b) => b.id == id);
+      if (idx == -1) continue;
+      await upsertBook(transform(_books[idx]), cacheCover: false);
+    }
+  }
+
+  // --- Lecturas, Sesiones y Relecturas ---
+
+  Future<void> logReadingSession({
+    required String bookId,
+    required int durationMinutes,
+    required int pagesRead,
+    int? newCurrentPage,
+    bool isListening = false,
+    String? note,
+    DateTime? startedAt,
+  }) async {
+    final now = DateTime.now().toUtc();
+    final sessionStart =
+        startedAt ?? now.subtract(Duration(minutes: durationMinutes));
+    final idx = _books.indexWhere((b) => b.id == bookId);
+    if (idx == -1) return;
+    final book = _books[idx];
+
+    final startP = book.currentPage;
+    final endP =
+        newCurrentPage ??
+        (book.pageCount != null
+            ? (startP + pagesRead).clamp(0, book.pageCount!)
+            : startP + pagesRead);
+
+    final session = ReadingSession(
+      id: _uuid.v4(),
+      bookId: bookId,
+      startedAt: sessionStart,
+      endedAt: now,
+      durationMinutes: durationMinutes,
+      pagesRead: pagesRead,
+      startPage: startP,
+      endPage: endP,
+      isListening: isListening,
+      note: note,
+      updatedAt: now,
+    );
+
+    await _db
+        .into(_db.readingSessionsTable)
+        .insert(
+          ReadingSessionsTableCompanion.insert(
+            id: session.id,
+            bookId: session.bookId,
+            bookReadId: Value(session.bookReadId),
+            startedAt: session.startedAt,
+            endedAt: Value(session.endedAt),
+            durationMinutes: Value(session.durationMinutes),
+            pagesRead: Value(session.pagesRead),
+            startPage: Value(session.startPage),
+            endPage: Value(session.endPage),
+            isListening: Value(session.isListening),
+            note: Value(session.note),
+            updatedAt: session.updatedAt,
+          ),
+        );
+
+    final finishedShelf = shelfBySlug(ShelfSlug.finished);
+    final readingShelf = shelfBySlug(ShelfSlug.reading);
+    final completed =
+        book.pageCount != null &&
+        book.pageCount! > 0 &&
+        endP >= book.pageCount!;
+
+    var updatedBook = book.copyWith(
+      currentPage: endP,
+      currentDurationMinutes: book.currentDurationMinutes + durationMinutes,
+      startedAt: book.startedAt ?? sessionStart,
+      lastReadAt: now,
+      updatedAt: now,
+    );
+
+    if (completed && finishedShelf != null) {
+      updatedBook = updatedBook.copyWith(
+        shelfId: finishedShelf.id,
+        finishedAt: now,
+      );
+    } else if (!completed &&
+        readingShelf != null &&
+        shelfById(book.shelfId)?.slug == ShelfSlug.toRead) {
+      updatedBook = updatedBook.copyWith(shelfId: readingShelf.id);
+    }
+
+    await _enqueueSync('session', session.id, 'upsert');
+    await upsertBook(updatedBook, cacheCover: false);
+  }
+
+  Future<void> startReread(String bookId) async {
+    final idx = _books.indexWhere((b) => b.id == bookId);
+    if (idx == -1) return;
+    final book = _books[idx];
+    final now = DateTime.now().toUtc();
+
+    final existingReads = _bookReads.where((r) => r.bookId == bookId).toList();
+    final nextNum = existingReads.isEmpty
+        ? (book.finishedAt != null ? 2 : 1)
+        : (existingReads
+                  .map((r) => r.readNumber)
+                  .reduce((a, b) => a > b ? a : b) +
+              1);
+
+    if (existingReads.isEmpty && book.finishedAt != null) {
+      await _db
+          .into(_db.bookReadsTable)
+          .insert(
+            BookReadsTableCompanion.insert(
+              id: _uuid.v4(),
+              bookId: bookId,
+              readNumber: 1,
+              status: 'finished',
+              startedAt: Value(book.startedAt),
+              finishedAt: Value(book.finishedAt),
+              updatedAt: now,
+            ),
+          );
+    }
+
+    final reread = BookRead(
+      id: _uuid.v4(),
+      bookId: bookId,
+      readNumber: nextNum,
+      status: 'reading',
+      startedAt: now,
+      updatedAt: now,
+    );
+    await _db
+        .into(_db.bookReadsTable)
+        .insert(
+          BookReadsTableCompanion.insert(
+            id: reread.id,
+            bookId: reread.bookId,
+            readNumber: reread.readNumber,
+            status: reread.status,
+            startedAt: Value(reread.startedAt),
+            updatedAt: reread.updatedAt,
+          ),
+        );
+
+    final readingShelf = shelfBySlug(ShelfSlug.reading);
+    await upsertBook(
+      book.copyWith(
+        shelfId: readingShelf?.id ?? book.shelfId,
+        currentPage: 0,
+        startedAt: now,
+        clearFinishedAt: true,
+        updatedAt: now,
+      ),
+      cacheCover: false,
+    );
+  }
+
+  // --- Estantes y Decoraciones ---
+
+  Future<Shelf> upsertShelf(Shelf shelf) async {
+    final now = DateTime.now().toUtc();
+    final updated = shelf.copyWith(updatedAt: now);
+    await _db
+        .into(_db.shelvesTable)
+        .insertOnConflictUpdate(
+          ShelvesTableCompanion.insert(
+            id: updated.id,
+            name: updated.name,
+            slug: updated.slug.code,
+            iconKey: Value(updated.iconKey),
+            colorHex: Value(updated.colorHex),
+            shelfBoardColorHex: Value(updated.shelfBoardColorHex),
+            sortOrder: Value(updated.sortOrder),
+            isVisibleWhenEmpty: Value(updated.isVisibleWhenEmpty),
+            isHidden: Value(updated.isHidden),
+            isSystem: Value(updated.isSystem),
+            preferredSortCode: Value(updated.preferredSortCode),
+            updatedAt: updated.updatedAt,
+            deletedAt: Value(updated.deletedAt),
+          ),
+        );
+    await _enqueueSync('shelf', updated.id, 'upsert');
+    await reloadAll();
+    return updated;
+  }
+
+  Future<void> upsertDecoration(ShelfDecoration decoration) async {
+    final now = DateTime.now().toUtc();
+    final updated = decoration.copyWith(updatedAt: now);
+    await _db
+        .into(_db.shelfDecorationsTable)
+        .insertOnConflictUpdate(
+          ShelfDecorationsTableCompanion.insert(
+            id: updated.id,
+            shelfId: updated.shelfId,
+            category: updated.category,
+            itemKey: updated.itemKey,
+            positionFraction: Value(updated.positionFraction),
+            scale: Value(updated.scale),
+            updatedAt: updated.updatedAt,
+            deletedAt: Value(updated.deletedAt),
+          ),
+        );
+    await _enqueueSync('decoration', updated.id, 'upsert');
+    await reloadAll();
+  }
+
+  Future<void> deleteDecoration(String id) async {
+    final now = DateTime.now().toUtc();
+    await (_db.update(
+      _db.shelfDecorationsTable,
+    )..where((t) => t.id.equals(id))).write(
+      ShelfDecorationsTableCompanion(
+        deletedAt: Value(now),
+        updatedAt: Value(now),
+      ),
+    );
+    await _enqueueSync('decoration', id, 'delete');
+    await reloadAll();
+  }
+
+  // --- Citas, Notas, Compras, Series, Metas ---
+
+  Future<void> upsertQuoteNote(QuoteNote item) async {
+    final now = DateTime.now().toUtc();
+    final updated = item.copyWith(updatedAt: now);
+    await _db
+        .into(_db.quoteNotesTable)
+        .insertOnConflictUpdate(
+          QuoteNotesTableCompanion.insert(
+            id: updated.id,
+            bookId: updated.bookId,
+            content: updated.content,
+            pageNumber: Value(updated.pageNumber),
+            kind: Value(updated.kind.code),
+            isFavorite: Value(updated.isFavorite),
+            createdAt: updated.createdAt,
+            updatedAt: updated.updatedAt,
+            deletedAt: Value(updated.deletedAt),
+          ),
+        );
+    await _enqueueSync('quote', updated.id, 'upsert');
+    await reloadAll();
+  }
+
+  Future<void> deleteQuoteNote(String id) async {
+    final now = DateTime.now().toUtc();
+    await (_db.update(
+      _db.quoteNotesTable,
+    )..where((t) => t.id.equals(id))).write(
+      QuoteNotesTableCompanion(deletedAt: Value(now), updatedAt: Value(now)),
+    );
+    await _enqueueSync('quote', id, 'delete');
+    await reloadAll();
+  }
+
+  Future<void> upsertPurchase(PurchaseRecord item) async {
+    final now = DateTime.now().toUtc();
+    final updated = item.copyWith(updatedAt: now);
+    await _db
+        .into(_db.purchaseRecordsTable)
+        .insertOnConflictUpdate(
+          PurchaseRecordsTableCompanion.insert(
+            id: updated.id,
+            bookId: updated.bookId,
+            kind: Value(updated.kind.code),
+            price: Value(updated.price),
+            currency: Value(updated.currency),
+            storeOrPerson: Value(updated.storeOrPerson),
+            date: updated.date,
+            notes: Value(updated.notes),
+            updatedAt: updated.updatedAt,
+            deletedAt: Value(updated.deletedAt),
+          ),
+        );
+    await _enqueueSync('purchase', updated.id, 'upsert');
+    await reloadAll();
+  }
+
+  Future<void> upsertSeries(BookSeries item) async {
+    final now = DateTime.now().toUtc();
+    await _db
+        .into(_db.seriesTable)
+        .insertOnConflictUpdate(
+          SeriesTableCompanion.insert(
+            id: item.id,
+            name: item.name,
+            description: Value(item.description),
+            updatedAt: now,
+            deletedAt: Value(item.deletedAt),
+          ),
+        );
+    await _enqueueSync('series', item.id, 'upsert');
+    await reloadAll();
+  }
+
+  Future<void> upsertGoal(ReadingGoal goal) async {
+    final now = DateTime.now().toUtc();
+    final updated = goal.copyWith(updatedAt: now);
+    await _db
+        .into(_db.readingGoalsTable)
+        .insertOnConflictUpdate(
+          ReadingGoalsTableCompanion.insert(
+            id: updated.id,
+            title: Value(updated.title),
+            metric: Value(updated.metric.code),
+            activityFilter: Value(updated.activityFilter.code),
+            periodType: Value(updated.periodType.code),
+            startDate: updated.startDate,
+            endDate: updated.endDate,
+            targetAmount: updated.targetAmount,
+            ringColorHex: Value(updated.ringColorHex),
+            isPinnedToProfile: Value(updated.isPinnedToProfile),
+            selectedBookIdsJson: Value(jsonEncode(updated.selectedBookIds)),
+            personalNote: Value(updated.personalNote),
+            createdAt: updated.createdAt,
+            updatedAt: updated.updatedAt,
+            deletedAt: Value(updated.deletedAt),
+          ),
+        );
+    await _enqueueSync('goal', updated.id, 'upsert');
+    await reloadAll();
+  }
+
+  Future<void> deleteGoal(String id) async {
+    final now = DateTime.now().toUtc();
+    await (_db.update(
+      _db.readingGoalsTable,
+    )..where((t) => t.id.equals(id))).write(
+      ReadingGoalsTableCompanion(deletedAt: Value(now), updatedAt: Value(now)),
+    );
+    await _enqueueSync('goal', id, 'delete');
+    await reloadAll();
+  }
+
+  // --- Búsquedas recientes y Géneros ---
+
+  Future<void> addRecentSearch(String query) async {
+    final clean = query.trim();
+    if (clean.isEmpty) return;
+    await _db
+        .into(_db.recentSearchesTable)
+        .insertOnConflictUpdate(
+          RecentSearchesTableCompanion.insert(
+            query: clean,
+            searchedAt: DateTime.now().toUtc(),
+          ),
+        );
+    await reloadAll();
+  }
+
+  Future<void> clearRecentSearches() async {
+    await _db.delete(_db.recentSearchesTable).go();
+    await reloadAll();
+  }
+
+  Future<void> addCustomGenre(String name) async {
+    final normalized = ReadlogCatalogs.normalizeGenreName(name);
+    if (normalized.isEmpty || _genresCatalog.contains(normalized)) return;
+    await _db
+        .into(_db.genresTable)
+        .insert(
+          GenresTableCompanion.insert(
+            id: _uuid.v4(),
+            name: normalized,
+            sortOrder: Value(_genresCatalog.length),
+            updatedAt: DateTime.now().toUtc(),
+          ),
+        );
+    await reloadAll();
+  }
+
+  // --- Perfil y Configuración ---
+
+  Future<void> updateProfile(UserProfile next) async {
+    _profile = next;
+    await _db
+        .into(_db.appPreferencesTable)
+        .insertOnConflictUpdate(
+          AppPreferencesTableCompanion.insert(
+            key: 'user_profile',
+            valueJson: jsonEncode(next.toJson()),
+            updatedAt: DateTime.now().toUtc(),
+          ),
+        );
+    await _enqueueSync('profile', 'user_profile', 'upsert');
+    notifyListeners();
+  }
+
+  Future<void> updateSettings(AppSettings next) async {
+    _settings = next;
+    await _db
+        .into(_db.appPreferencesTable)
+        .insertOnConflictUpdate(
+          AppPreferencesTableCompanion.insert(
+            key: 'app_settings',
+            valueJson: jsonEncode(next.toJson()),
+            updatedAt: DateTime.now().toUtc(),
+          ),
+        );
+    await _enqueueSync('settings', 'app_settings', 'upsert');
+    notifyListeners();
+  }
+
+  // --- Sincronización Google Drive ---
+
+  Future<void> connectGoogleDrive({String? desktopClientId}) async {
+    _syncState = SyncConnectionState.connecting;
+    _syncError = null;
+    notifyListeners();
+    try {
+      if (desktopClientId != null && desktopClientId.trim().isNotEmpty) {
+        await _drive.saveDesktopOAuthCredentials(clientId: desktopClientId);
+      }
+      _driveAccount = await _drive.signIn(
+        desktopClientIdOverride: desktopClientId,
+      );
+      _syncState = SyncConnectionState.idle;
+      notifyListeners();
+      await syncWithDrive();
+    } catch (e) {
+      _syncState = SyncConnectionState.error;
+      _syncError = e.toString();
+      notifyListeners();
+      rethrow;
+    }
+  }
+
+  Future<void> disconnectGoogleDrive() async {
+    await _drive.signOut();
+    _driveAccount = null;
+    _syncState = SyncConnectionState.disconnected;
+    _syncError = null;
+    notifyListeners();
+  }
+
+  Future<void> syncWithDrive() async {
+    if (_driveAccount == null) return;
+    _syncState = SyncConnectionState.syncing;
+    _syncError = null;
+    notifyListeners();
+
+    try {
+      final local = await buildSnapshot(includeDeleted: true);
+      final remote = await _drive.pullRemoteSnapshot();
+      final merged = remote == null
+          ? local
+          : SyncMerger.merge(local: local, remote: remote);
+
+      if (remote != null) {
+        await applyMergedSnapshot(merged);
+      }
+      await _drive.pushSnapshot(merged);
+      await _db.delete(_db.pendingSyncOpsTable).go();
+
+      final now = DateTime.now().toUtc();
+      _lastSyncAt = now;
+      await _db
+          .into(_db.appPreferencesTable)
+          .insertOnConflictUpdate(
+            AppPreferencesTableCompanion.insert(
+              key: 'last_sync_at',
+              valueJson: jsonEncode(now.toIso8601String()),
+              updatedAt: now,
+            ),
+          );
+      _syncState = SyncConnectionState.idle;
+      await reloadAll();
+    } catch (e) {
+      _syncState = SyncConnectionState.offlinePending;
+      _syncError = 'No se pudo sincronizar ahora. Tus cambios siguen guardados localmente.';
+      notifyListeners();
+    }
+  }
+
+  Future<SyncSnapshot> buildSnapshot({bool includeDeleted = true}) async {
+    final devicePref = await (_db.select(
+      _db.appPreferencesTable,
+    )..where((t) => t.key.equals('device_id'))).getSingleOrNull();
+    final deviceId = devicePref != null
+        ? jsonDecode(devicePref.valueJson) as String
+        : 'local';
+
+    final allShelves = await _db.select(_db.shelvesTable).get();
+    final allBooks = await _db.select(_db.booksTable).get();
+    final allReads = await _db.select(_db.bookReadsTable).get();
+    final allSessions = await _db.select(_db.readingSessionsTable).get();
+    final allQuotes = await _db.select(_db.quoteNotesTable).get();
+    final allPurchases = await _db.select(_db.purchaseRecordsTable).get();
+    final allDecos = await _db.select(_db.shelfDecorationsTable).get();
+    final allGoals = await _db.select(_db.readingGoalsTable).get();
+    final allSeries = await _db.select(_db.seriesTable).get();
+
+    return SyncSnapshot(
+      exportedAt: DateTime.now().toUtc(),
+      deviceId: deviceId,
+      profile: _profile,
+      settings: _settings,
+      shelves: allShelves
+          .map(_db.shelfFromRow)
+          .where((e) => includeDeleted || e.deletedAt == null)
+          .toList(),
+      books: allBooks
+          .map(_db.bookFromRow)
+          .where((e) => includeDeleted || e.deletedAt == null)
+          .toList(),
+      bookReads: allReads
+          .map(_db.bookReadFromRow)
+          .where((e) => includeDeleted || e.deletedAt == null)
+          .toList(),
+      sessions: allSessions
+          .map(_db.sessionFromRow)
+          .where((e) => includeDeleted || e.deletedAt == null)
+          .toList(),
+      quotes: allQuotes
+          .map(_db.quoteNoteFromRow)
+          .where((e) => includeDeleted || e.deletedAt == null)
+          .toList(),
+      purchases: allPurchases
+          .map(_db.purchaseFromRow)
+          .where((e) => includeDeleted || e.deletedAt == null)
+          .toList(),
+      decorations: allDecos
+          .map(_db.decorationFromRow)
+          .where((e) => includeDeleted || e.deletedAt == null)
+          .toList(),
+      goals: allGoals
+          .map(_db.goalFromRow)
+          .where((e) => includeDeleted || e.deletedAt == null)
+          .toList(),
+      series: allSeries
+          .map(_db.seriesFromRow)
+          .where((e) => includeDeleted || e.deletedAt == null)
+          .toList(),
+    );
+  }
+
+  Future<void> applyMergedSnapshot(SyncSnapshot snapshot) async {
+    await _db.transaction(() async {
+      for (final s in snapshot.shelves) {
+        await _db
+            .into(_db.shelvesTable)
+            .insertOnConflictUpdate(
+              ShelvesTableCompanion.insert(
+                id: s.id,
+                name: s.name,
+                slug: s.slug.code,
+                iconKey: Value(s.iconKey),
+                colorHex: Value(s.colorHex),
+                shelfBoardColorHex: Value(s.shelfBoardColorHex),
+                sortOrder: Value(s.sortOrder),
+                isVisibleWhenEmpty: Value(s.isVisibleWhenEmpty),
+                isHidden: Value(s.isHidden),
+                isSystem: Value(s.isSystem),
+                preferredSortCode: Value(s.preferredSortCode),
+                updatedAt: s.updatedAt,
+                deletedAt: Value(s.deletedAt),
+              ),
+            );
+      }
+      for (final b in snapshot.books) {
+        await _db
+            .into(_db.booksTable)
+            .insertOnConflictUpdate(
+              BooksTableCompanion.insert(
+                id: b.id,
+                title: b.title,
+                subtitle: Value(b.subtitle),
+                authorsJson: Value(jsonEncode(b.authors)),
+                isbn10: Value(b.isbn10),
+                isbn13: Value(b.isbn13),
+                publisher: Value(b.publisher),
+                publishedDate: Value(b.publishedDate),
+                pageCount: Value(b.pageCount),
+                languageCode: Value(b.languageCode),
+                description: Value(b.description),
+                coverUrl: Value(b.coverUrl),
+                localCoverPath: Value(b.localCoverPath),
+                localSpinePath: Value(b.localSpinePath),
+                spineColorHex: Value(b.spineColorHex),
+                formatCode: Value(b.format.code),
+                seriesId: Value(b.seriesId),
+                seriesName: Value(b.seriesName),
+                seriesIndex: Value(b.seriesIndex),
+                rating: Value(b.rating),
+                averageExternalRating: Value(b.averageExternalRating),
+                isFavorite: Value(b.isFavorite),
+                isPrivate: Value(b.isPrivate),
+                shelfId: b.shelfId,
+                manualOrder: Value(b.manualOrder),
+                stackGroupId: Value(b.stackGroupId),
+                currentPage: Value(b.currentPage),
+                currentDurationMinutes: Value(b.currentDurationMinutes),
+                startedAt: Value(b.startedAt),
+                finishedAt: Value(b.finishedAt),
+                lastReadAt: Value(b.lastReadAt),
+                genresJson: Value(jsonEncode(b.genres)),
+                tagsJson: Value(jsonEncode(b.tags)),
+                createdAt: b.createdAt,
+                updatedAt: b.updatedAt,
+                deletedAt: Value(b.deletedAt),
+              ),
+            );
+      }
+      for (final s in snapshot.sessions) {
+        await _db
+            .into(_db.readingSessionsTable)
+            .insertOnConflictUpdate(
+              ReadingSessionsTableCompanion.insert(
+                id: s.id,
+                bookId: s.bookId,
+                bookReadId: Value(s.bookReadId),
+                startedAt: s.startedAt,
+                endedAt: Value(s.endedAt),
+                durationMinutes: Value(s.durationMinutes),
+                pagesRead: Value(s.pagesRead),
+                startPage: Value(s.startPage),
+                endPage: Value(s.endPage),
+                isListening: Value(s.isListening),
+                note: Value(s.note),
+                updatedAt: s.updatedAt,
+                deletedAt: Value(s.deletedAt),
+              ),
+            );
+      }
+      for (final q in snapshot.quotes) {
+        await _db
+            .into(_db.quoteNotesTable)
+            .insertOnConflictUpdate(
+              QuoteNotesTableCompanion.insert(
+                id: q.id,
+                bookId: q.bookId,
+                content: q.content,
+                pageNumber: Value(q.pageNumber),
+                kind: Value(q.kind.code),
+                isFavorite: Value(q.isFavorite),
+                createdAt: q.createdAt,
+                updatedAt: q.updatedAt,
+                deletedAt: Value(q.deletedAt),
+              ),
+            );
+      }
+      for (final p in snapshot.purchases) {
+        await _db
+            .into(_db.purchaseRecordsTable)
+            .insertOnConflictUpdate(
+              PurchaseRecordsTableCompanion.insert(
+                id: p.id,
+                bookId: p.bookId,
+                kind: Value(p.kind.code),
+                price: Value(p.price),
+                currency: Value(p.currency),
+                storeOrPerson: Value(p.storeOrPerson),
+                date: p.date,
+                notes: Value(p.notes),
+                updatedAt: p.updatedAt,
+                deletedAt: Value(p.deletedAt),
+              ),
+            );
+      }
+      for (final d in snapshot.decorations) {
+        await _db
+            .into(_db.shelfDecorationsTable)
+            .insertOnConflictUpdate(
+              ShelfDecorationsTableCompanion.insert(
+                id: d.id,
+                shelfId: d.shelfId,
+                category: d.category,
+                itemKey: d.itemKey,
+                positionFraction: Value(d.positionFraction),
+                scale: Value(d.scale),
+                updatedAt: d.updatedAt,
+                deletedAt: Value(d.deletedAt),
+              ),
+            );
+      }
+      for (final g in snapshot.goals) {
+        await _db
+            .into(_db.readingGoalsTable)
+            .insertOnConflictUpdate(
+              ReadingGoalsTableCompanion.insert(
+                id: g.id,
+                title: Value(g.title),
+                metric: Value(g.metric.code),
+                activityFilter: Value(g.activityFilter.code),
+                periodType: Value(g.periodType.code),
+                startDate: g.startDate,
+                endDate: g.endDate,
+                targetAmount: g.targetAmount,
+                ringColorHex: Value(g.ringColorHex),
+                isPinnedToProfile: Value(g.isPinnedToProfile),
+                selectedBookIdsJson: Value(jsonEncode(g.selectedBookIds)),
+                personalNote: Value(g.personalNote),
+                createdAt: g.createdAt,
+                updatedAt: g.updatedAt,
+                deletedAt: Value(g.deletedAt),
+              ),
+            );
+      }
+      if (snapshot.profile != null) {
+        _profile = snapshot.profile!;
+      }
+      if (snapshot.settings != null) {
+        _settings = snapshot.settings!;
+      }
+    });
+  }
+
+  Future<void> _enqueueSync(
+    String entityType,
+    String entityId,
+    String action,
+  ) async {
+    await _db
+        .into(_db.pendingSyncOpsTable)
+        .insert(
+          PendingSyncOpsTableCompanion.insert(
+            opId: _uuid.v4(),
+            entityType: entityType,
+            entityId: entityId,
+            action: action,
+            createdAt: DateTime.now().toUtc(),
+          ),
+        );
+    if (_driveAccount != null) {
+      _pushDebounce?.cancel();
+      _pushDebounce = Timer(const Duration(seconds: 3), () {
+        unawaited(syncWithDrive());
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _pushDebounce?.cancel();
+    super.dispose();
+  }
+}

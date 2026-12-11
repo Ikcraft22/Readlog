@@ -1,0 +1,371 @@
+import 'package:flutter/material.dart';
+
+/// Catálogos normalizados de Readlog (100% en español, sin duplicados).
+class ReadlogCatalogs {
+  ReadlogCatalogs._();
+
+  /// Géneros base normalizados (elimina variantes duplicadas como Clasico/Classics/Fiction).
+  static const List<String> defaultGenres = [
+    'Ficción',
+    'No ficción',
+    'Fantasía',
+    'Ciencia ficción',
+    'Misterio y suspense',
+    'Romance',
+    'Terror',
+    'Novela histórica',
+    'Clásicos',
+    'Poesía',
+    'Ensayo',
+    'Biografía y memorias',
+    'Historia',
+    'Filosofía',
+    'Psicología',
+    'Ciencia y divulgación',
+    'Tecnología',
+    'Desarrollo personal',
+    'Negocios y economía',
+    'Cómic y novela gráfica',
+    'Manga',
+    'Juvenil (YA)',
+    'Infantil',
+    'Aventura',
+    'Arte y diseño',
+    'Viajes',
+    'Cocina',
+    'Religión y espiritualidad',
+    'Teatro',
+    'Humor',
+  ];
+
+  /// Mapeo para normalizar nombres provenientes de APIs externas (Google Books, Open Library, CSV).
+  static String normalizeGenreName(String raw) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) return '';
+    final lower = trimmed.toLowerCase();
+    const aliases = <String, String>{
+      'fiction': 'Ficción',
+      'ficcion': 'Ficción',
+      'ficción': 'Ficción',
+      'nonfiction': 'No ficción',
+      'non-fiction': 'No ficción',
+      'no ficcion': 'No ficción',
+      'no ficción': 'No ficción',
+      'classics': 'Clásicos',
+      'classic': 'Clásicos',
+      'clasico': 'Clásicos',
+      'clásico': 'Clásicos',
+      'clasicos': 'Clásicos',
+      'clásicos': 'Clásicos',
+      'fantasy': 'Fantasía',
+      'fantasia': 'Fantasía',
+      'science fiction': 'Ciencia ficción',
+      'sci-fi': 'Ciencia ficción',
+      'mystery': 'Misterio y suspense',
+      'thriller': 'Misterio y suspense',
+      'suspense': 'Misterio y suspense',
+      'horror': 'Terror',
+      'historical fiction': 'Novela histórica',
+      'history': 'Historia',
+      'biography & autobiography': 'Biografía y memorias',
+      'biography': 'Biografía y memorias',
+      'poetry': 'Poesía',
+      'philosophy': 'Filosofía',
+      'psychology': 'Psicología',
+      'science': 'Ciencia y divulgación',
+      'computers': 'Tecnología',
+      'technology': 'Tecnología',
+      'self-help': 'Desarrollo personal',
+      'business & economics': 'Negocios y economía',
+      'comics & graphic novels': 'Cómic y novela gráfica',
+      'young adult fiction': 'Juvenil (YA)',
+      'juvenile fiction': 'Infantil',
+      'adventure': 'Aventura',
+      'action': 'Aventura',
+      'travel': 'Viajes',
+      'cooking': 'Cocina',
+      'religion': 'Religión y espiritualidad',
+      'drama': 'Teatro',
+      'humor': 'Humor',
+    };
+    return aliases[lower] ??
+        '${trimmed[0].toUpperCase()}${trimmed.substring(1)}';
+  }
+
+  /// Idiomas soportados con etiqueta legible en español (evita mostrar códigos crudos como "en").
+  static const Map<String, String> languages = {
+    'es': 'Español',
+    'en': 'Inglés',
+    'fr': 'Francés',
+    'de': 'Alemán',
+    'it': 'Italiano',
+    'pt': 'Portugués',
+    'ca': 'Catalán',
+    'gl': 'Gallego',
+    'eu': 'Euskera',
+    'ja': 'Japonés',
+    'ko': 'Coreano',
+    'zh': 'Chino',
+    'ru': 'Ruso',
+    'pl': 'Polaco',
+    'nl': 'Neerlandés',
+    'lv': 'Letón',
+    'la': 'Latín',
+    'other': 'Otro',
+  };
+
+  static String languageLabel(String? code) {
+    if (code == null || code.trim().isEmpty) return 'Sin especificar';
+    final normalized = code.trim().toLowerCase();
+    final shortCode = normalized.split('-').first.split('_').first;
+    return languages[normalized] ?? languages[shortCode] ?? code.toUpperCase();
+  }
+
+  /// Iconos disponibles para personalizar estantes (todos desbloqueados).
+  static const Map<String, IconData> shelfIcons = {
+    'auto_stories': Icons.auto_stories_rounded,
+    'bookmark': Icons.bookmark_rounded,
+    'favorite': Icons.favorite_rounded,
+    'check_circle': Icons.check_circle_rounded,
+    'pause_circle': Icons.pause_circle_rounded,
+    'star': Icons.star_rounded,
+    'menu_book': Icons.menu_book_rounded,
+    'local_library': Icons.local_library_rounded,
+    'bolt': Icons.bolt_rounded,
+    'coffee': Icons.coffee_rounded,
+    'nights_stay': Icons.nights_stay_rounded,
+    'explore': Icons.explore_rounded,
+    'psychology': Icons.psychology_rounded,
+    'rocket_launch': Icons.rocket_launch_rounded,
+    'palette': Icons.palette_rounded,
+    'workspace_premium': Icons.workspace_premium_rounded,
+    'collections_bookmark': Icons.collections_bookmark_rounded,
+    'history_edu': Icons.history_edu_rounded,
+  };
+
+  /// Paleta de colores para estantes, anillos de metas y baldas.
+  static const List<int> accentPalette = [
+    0xFF6C8EF5, // Azul índigo
+    0xFF4ECDC4, // Turquesa
+    0xFFFFB703, // Ámbar dorado
+    0xFF52B788, // Verde bosque
+    0xFFE76F51, // Terracota
+    0xFFB388EB, // Lavanda
+    0xFFF28482, // Coral
+    0xFF4EA8DE, // Azul cielo
+    0xFF90BE6D, // Verde salvia
+    0xFFF4A261, // Naranja cálido
+    0xFFD96B98, // Rosa ciruela
+    0xFF8D99AE, // Gris pizarra
+  ];
+
+  static const List<int> shelfBoardColors = [
+    0xFF3E2C22, // Nogal oscuro
+    0xFF5C4033, // Roble cálido
+    0xFF2B2D42, // Pizarra oscura
+    0xFF1F2421, // Ébano
+    0xFF4A3B32, // Cedro
+    0xFF344E41, // Verde musgo oscuro
+    0xFF3D344C, // Ciruela oscuro
+    0xFF6D594A, // Madera clara
+  ];
+
+  /// Categorías y objetos para "Rincones de Libro" (Decoraciones en estantes).
+  static const Map<String, List<DecorationCatalogItem>> decorationCategories = {
+    'Plantas': [
+      DecorationCatalogItem(
+        'plant_monstera',
+        'Monstera',
+        Icons.eco_rounded,
+        0xFF52B788,
+      ),
+      DecorationCatalogItem(
+        'plant_cactus',
+        'Cactus',
+        Icons.park_rounded,
+        0xFF74C69D,
+      ),
+      DecorationCatalogItem(
+        'plant_bonsai',
+        'Bonsái',
+        Icons.nature_rounded,
+        0xFF40916C,
+      ),
+    ],
+    'Comida': [
+      DecorationCatalogItem(
+        'food_coffee',
+        'Taza de café',
+        Icons.coffee_rounded,
+        0xFFC68B59,
+      ),
+      DecorationCatalogItem(
+        'food_tea',
+        'Tetera',
+        Icons.emoji_food_beverage_rounded,
+        0xFF90BE6D,
+      ),
+      DecorationCatalogItem(
+        'food_croissant',
+        'Croissant',
+        Icons.bakery_dining_rounded,
+        0xFFF4A261,
+      ),
+    ],
+    'Relojes': [
+      DecorationCatalogItem(
+        'clock_vintage',
+        'Reloj vintage',
+        Icons.access_time_filled_rounded,
+        0xFFFFB703,
+      ),
+      DecorationCatalogItem(
+        'clock_hourglass',
+        'Reloj de arena',
+        Icons.hourglass_bottom_rounded,
+        0xFFE9C46A,
+      ),
+    ],
+    'Velas': [
+      DecorationCatalogItem(
+        'candle_warm',
+        'Vela aromática',
+        Icons.local_fire_department_rounded,
+        0xFFF4A261,
+      ),
+      DecorationCatalogItem(
+        'candle_lamp',
+        'Lámpara de mesa',
+        Icons.light_rounded,
+        0xFFFFD166,
+      ),
+    ],
+    'Vehículos': [
+      DecorationCatalogItem(
+        'vehicle_train',
+        'Tren miniatura',
+        Icons.train_rounded,
+        0xFF6C8EF5,
+      ),
+      DecorationCatalogItem(
+        'vehicle_rocket',
+        'Cohete',
+        Icons.rocket_launch_rounded,
+        0xFFE76F51,
+      ),
+    ],
+    'Edificios': [
+      DecorationCatalogItem(
+        'building_castle',
+        'Torre / Castillo',
+        Icons.castle_rounded,
+        0xFF8D99AE,
+      ),
+      DecorationCatalogItem(
+        'building_library',
+        'Templo clásico',
+        Icons.account_balance_rounded,
+        0xFFB0A8B9,
+      ),
+    ],
+    'Decoración': [
+      DecorationCatalogItem(
+        'decor_globe',
+        'Globo terráqueo',
+        Icons.public_rounded,
+        0xFF4EA8DE,
+      ),
+      DecorationCatalogItem(
+        'decor_glasses',
+        'Gafas de lectura',
+        Icons.visibility_rounded,
+        0xFFB388EB,
+      ),
+      DecorationCatalogItem(
+        'decor_cat',
+        'Gato lector',
+        Icons.pets_rounded,
+        0xFFF28482,
+      ),
+    ],
+    'Marcos': [
+      DecorationCatalogItem(
+        'frame_photo',
+        'Marco clásico',
+        Icons.crop_portrait_rounded,
+        0xFFD4A373,
+      ),
+      DecorationCatalogItem(
+        'frame_art',
+        'Cuadro',
+        Icons.palette_rounded,
+        0xFF9B5DE5,
+      ),
+    ],
+    'Deportes': [
+      DecorationCatalogItem(
+        'sport_chess',
+        'Ajedrez / Trofeo',
+        Icons.emoji_events_rounded,
+        0xFFFFB703,
+      ),
+      DecorationCatalogItem(
+        'sport_compass',
+        'Brújula',
+        Icons.explore_rounded,
+        0xFF4ECDC4,
+      ),
+    ],
+    'Fiestas': [
+      DecorationCatalogItem(
+        'party_star',
+        'Estrella festiva',
+        Icons.auto_awesome_rounded,
+        0xFFFFD166,
+      ),
+      DecorationCatalogItem(
+        'party_gift',
+        'Regalo',
+        Icons.card_giftcard_rounded,
+        0xFFD96B98,
+      ),
+    ],
+    'Otros': [
+      DecorationCatalogItem(
+        'other_feather',
+        'Pluma',
+        Icons.edit_rounded,
+        0xFFA8DADC,
+      ),
+      DecorationCatalogItem(
+        'other_music',
+        'Gramófono / Música',
+        Icons.music_note_rounded,
+        0xFFF28482,
+      ),
+    ],
+  };
+
+  /// Velocidades predefinidas de lectura (páginas por hora).
+  static const List<ReadingSpeedPreset> readingSpeedPresets = [
+    ReadingSpeedPreset('Tranquilo', 20),
+    ReadingSpeedPreset('Relajado', 30),
+    ReadingSpeedPreset('Constante', 40),
+    ReadingSpeedPreset('Ágil', 50),
+    ReadingSpeedPreset('Veloz', 65),
+  ];
+}
+
+class DecorationCatalogItem {
+  const DecorationCatalogItem(this.key, this.label, this.icon, this.colorHex);
+  final String key;
+  final String label;
+  final IconData icon;
+  final int colorHex;
+}
+
+class ReadingSpeedPreset {
+  const ReadingSpeedPreset(this.label, this.pagesPerHour);
+  final String label;
+  final int pagesPerHour;
+}

@@ -1,0 +1,226 @@
+import 'package:flutter/foundation.dart';
+import 'package:uuid/uuid.dart';
+
+import '../../../domain/models/book.dart';
+import '../../../domain/models/goal_and_profile.dart';
+import '../../../domain/models/shelf.dart';
+import '../../../data/repositories/readlog_repository.dart'
+    show ReadlogRepository;
+
+class LibraryViewModel extends ChangeNotifier {
+  LibraryViewModel({required ReadlogRepository repository})
+    : _repo = repository {
+    _repo.addListener(_onRepoChanged);
+  }
+
+  final ReadlogRepository _repo;
+  static const _uuid = Uuid();
+
+  String _searchQuery = '';
+  BookSortOption _sortOption = BookSortOption.manual;
+  LibraryFilter _filter = const LibraryFilter();
+  bool _selectionMode = false;
+  final Set<String> _selectedBookIds = {};
+
+  String get searchQuery => _searchQuery;
+  BookSortOption get sortOption => _sortOption;
+  LibraryFilter get filter => _filter;
+  bool get selectionMode => _selectionMode;
+  Set<String> get selectedBookIds => Set.unmodifiable(_selectedBookIds);
+
+  void _onRepoChanged() => notifyListeners();
+
+  void setSearchQuery(String query) {
+    _searchQuery = query;
+    notifyListeners();
+  }
+
+  void setSortOption(BookSortOption option) {
+    _sortOption = option;
+    notifyListeners();
+  }
+
+  void setFilter(LibraryFilter next) {
+    _filter = next;
+    notifyListeners();
+  }
+
+  void clearFilter() {
+    _filter = const LibraryFilter();
+    notifyListeners();
+  }
+
+  void enterSelectionMode([String? initialBookId]) {
+    _selectionMode = true;
+    if (initialBookId != null) {
+      _selectedBookIds.add(initialBookId);
+    }
+    notifyListeners();
+  }
+
+  void exitSelectionMode() {
+    _selectionMode = false;
+    _selectedBookIds.clear();
+    notifyListeners();
+  }
+
+  void toggleBookSelection(String bookId) {
+    if (!_selectionMode) _selectionMode = true;
+    if (_selectedBookIds.contains(bookId)) {
+      _selectedBookIds.remove(bookId);
+      if (_selectedBookIds.isEmpty) _selectionMode = false;
+    } else {
+      _selectedBookIds.add(bookId);
+    }
+    notifyListeners();
+  }
+
+  void selectAllVisible(List<Book> visibleBooks) {
+    _selectionMode = true;
+    _selectedBookIds
+      ..clear()
+      ..addAll(visibleBooks.map((b) => b.id));
+    notifyListeners();
+  }
+
+  List<Shelf> visibleShelves() {
+    return _repo.shelves.where((s) {
+      if (s.isHidden) return false;
+      if (!s.isVisibleWhenEmpty && _repo.booksForShelf(s.id).isEmpty) {
+        return false;
+      }
+      return true;
+    }).toList();
+  }
+
+  List<Book> filterAndSortBooks(
+    List<Book> source, {
+    BookSortOption? overrideSort,
+  }) {
+    final q = _searchQuery.trim().toLowerCase();
+    final filtered = source.where((b) {
+      if (q.isNotEmpty) {
+        final matchTitle = b.title.toLowerCase().contains(q);
+        final matchAuthor = b.authors.any((a) => a.toLowerCase().contains(q));
+        final matchIsbn =
+            (b.isbn13 ?? '').toLowerCase().contains(q) ||
+            (b.isbn10 ?? '').toLowerCase().contains(q);
+        if (!matchTitle && !matchAuthor && !matchIsbn) return false;
+      }
+
+      if (_filter.shelfIds.isNotEmpty &&
+          !_filter.shelfIds.contains(b.shelfId)) {
+        return false;
+      }
+      if (_filter.genres.isNotEmpty &&
+          !b.genres.any((g) => _filter.genres.contains(g))) {
+        return false;
+      }
+      if (_filter.authors.isNotEmpty &&
+          !b.authors.any((a) => _filter.authors.contains(a))) {
+        return false;
+      }
+      if (_filter.formats.isNotEmpty &&
+          !_filter.formats.contains(b.format.code)) {
+        return false;
+      }
+      if (_filter.tags.isNotEmpty &&
+          !b.tags.any((t) => _filter.tags.contains(t))) {
+        return false;
+      }
+      if (_filter.onlyWithoutPageCount &&
+          b.pageCount != null &&
+          b.pageCount! > 0) {
+        return false;
+      }
+      if (_filter.dateField != FilterDateField.none) {
+        final target = switch (_filter.dateField) {
+          FilterDateField.added => b.createdAt,
+          FilterDateField.started => b.startedAt,
+          FilterDateField.finished => b.finishedAt,
+          FilterDateField.none => null,
+        };
+        if (target == null) return false;
+        if (_filter.dateFrom != null && target.isBefore(_filter.dateFrom!)) {
+          return false;
+        }
+        if (_filter.dateTo != null && target.isAfter(_filter.dateTo!)) {
+          return false;
+        }
+      }
+      return true;
+    }).toList();
+
+    final effectiveSort = overrideSort ?? _sortOption;
+    filtered.sort((a, b) {
+      return switch (effectiveSort) {
+        BookSortOption.manual => a.manualOrder.compareTo(b.manualOrder),
+        BookSortOption.title => a.title.toLowerCase().compareTo(
+          b.title.toLowerCase(),
+        ),
+        BookSortOption.authorLast => _lastName(
+          a.primaryAuthor,
+        ).compareTo(_lastName(b.primaryAuthor)),
+        BookSortOption.authorFirst => a.primaryAuthor.toLowerCase().compareTo(
+          b.primaryAuthor.toLowerCase(),
+        ),
+        BookSortOption.dateAdded => b.createdAt.compareTo(a.createdAt),
+        BookSortOption.dateStarted => (b.startedAt ?? DateTime(1900)).compareTo(
+          a.startedAt ?? DateTime(1900),
+        ),
+        BookSortOption.dateFinished =>
+          (b.finishedAt ?? DateTime(1900)).compareTo(
+            a.finishedAt ?? DateTime(1900),
+          ),
+        BookSortOption.lastRead => (b.lastReadAt ?? DateTime(1900)).compareTo(
+          a.lastReadAt ?? DateTime(1900),
+        ),
+        BookSortOption.rating => (b.rating ?? -1).compareTo(a.rating ?? -1),
+        BookSortOption.publishedDate => (b.publishedDate ?? '').compareTo(
+          a.publishedDate ?? '',
+        ),
+        BookSortOption.tags =>
+          (a.tags.isEmpty ? 'zzz' : a.tags.first).compareTo(
+            b.tags.isEmpty ? 'zzz' : b.tags.first,
+          ),
+        BookSortOption.pages => (b.pageCount ?? 0).compareTo(a.pageCount ?? 0),
+        BookSortOption.genres =>
+          (a.genres.isEmpty ? 'zzz' : a.genres.first).compareTo(
+            b.genres.isEmpty ? 'zzz' : b.genres.first,
+          ),
+      };
+    });
+    return filtered;
+  }
+
+  String _lastName(String fullName) {
+    final parts = fullName.trim().split(RegExp(r'\s+'));
+    return (parts.isEmpty ? fullName : parts.last).toLowerCase();
+  }
+
+  bool canStackSelected() {
+    if (_selectedBookIds.length < 2) return false;
+    final selectedBooks = _repo.books
+        .where((b) => _selectedBookIds.contains(b.id))
+        .toList();
+    if (selectedBooks.length < 2) return false;
+    final shelfId = selectedBooks.first.shelfId;
+    return selectedBooks.every((b) => b.shelfId == shelfId);
+  }
+
+  Future<void> stackSelectedBooks() async {
+    if (!canStackSelected()) return;
+    final stackId = _uuid.v4();
+    await _repo.batchUpdateBooks(
+      _selectedBookIds.toList(),
+      (b) => b.copyWith(stackGroupId: stackId),
+    );
+    exitSelectionMode();
+  }
+
+  @override
+  void dispose() {
+    _repo.removeListener(_onRepoChanged);
+    super.dispose();
+  }
+}

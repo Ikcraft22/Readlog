@@ -1,0 +1,119 @@
+# Estado de implementación de Readlog
+
+**Fecha de revisión:** 10 de diciembre de 2026
+
+**Plan de referencia:** `implementation_plan.md` compartido desde Downloads. El plan original no se modificó.
+
+## Cómo leer este informe
+
+- **Completado:** hay implementación reconocible en el repositorio.
+- **Parcial:** existe parte del flujo o del modelo, pero falta la experiencia completa descrita en el plan.
+- **Pendiente:** no se encontró una implementación funcional.
+- **No verificado:** el código existe, pero falta validación con datos, credenciales o dispositivo reales.
+
+La presencia de código no implica que se haya validado manualmente cada caso de uso.
+
+## Resumen por fase
+
+| Fase | Estado | Resumen |
+|---|---|---|
+| 0. Entorno y scaffolding | **Completada** | Flutter/Android están configurados, existe el proyecto Flutter y los builds principales funcionan. |
+| 1. MVP Core | **Implementada en gran parte** | Persistencia local, navegación, biblioteca, alta de libros, detalle de lectura y estadísticas están conectados. Faltan partes de la especificación, FTS5 y pruebas de flujos UI completos. |
+| 2. Drive, perfil, metas e importación | **Parcial** | Hay sincronización, perfil, metas, calendario y herramientas de importación/exportación. OAuth real no se probó; el perfil no tiene todos los editores previstos y el ZIP de importación solo restaura libros. |
+| 3. Biblioteca avanzada, estadísticas y nativos | **Parcial** | Hay lomos 3D, apilado, decoraciones, cinco pestañas de estadísticas y Kobo. Faltan widgets y recordatorios Android, además de editores y comportamientos avanzados. |
+
+## Fase 0 — Preparación del entorno y scaffolding
+
+### Completado
+
+- Flutter y Dart están instalados; Android SDK y las licencias quedaron configurados.
+- Visual Studio Build Tools con herramientas C++ está disponible.
+- El scaffold de Flutter existe en la raíz del repositorio para Android, iOS, Windows y Web.
+- Las dependencias principales de Flutter, Drift, routing, gráficos, escaneo, archivos, Google Sign-In y ZIP/CSV están declaradas.
+- `flutter doctor -v` se verificó sin incidencias en el entorno preparado.
+
+### Parcial o pendiente
+
+- No se encontró configuración de localización ARB (`l10n.yaml` y catálogos ARB). La interfaz está escrita mayoritariamente en español, pero no hay infraestructura de localización.
+- La lista de pruebas no está dividida en `test/unit/` y `test/widget/` como propone el plan.
+
+## Fase 1 — MVP Core
+
+### Completado
+
+- Arranque real en [main.dart](./lib/main.dart), base de datos Drift/SQLite y repositorio local en [app_database.dart](./lib/data/local/app_database.dart) y [readlog_repository.dart](./lib/data/repositories/readlog_repository.dart).
+- Modelos y persistencia para libros, estantes, series, lecturas, sesiones, citas/notas, compras, metas, decoraciones y operaciones pendientes de sincronización.
+- Shell adaptativo y rutas principales Android/desktop en [app.dart](./lib/app.dart) y [responsive_scaffold.dart](./lib/ui/core/widgets/responsive_scaffold.dart).
+- Biblioteca con estantes, búsqueda, filtros/orden, selección por lote y acciones para mover/apilar libros.
+- Alta manual, búsqueda de catálogo y escaneo con cámara; existe modo de escaneo en lote.
+- Búsqueda online con Google Books y fallback de catálogo, además de una sección de recomendaciones. El acceso a NY Times requiere configurar una API key.
+- Ficha de libro con progreso, sesiones/temporizador, relecturas, citas/notas y compras.
+- Cálculo de estadísticas y UI de cinco pestañas (`Actividad`, `Hitos`, `Libros`, `Historial`, `Perspectivas`).
+- Vistas de portada/lomo 3D/mixta, tamaños y espaciado configurables; hay decoraciones de estante y apilado.
+
+### Parcial o pendiente
+
+- No se encontró tabla de búsqueda de texto completo FTS5; la búsqueda existente no satisface ese punto técnico del plan.
+- El plan pide compatibilidad de escáner USB/teclado y cámara de PC. El flujo móvil está presente; el flujo de escáner/cámara en Windows no se validó.
+- Los resúmenes mensuales/anuales se comparten como texto, no como tarjetas exportadas a imagen.
+- La interfaz y varios estilos tienen avisos informativos/deprecaciones de Flutter; no bloquean los builds.
+
+## Fase 2 — Sincronización, perfil, metas, calendario e import/export
+
+### Completado en código
+
+- Sincronización local-first con cola de cambios, push con debounce, pull al iniciar y acción manual.
+- Pull al volver a primer plano mediante el ciclo de vida de Flutter.
+- Google Sign-In móvil y OAuth de escritorio con loopback/PKCE; Ajustes permite configurar el Client ID de escritorio.
+- Estado de sincronización y errores visibles en Configuración.
+- Perfil con estadísticas resumidas, accesos a estantes, calendario mensual y opción para compartir el resumen en texto.
+- Modelos/editor de metas con métricas, periodos, cantidad objetivo, selección de libros, color y nota.
+- Exportación ZIP con CSV de libros, sesiones, citas/notas, estantes, géneros, etiquetas y metas.
+- Importación CSV de Goodreads, StoryGraph, Bookmory y Readlog, deduplicación y confirmación previa a aplicar.
+- Importación de Kobo desde archivo SQLite seleccionado, con lectura de libros/progreso y marcadores/anotaciones.
+
+### Parcial, pendiente o no verificado
+
+- El modelo de perfil contiene nombre, usuario, biografía y avatar, pero la pantalla no ofrece el flujo completo de edición del encabezado ni edición/reordenación de las tarjetas del perfil.
+- El ZIP exportado incluye más entidades que las que restaura el importador: la importación ZIP actual busca `books.csv` e importa libros; no restaura sesiones, citas, estantes ni metas.
+- La sincronización real con Google Drive requiere Client ID/OAuth correctamente registrado en Google Cloud. No se conectó una cuenta real ni se verificó sincronización bidireccional entre dispositivos.
+- En Windows las credenciales se protegen con DPAPI. En Android se almacenan en un archivo privado de la app sin cifrado de Keystore; no equivale a `flutter_secure_storage`.
+- NY Times necesita API key. No se hizo una llamada autenticada real.
+- Kobo no se probó con un `KoboReader.sqlite` real; el lector importa progreso y marcadores/anotaciones, pero no se verificó toda la compatibilidad de versiones ni la importación de valoraciones descrita en el plan.
+- No se verificó el selector del primer día de semana ni todos los ajustes visuales del calendario en una prueba manual.
+
+## Fase 3 — Biblioteca avanzada, estadísticas, apariencia, Kobo y widgets
+
+### Completado en código
+
+- Visualización de portadas, lomos 3D y modo mixto, con tamaños/espaciado y opciones visuales por estante.
+- Persistencia de grupos de apilado y decoraciones; la pantalla permite añadirlas y editar posición/tamaño mediante controles.
+- Vistas dedicadas de series, citas/notas y compras.
+- Cinco pestañas de estadísticas, filtros, hitos y resúmenes mensuales/anuales.
+- Hay presets de tema y soporte de colores personalizados en el modelo/tema.
+- Existe un servicio de análisis de duplicados de biblioteca.
+
+### Parcial o pendiente
+
+- No se encontró la edición completa de lomo fotográfico con recorte, rotación y ajuste de color prevista en el plan.
+- Las decoraciones se posicionan con sliders; no se encontró el flujo completo de drag-and-drop/redimensionado directo con ratón o táctil.
+- No se encontró una pantalla para configurar/buscar todos los ajustes, editar los cuatro colores del tema y fondos, o configurar la velocidad de lectura prevista.
+- El servicio de deduplicación existe, pero no se encontró un flujo UI completo para unificar datos con acción de deshacer.
+- Los campos de recordatorio existen en los ajustes, pero no hay servicio de notificaciones, permisos ni programación Android.
+- No se encontró implementación de widgets Android con `home_widget`.
+
+## Verificación ejecutada
+
+- `flutter test --reporter compact`: **7 pruebas pasan**. Incluyen estadísticas, merge/tombstones, ZIP, Goodreads, duplicados y deduplicación de autores.
+- `flutter build web`: **correcto**.
+- `flutter build apk --debug`: **correcto**; artefacto en `build/app/outputs/flutter-apk/app-debug.apk`.
+- `flutter build windows`: **correcto**; artefacto en `build/windows/x64/runner/Release/readlog.exe`. Se comprobó que el proceso inicia.
+- `flutter analyze --no-fatal-infos`: sin errores ni warnings; quedan avisos informativos/deprecaciones. El análisis global de formato detecta archivos preexistentes que el formateador cambiaría, por lo que no se reformateó todo el proyecto.
+
+## Validaciones manuales pendientes
+
+- Ejecutar la app en un emulador/dispositivo Android y revisar cámara, permisos, importación y navegación táctil.
+- Probar login/sync real Android ↔ Windows con OAuth configurado.
+- Probar búsqueda NY Times con API key.
+- Probar importación con archivos reales de Goodreads/StoryGraph/Bookmory y una base Kobo real.
+- Validar las funciones visuales avanzadas y los tamaños de ventana en uso interactivo.

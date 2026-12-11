@@ -1,0 +1,850 @@
+import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+import 'package:share_plus/share_plus.dart';
+
+import '../../../data/repositories/readlog_repository.dart';
+import '../../../domain/models/book.dart';
+import '../../../domain/use_cases/stats_calculator.dart';
+
+class StatsScreen extends StatefulWidget {
+  const StatsScreen({super.key, required this.repository});
+
+  final ReadlogRepository repository;
+
+  @override
+  State<StatsScreen> createState() => _StatsScreenState();
+}
+
+class _StatsScreenState extends State<StatsScreen> {
+  int _selectedYear = DateTime.now().year;
+  StatsFilter _filter = const StatsFilter();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: widget.repository,
+      builder: (context, _) {
+        final repo = widget.repository;
+        final effectiveFilter = StatsFilter(
+          year: _selectedYear,
+          includeWishlist: _filter.includeWishlist,
+          shelfIds: _filter.shelfIds,
+          genres: _filter.genres,
+          formats: _filter.formats,
+          authors: _filter.authors,
+          tags: _filter.tags,
+        );
+        final stats = StatsCalculator.compute(
+          allBooks: repo.books,
+          shelves: repo.shelves,
+          sessions: repo.sessions,
+          quotes: repo.quotes,
+          filter: effectiveFilter,
+        );
+
+        final unlockedMilestones = stats.milestones.fold<int>(
+          0,
+          (s, m) => s + m.currentLevel,
+        );
+        final totalMilestones = stats.milestones.fold<int>(
+          0,
+          (s, m) => s + m.maxLevel,
+        );
+
+        return DefaultTabController(
+          length: 5,
+          child: Scaffold(
+            appBar: AppBar(
+              title: const Text('Estadísticas'),
+              actions: [
+                ActionChip(
+                  avatar: const Icon(Icons.flag_rounded, size: 16),
+                  label: Text('Hitos $unlockedMilestones/$totalMilestones'),
+                  onPressed: () => context.push('/profile/goals'),
+                ),
+                const SizedBox(width: 6),
+                IconButton(
+                  tooltip: 'Resúmenes de lectura',
+                  icon: const Icon(Icons.auto_stories_outlined),
+                  onPressed: () => _openSummariesSheet(context, stats),
+                ),
+                IconButton(
+                  tooltip: 'Filtros de estadísticas',
+                  icon: Badge(
+                    isLabelVisible: _filter.hasCustomFilters,
+                    child: const Icon(Icons.filter_list_rounded),
+                  ),
+                  onPressed: () => _openStatsFilterSheet(context),
+                ),
+              ],
+              bottom: const TabBar(
+                isScrollable: true,
+                tabs: [
+                  Tab(text: 'Actividad'),
+                  Tab(text: 'Hitos'),
+                  Tab(text: 'Libros'),
+                  Tab(text: 'Historial'),
+                  Tab(text: 'Perspectivas'),
+                ],
+              ),
+            ),
+            body: TabBarView(
+              children: [
+                _ActivityTab(
+                  stats: stats,
+                  selectedYear: _selectedYear,
+                  onYearChanged: (y) => setState(() => _selectedYear = y),
+                ),
+                _MilestonesTab(milestones: stats.milestones),
+                _BooksBreakdownTab(stats: stats),
+                _HistoryTab(stats: stats, repo: repo),
+                _InsightsTab(stats: stats, repo: repo),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _openSummariesSheet(
+    BuildContext context,
+    ReadlogStatsSnapshot stats,
+  ) async {
+    final now = DateTime.now();
+    final monthName = DateFormat.MMMM('es').format(now);
+    final cards = [
+      (
+        title: 'Resumen de $monthName ${now.year}',
+        value: '${stats.monthlyPages[now.month - 1]} páginas',
+        detail:
+            '${stats.totalSessions} sesiones · Racha actual: ${stats.currentStreakDays} días',
+      ),
+      (
+        title: 'Resumen anual $_selectedYear',
+        value: '${stats.finishedBooksCount} libros terminados',
+        detail:
+            '${stats.totalPagesRead} páginas · Mejor racha: ${stats.bestStreakDays} días',
+      ),
+    ];
+
+    await showModalBottomSheet<void>(
+      context: context,
+      builder: (ctx) => Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'Resúmenes de lectura',
+              style: Theme.of(ctx).textTheme.titleLarge,
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              height: 190,
+              child: PageView.builder(
+                itemCount: cards.length,
+                itemBuilder: (ctx, i) {
+                  final c = cards[i];
+                  return Card(
+                    color: Theme.of(ctx).colorScheme.primaryContainer
+                        .withValues(alpha: 0.35),
+                    child: Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            c.title,
+                            style: Theme.of(ctx).textTheme.titleMedium,
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            c.value,
+                            style: Theme.of(ctx).textTheme.headlineSmall
+                                ?.copyWith(fontWeight: FontWeight.bold),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(c.detail, textAlign: TextAlign.center),
+                          const SizedBox(height: 10),
+                          TextButton.icon(
+                            onPressed: () => SharePlus.instance.share(
+                              ShareParams(
+                                text:
+                                    'Readlog · ${c.title}: ${c.value} (${c.detail})',
+                              ),
+                            ),
+                            icon: const Icon(Icons.share_rounded, size: 18),
+                            label: const Text('Compartir tarjeta'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openStatsFilterSheet(BuildContext context) async {
+    var temp = _filter;
+    final repo = widget.repository;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setModalState) => DraggableScrollableSheet(
+          expand: false,
+          initialChildSize: 0.72,
+          builder: (ctx, scrollCtrl) => Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Filtros de estadísticas',
+                      style: Theme.of(ctx).textTheme.titleLarge,
+                    ),
+                    TextButton(
+                      onPressed: () =>
+                          setModalState(() => temp = const StatsFilter()),
+                      child: const Text('Restablecer'),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: ListView(
+                  controller: scrollCtrl,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  children: [
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('Incluir Lista de Deseos'),
+                      subtitle: const Text(
+                        'Por defecto se excluye para mantener métricas reales de lectura.',
+                      ),
+                      value: temp.includeWishlist,
+                      onChanged: (v) => setModalState(
+                        () => temp = StatsFilter(
+                          year: temp.year,
+                          includeWishlist: v,
+                          shelfIds: temp.shelfIds,
+                          genres: temp.genres,
+                          formats: temp.formats,
+                          authors: temp.authors,
+                          tags: temp.tags,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Por estante',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        for (final s in repo.shelves)
+                          FilterChip(
+                            label: Text(s.name),
+                            selected: temp.shelfIds.contains(s.id),
+                            onSelected: (sel) {
+                              final next = {...temp.shelfIds};
+                              sel ? next.add(s.id) : next.remove(s.id);
+                              setModalState(
+                                () => temp = StatsFilter(
+                                  year: temp.year,
+                                  includeWishlist: temp.includeWishlist,
+                                  shelfIds: next,
+                                  genres: temp.genres,
+                                  formats: temp.formats,
+                                  authors: temp.authors,
+                                  tags: temp.tags,
+                                ),
+                              );
+                            },
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    const Text(
+                      'Por formato',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        for (final f in BookFormat.values)
+                          FilterChip(
+                            label: Text(f.label),
+                            selected: temp.formats.contains(f.code),
+                            onSelected: (sel) {
+                              final next = {...temp.formats};
+                              sel ? next.add(f.code) : next.remove(f.code);
+                              setModalState(
+                                () => temp = StatsFilter(
+                                  year: temp.year,
+                                  includeWishlist: temp.includeWishlist,
+                                  shelfIds: temp.shelfIds,
+                                  genres: temp.genres,
+                                  formats: next,
+                                  authors: temp.authors,
+                                  tags: temp.tags,
+                                ),
+                              );
+                            },
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: () {
+                      setState(() => _filter = temp);
+                      Navigator.pop(ctx);
+                    },
+                    child: const Text('Aplicar filtros'),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ActivityTab extends StatelessWidget {
+  const _ActivityTab({
+    required this.stats,
+    required this.selectedYear,
+    required this.onYearChanged,
+  });
+
+  final ReadlogStatsSnapshot stats;
+  final int selectedYear;
+  final ValueChanged<int> onYearChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    const months = ['E', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+    final maxY = [
+      ...stats.monthlyPages,
+      ...stats.previousYearMonthlyPages,
+      10,
+    ].reduce((a, b) => a > b ? a : b).toDouble();
+
+    final yearPages = stats.monthlyPages.fold<int>(0, (a, b) => a + b);
+    final prevYearPages = stats.previousYearMonthlyPages.fold<int>(
+      0,
+      (a, b) => a + b,
+    );
+
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'Páginas leídas · $selectedYear',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            Row(
+              children: [
+                IconButton(
+                  icon: const Icon(Icons.chevron_left),
+                  onPressed: () => onYearChanged(selectedYear - 1),
+                ),
+                Text(
+                  '$selectedYear',
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.chevron_right),
+                  onPressed: () => onYearChanged(selectedYear + 1),
+                ),
+              ],
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 20, 12, 12),
+            child: SizedBox(
+              height: 220,
+              child: BarChart(
+                BarChartData(
+                  maxY: maxY * 1.15,
+                  gridData: const FlGridData(
+                    show: true,
+                    drawVerticalLine: false,
+                  ),
+                  borderData: FlBorderData(show: false),
+                  titlesData: FlTitlesData(
+                    topTitles: const AxisTitles(
+                      sideTitles: SideTitles(showTitles: false),
+                    ),
+                    rightTitles: const AxisTitles(
+                      sideTitles: SideTitles(showTitles: false),
+                    ),
+                    bottomTitles: AxisTitles(
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        getTitlesWidget: (v, _) => Text(
+                          months[v.toInt().clamp(0, 11)],
+                          style: const TextStyle(fontSize: 11),
+                        ),
+                      ),
+                    ),
+                  ),
+                  barGroups: [
+                    for (var i = 0; i < 12; i++)
+                      BarChartGroupData(
+                        x: i,
+                        barRods: [
+                          BarChartRodData(
+                            toY: stats.monthlyPages[i].toDouble(),
+                            width: 10,
+                            color: Theme.of(context).colorScheme.primary,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          BarChartRodData(
+                            toY: stats.previousYearMonthlyPages[i].toDouble(),
+                            width: 6,
+                            color: Theme.of(context).colorScheme.primary
+                                .withValues(alpha: 0.28),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                        ],
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Text(
+          'Comparación con ${selectedYear - 1}: $yearPages pág. vs $prevYearPages pág.',
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+        const SizedBox(height: 16),
+        Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          children: [
+            _StatMetricCard(
+              title: 'Libros en métricas',
+              value: '${stats.totalBooksFiltered}',
+              icon: Icons.menu_book_rounded,
+            ),
+            _StatMetricCard(
+              title: 'Terminados',
+              value: '${stats.finishedBooksCount}',
+              icon: Icons.check_circle_outline,
+            ),
+            _StatMetricCard(
+              title: 'Páginas leídas',
+              value: '${stats.totalPagesRead}',
+              icon: Icons.auto_stories_outlined,
+            ),
+            _StatMetricCard(
+              title: 'Días leídos',
+              value: '${stats.daysReadCount}',
+              icon: Icons.calendar_today_outlined,
+            ),
+            _StatMetricCard(
+              title: 'Promedio pág./día',
+              value: stats.averagePagesPerDay.toStringAsFixed(1),
+              icon: Icons.speed_rounded,
+            ),
+            _StatMetricCard(
+              title: 'Sesiones / Mejor racha',
+              value: '${stats.totalSessions} · ${stats.bestStreakDays} d',
+              icon: Icons.local_fire_department_outlined,
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _MilestonesTab extends StatelessWidget {
+  const _MilestonesTab({required this.milestones});
+
+  final List<MilestoneProgress> milestones;
+
+  @override
+  Widget build(BuildContext context) {
+    final next = milestones.where((m) => m.nextThreshold != null).toList()
+      ..sort((a, b) => b.progressToNext.compareTo(a.progressToNext));
+
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        if (next.isNotEmpty) ...[
+          Card(
+            color: Theme.of(context).colorScheme.primaryContainer
+                .withValues(alpha: 0.25),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Próximo logro',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    '${next.first.title}: ${next.first.currentValue} / ${next.first.nextThreshold} ${next.first.unit}',
+                  ),
+                  const SizedBox(height: 8),
+                  LinearProgressIndicator(
+                    value: next.first.progressToNext,
+                    minHeight: 8,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+        ],
+        for (final m in milestones)
+          Card(
+            margin: const EdgeInsets.only(bottom: 10),
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        m.title,
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      Chip(
+                        label: Text('Nivel ${m.currentLevel}/${m.maxLevel}'),
+                        visualDensity: VisualDensity.compact,
+                      ),
+                    ],
+                  ),
+                  Text(
+                    m.description,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: 8),
+                  LinearProgressIndicator(
+                    value: m.progressToNext,
+                    minHeight: 6,
+                    borderRadius: BorderRadius.circular(3),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    m.nextThreshold != null
+                        ? '${m.currentValue} / ${m.nextThreshold} ${m.unit}'
+                        : 'Completado (${m.currentValue} ${m.unit})',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _BooksBreakdownTab extends StatelessWidget {
+  const _BooksBreakdownTab({required this.stats});
+
+  final ReadlogStatsSnapshot stats;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          children: [
+            _StatMetricCard(
+              title: 'Longitud promedio',
+              value: '${stats.averageBookLength.round()} pág.',
+              icon: Icons.straighten_rounded,
+            ),
+            _StatMetricCard(
+              title: 'Libro más largo',
+              value: stats.longestBook != null
+                  ? '${stats.longestBook!.pageCount} pág.'
+                  : '—',
+              icon: Icons.height_rounded,
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        _DistributionCard(
+          title: 'Libros por género',
+          counts: stats.genreCounts,
+        ),
+        _DistributionCard(
+          title: 'Libros por autor',
+          counts: stats.authorCounts,
+        ),
+        _DistributionCard(
+          title: 'Distribución por formato',
+          counts: stats.formatCounts,
+        ),
+        _DistributionCard(
+          title: 'Distribución por idioma',
+          counts: stats.languageCounts,
+        ),
+        _DistributionCard(
+          title: 'Distribución por número de páginas',
+          counts: stats.pageBucketCounts,
+        ),
+        _DistributionCard(
+          title: 'Distribución por calificación',
+          counts: stats.ratingBucketCounts,
+        ),
+      ],
+    );
+  }
+}
+
+class _HistoryTab extends StatelessWidget {
+  const _HistoryTab({required this.stats, required this.repo});
+
+  final ReadlogStatsSnapshot stats;
+  final ReadlogRepository repo;
+
+  @override
+  Widget build(BuildContext context) {
+    final recentAdded = [...repo.books]
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          children: [
+            _StatMetricCard(
+              title: 'Días promedio para terminar',
+              value: stats.averageDaysToFinish > 0
+                  ? '${stats.averageDaysToFinish.toStringAsFixed(1)} días'
+                  : '—',
+              icon: Icons.timelapse_rounded,
+            ),
+            _StatMetricCard(
+              title: 'Finalización más rápida',
+              value: stats.fastestFinishDays != null
+                  ? '${stats.fastestFinishDays} días'
+                  : '—',
+              icon: Icons.bolt_rounded,
+            ),
+            _StatMetricCard(
+              title: 'Más páginas en un día',
+              value: '${stats.mostPagesInADay} pág.',
+              icon: Icons.trending_up_rounded,
+            ),
+            _StatMetricCard(
+              title: 'Libro más corto',
+              value: stats.shortestBook != null
+                  ? '${stats.shortestBook!.pageCount} pág.'
+                  : '—',
+              icon: Icons.compress_rounded,
+            ),
+          ],
+        ),
+        const SizedBox(height: 20),
+        Text(
+          'Agregados recientemente',
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        const SizedBox(height: 8),
+        for (final b in recentAdded.take(6))
+          ListTile(
+            title: Text(b.title),
+            subtitle: Text(b.primaryAuthor),
+            trailing: Text(
+              DateFormat('dd/MM/yyyy').format(b.createdAt.toLocal()),
+            ),
+            onTap: () => context.push('/book/${b.id}'),
+          ),
+      ],
+    );
+  }
+}
+
+class _InsightsTab extends StatelessWidget {
+  const _InsightsTab({required this.stats, required this.repo});
+
+  final ReadlogStatsSnapshot stats;
+  final ReadlogRepository repo;
+
+  @override
+  Widget build(BuildContext context) {
+    final speed = stats.estimatedPagesPerHour > 0
+        ? stats.estimatedPagesPerHour
+        : repo.settings.readingSpeedPagesPerHour.toDouble();
+
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          children: [
+            _StatMetricCard(
+              title: 'Velocidad de lectura',
+              value: '${speed.toStringAsFixed(0)} pág./h',
+              icon: Icons.speed_rounded,
+            ),
+            _StatMetricCard(
+              title: 'Calificación promedio',
+              value: stats.averageRating != null
+                  ? '${stats.averageRating!.toStringAsFixed(2)} ★'
+                  : '—',
+              icon: Icons.star_rounded,
+            ),
+            _StatMetricCard(
+              title: 'Tasa de abandono',
+              value: '${stats.abandonmentRatePercent.toStringAsFixed(1)}%',
+              icon: Icons.pause_circle_outline_rounded,
+            ),
+            _StatMetricCard(
+              title: 'Libros abandonados',
+              value:
+                  '${stats.abandonedBooksCount} de ${stats.startedBooksCount}',
+              icon: Icons.bookmark_remove_outlined,
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _StatMetricCard extends StatelessWidget {
+  const _StatMetricCard({
+    required this.title,
+    required this.value,
+    required this.icon,
+  });
+
+  final String title;
+  final String value;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 175,
+      child: Card(
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                icon,
+                size: 20,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                value,
+                style: Theme.of(context).textTheme.titleLarge
+                    ?.copyWith(fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 2),
+              Text(title, style: Theme.of(context).textTheme.bodySmall),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DistributionCard extends StatelessWidget {
+  const _DistributionCard({required this.title, required this.counts});
+
+  final String title;
+  final Map<String, int> counts;
+
+  @override
+  Widget build(BuildContext context) {
+    final entries = counts.entries.where((e) => e.value > 0).toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    final total = entries.fold<int>(0, (s, e) => s + e.value);
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
+            const SizedBox(height: 10),
+            if (entries.isEmpty)
+              const Text('Sin datos suficientes todavía.')
+            else
+              for (final e in entries.take(8))
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Text(e.key, overflow: TextOverflow.ellipsis),
+                          ),
+                          Text(
+                            '${e.value} (${total == 0 ? 0 : ((e.value / total) * 100).round()}%)',
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      LinearProgressIndicator(
+                        value: total == 0 ? 0 : e.value / total,
+                        minHeight: 5,
+                        borderRadius: BorderRadius.circular(3),
+                      ),
+                    ],
+                  ),
+                ),
+          ],
+        ),
+      ),
+    );
+  }
+}

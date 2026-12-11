@@ -1,0 +1,588 @@
+import 'package:go_router/go_router.dart';
+
+import 'dart:io';
+
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+
+import 'data/repositories/readlog_repository.dart';
+import 'data/services/book_search_service.dart';
+import 'data/services/google_drive_sync_service.dart';
+import 'data/services/import_export_service.dart';
+import 'data/services/kobo_import_service_platform.dart';
+import 'ui/core/theme/readlog_theme.dart';
+import 'ui/core/widgets/responsive_scaffold.dart';
+import 'ui/features/add_book/add_book_screens.dart';
+import 'ui/features/book_detail/book_detail_screen.dart';
+import 'ui/features/library/library_collections_screens.dart';
+import 'ui/features/library/library_screen.dart';
+import 'ui/features/library/shelf_detail_screen.dart';
+import 'ui/features/profile/goals_screen.dart';
+import 'ui/features/profile/profile_screen.dart';
+import 'ui/features/stats/stats_screen.dart';
+
+class ReadlogApp extends StatefulWidget {
+  ReadlogApp({super.key, required this.repository})
+    : _router = _createRouter(repository);
+
+  final ReadlogRepository repository;
+  final GoRouter _router;
+
+  @override
+  State<ReadlogApp> createState() => _ReadlogAppState();
+
+  static GoRouter _createRouter(ReadlogRepository repository) {
+    final searchService = BookSearchService();
+
+    return GoRouter(
+      initialLocation: '/library',
+      routes: [
+        StatefulShellRoute.indexedStack(
+          builder: (context, state, navigationShell) {
+            return ResponsiveShellScaffold(
+              navigationShell: navigationShell,
+              repository: repository,
+              onOpenAddBook: () => showAddBookOptionsSheet(context, repository),
+            );
+          },
+          branches: [
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: '/library',
+                  builder: (_, __) => LibraryScreen(repository: repository),
+                ),
+              ],
+            ),
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: '/stats',
+                  builder: (_, __) => StatsScreen(repository: repository),
+                ),
+              ],
+            ),
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: '/explore',
+                  builder: (_, __) => ExploreRecommendationsScreen(
+                    repository: repository,
+                    searchService: searchService,
+                  ),
+                ),
+              ],
+            ),
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: '/profile',
+                  builder: (_, __) => ProfileScreen(repository: repository),
+                ),
+              ],
+            ),
+          ],
+        ),
+        GoRoute(
+          path: '/add-book/scanner',
+          builder: (_, __) => BarcodeScannerScreen(
+            repository: repository,
+            searchService: searchService,
+          ),
+        ),
+        GoRoute(
+          path: '/add-book/online',
+          builder: (_, __) => OnlineBookSearchScreen(
+            repository: repository,
+            searchService: searchService,
+          ),
+        ),
+        GoRoute(
+          path: '/add-book/manual',
+          builder: (_, __) => ManualBookFormScreen(repository: repository),
+        ),
+        GoRoute(
+          path: '/shelf/:shelfId',
+          builder: (context, state) => ShelfDetailScreen(
+            repository: repository,
+            shelfId: state.pathParameters['shelfId']!,
+          ),
+        ),
+        GoRoute(
+          path: '/book/:bookId',
+          builder: (context, state) => BookDetailScreen(
+            repository: repository,
+            bookId: state.pathParameters['bookId']!,
+          ),
+        ),
+        GoRoute(
+          path: '/library/series',
+          builder: (_, __) => SeriesListScreen(repository: repository),
+        ),
+        GoRoute(
+          path: '/library/quotes',
+          builder: (_, __) => QuotesAndNotesScreen(repository: repository),
+        ),
+        GoRoute(
+          path: '/library/purchases',
+          builder: (_, __) => PurchaseRecordsScreen(repository: repository),
+        ),
+        GoRoute(
+          path: '/profile/goals',
+          builder: (_, __) => GoalsScreen(repository: repository),
+        ),
+        GoRoute(
+          path: '/settings',
+          builder: (_, __) => SettingsScreen(repository: repository),
+        ),
+      ],
+    );
+  }
+}
+
+class _ReadlogAppState extends State<ReadlogApp> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed &&
+        widget.repository.driveAccount != null) {
+      widget.repository.syncWithDrive();
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    widget._router.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: widget.repository,
+      builder: (context, _) {
+        return MaterialApp.router(
+          title: 'Readlog',
+          debugShowCheckedModeBanner: false,
+          theme: ReadlogTheme.buildTheme(widget.repository.settings),
+          routerConfig: widget._router,
+        );
+      },
+    );
+  }
+}
+
+class SettingsScreen extends StatelessWidget {
+  const SettingsScreen({super.key, required this.repository});
+
+  final ReadlogRepository repository;
+
+  Future<void> _connectDrive(BuildContext context) async {
+    if (kIsWeb) {
+      _showImportError(
+        context,
+        'La sincronización de Google Drive está disponible en Android, iOS y Windows.',
+      );
+      return;
+    }
+
+    if (Platform.isAndroid || Platform.isIOS) {
+      try {
+        await repository.connectGoogleDrive();
+      } catch (error) {
+        if (context.mounted) {
+          _showImportError(context, 'No se pudo conectar Google Drive: $error');
+        }
+      }
+      return;
+    }
+    if (!Platform.isWindows) {
+      _showImportError(
+        context,
+        'La sincronización de Google Drive no está configurada para esta plataforma.',
+      );
+      return;
+    }
+
+    var clientId = await repository.driveService.getSavedDesktopClientId();
+    if (clientId == null || clientId.trim().isEmpty) {
+      if (!context.mounted) return;
+      clientId = await _configureDesktopOAuth(context);
+    }
+    if (clientId == null || clientId.trim().isEmpty || !context.mounted) return;
+    try {
+      await repository.connectGoogleDrive(desktopClientId: clientId.trim());
+    } catch (error) {
+      if (context.mounted) {
+        _showImportError(context, 'No se pudo conectar Google Drive: $error');
+      }
+    }
+  }
+
+  Future<String?> _configureDesktopOAuth(BuildContext context) async {
+    final savedClientId = await repository.driveService
+        .getSavedDesktopClientId();
+    if (!context.mounted) return null;
+    final controller = TextEditingController(text: savedClientId ?? '');
+    final clientId = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Configurar Google Drive'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: const InputDecoration(
+            labelText: 'OAuth Client ID para escritorio',
+            hintText: '...apps.googleusercontent.com',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () =>
+                Navigator.pop(dialogContext, controller.text.trim()),
+            child: const Text('Guardar y conectar'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (clientId == null || clientId.isEmpty) return null;
+    await repository.driveService.saveDesktopOAuthCredentials(
+      clientId: clientId,
+    );
+    return clientId;
+  }
+
+  Future<void> _configureCatalogKeys(BuildContext context) async {
+    final settings = repository.settings;
+    final googleBooksController = TextEditingController(
+      text: settings.googleBooksApiKey,
+    );
+    final nytController = TextEditingController(text: settings.nytApiKey);
+    final save = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Claves de catálogos'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: googleBooksController,
+              decoration: const InputDecoration(
+                labelText: 'Google Books API (opcional)',
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: nytController,
+              decoration: const InputDecoration(
+                labelText: 'NY Times Books API (opcional)',
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Guardar'),
+          ),
+        ],
+      ),
+    );
+    if (save == true) {
+      await repository.updateSettings(
+        settings.copyWith(
+          googleBooksApiKey: googleBooksController.text.trim(),
+          nytApiKey: nytController.text.trim(),
+        ),
+      );
+    }
+    googleBooksController.dispose();
+    nytController.dispose();
+  }
+
+  Future<void> _exportLibrary(BuildContext context) async {
+    final bytes = ImportExportService.exportZip(
+      books: repository.books,
+      shelves: repository.shelves,
+      sessions: repository.sessions,
+      quotes: repository.quotes,
+      goals: repository.goals,
+    );
+    await FilePicker.saveFile(
+      dialogTitle: 'Guardar exportacion de Readlog',
+      fileName: 'readlog_export.zip',
+      bytes: bytes,
+      mimeType: 'application/zip',
+    );
+  }
+
+  Future<void> _importCsv(BuildContext context) async {
+    final files = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: const ['csv', 'zip'],
+    );
+    if (!context.mounted) return;
+    if (files.isEmpty) return;
+
+    final file = files.single;
+    if (file.path == null) {
+      _showImportError(context, 'No se pudo acceder al archivo seleccionado.');
+      return;
+    }
+
+    final Uint8List inputBytes;
+    try {
+      inputBytes = await File(file.path!).readAsBytes();
+    } on FileSystemException {
+      if (!context.mounted) return;
+      _showImportError(context, 'No se pudo leer el archivo seleccionado.');
+      return;
+    }
+
+    final ImportResult result;
+    try {
+      result = ImportExportService.parseImportFile(
+        fileName: file.name,
+        bytes: inputBytes,
+        existingBooks: repository.books,
+        shelves: repository.shelves,
+      );
+    } on FormatException catch (error) {
+      if (!context.mounted) return;
+      _showImportError(context, 'El archivo no es válido: ${error.message}');
+      return;
+    }
+    if (!context.mounted) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text('Importar ${result.sourceName}'),
+        content: Text(
+          '${result.booksToAdd.length} libros nuevos y '
+          '${result.skippedDuplicates} duplicados que se omitirán.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Importar'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    for (final book in result.booksToAdd) {
+      await repository.upsertBook(book);
+    }
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          '${result.sourceName}: ${result.booksToAdd.length} agregados, '
+          '${result.skippedDuplicates} duplicados omitidos.',
+        ),
+      ),
+    );
+  }
+
+  void _showImportError(BuildContext context, String message) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _importKobo(BuildContext context) async {
+    final files = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: const ['sqlite', 'db'],
+    );
+    if (!context.mounted) return;
+    if (files.isEmpty) return;
+    final path = files.single.path;
+    if (path == null) {
+      _showImportError(context, 'No se pudo acceder al archivo de Kobo.');
+      return;
+    }
+
+    try {
+      final result = KoboImportService.importFromFile(
+        sqlitePath: path,
+        existingBooks: repository.books,
+        shelves: repository.shelves,
+      );
+      for (final book in result.booksToUpsert) {
+        await repository.upsertBook(book, cacheCover: false);
+      }
+      for (final quote in result.quotesToInsert) {
+        await repository.upsertQuoteNote(quote);
+      }
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Kobo: ${result.summary.booksMatchedOrAdded} libros procesados, '
+            '${result.summary.highlightsImported} citas y notas importadas.',
+          ),
+        ),
+      );
+    } catch (error) {
+      if (!context.mounted) return;
+      _showImportError(context, 'No se pudo importar la base de Kobo: $error');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: repository,
+      builder: (context, _) {
+        final settings = repository.settings;
+        return Scaffold(
+          appBar: AppBar(title: const Text('Configuracion')),
+          body: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              Text(
+                'Sincronizacion',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 8),
+              Card(
+                child: Column(
+                  children: [
+                    ListTile(
+                      leading: const Icon(Icons.cloud_outlined),
+                      title: Text(repository.syncState.label),
+                      subtitle: Text(
+                        repository.syncError ??
+                            (repository.driveAccount == null
+                                ? 'Google Drive no esta conectado.'
+                                : 'Cuenta: ${repository.driveAccount!.email}'),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: FilledButton.icon(
+                              onPressed:
+                                  repository.syncState ==
+                                      SyncConnectionState.syncing
+                                  ? null
+                                  : () => repository.syncWithDrive(),
+                              icon: const Icon(Icons.sync_rounded),
+                              label: const Text('Sincronizar'),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          OutlinedButton(
+                            onPressed: repository.driveAccount == null
+                                ? () => _connectDrive(context)
+                                : () => repository.disconnectGoogleDrive(),
+                            child: Text(
+                              repository.driveAccount == null
+                                  ? 'Conectar'
+                                  : 'Desconectar',
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 24),
+              Text(
+                'Biblioteca',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 8),
+              Card(
+                child: Column(
+                  children: [
+                    ListTile(
+                      leading: const Icon(Icons.upload_rounded),
+                      title: const Text('Exportar biblioteca'),
+                      subtitle: const Text(
+                        'Guardar ZIP con libros, sesiones, citas y metas.',
+                      ),
+                      onTap: () => _exportLibrary(context),
+                    ),
+                    const Divider(height: 1),
+                    ListTile(
+                      leading: const Icon(Icons.download_rounded),
+                      title: const Text('Importar CSV o ZIP'),
+                      subtitle: const Text(
+                        'Goodreads, StoryGraph, Bookmory o CSV/ZIP de Readlog.',
+                      ),
+                      onTap: () => _importCsv(context),
+                    ),
+                    const Divider(height: 1),
+                    ListTile(
+                      leading: const Icon(Icons.menu_book_outlined),
+                      title: const Text('Importar base de Kobo'),
+                      subtitle: const Text(
+                        'Progreso, marcadores y anotaciones desde KoboReader.sqlite.',
+                      ),
+                      onTap: () => _importKobo(context),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 24),
+              Text(
+                'Servicios de búsqueda',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.key_outlined),
+                  title: const Text('Claves de catálogos'),
+                  subtitle: const Text(
+                    'Google Books y listas oficiales de NY Times.',
+                  ),
+                  onTap: () => _configureCatalogKeys(context),
+                ),
+              ),
+              const SizedBox(height: 24),
+              Text('Tema', style: Theme.of(context).textTheme.titleMedium),
+              const SizedBox(height: 8),
+              for (final preset in ReadlogTheme.presets)
+                RadioListTile<String>(
+                  title: Text(preset.name),
+                  value: preset.id,
+                  groupValue: settings.themePreset,
+                  onChanged: (value) {
+                    if (value != null) {
+                      repository.updateSettings(
+                        settings.copyWith(themePreset: value),
+                      );
+                    }
+                  },
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
