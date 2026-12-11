@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 import '../../../core/constants/catalogs.dart';
 import '../../../data/repositories/readlog_repository.dart';
 import '../../../domain/models/goal_and_profile.dart';
+import '../../../l10n/context_localizations.dart';
 import '../../../domain/use_cases/stats_calculator.dart';
 
 class GoalsScreen extends StatelessWidget {
@@ -19,18 +20,18 @@ class GoalsScreen extends StatelessWidget {
       builder: (context, _) {
         final goals = repository.goals;
         return Scaffold(
-          appBar: AppBar(title: const Text('Metas de lectura')),
+          appBar: AppBar(title: Text(context.l10n.readingGoals)),
           floatingActionButton: FloatingActionButton.extended(
             onPressed: () => _openGoalEditor(context, repository, null),
             icon: const Icon(Icons.add_rounded),
-            label: const Text('Nueva meta'),
+            label: Text(context.l10n.newGoal),
           ),
           body: goals.isEmpty
               ? Center(
                   child: FilledButton.icon(
                     onPressed: () => _openGoalEditor(context, repository, null),
                     icon: const Icon(Icons.flag_rounded),
-                    label: const Text('Crear primera meta'),
+                    label: Text(context.l10n.createFirstGoal),
                   ),
                 )
               : ListView.builder(
@@ -60,7 +61,10 @@ class GoalsScreen extends StatelessWidget {
                                   child: Text(
                                     g.title?.isNotEmpty == true
                                         ? g.title!
-                                        : 'Meta ${g.metric.label} (${g.periodType.label})',
+                                        : context.l10n.goalTitleFallback(
+                                            g.metric.label,
+                                            g.periodType.label,
+                                          ),
                                     style: const TextStyle(
                                       fontWeight: FontWeight.bold,
                                       fontSize: 16,
@@ -79,7 +83,11 @@ class GoalsScreen extends StatelessWidget {
                               ],
                             ),
                             Text(
-                              '${DateFormat('dd/MM/yyyy').format(g.startDate)} – ${DateFormat('dd/MM/yyyy').format(g.endDate)} · ${g.activityFilter.label}',
+                              context.l10n.goalDateRange(
+                                DateFormat('dd/MM/yyyy').format(g.startDate),
+                                DateFormat('dd/MM/yyyy').format(g.endDate),
+                                g.activityFilter.label,
+                              ),
                               style: Theme.of(context).textTheme.bodySmall,
                             ),
                             const SizedBox(height: 10),
@@ -91,7 +99,12 @@ class GoalsScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              '$current de ${g.targetAmount} ${g.metric.label.toLowerCase()} (${(frac * 100).round()}%)',
+                              context.l10n.goalProgress(
+                                current,
+                                g.targetAmount,
+                                g.metric.label.toLowerCase(),
+                                (frac * 100).round(),
+                              ),
                               style: const TextStyle(
                                 fontWeight: FontWeight.w600,
                               ),
@@ -158,12 +171,12 @@ class GoalsScreen extends StatelessWidget {
               padding: const EdgeInsets.all(16),
               children: [
                 Text(
-                  existing == null ? 'Nueva meta' : 'Editar meta',
+                  existing == null ? ctx.l10n.newGoal : ctx.l10n.editGoal,
                   style: Theme.of(ctx).textTheme.titleLarge,
                 ),
                 const SizedBox(height: 12),
-                const Text(
-                  'Qué contar',
+                Text(
+                  ctx.l10n.whatToCount,
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 6),
@@ -189,8 +202,8 @@ class GoalsScreen extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 14),
-                const Text(
-                  'Periodo',
+                Text(
+                  ctx.l10n.period,
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 6),
@@ -210,7 +223,7 @@ class GoalsScreen extends StatelessWidget {
                   spacing: 8,
                   children: [
                     ActionChip(
-                      label: const Text('Este mes'),
+                      label: Text(ctx.l10n.thisMonth),
                       onPressed: () => setModalState(() {
                         period = GoalPeriodType.monthly;
                         startDate = DateTime(now.year, now.month, 1);
@@ -218,7 +231,7 @@ class GoalsScreen extends StatelessWidget {
                       }),
                     ),
                     ActionChip(
-                      label: const Text('Próximos 30 días'),
+                      label: Text(ctx.l10n.next30Days),
                       onPressed: () => setModalState(() {
                         period = GoalPeriodType.custom;
                         startDate = now;
@@ -226,7 +239,7 @@ class GoalsScreen extends StatelessWidget {
                       }),
                     ),
                     ActionChip(
-                      label: const Text('Resto del año'),
+                      label: Text(ctx.l10n.restOfYear),
                       onPressed: () => setModalState(() {
                         period = GoalPeriodType.yearly;
                         startDate = now;
@@ -234,7 +247,7 @@ class GoalsScreen extends StatelessWidget {
                       }),
                     ),
                     ActionChip(
-                      label: const Text('2027'),
+                      label: Text('${now.year + 1}'),
                       onPressed: () => setModalState(() {
                         period = GoalPeriodType.yearly;
                         startDate = DateTime(2027, 1, 1);
@@ -244,8 +257,8 @@ class GoalsScreen extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 12),
-                const Text(
-                  'Cantidad y nombre',
+                Text(
+                  ctx.l10n.targetAndName,
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8),
@@ -255,8 +268,8 @@ class GoalsScreen extends StatelessWidget {
                       child: TextField(
                         controller: amountCtrl,
                         keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(
-                          labelText: 'Cantidad objetivo',
+                        decoration: InputDecoration(
+                          labelText: ctx.l10n.targetAmount,
                         ),
                         onChanged: (_) => setModalState(() {}),
                       ),
@@ -277,25 +290,26 @@ class GoalsScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Ritmo estimado necesario: ~$pacePerMonth ${metric.label.toLowerCase()} por mes',
+                  ctx.l10n.estimatedPace(
+                    pacePerMonth,
+                    metric.label.toLowerCase(),
+                  ),
                   style: Theme.of(ctx).textTheme.bodySmall,
                 ),
                 const SizedBox(height: 10),
                 TextField(
                   controller: titleCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Nombre opcional',
-                  ),
+                  decoration: InputDecoration(labelText: ctx.l10n.optionalName),
                 ),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Fijar en el perfil'),
+                  title: Text(ctx.l10n.pinToProfile),
                   value: pinned,
                   onChanged: (v) => setModalState(() => pinned = v),
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  'Color del anillo',
+                Text(
+                  ctx.l10n.ringColor,
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8),
@@ -321,8 +335,8 @@ class GoalsScreen extends StatelessWidget {
                 ),
                 if (repo.books.isNotEmpty) ...[
                   const SizedBox(height: 12),
-                  const Text(
-                    'Elegir libros específicos (opcional)',
+                  Text(
+                    ctx.l10n.chooseSpecificBooks,
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                   Wrap(
@@ -345,7 +359,7 @@ class GoalsScreen extends StatelessWidget {
                 TextField(
                   controller: noteCtrl,
                   maxLines: 2,
-                  decoration: const InputDecoration(labelText: 'Nota personal'),
+                  decoration: InputDecoration(labelText: ctx.l10n.personalNote),
                 ),
                 const SizedBox(height: 18),
                 FilledButton(
@@ -376,7 +390,7 @@ class GoalsScreen extends StatelessWidget {
                     );
                     if (ctx.mounted) Navigator.pop(ctx);
                   },
-                  child: const Text('Guardar meta'),
+                  child: Text(ctx.l10n.saveGoal),
                 ),
               ],
             ),

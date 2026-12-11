@@ -12,6 +12,7 @@ import 'data/services/book_search_service.dart';
 import 'data/services/google_drive_sync_service.dart';
 import 'data/services/import_export_service.dart';
 import 'data/services/kobo_import_service_platform.dart';
+import 'l10n/context_localizations.dart';
 import 'ui/core/theme/readlog_theme.dart';
 import 'ui/core/widgets/responsive_scaffold.dart';
 import 'ui/features/add_book/add_book_screens.dart';
@@ -22,6 +23,7 @@ import 'ui/features/library/shelf_detail_screen.dart';
 import 'ui/features/profile/goals_screen.dart';
 import 'ui/features/profile/profile_screen.dart';
 import 'ui/features/stats/stats_screen.dart';
+import 'l10n/generated/app_localizations.dart';
 
 class ReadlogApp extends StatefulWidget {
   ReadlogApp({super.key, required this.repository})
@@ -172,6 +174,8 @@ class _ReadlogAppState extends State<ReadlogApp> with WidgetsBindingObserver {
         return MaterialApp.router(
           title: 'Readlog',
           debugShowCheckedModeBanner: false,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: ReadlogTheme.buildTheme(widget.repository.settings),
           routerConfig: widget._router,
         );
@@ -187,10 +191,7 @@ class SettingsScreen extends StatelessWidget {
 
   Future<void> _connectDrive(BuildContext context) async {
     if (kIsWeb) {
-      _showImportError(
-        context,
-        'La sincronización de Google Drive está disponible en Android, iOS y Windows.',
-      );
+      _showImportError(context, context.l10n.driveAvailablePlatforms);
       return;
     }
 
@@ -199,16 +200,13 @@ class SettingsScreen extends StatelessWidget {
         await repository.connectGoogleDrive();
       } catch (error) {
         if (context.mounted) {
-          _showImportError(context, 'No se pudo conectar Google Drive: $error');
+          _showImportError(context, context.l10n.driveConnectError('$error'));
         }
       }
       return;
     }
     if (!Platform.isWindows) {
-      _showImportError(
-        context,
-        'La sincronización de Google Drive no está configurada para esta plataforma.',
-      );
+      _showImportError(context, context.l10n.driveUnsupportedPlatform);
       return;
     }
 
@@ -222,7 +220,7 @@ class SettingsScreen extends StatelessWidget {
       await repository.connectGoogleDrive(desktopClientId: clientId.trim());
     } catch (error) {
       if (context.mounted) {
-        _showImportError(context, 'No se pudo conectar Google Drive: $error');
+        _showImportError(context, context.l10n.driveConnectError('$error'));
       }
     }
   }
@@ -235,24 +233,24 @@ class SettingsScreen extends StatelessWidget {
     final clientId = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Configurar Google Drive'),
+        title: Text(dialogContext.l10n.configureGoogleDrive),
         content: TextField(
           controller: controller,
           autofocus: true,
-          decoration: const InputDecoration(
-            labelText: 'OAuth Client ID para escritorio',
-            hintText: '...apps.googleusercontent.com',
+          decoration: InputDecoration(
+            labelText: dialogContext.l10n.desktopOAuthClientId,
+            hintText: dialogContext.l10n.googleClientIdHint,
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Cancelar'),
+            child: Text(dialogContext.l10n.cancel),
           ),
           FilledButton(
             onPressed: () =>
                 Navigator.pop(dialogContext, controller.text.trim()),
-            child: const Text('Guardar y conectar'),
+            child: Text(dialogContext.l10n.saveAndConnect),
           ),
         ],
       ),
@@ -273,19 +271,21 @@ class SettingsScreen extends StatelessWidget {
     final save = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Google Books'),
+        title: Text(dialogContext.l10n.googleBooks),
         content: TextField(
           controller: googleBooksController,
-          decoration: const InputDecoration(labelText: 'API key (opcional)'),
+          decoration: InputDecoration(
+            labelText: dialogContext.l10n.apiKeyOptional,
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancelar'),
+            child: Text(dialogContext.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Guardar'),
+            child: Text(dialogContext.l10n.save),
           ),
         ],
       ),
@@ -310,10 +310,7 @@ class SettingsScreen extends StatelessWidget {
           if (path == null) continue;
           final file = File(path);
           if (!await file.exists()) {
-            throw FileSystemException(
-              'No se encontró una imagen local para exportar.',
-              path,
-            );
+            throw FileSystemException(context.l10n.missingLocalImage, path);
           }
           mediaAssets.add(
             BackupMediaAsset(
@@ -330,18 +327,18 @@ class SettingsScreen extends StatelessWidget {
         mediaAssets: mediaAssets,
       );
       await FilePicker.saveFile(
-        dialogTitle: 'Guardar exportacion de Readlog',
+        dialogTitle: context.l10n.saveReadlogExport,
         fileName: 'readlog_export.zip',
         bytes: bytes,
         mimeType: 'application/zip',
       );
     } on Exception catch (error) {
       if (context.mounted) {
-        _showImportError(context, 'No se pudo crear la copia: $error');
+        _showImportError(context, context.l10n.createBackupError('$error'));
       }
     } on ArgumentError catch (error) {
       if (context.mounted) {
-        _showImportError(context, 'No se pudo crear la copia: $error');
+        _showImportError(context, context.l10n.createBackupError('$error'));
       }
     }
   }
@@ -356,7 +353,7 @@ class SettingsScreen extends StatelessWidget {
 
     final file = files.single;
     if (file.path == null) {
-      _showImportError(context, 'No se pudo acceder al archivo seleccionado.');
+      _showImportError(context, context.l10n.cannotAccessSelectedFile);
       return;
     }
 
@@ -365,7 +362,7 @@ class SettingsScreen extends StatelessWidget {
       inputBytes = await File(file.path!).readAsBytes();
     } on FileSystemException {
       if (!context.mounted) return;
-      _showImportError(context, 'No se pudo leer el archivo seleccionado.');
+      _showImportError(context, context.l10n.cannotReadSelectedFile);
       return;
     }
 
@@ -379,31 +376,34 @@ class SettingsScreen extends StatelessWidget {
       );
     } on FormatException catch (error) {
       if (!context.mounted) return;
-      _showImportError(context, 'El archivo no es válido: ${error.message}');
+      _showImportError(context, context.l10n.invalidFileError(error.message));
       return;
     }
     if (!context.mounted) return;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text('Importar ${result.sourceName}'),
+        title: Text(dialogContext.l10n.importNamedFile(result.sourceName)),
         content: Text(
           result.isCompleteBackup
-              ? 'La copia contiene ${result.backupSnapshot!.books.length} libros, '
-                    '${result.backupSnapshot!.sessions.length} sesiones, '
-                    '${result.backupSnapshot!.quotes.length} citas/notas y el resto '
-                    'de tus datos y ajustes. Se fusionará por ID sin duplicar registros.'
-              : '${result.booksToAdd.length} libros nuevos y '
-                    '${result.skippedDuplicates} duplicados que se omitirán.',
+              ? dialogContext.l10n.completeBackupDetails(
+                  result.backupSnapshot!.books.length,
+                  result.backupSnapshot!.sessions.length,
+                  result.backupSnapshot!.quotes.length,
+                )
+              : dialogContext.l10n.importBookCounts(
+                  result.booksToAdd.length,
+                  result.skippedDuplicates,
+                ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancelar'),
+            child: Text(dialogContext.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Importar'),
+            child: Text(dialogContext.l10n.import),
           ),
         ],
       ),
@@ -422,7 +422,7 @@ class SettingsScreen extends StatelessWidget {
       }
     } on Exception catch (error) {
       if (!context.mounted) return;
-      _showImportError(context, 'No se pudo restaurar la copia: $error');
+      _showImportError(context, context.l10n.restoreBackupError('$error'));
       return;
     }
     if (!context.mounted) return;
@@ -430,9 +430,12 @@ class SettingsScreen extends StatelessWidget {
       SnackBar(
         content: Text(
           result.isCompleteBackup
-              ? 'Copia completa de Readlog restaurada.'
-              : '${result.sourceName}: ${result.booksToAdd.length} agregados, '
-                    '${result.skippedDuplicates} duplicados omitidos.',
+              ? context.l10n.completeBackupRestored
+              : context.l10n.importResultSummary(
+                  result.sourceName,
+                  result.booksToAdd.length,
+                  result.skippedDuplicates,
+                ),
         ),
       ),
     );
@@ -452,7 +455,7 @@ class SettingsScreen extends StatelessWidget {
     if (files.isEmpty) return;
     final path = files.single.path;
     if (path == null) {
-      _showImportError(context, 'No se pudo acceder al archivo de Kobo.');
+      _showImportError(context, context.l10n.cannotAccessKoboFile);
       return;
     }
 
@@ -472,14 +475,16 @@ class SettingsScreen extends StatelessWidget {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Kobo: ${result.summary.booksMatchedOrAdded} libros procesados, '
-            '${result.summary.highlightsImported} citas y notas importadas.',
+            context.l10n.koboImportSummary(
+              result.summary.booksMatchedOrAdded,
+              result.summary.highlightsImported,
+            ),
           ),
         ),
       );
     } catch (error) {
       if (!context.mounted) return;
-      _showImportError(context, 'No se pudo importar la base de Kobo: $error');
+      _showImportError(context, context.l10n.koboImportError('$error'));
     }
   }
 
@@ -490,12 +495,12 @@ class SettingsScreen extends StatelessWidget {
       builder: (context, _) {
         final settings = repository.settings;
         return Scaffold(
-          appBar: AppBar(title: const Text('Configuracion')),
+          appBar: AppBar(title: Text(context.l10n.configuration)),
           body: ListView(
             padding: const EdgeInsets.all(16),
             children: [
               Text(
-                'Sincronizacion',
+                context.l10n.synchronization,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: 8),
@@ -508,8 +513,10 @@ class SettingsScreen extends StatelessWidget {
                       subtitle: Text(
                         repository.syncError ??
                             (repository.driveAccount == null
-                                ? 'Google Drive no esta conectado.'
-                                : 'Cuenta: ${repository.driveAccount!.email}'),
+                                ? context.l10n.driveNotConnected
+                                : context.l10n.driveAccount(
+                                    repository.driveAccount!.email,
+                                  )),
                       ),
                     ),
                     Padding(
@@ -524,7 +531,7 @@ class SettingsScreen extends StatelessWidget {
                                   ? null
                                   : () => repository.syncWithDrive(),
                               icon: const Icon(Icons.sync_rounded),
-                              label: const Text('Sincronizar'),
+                              label: Text(context.l10n.sync),
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -534,8 +541,8 @@ class SettingsScreen extends StatelessWidget {
                                 : () => repository.disconnectGoogleDrive(),
                             child: Text(
                               repository.driveAccount == null
-                                  ? 'Conectar'
-                                  : 'Desconectar',
+                                  ? context.l10n.connect
+                                  : context.l10n.disconnect,
                             ),
                           ),
                         ],
@@ -546,7 +553,7 @@ class SettingsScreen extends StatelessWidget {
               ),
               const SizedBox(height: 24),
               Text(
-                'Biblioteca',
+                context.l10n.library,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: 8),
@@ -555,28 +562,22 @@ class SettingsScreen extends StatelessWidget {
                   children: [
                     ListTile(
                       leading: const Icon(Icons.upload_rounded),
-                      title: const Text('Exportar biblioteca'),
-                      subtitle: const Text(
-                        'Guardar ZIP con libros, sesiones, citas y metas.',
-                      ),
+                      title: Text(context.l10n.exportLibrary),
+                      subtitle: Text(context.l10n.exportLibraryDescription),
                       onTap: () => _exportLibrary(context),
                     ),
                     const Divider(height: 1),
                     ListTile(
                       leading: const Icon(Icons.download_rounded),
-                      title: const Text('Importar CSV o ZIP'),
-                      subtitle: const Text(
-                        'Goodreads, StoryGraph, Bookmory o CSV/ZIP de Readlog.',
-                      ),
+                      title: Text(context.l10n.importCsvZip),
+                      subtitle: Text(context.l10n.importCsvZipDescription),
                       onTap: () => _importCsv(context),
                     ),
                     const Divider(height: 1),
                     ListTile(
                       leading: const Icon(Icons.menu_book_outlined),
-                      title: const Text('Importar base de Kobo'),
-                      subtitle: const Text(
-                        'Progreso, marcadores y anotaciones desde KoboReader.sqlite.',
-                      ),
+                      title: Text(context.l10n.importKoboDatabase),
+                      subtitle: Text(context.l10n.importKoboDescription),
                       onTap: () => _importKobo(context),
                     ),
                   ],
@@ -584,23 +585,26 @@ class SettingsScreen extends StatelessWidget {
               ),
               const SizedBox(height: 24),
               Text(
-                'Servicios de búsqueda',
+                context.l10n.searchServices,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               Card(
                 child: ListTile(
                   leading: const Icon(Icons.key_outlined),
-                  title: const Text('Claves de catálogos'),
-                  subtitle: const Text('Google Books (opcional).'),
+                  title: Text(context.l10n.catalogKeys),
+                  subtitle: Text(context.l10n.googleBooksOptional),
                   onTap: () => _configureCatalogKeys(context),
                 ),
               ),
               const SizedBox(height: 24),
-              Text('Tema', style: Theme.of(context).textTheme.titleMedium),
+              Text(
+                context.l10n.theme,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
               const SizedBox(height: 8),
               for (final preset in ReadlogTheme.presets)
                 RadioListTile<String>(
-                  title: Text(preset.name),
+                  title: Text(context.localizedThemePresetName(preset.id)),
                   value: preset.id,
                   groupValue: settings.themePreset,
                   onChanged: (value) {

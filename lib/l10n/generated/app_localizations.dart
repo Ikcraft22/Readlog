@@ -1,0 +1,2525 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_es.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'generated/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegates.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[Locale('es')];
+
+  /// No description provided for @addBook.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar libro'**
+  String get addBook;
+
+  /// No description provided for @library.
+  ///
+  /// In es, this message translates to:
+  /// **'Biblioteca'**
+  String get library;
+
+  /// No description provided for @statistics.
+  ///
+  /// In es, this message translates to:
+  /// **'Estadísticas'**
+  String get statistics;
+
+  /// No description provided for @explore.
+  ///
+  /// In es, this message translates to:
+  /// **'Explorar'**
+  String get explore;
+
+  /// No description provided for @profile.
+  ///
+  /// In es, this message translates to:
+  /// **'Perfil'**
+  String get profile;
+
+  /// No description provided for @add.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar'**
+  String get add;
+
+  /// No description provided for @save.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar'**
+  String get save;
+
+  /// No description provided for @driveSyncTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Drive: {state}'**
+  String driveSyncTooltip(String state);
+
+  /// No description provided for @decoration.
+  ///
+  /// In es, this message translates to:
+  /// **'Decoración'**
+  String get decoration;
+
+  /// No description provided for @shelfDecorationTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir decoración al estante'**
+  String get shelfDecorationTooltip;
+
+  /// No description provided for @decorationEditTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'{decoration} (toca para editar)'**
+  String decorationEditTooltip(String decoration);
+
+  /// No description provided for @searchBooksHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar por título, autor o ISBN...'**
+  String get searchBooksHint;
+
+  /// No description provided for @selectedCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} seleccionados'**
+  String selectedCount(int count);
+
+  /// No description provided for @selectAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Seleccionar todos'**
+  String get selectAll;
+
+  /// No description provided for @cancelSelection.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelar selección'**
+  String get cancelSelection;
+
+  /// No description provided for @closeSearch.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar búsqueda'**
+  String get closeSearch;
+
+  /// No description provided for @searchInBooks.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar en tus libros'**
+  String get searchInBooks;
+
+  /// No description provided for @sortAndFilter.
+  ///
+  /// In es, this message translates to:
+  /// **'Ordenar y filtrar'**
+  String get sortAndFilter;
+
+  /// No description provided for @moreOptions.
+  ///
+  /// In es, this message translates to:
+  /// **'Más opciones'**
+  String get moreOptions;
+
+  /// No description provided for @selectBooks.
+  ///
+  /// In es, this message translates to:
+  /// **'Seleccionar libros'**
+  String get selectBooks;
+
+  /// No description provided for @shelvesAndDisplay.
+  ///
+  /// In es, this message translates to:
+  /// **'Estantes y visualización'**
+  String get shelvesAndDisplay;
+
+  /// No description provided for @newShelf.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo estante'**
+  String get newShelf;
+
+  /// No description provided for @series.
+  ///
+  /// In es, this message translates to:
+  /// **'Series'**
+  String get series;
+
+  /// No description provided for @quotesAndNotes.
+  ///
+  /// In es, this message translates to:
+  /// **'Citas y notas'**
+  String get quotesAndNotes;
+
+  /// No description provided for @purchaseRecords.
+  ///
+  /// In es, this message translates to:
+  /// **'Registros de compra'**
+  String get purchaseRecords;
+
+  /// No description provided for @quotesCount.
+  ///
+  /// In es, this message translates to:
+  /// **'Citas y notas ({count})'**
+  String quotesCount(int count);
+
+  /// No description provided for @purchasesCount.
+  ///
+  /// In es, this message translates to:
+  /// **'Compras ({count})'**
+  String purchasesCount(int count);
+
+  /// No description provided for @moveShelf.
+  ///
+  /// In es, this message translates to:
+  /// **'Mover estante'**
+  String get moveShelf;
+
+  /// No description provided for @format.
+  ///
+  /// In es, this message translates to:
+  /// **'Formato'**
+  String get format;
+
+  /// No description provided for @language.
+  ///
+  /// In es, this message translates to:
+  /// **'Idioma'**
+  String get language;
+
+  /// No description provided for @addGenre.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir género'**
+  String get addGenre;
+
+  /// No description provided for @addTag.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir etiqueta'**
+  String get addTag;
+
+  /// No description provided for @stack.
+  ///
+  /// In es, this message translates to:
+  /// **'Apilar'**
+  String get stack;
+
+  /// No description provided for @delete.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar'**
+  String get delete;
+
+  /// No description provided for @moveSelectedBooksTo.
+  ///
+  /// In es, this message translates to:
+  /// **'Mover libros seleccionados a...'**
+  String get moveSelectedBooksTo;
+
+  /// No description provided for @changeFormat.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar formato'**
+  String get changeFormat;
+
+  /// No description provided for @assignLanguage.
+  ///
+  /// In es, this message translates to:
+  /// **'Asignar idioma'**
+  String get assignLanguage;
+
+  /// No description provided for @newGenreOptional.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo género (opcional)'**
+  String get newGenreOptional;
+
+  /// No description provided for @cancel.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelar'**
+  String get cancel;
+
+  /// No description provided for @create.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear'**
+  String get create;
+
+  /// No description provided for @tagName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre de etiqueta'**
+  String get tagName;
+
+  /// No description provided for @apply.
+  ///
+  /// In es, this message translates to:
+  /// **'Aplicar'**
+  String get apply;
+
+  /// No description provided for @newShelfName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre del estante'**
+  String get newShelfName;
+
+  /// No description provided for @shelfShareTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Estante \"{shelf}\" en Readlog ({count} libros):'**
+  String shelfShareTitle(String shelf, int count);
+
+  /// No description provided for @sortShelfTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Ordenar \"{shelf}\"'**
+  String sortShelfTitle(String shelf);
+
+  /// No description provided for @resetManual.
+  ///
+  /// In es, this message translates to:
+  /// **'Restablecer a Manual'**
+  String get resetManual;
+
+  /// No description provided for @applyOrder.
+  ///
+  /// In es, this message translates to:
+  /// **'Aplicar orden'**
+  String get applyOrder;
+
+  /// No description provided for @customizeShelfTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Personalizar \"{shelf}\"'**
+  String customizeShelfTitle(String shelf);
+
+  /// No description provided for @chooseIcon.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir icono'**
+  String get chooseIcon;
+
+  /// No description provided for @chooseColor.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir color'**
+  String get chooseColor;
+
+  /// No description provided for @chooseShelfBoardColor.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir color de la balda'**
+  String get chooseShelfBoardColor;
+
+  /// No description provided for @reset.
+  ///
+  /// In es, this message translates to:
+  /// **'Restablecer'**
+  String get reset;
+
+  /// No description provided for @saveCustomization.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar personalización'**
+  String get saveCustomization;
+
+  /// No description provided for @bookNooksTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Rincones de Libro · {shelf}'**
+  String bookNooksTitle(String shelf);
+
+  /// No description provided for @bookNooksDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Añade objetos decorativos en la balda de tu estante (todos desbloqueados).'**
+  String get bookNooksDescription;
+
+  /// No description provided for @editDecoration.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar decoración'**
+  String get editDecoration;
+
+  /// No description provided for @horizontalPosition.
+  ///
+  /// In es, this message translates to:
+  /// **'Posición horizontal en la balda'**
+  String get horizontalPosition;
+
+  /// No description provided for @size.
+  ///
+  /// In es, this message translates to:
+  /// **'Tamaño'**
+  String get size;
+
+  /// No description provided for @remove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar'**
+  String get remove;
+
+  /// No description provided for @clearAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar todo'**
+  String get clearAll;
+
+  /// No description provided for @sortBy.
+  ///
+  /// In es, this message translates to:
+  /// **'Ordenar por'**
+  String get sortBy;
+
+  /// No description provided for @byShelf.
+  ///
+  /// In es, this message translates to:
+  /// **'Por estante'**
+  String get byShelf;
+
+  /// No description provided for @byFormat.
+  ///
+  /// In es, this message translates to:
+  /// **'Por formato'**
+  String get byFormat;
+
+  /// No description provided for @byAuthors.
+  ///
+  /// In es, this message translates to:
+  /// **'Por autores'**
+  String get byAuthors;
+
+  /// No description provided for @byGenres.
+  ///
+  /// In es, this message translates to:
+  /// **'Por géneros'**
+  String get byGenres;
+
+  /// No description provided for @byDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Por fecha'**
+  String get byDate;
+
+  /// No description provided for @onlyBooksWithoutPageCount.
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrar solo libros sin números de página'**
+  String get onlyBooksWithoutPageCount;
+
+  /// No description provided for @displayMode.
+  ///
+  /// In es, this message translates to:
+  /// **'Modo de visualización'**
+  String get displayMode;
+
+  /// No description provided for @layout.
+  ///
+  /// In es, this message translates to:
+  /// **'Disposición'**
+  String get layout;
+
+  /// No description provided for @bookHeight.
+  ///
+  /// In es, this message translates to:
+  /// **'Altura del libro'**
+  String get bookHeight;
+
+  /// No description provided for @spacing.
+  ///
+  /// In es, this message translates to:
+  /// **'Espaciado'**
+  String get spacing;
+
+  /// No description provided for @progressAndRatingIndicators.
+  ///
+  /// In es, this message translates to:
+  /// **'Indicadores de progreso y calificación'**
+  String get progressAndRatingIndicators;
+
+  /// No description provided for @progressInReadingBooks.
+  ///
+  /// In es, this message translates to:
+  /// **'Progreso en libros Leyendo'**
+  String get progressInReadingBooks;
+
+  /// No description provided for @progressInToReadBooks.
+  ///
+  /// In es, this message translates to:
+  /// **'Progreso en libros Por Leer'**
+  String get progressInToReadBooks;
+
+  /// No description provided for @ratingInFinishedBooks.
+  ///
+  /// In es, this message translates to:
+  /// **'Calificación en libros Terminados'**
+  String get ratingInFinishedBooks;
+
+  /// No description provided for @progressInAbandonedBooks.
+  ///
+  /// In es, this message translates to:
+  /// **'Progreso en libros Abandonados'**
+  String get progressInAbandonedBooks;
+
+  /// No description provided for @visualElements.
+  ///
+  /// In es, this message translates to:
+  /// **'Elementos visuales'**
+  String get visualElements;
+
+  /// No description provided for @bookCountPerShelf.
+  ///
+  /// In es, this message translates to:
+  /// **'Conteo de libros por estante'**
+  String get bookCountPerShelf;
+
+  /// No description provided for @goalBadges.
+  ///
+  /// In es, this message translates to:
+  /// **'Insignias de objetivo'**
+  String get goalBadges;
+
+  /// No description provided for @favoriteBadges.
+  ///
+  /// In es, this message translates to:
+  /// **'Insignias de favoritos'**
+  String get favoriteBadges;
+
+  /// No description provided for @shelfColors.
+  ///
+  /// In es, this message translates to:
+  /// **'Colores de estantes'**
+  String get shelfColors;
+
+  /// No description provided for @shareShelf.
+  ///
+  /// In es, this message translates to:
+  /// **'Compartir estante'**
+  String get shareShelf;
+
+  /// No description provided for @sortBooks.
+  ///
+  /// In es, this message translates to:
+  /// **'Ordenar libros'**
+  String get sortBooks;
+
+  /// No description provided for @customizeShelf.
+  ///
+  /// In es, this message translates to:
+  /// **'Personalizar estante'**
+  String get customizeShelf;
+
+  /// No description provided for @emptyShelf.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay libros en \"{shelf}\".'**
+  String emptyShelf(String shelf);
+
+  /// No description provided for @noMatchingBooks.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay libros que coincidan con tu búsqueda o filtros.'**
+  String get noMatchingBooks;
+
+  /// No description provided for @pageAbbreviation.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} pág.'**
+  String pageAbbreviation(int count);
+
+  /// No description provided for @libraryReady.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu biblioteca está lista'**
+  String get libraryReady;
+
+  /// No description provided for @libraryEmptyDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Escanea un ISBN, busca en línea o añade tu primer libro manualmente para organizar tus estantes y registrar lecturas.'**
+  String get libraryEmptyDescription;
+
+  /// No description provided for @addFirstBook.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar primer libro'**
+  String get addFirstBook;
+
+  /// No description provided for @shareShelfBookLine.
+  ///
+  /// In es, this message translates to:
+  /// **'• {title} — {author}'**
+  String shareShelfBookLine(String title, String author);
+
+  /// No description provided for @shelf.
+  ///
+  /// In es, this message translates to:
+  /// **'Estante'**
+  String get shelf;
+
+  /// No description provided for @shelfNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'Estante no encontrado.'**
+  String get shelfNotFound;
+
+  /// No description provided for @filterInShelf.
+  ///
+  /// In es, this message translates to:
+  /// **'Filtrar en este estante...'**
+  String get filterInShelf;
+
+  /// No description provided for @stackBooks.
+  ///
+  /// In es, this message translates to:
+  /// **'Apilar libros'**
+  String get stackBooks;
+
+  /// No description provided for @exitSelection.
+  ///
+  /// In es, this message translates to:
+  /// **'Salir de selección'**
+  String get exitSelection;
+
+  /// No description provided for @noBooksInShelf.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay libros en \"{shelf}\".'**
+  String noBooksInShelf(String shelf);
+
+  /// No description provided for @manualSort.
+  ///
+  /// In es, this message translates to:
+  /// **'Manual'**
+  String get manualSort;
+
+  /// No description provided for @createSeries.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear serie'**
+  String get createSeries;
+
+  /// No description provided for @seriesBooksCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} libros'**
+  String seriesBooksCount(int count);
+
+  /// No description provided for @standaloneBooks.
+  ///
+  /// In es, this message translates to:
+  /// **'Independientes'**
+  String get standaloneBooks;
+
+  /// No description provided for @standaloneBooksCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} libros sin serie'**
+  String standaloneBooksCount(int count);
+
+  /// No description provided for @newSeries.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva serie'**
+  String get newSeries;
+
+  /// No description provided for @seriesName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre de la serie'**
+  String get seriesName;
+
+  /// No description provided for @quotes.
+  ///
+  /// In es, this message translates to:
+  /// **'Citas'**
+  String get quotes;
+
+  /// No description provided for @quote.
+  ///
+  /// In es, this message translates to:
+  /// **'Cita'**
+  String get quote;
+
+  /// No description provided for @note.
+  ///
+  /// In es, this message translates to:
+  /// **'Nota'**
+  String get note;
+
+  /// No description provided for @notes.
+  ///
+  /// In es, this message translates to:
+  /// **'Notas'**
+  String get notes;
+
+  /// No description provided for @newQuoteNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva cita/nota'**
+  String get newQuoteNote;
+
+  /// No description provided for @searchQuotesHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar en citas, notas o títulos...'**
+  String get searchQuotesHint;
+
+  /// No description provided for @all.
+  ///
+  /// In es, this message translates to:
+  /// **'Todas'**
+  String get all;
+
+  /// No description provided for @noQuotesNotes.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay citas ni notas registradas.'**
+  String get noQuotesNotes;
+
+  /// No description provided for @deletedBook.
+  ///
+  /// In es, this message translates to:
+  /// **'Libro eliminado'**
+  String get deletedBook;
+
+  /// No description provided for @pageNumber.
+  ///
+  /// In es, this message translates to:
+  /// **'Pág. {page}'**
+  String pageNumber(int page);
+
+  /// No description provided for @newQuoteOrNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva cita o nota'**
+  String get newQuoteOrNote;
+
+  /// No description provided for @book.
+  ///
+  /// In es, this message translates to:
+  /// **'Libro'**
+  String get book;
+
+  /// No description provided for @content.
+  ///
+  /// In es, this message translates to:
+  /// **'Contenido'**
+  String get content;
+
+  /// No description provided for @optionalPage.
+  ///
+  /// In es, this message translates to:
+  /// **'Página (opcional)'**
+  String get optionalPage;
+
+  /// No description provided for @searchPurchaseHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar por libro o tienda...'**
+  String get searchPurchaseHint;
+
+  /// No description provided for @purchasesTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Total registrado en compras'**
+  String get purchasesTotal;
+
+  /// No description provided for @noPurchaseRecords.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin registros aún. Puedes añadir compras, préstamos o regalos desde la ficha de cualquier libro.'**
+  String get noPurchaseRecords;
+
+  /// No description provided for @readingGoals.
+  ///
+  /// In es, this message translates to:
+  /// **'Metas de lectura'**
+  String get readingGoals;
+
+  /// No description provided for @newGoal.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva meta'**
+  String get newGoal;
+
+  /// No description provided for @createFirstGoal.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear primera meta'**
+  String get createFirstGoal;
+
+  /// No description provided for @goalTitleFallback.
+  ///
+  /// In es, this message translates to:
+  /// **'Meta {metric} ({period})'**
+  String goalTitleFallback(String metric, String period);
+
+  /// No description provided for @goalDateRange.
+  ///
+  /// In es, this message translates to:
+  /// **'{start} – {end} · {activity}'**
+  String goalDateRange(String start, String end, String activity);
+
+  /// No description provided for @goalProgress.
+  ///
+  /// In es, this message translates to:
+  /// **'{current} de {target} {metric} ({percent}%)'**
+  String goalProgress(int current, int target, String metric, int percent);
+
+  /// No description provided for @editGoal.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar meta'**
+  String get editGoal;
+
+  /// No description provided for @whatToCount.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué contar'**
+  String get whatToCount;
+
+  /// No description provided for @period.
+  ///
+  /// In es, this message translates to:
+  /// **'Periodo'**
+  String get period;
+
+  /// No description provided for @thisMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'Este mes'**
+  String get thisMonth;
+
+  /// No description provided for @next30Days.
+  ///
+  /// In es, this message translates to:
+  /// **'Próximos 30 días'**
+  String get next30Days;
+
+  /// No description provided for @restOfYear.
+  ///
+  /// In es, this message translates to:
+  /// **'Resto del año'**
+  String get restOfYear;
+
+  /// No description provided for @targetAndName.
+  ///
+  /// In es, this message translates to:
+  /// **'Cantidad y nombre'**
+  String get targetAndName;
+
+  /// No description provided for @targetAmount.
+  ///
+  /// In es, this message translates to:
+  /// **'Cantidad objetivo'**
+  String get targetAmount;
+
+  /// No description provided for @estimatedPace.
+  ///
+  /// In es, this message translates to:
+  /// **'Ritmo estimado necesario: ~{pace} {metric} por mes'**
+  String estimatedPace(String pace, String metric);
+
+  /// No description provided for @optionalName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre opcional'**
+  String get optionalName;
+
+  /// No description provided for @pinToProfile.
+  ///
+  /// In es, this message translates to:
+  /// **'Fijar en el perfil'**
+  String get pinToProfile;
+
+  /// No description provided for @ringColor.
+  ///
+  /// In es, this message translates to:
+  /// **'Color del anillo'**
+  String get ringColor;
+
+  /// No description provided for @chooseSpecificBooks.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir libros específicos (opcional)'**
+  String get chooseSpecificBooks;
+
+  /// No description provided for @personalNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Nota personal'**
+  String get personalNote;
+
+  /// No description provided for @saveGoal.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar meta'**
+  String get saveGoal;
+
+  /// No description provided for @shareProfile.
+  ///
+  /// In es, this message translates to:
+  /// **'Compartir perfil'**
+  String get shareProfile;
+
+  /// No description provided for @settings.
+  ///
+  /// In es, this message translates to:
+  /// **'Configuración'**
+  String get settings;
+
+  /// No description provided for @view.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver'**
+  String get view;
+
+  /// No description provided for @createReadingGoal.
+  ///
+  /// In es, this message translates to:
+  /// **'Crea tu meta de lectura'**
+  String get createReadingGoal;
+
+  /// No description provided for @createGoal.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear meta'**
+  String get createGoal;
+
+  /// No description provided for @completedPercent.
+  ///
+  /// In es, this message translates to:
+  /// **'{percent}% completado'**
+  String completedPercent(int percent);
+
+  /// No description provided for @detail.
+  ///
+  /// In es, this message translates to:
+  /// **'Detalle'**
+  String get detail;
+
+  /// No description provided for @bookNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'Libro no encontrado.'**
+  String get bookNotFound;
+
+  /// No description provided for @removeFavorite.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar de favoritos'**
+  String get removeFavorite;
+
+  /// No description provided for @markFavorite.
+  ///
+  /// In es, this message translates to:
+  /// **'Marcar como favorito'**
+  String get markFavorite;
+
+  /// No description provided for @privateBook.
+  ///
+  /// In es, this message translates to:
+  /// **'Libro privado'**
+  String get privateBook;
+
+  /// No description provided for @visibleBook.
+  ///
+  /// In es, this message translates to:
+  /// **'Libro visible'**
+  String get visibleBook;
+
+  /// No description provided for @editBookDetails.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar detalles'**
+  String get editBookDetails;
+
+  /// No description provided for @startReread.
+  ///
+  /// In es, this message translates to:
+  /// **'Iniciar relectura'**
+  String get startReread;
+
+  /// No description provided for @changeCover.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar portada'**
+  String get changeCover;
+
+  /// No description provided for @customSpine.
+  ///
+  /// In es, this message translates to:
+  /// **'Subir/ajustar lomo real'**
+  String get customSpine;
+
+  /// No description provided for @deleteBook.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar libro'**
+  String get deleteBook;
+
+  /// No description provided for @readingProgress.
+  ///
+  /// In es, this message translates to:
+  /// **'Progreso: {current} / {total} pág. ({percent}%)'**
+  String readingProgress(int current, int total, int percent);
+
+  /// No description provided for @currentPage.
+  ///
+  /// In es, this message translates to:
+  /// **'Página actual: {page}'**
+  String currentPage(int page);
+
+  /// No description provided for @logReading.
+  ///
+  /// In es, this message translates to:
+  /// **'Registrar lectura'**
+  String get logReading;
+
+  /// No description provided for @pause.
+  ///
+  /// In es, this message translates to:
+  /// **'Pausar'**
+  String get pause;
+
+  /// No description provided for @start.
+  ///
+  /// In es, this message translates to:
+  /// **'Iniciar'**
+  String get start;
+
+  /// No description provided for @bookInfoTab.
+  ///
+  /// In es, this message translates to:
+  /// **'Ficha'**
+  String get bookInfoTab;
+
+  /// No description provided for @sessionsTab.
+  ///
+  /// In es, this message translates to:
+  /// **'Sesiones'**
+  String get sessionsTab;
+
+  /// No description provided for @purchasesLoansTab.
+  ///
+  /// In es, this message translates to:
+  /// **'Compras / Préstamos'**
+  String get purchasesLoansTab;
+
+  /// No description provided for @readingSessionTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Registrar sesión de lectura'**
+  String get readingSessionTitle;
+
+  /// No description provided for @audiobookSession.
+  ///
+  /// In es, this message translates to:
+  /// **'Sesión de escucha (audiolibro)'**
+  String get audiobookSession;
+
+  /// No description provided for @durationMinutes.
+  ///
+  /// In es, this message translates to:
+  /// **'Duración (min)'**
+  String get durationMinutes;
+
+  /// No description provided for @pageReached.
+  ///
+  /// In es, this message translates to:
+  /// **'Página alcanzada (antes: {page})'**
+  String pageReached(int page);
+
+  /// No description provided for @shortNoteOptional.
+  ///
+  /// In es, this message translates to:
+  /// **'Nota breve (opcional)'**
+  String get shortNoteOptional;
+
+  /// No description provided for @saveSession.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar sesión'**
+  String get saveSession;
+
+  /// No description provided for @addQuoteOrNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir cita o nota'**
+  String get addQuoteOrNote;
+
+  /// No description provided for @text.
+  ///
+  /// In es, this message translates to:
+  /// **'Texto'**
+  String get text;
+
+  /// No description provided for @purchaseLoanGiftTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Registrar compra / préstamo / regalo'**
+  String get purchaseLoanGiftTitle;
+
+  /// No description provided for @purchase.
+  ///
+  /// In es, this message translates to:
+  /// **'Compra'**
+  String get purchase;
+
+  /// No description provided for @loan.
+  ///
+  /// In es, this message translates to:
+  /// **'Préstamo'**
+  String get loan;
+
+  /// No description provided for @gift.
+  ///
+  /// In es, this message translates to:
+  /// **'Regalo'**
+  String get gift;
+
+  /// No description provided for @priceOptional.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio (opcional)'**
+  String get priceOptional;
+
+  /// No description provided for @storeOrPerson.
+  ///
+  /// In es, this message translates to:
+  /// **'Tienda o persona'**
+  String get storeOrPerson;
+
+  /// No description provided for @saveChanges.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar cambios'**
+  String get saveChanges;
+
+  /// No description provided for @description.
+  ///
+  /// In es, this message translates to:
+  /// **'Descripción'**
+  String get description;
+
+  /// No description provided for @genres.
+  ///
+  /// In es, this message translates to:
+  /// **'Géneros'**
+  String get genres;
+
+  /// No description provided for @tags.
+  ///
+  /// In es, this message translates to:
+  /// **'Etiquetas'**
+  String get tags;
+
+  /// No description provided for @isbn.
+  ///
+  /// In es, this message translates to:
+  /// **'ISBN'**
+  String get isbn;
+
+  /// No description provided for @publisher.
+  ///
+  /// In es, this message translates to:
+  /// **'Editorial'**
+  String get publisher;
+
+  /// No description provided for @publication.
+  ///
+  /// In es, this message translates to:
+  /// **'Publicación'**
+  String get publication;
+
+  /// No description provided for @seriesNameLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Serie'**
+  String get seriesNameLabel;
+
+  /// No description provided for @readingStart.
+  ///
+  /// In es, this message translates to:
+  /// **'Inicio de lectura'**
+  String get readingStart;
+
+  /// No description provided for @readingFinish.
+  ///
+  /// In es, this message translates to:
+  /// **'Finalización'**
+  String get readingFinish;
+
+  /// No description provided for @readingHistory.
+  ///
+  /// In es, this message translates to:
+  /// **'Lecturas y relecturas'**
+  String get readingHistory;
+
+  /// No description provided for @readNumber.
+  ///
+  /// In es, this message translates to:
+  /// **'Lectura {number}'**
+  String readNumber(int number);
+
+  /// No description provided for @readStartedAt.
+  ///
+  /// In es, this message translates to:
+  /// **'Inicio: {date}'**
+  String readStartedAt(String date);
+
+  /// No description provided for @readFinishedAt.
+  ///
+  /// In es, this message translates to:
+  /// **'Fin: {date}'**
+  String readFinishedAt(String date);
+
+  /// No description provided for @firstReadingSession.
+  ///
+  /// In es, this message translates to:
+  /// **'Registrar primera sesión'**
+  String get firstReadingSession;
+
+  /// No description provided for @readingSessionSummary.
+  ///
+  /// In es, this message translates to:
+  /// **'{pages} pág. · {minutes} min'**
+  String readingSessionSummary(int pages, int minutes);
+
+  /// No description provided for @noBookQuotes.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin citas ni notas para este libro.'**
+  String get noBookQuotes;
+
+  /// No description provided for @pageNumberFull.
+  ///
+  /// In es, this message translates to:
+  /// **'Página {page}'**
+  String pageNumberFull(int page);
+
+  /// No description provided for @registerPurchaseLoan.
+  ///
+  /// In es, this message translates to:
+  /// **'Registrar compra / préstamo'**
+  String get registerPurchaseLoan;
+
+  /// No description provided for @noBookPurchases.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin registros de compra o préstamo.'**
+  String get noBookPurchases;
+
+  /// No description provided for @title.
+  ///
+  /// In es, this message translates to:
+  /// **'Título'**
+  String get title;
+
+  /// No description provided for @authorsSeparatedByComma.
+  ///
+  /// In es, this message translates to:
+  /// **'Autores (separados por coma)'**
+  String get authorsSeparatedByComma;
+
+  /// No description provided for @pages.
+  ///
+  /// In es, this message translates to:
+  /// **'Páginas'**
+  String get pages;
+
+  /// No description provided for @scanBarcode.
+  ///
+  /// In es, this message translates to:
+  /// **'Escanear código de barras'**
+  String get scanBarcode;
+
+  /// No description provided for @isbnCameraOrScanner.
+  ///
+  /// In es, this message translates to:
+  /// **'Lectura de ISBN por cámara o lector USB'**
+  String get isbnCameraOrScanner;
+
+  /// No description provided for @searchOnline.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar en línea'**
+  String get searchOnline;
+
+  /// No description provided for @searchTitleAuthorIsbnFilters.
+  ///
+  /// In es, this message translates to:
+  /// **'Título, autor o ISBN con filtros'**
+  String get searchTitleAuthorIsbnFilters;
+
+  /// No description provided for @addManually.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar manualmente'**
+  String get addManually;
+
+  /// No description provided for @recommendations.
+  ///
+  /// In es, this message translates to:
+  /// **'Recomendaciones'**
+  String get recommendations;
+
+  /// No description provided for @addedToBulkQueue.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadido a lote: {title}'**
+  String addedToBulkQueue(String title);
+
+  /// No description provided for @pageCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} páginas'**
+  String pageCount(int count);
+
+  /// No description provided for @addToLibrary.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar a biblioteca'**
+  String get addToLibrary;
+
+  /// No description provided for @bookAddedToLibrary.
+  ///
+  /// In es, this message translates to:
+  /// **'\"{title}\" añadido a tu biblioteca.'**
+  String bookAddedToLibrary(String title);
+
+  /// No description provided for @booksAdded.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} libros añadidos.'**
+  String booksAdded(int count);
+
+  /// No description provided for @scanIsbn.
+  ///
+  /// In es, this message translates to:
+  /// **'Escanear ISBN'**
+  String get scanIsbn;
+
+  /// No description provided for @flash.
+  ///
+  /// In es, this message translates to:
+  /// **'Flash'**
+  String get flash;
+
+  /// No description provided for @bulkMode.
+  ///
+  /// In es, this message translates to:
+  /// **'Modo masivo'**
+  String get bulkMode;
+
+  /// No description provided for @isbnExample.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej. 9788497592208'**
+  String get isbnExample;
+
+  /// No description provided for @retry.
+  ///
+  /// In es, this message translates to:
+  /// **'Reintentar'**
+  String get retry;
+
+  /// No description provided for @saveAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar todos'**
+  String get saveAll;
+
+  /// No description provided for @scanBarcodeTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Escanear código de barras'**
+  String get scanBarcodeTooltip;
+
+  /// No description provided for @advancedSearchTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Búsqueda avanzada'**
+  String get advancedSearchTooltip;
+
+  /// No description provided for @searchTitleAuthorIsbn.
+  ///
+  /// In es, this message translates to:
+  /// **'Título, autor o ISBN...'**
+  String get searchTitleAuthorIsbn;
+
+  /// No description provided for @sortOrder.
+  ///
+  /// In es, this message translates to:
+  /// **'Orden: {sort}'**
+  String sortOrder(String sort);
+
+  /// No description provided for @addBookNamed.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar \"{title}\"'**
+  String addBookNamed(String title);
+
+  /// No description provided for @bookSavedToLibrary.
+  ///
+  /// In es, this message translates to:
+  /// **'\"{title}\" guardado en tu biblioteca.'**
+  String bookSavedToLibrary(String title);
+
+  /// No description provided for @clear.
+  ///
+  /// In es, this message translates to:
+  /// **'Limpiar'**
+  String get clear;
+
+  /// No description provided for @allFormats.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos'**
+  String get allFormats;
+
+  /// No description provided for @author.
+  ///
+  /// In es, this message translates to:
+  /// **'Autor'**
+  String get author;
+
+  /// No description provided for @externalAverageRating.
+  ///
+  /// In es, this message translates to:
+  /// **'Valoración media (0–5)'**
+  String get externalAverageRating;
+
+  /// No description provided for @applyFilters.
+  ///
+  /// In es, this message translates to:
+  /// **'Aplicar filtros'**
+  String get applyFilters;
+
+  /// No description provided for @advancedSearch.
+  ///
+  /// In es, this message translates to:
+  /// **'Búsqueda avanzada'**
+  String get advancedSearch;
+
+  /// No description provided for @unspecified.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin especificar'**
+  String get unspecified;
+
+  /// No description provided for @saveToLibrary.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar en biblioteca'**
+  String get saveToLibrary;
+
+  /// No description provided for @exploreRecommendations.
+  ///
+  /// In es, this message translates to:
+  /// **'Explorar y Recomendaciones'**
+  String get exploreRecommendations;
+
+  /// No description provided for @refresh.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualizar'**
+  String get refresh;
+
+  /// No description provided for @weekly.
+  ///
+  /// In es, this message translates to:
+  /// **'Semanal'**
+  String get weekly;
+
+  /// No description provided for @monthly.
+  ///
+  /// In es, this message translates to:
+  /// **'Mensual'**
+  String get monthly;
+
+  /// No description provided for @lastYear.
+  ///
+  /// In es, this message translates to:
+  /// **'Último año'**
+  String get lastYear;
+
+  /// No description provided for @milestonesCount.
+  ///
+  /// In es, this message translates to:
+  /// **'Hitos {unlocked}/{total}'**
+  String milestonesCount(int unlocked, int total);
+
+  /// No description provided for @readingSummaries.
+  ///
+  /// In es, this message translates to:
+  /// **'Resúmenes de lectura'**
+  String get readingSummaries;
+
+  /// No description provided for @statisticsFilters.
+  ///
+  /// In es, this message translates to:
+  /// **'Filtros de estadísticas'**
+  String get statisticsFilters;
+
+  /// No description provided for @monthlySummaryTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Resumen de {month} {year}'**
+  String monthlySummaryTitle(String month, int year);
+
+  /// No description provided for @yearlySummaryTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Resumen anual {year}'**
+  String yearlySummaryTitle(int year);
+
+  /// No description provided for @shareCard.
+  ///
+  /// In es, this message translates to:
+  /// **'Compartir tarjeta'**
+  String get shareCard;
+
+  /// No description provided for @includeWishlist.
+  ///
+  /// In es, this message translates to:
+  /// **'Incluir Lista de Deseos'**
+  String get includeWishlist;
+
+  /// No description provided for @applyStatisticsFilters.
+  ///
+  /// In es, this message translates to:
+  /// **'Aplicar filtros'**
+  String get applyStatisticsFilters;
+
+  /// No description provided for @booksInMetrics.
+  ///
+  /// In es, this message translates to:
+  /// **'Libros en métricas'**
+  String get booksInMetrics;
+
+  /// No description provided for @finished.
+  ///
+  /// In es, this message translates to:
+  /// **'Terminados'**
+  String get finished;
+
+  /// No description provided for @pagesRead.
+  ///
+  /// In es, this message translates to:
+  /// **'Páginas leídas'**
+  String get pagesRead;
+
+  /// No description provided for @daysRead.
+  ///
+  /// In es, this message translates to:
+  /// **'Días leídos'**
+  String get daysRead;
+
+  /// No description provided for @averagePagesPerDay.
+  ///
+  /// In es, this message translates to:
+  /// **'Promedio pág./día'**
+  String get averagePagesPerDay;
+
+  /// No description provided for @sessionsBestStreak.
+  ///
+  /// In es, this message translates to:
+  /// **'Sesiones / Mejor racha'**
+  String get sessionsBestStreak;
+
+  /// No description provided for @levelProgress.
+  ///
+  /// In es, this message translates to:
+  /// **'Nivel {current}/{max}'**
+  String levelProgress(int current, int max);
+
+  /// No description provided for @averageLength.
+  ///
+  /// In es, this message translates to:
+  /// **'Longitud promedio'**
+  String get averageLength;
+
+  /// No description provided for @longestBook.
+  ///
+  /// In es, this message translates to:
+  /// **'Libro más largo'**
+  String get longestBook;
+
+  /// No description provided for @booksByGenre.
+  ///
+  /// In es, this message translates to:
+  /// **'Libros por género'**
+  String get booksByGenre;
+
+  /// No description provided for @booksByAuthor.
+  ///
+  /// In es, this message translates to:
+  /// **'Libros por autor'**
+  String get booksByAuthor;
+
+  /// No description provided for @formatDistribution.
+  ///
+  /// In es, this message translates to:
+  /// **'Distribución por formato'**
+  String get formatDistribution;
+
+  /// No description provided for @languageDistribution.
+  ///
+  /// In es, this message translates to:
+  /// **'Distribución por idioma'**
+  String get languageDistribution;
+
+  /// No description provided for @pageCountDistribution.
+  ///
+  /// In es, this message translates to:
+  /// **'Distribución por número de páginas'**
+  String get pageCountDistribution;
+
+  /// No description provided for @ratingDistribution.
+  ///
+  /// In es, this message translates to:
+  /// **'Distribución por calificación'**
+  String get ratingDistribution;
+
+  /// No description provided for @averageDaysToFinish.
+  ///
+  /// In es, this message translates to:
+  /// **'Días promedio para terminar'**
+  String get averageDaysToFinish;
+
+  /// No description provided for @fastestFinish.
+  ///
+  /// In es, this message translates to:
+  /// **'Finalización más rápida'**
+  String get fastestFinish;
+
+  /// No description provided for @mostPagesInDay.
+  ///
+  /// In es, this message translates to:
+  /// **'Más páginas en un día'**
+  String get mostPagesInDay;
+
+  /// No description provided for @shortestBook.
+  ///
+  /// In es, this message translates to:
+  /// **'Libro más corto'**
+  String get shortestBook;
+
+  /// No description provided for @readingSpeed.
+  ///
+  /// In es, this message translates to:
+  /// **'Velocidad de lectura'**
+  String get readingSpeed;
+
+  /// No description provided for @averageRating.
+  ///
+  /// In es, this message translates to:
+  /// **'Calificación promedio'**
+  String get averageRating;
+
+  /// No description provided for @abandonmentRate.
+  ///
+  /// In es, this message translates to:
+  /// **'Tasa de abandono'**
+  String get abandonmentRate;
+
+  /// No description provided for @abandonedBooks.
+  ///
+  /// In es, this message translates to:
+  /// **'Libros abandonados'**
+  String get abandonedBooks;
+
+  /// No description provided for @notEnoughData.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin datos suficientes todavía.'**
+  String get notEnoughData;
+
+  /// No description provided for @manualBookSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Ficha completa, portada y datos editoriales'**
+  String get manualBookSubtitle;
+
+  /// No description provided for @recommendationsSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Populares y listas de ficción / no ficción'**
+  String get recommendationsSubtitle;
+
+  /// No description provided for @isbnNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'Libro no encontrado ({isbn})'**
+  String isbnNotFound(String isbn);
+
+  /// No description provided for @noIsbnMatch.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos coincidencia automática para este código. Puedes reintentar o buscarlo manualmente en línea.'**
+  String get noIsbnMatch;
+
+  /// No description provided for @scannedBooksCount.
+  ///
+  /// In es, this message translates to:
+  /// **'Escaneados en lote ({count})'**
+  String scannedBooksCount(int count);
+
+  /// No description provided for @desktopScannerTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Modo escritorio / lector USB'**
+  String get desktopScannerTitle;
+
+  /// No description provided for @desktopScannerDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Escanea el código de barras con un lector USB o escribe el ISBN-10 / ISBN-13 y pulsa Enter.'**
+  String get desktopScannerDescription;
+
+  /// No description provided for @isbnCodeDigits.
+  ///
+  /// In es, this message translates to:
+  /// **'Código ISBN (10 o 13 dígitos)'**
+  String get isbnCodeDigits;
+
+  /// No description provided for @flashlight.
+  ///
+  /// In es, this message translates to:
+  /// **'Flash'**
+  String get flashlight;
+
+  /// No description provided for @searchLanguage.
+  ///
+  /// In es, this message translates to:
+  /// **'Idioma'**
+  String get searchLanguage;
+
+  /// No description provided for @yearRange.
+  ///
+  /// In es, this message translates to:
+  /// **'Año {start}–{end}'**
+  String yearRange(int start, int end);
+
+  /// No description provided for @genre.
+  ///
+  /// In es, this message translates to:
+  /// **'Género'**
+  String get genre;
+
+  /// No description provided for @recentSearches.
+  ///
+  /// In es, this message translates to:
+  /// **'Búsquedas recientes'**
+  String get recentSearches;
+
+  /// No description provided for @noOnlineResults.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos resultados con esos criterios.\nPrueba otro término o agrega el libro manualmente.'**
+  String get noOnlineResults;
+
+  /// No description provided for @searchFilters.
+  ///
+  /// In es, this message translates to:
+  /// **'Filtros de búsqueda'**
+  String get searchFilters;
+
+  /// No description provided for @byLanguage.
+  ///
+  /// In es, this message translates to:
+  /// **'Por idioma'**
+  String get byLanguage;
+
+  /// No description provided for @byGenre.
+  ///
+  /// In es, this message translates to:
+  /// **'Por género'**
+  String get byGenre;
+
+  /// No description provided for @publicationYearRange.
+  ///
+  /// In es, this message translates to:
+  /// **'Año de publicación: {start} – {end}'**
+  String publicationYearRange(int start, int end);
+
+  /// No description provided for @bookType.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo de libro'**
+  String get bookType;
+
+  /// No description provided for @search.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar'**
+  String get search;
+
+  /// No description provided for @inLibrary.
+  ///
+  /// In es, this message translates to:
+  /// **'EN BIBLIOTECA'**
+  String get inLibrary;
+
+  /// No description provided for @addCopy.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir copia'**
+  String get addCopy;
+
+  /// No description provided for @bookDetails.
+  ///
+  /// In es, this message translates to:
+  /// **'Detalles del libro'**
+  String get bookDetails;
+
+  /// No description provided for @coverSelected.
+  ///
+  /// In es, this message translates to:
+  /// **'Portada seleccionada'**
+  String get coverSelected;
+
+  /// No description provided for @coverFromFile.
+  ///
+  /// In es, this message translates to:
+  /// **'Portada desde archivo'**
+  String get coverFromFile;
+
+  /// No description provided for @coverUrlOptional.
+  ///
+  /// In es, this message translates to:
+  /// **'o URL de portada'**
+  String get coverUrlOptional;
+
+  /// No description provided for @titleRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Título *'**
+  String get titleRequired;
+
+  /// No description provided for @enterTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa un título'**
+  String get enterTitle;
+
+  /// No description provided for @authorsSeparatedByCommaLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Autor(es), separados por coma'**
+  String get authorsSeparatedByCommaLabel;
+
+  /// No description provided for @totalPages.
+  ///
+  /// In es, this message translates to:
+  /// **'Total de páginas'**
+  String get totalPages;
+
+  /// No description provided for @startDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha inicio'**
+  String get startDate;
+
+  /// No description provided for @startDateValue.
+  ///
+  /// In es, this message translates to:
+  /// **'Inicio: {date}'**
+  String startDateValue(String date);
+
+  /// No description provided for @endDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha fin'**
+  String get endDate;
+
+  /// No description provided for @endDateValue.
+  ///
+  /// In es, this message translates to:
+  /// **'Fin: {date}'**
+  String endDateValue(String date);
+
+  /// No description provided for @tagsSeparatedByComma.
+  ///
+  /// In es, this message translates to:
+  /// **'Etiquetas (separadas por coma)'**
+  String get tagsSeparatedByComma;
+
+  /// No description provided for @publicationDetails.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos editoriales'**
+  String get publicationDetails;
+
+  /// No description provided for @publicationDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha de publicación'**
+  String get publicationDate;
+
+  /// No description provided for @exploreOfflineError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudieron cargar recomendaciones sin conexión.'**
+  String get exploreOfflineError;
+
+  /// No description provided for @tabActivity.
+  ///
+  /// In es, this message translates to:
+  /// **'Actividad'**
+  String get tabActivity;
+
+  /// No description provided for @tabMilestones.
+  ///
+  /// In es, this message translates to:
+  /// **'Hitos'**
+  String get tabMilestones;
+
+  /// No description provided for @tabBooks.
+  ///
+  /// In es, this message translates to:
+  /// **'Libros'**
+  String get tabBooks;
+
+  /// No description provided for @tabHistory.
+  ///
+  /// In es, this message translates to:
+  /// **'Historial'**
+  String get tabHistory;
+
+  /// No description provided for @tabInsights.
+  ///
+  /// In es, this message translates to:
+  /// **'Perspectivas'**
+  String get tabInsights;
+
+  /// No description provided for @monthlyPagesRead.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} páginas'**
+  String monthlyPagesRead(int count);
+
+  /// No description provided for @monthlySessionsStreak.
+  ///
+  /// In es, this message translates to:
+  /// **'{sessions} sesiones · Racha actual: {days} días'**
+  String monthlySessionsStreak(int sessions, int days);
+
+  /// No description provided for @booksFinishedCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} libros terminados'**
+  String booksFinishedCount(int count);
+
+  /// No description provided for @pagesBestStreak.
+  ///
+  /// In es, this message translates to:
+  /// **'{pages} páginas · Mejor racha: {days} días'**
+  String pagesBestStreak(int pages, int days);
+
+  /// No description provided for @shareSummaryText.
+  ///
+  /// In es, this message translates to:
+  /// **'Readlog · {title}: {value} ({detail})'**
+  String shareSummaryText(String title, String value, String detail);
+
+  /// No description provided for @wishlistMetricNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Por defecto se excluye para mantener métricas reales de lectura.'**
+  String get wishlistMetricNote;
+
+  /// No description provided for @shelvesFilter.
+  ///
+  /// In es, this message translates to:
+  /// **'Por estante'**
+  String get shelvesFilter;
+
+  /// No description provided for @formatFilter.
+  ///
+  /// In es, this message translates to:
+  /// **'Por formato'**
+  String get formatFilter;
+
+  /// No description provided for @yearComparison.
+  ///
+  /// In es, this message translates to:
+  /// **'Comparación con {year}: {current} pág. vs {previous} pág.'**
+  String yearComparison(int year, int current, int previous);
+
+  /// No description provided for @nextMilestone.
+  ///
+  /// In es, this message translates to:
+  /// **'Próximo logro'**
+  String get nextMilestone;
+
+  /// No description provided for @milestoneLevel.
+  ///
+  /// In es, this message translates to:
+  /// **'Nivel {current}/{max}'**
+  String milestoneLevel(int current, int max);
+
+  /// No description provided for @milestoneCompleted.
+  ///
+  /// In es, this message translates to:
+  /// **'Completado ({current} {unit})'**
+  String milestoneCompleted(int current, String unit);
+
+  /// No description provided for @daysCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} días'**
+  String daysCount(int count);
+
+  /// No description provided for @pagesCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} pág.'**
+  String pagesCount(int count);
+
+  /// No description provided for @recentlyAdded.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregados recientemente'**
+  String get recentlyAdded;
+
+  /// No description provided for @pagesPerHour.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} pág./h'**
+  String pagesPerHour(String count);
+
+  /// No description provided for @ratingStars.
+  ///
+  /// In es, this message translates to:
+  /// **'{rating} ★'**
+  String ratingStars(String rating);
+
+  /// No description provided for @abandonedBooksSummary.
+  ///
+  /// In es, this message translates to:
+  /// **'{abandoned} de {started}'**
+  String abandonedBooksSummary(int abandoned, int started);
+
+  /// No description provided for @daysCountFormatted.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} días'**
+  String daysCountFormatted(String count);
+
+  /// No description provided for @profileShareMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Perfil lector de {name} ({username}) en Readlog: {books} libros terminados, {pages} páginas leídas, {days} días leídos.'**
+  String profileShareMessage(
+    String name,
+    String username,
+    int books,
+    int pages,
+    int days,
+  );
+
+  /// No description provided for @summaryStatistics.
+  ///
+  /// In es, this message translates to:
+  /// **'Estadísticas resumidas'**
+  String get summaryStatistics;
+
+  /// No description provided for @booksReading.
+  ///
+  /// In es, this message translates to:
+  /// **'Libros (lectura)'**
+  String get booksReading;
+
+  /// No description provided for @libraryTotalWishlist.
+  ///
+  /// In es, this message translates to:
+  /// **'Total en biblioteca (incluyendo Lista de Deseos): {count}'**
+  String libraryTotalWishlist(int count);
+
+  /// No description provided for @goalEmptyDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Define libros, páginas o tiempo para este año o mes.'**
+  String get goalEmptyDescription;
+
+  /// No description provided for @shelves.
+  ///
+  /// In es, this message translates to:
+  /// **'Estantes'**
+  String get shelves;
+
+  /// No description provided for @readingNow.
+  ///
+  /// In es, this message translates to:
+  /// **'Leyendo ahora'**
+  String get readingNow;
+
+  /// No description provided for @goalYear.
+  ///
+  /// In es, this message translates to:
+  /// **'Meta {year}'**
+  String goalYear(int year);
+
+  /// No description provided for @goalCurrentProgress.
+  ///
+  /// In es, this message translates to:
+  /// **'{current} / {target} {metric}'**
+  String goalCurrentProgress(int current, int target, String metric);
+
+  /// No description provided for @goalStartsInDays.
+  ///
+  /// In es, this message translates to:
+  /// **'Comienza en {days} días'**
+  String goalStartsInDays(int days);
+
+  /// No description provided for @goalUntilDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Hasta {date}'**
+  String goalUntilDate(String date);
+
+  /// No description provided for @readingCalendar.
+  ///
+  /// In es, this message translates to:
+  /// **'Calendario de lectura'**
+  String get readingCalendar;
+
+  /// No description provided for @pagesReadForYear.
+  ///
+  /// In es, this message translates to:
+  /// **'Páginas leídas · {year}'**
+  String pagesReadForYear(int year);
+
+  /// No description provided for @viewCover.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver portada'**
+  String get viewCover;
+
+  /// No description provided for @view3dSpine.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver lomo 3D'**
+  String get view3dSpine;
+
+  /// No description provided for @themeMidnight.
+  ///
+  /// In es, this message translates to:
+  /// **'Medianoche'**
+  String get themeMidnight;
+
+  /// No description provided for @themeObsidian.
+  ///
+  /// In es, this message translates to:
+  /// **'Obsidiana cálida'**
+  String get themeObsidian;
+
+  /// No description provided for @themeForest.
+  ///
+  /// In es, this message translates to:
+  /// **'Bosque nocturno'**
+  String get themeForest;
+
+  /// No description provided for @themePlum.
+  ///
+  /// In es, this message translates to:
+  /// **'Ciruela profunda'**
+  String get themePlum;
+
+  /// No description provided for @themeParchment.
+  ///
+  /// In es, this message translates to:
+  /// **'Pergamino claro'**
+  String get themeParchment;
+
+  /// No description provided for @themePaper.
+  ///
+  /// In es, this message translates to:
+  /// **'Papel nórdico'**
+  String get themePaper;
+
+  /// No description provided for @themeCustom.
+  ///
+  /// In es, this message translates to:
+  /// **'Personalizado'**
+  String get themeCustom;
+
+  /// No description provided for @themeUnknown.
+  ///
+  /// In es, this message translates to:
+  /// **'Tema'**
+  String get themeUnknown;
+
+  /// No description provided for @driveAvailablePlatforms.
+  ///
+  /// In es, this message translates to:
+  /// **'La sincronización de Google Drive está disponible en Android, iOS y Windows.'**
+  String get driveAvailablePlatforms;
+
+  /// No description provided for @driveConnectError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo conectar Google Drive: {error}'**
+  String driveConnectError(String error);
+
+  /// No description provided for @driveUnsupportedPlatform.
+  ///
+  /// In es, this message translates to:
+  /// **'La sincronización de Google Drive no está configurada para esta plataforma.'**
+  String get driveUnsupportedPlatform;
+
+  /// No description provided for @configureGoogleDrive.
+  ///
+  /// In es, this message translates to:
+  /// **'Configurar Google Drive'**
+  String get configureGoogleDrive;
+
+  /// No description provided for @desktopOAuthClientId.
+  ///
+  /// In es, this message translates to:
+  /// **'OAuth Client ID para escritorio'**
+  String get desktopOAuthClientId;
+
+  /// No description provided for @googleClientIdHint.
+  ///
+  /// In es, this message translates to:
+  /// **'...apps.googleusercontent.com'**
+  String get googleClientIdHint;
+
+  /// No description provided for @saveAndConnect.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar y conectar'**
+  String get saveAndConnect;
+
+  /// No description provided for @googleBooks.
+  ///
+  /// In es, this message translates to:
+  /// **'Google Books'**
+  String get googleBooks;
+
+  /// No description provided for @apiKeyOptional.
+  ///
+  /// In es, this message translates to:
+  /// **'API key (opcional)'**
+  String get apiKeyOptional;
+
+  /// No description provided for @missingLocalImage.
+  ///
+  /// In es, this message translates to:
+  /// **'No se encontró una imagen local para exportar.'**
+  String get missingLocalImage;
+
+  /// No description provided for @saveReadlogExport.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar exportación de Readlog'**
+  String get saveReadlogExport;
+
+  /// No description provided for @createBackupError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo crear la copia: {error}'**
+  String createBackupError(String error);
+
+  /// No description provided for @cannotAccessSelectedFile.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo acceder al archivo seleccionado.'**
+  String get cannotAccessSelectedFile;
+
+  /// No description provided for @cannotReadSelectedFile.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo leer el archivo seleccionado.'**
+  String get cannotReadSelectedFile;
+
+  /// No description provided for @invalidFileError.
+  ///
+  /// In es, this message translates to:
+  /// **'El archivo no es válido: {error}'**
+  String invalidFileError(String error);
+
+  /// No description provided for @importNamedFile.
+  ///
+  /// In es, this message translates to:
+  /// **'Importar {name}'**
+  String importNamedFile(String name);
+
+  /// No description provided for @completeBackupDetails.
+  ///
+  /// In es, this message translates to:
+  /// **'La copia contiene {books} libros, {sessions} sesiones, {quotes} citas/notas y el resto de tus datos y ajustes. Se fusionará por ID sin duplicar registros.'**
+  String completeBackupDetails(int books, int sessions, int quotes);
+
+  /// No description provided for @importBookCounts.
+  ///
+  /// In es, this message translates to:
+  /// **'{books} libros nuevos y {duplicates} duplicados que se omitirán.'**
+  String importBookCounts(int books, int duplicates);
+
+  /// No description provided for @import.
+  ///
+  /// In es, this message translates to:
+  /// **'Importar'**
+  String get import;
+
+  /// No description provided for @restoreBackupError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo restaurar la copia: {error}'**
+  String restoreBackupError(String error);
+
+  /// No description provided for @completeBackupRestored.
+  ///
+  /// In es, this message translates to:
+  /// **'Copia completa de Readlog restaurada.'**
+  String get completeBackupRestored;
+
+  /// No description provided for @importResultSummary.
+  ///
+  /// In es, this message translates to:
+  /// **'{name}: {added} agregados, {duplicates} duplicados omitidos.'**
+  String importResultSummary(String name, int added, int duplicates);
+
+  /// No description provided for @cannotAccessKoboFile.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo acceder al archivo de Kobo.'**
+  String get cannotAccessKoboFile;
+
+  /// No description provided for @koboImportSummary.
+  ///
+  /// In es, this message translates to:
+  /// **'Kobo: {books} libros procesados, {quotes} citas y notas importadas.'**
+  String koboImportSummary(int books, int quotes);
+
+  /// No description provided for @koboImportError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo importar la base de Kobo: {error}'**
+  String koboImportError(String error);
+
+  /// No description provided for @configuration.
+  ///
+  /// In es, this message translates to:
+  /// **'Configuración'**
+  String get configuration;
+
+  /// No description provided for @synchronization.
+  ///
+  /// In es, this message translates to:
+  /// **'Sincronización'**
+  String get synchronization;
+
+  /// No description provided for @driveNotConnected.
+  ///
+  /// In es, this message translates to:
+  /// **'Google Drive no está conectado.'**
+  String get driveNotConnected;
+
+  /// No description provided for @driveAccount.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta: {email}'**
+  String driveAccount(String email);
+
+  /// No description provided for @sync.
+  ///
+  /// In es, this message translates to:
+  /// **'Sincronizar'**
+  String get sync;
+
+  /// No description provided for @connect.
+  ///
+  /// In es, this message translates to:
+  /// **'Conectar'**
+  String get connect;
+
+  /// No description provided for @disconnect.
+  ///
+  /// In es, this message translates to:
+  /// **'Desconectar'**
+  String get disconnect;
+
+  /// No description provided for @exportLibrary.
+  ///
+  /// In es, this message translates to:
+  /// **'Exportar biblioteca'**
+  String get exportLibrary;
+
+  /// No description provided for @exportLibraryDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar ZIP con libros, sesiones, citas y metas.'**
+  String get exportLibraryDescription;
+
+  /// No description provided for @importCsvZip.
+  ///
+  /// In es, this message translates to:
+  /// **'Importar CSV o ZIP'**
+  String get importCsvZip;
+
+  /// No description provided for @importCsvZipDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Goodreads, StoryGraph, Bookmory o CSV/ZIP de Readlog.'**
+  String get importCsvZipDescription;
+
+  /// No description provided for @importKoboDatabase.
+  ///
+  /// In es, this message translates to:
+  /// **'Importar base de Kobo'**
+  String get importKoboDatabase;
+
+  /// No description provided for @importKoboDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Progreso, marcadores y anotaciones desde KoboReader.sqlite.'**
+  String get importKoboDescription;
+
+  /// No description provided for @searchServices.
+  ///
+  /// In es, this message translates to:
+  /// **'Servicios de búsqueda'**
+  String get searchServices;
+
+  /// No description provided for @catalogKeys.
+  ///
+  /// In es, this message translates to:
+  /// **'Claves de catálogos'**
+  String get catalogKeys;
+
+  /// No description provided for @googleBooksOptional.
+  ///
+  /// In es, this message translates to:
+  /// **'Google Books (opcional).'**
+  String get googleBooksOptional;
+
+  /// No description provided for @theme.
+  ///
+  /// In es, this message translates to:
+  /// **'Tema'**
+  String get theme;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['es'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'es':
+      return AppLocalizationsEs();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

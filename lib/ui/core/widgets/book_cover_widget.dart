@@ -9,6 +9,7 @@ import '../../../data/services/cover_storage_service.dart';
 import '../../../domain/models/book.dart';
 import '../../../domain/models/goal_and_profile.dart';
 import '../../../domain/models/shelf.dart';
+import '../../../l10n/context_localizations.dart';
 
 class BookShelfItemTile extends StatelessWidget {
   const BookShelfItemTile({
@@ -446,7 +447,7 @@ class ShelfLedgeBar extends StatelessWidget {
                         child: IconButton.filledTonal(
                           onPressed: onAddDecoration,
                           icon: const Icon(Icons.add_rounded, size: 16),
-                          tooltip: 'Añadir decoración al estante',
+                          tooltip: context.l10n.shelfDecorationTooltip,
                           visualDensity: VisualDensity.compact,
                           padding: EdgeInsets.zero,
                           constraints: const BoxConstraints.tightFor(
@@ -500,6 +501,7 @@ class _PositionedDecoration extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     DecorationCatalogItem? found;
     for (final list in ReadlogCatalogs.decorationCategories.values) {
       for (final item in list) {
@@ -525,7 +527,7 @@ class _PositionedDecoration extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: Tooltip(
-          message: '${found?.label ?? "Decoración"} (toca para editar)',
+          message: l10n.decorationEditTooltip(found?.label ?? l10n.decoration),
           child: Icon(iconData, size: size, color: color),
         ),
       ),

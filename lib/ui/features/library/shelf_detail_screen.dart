@@ -5,6 +5,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../../core/constants/catalogs.dart';
 import '../../../data/repositories/readlog_repository.dart';
 import '../../../domain/models/goal_and_profile.dart';
+import '../../../l10n/context_localizations.dart';
 import '../../core/widgets/book_cover_widget.dart';
 import 'library_view_model.dart';
 
@@ -49,8 +50,8 @@ class _ShelfDetailScreenState extends State<ShelfDetailScreen> {
         final shelf = repo.shelfById(widget.shelfId);
         if (shelf == null) {
           return Scaffold(
-            appBar: AppBar(title: const Text('Estante')),
-            body: const Center(child: Text('Estante no encontrado.')),
+            appBar: AppBar(title: Text(context.l10n.shelf)),
+            body: Center(child: Text(context.l10n.shelfNotFound)),
           );
         }
 
@@ -70,8 +71,8 @@ class _ShelfDetailScreenState extends State<ShelfDetailScreen> {
                 ? TextField(
                     controller: _searchCtrl,
                     autofocus: true,
-                    decoration: const InputDecoration(
-                      hintText: 'Filtrar en este estante...',
+                    decoration: InputDecoration(
+                      hintText: context.l10n.filterInShelf,
                       border: InputBorder.none,
                       filled: false,
                     ),
@@ -93,18 +94,18 @@ class _ShelfDetailScreenState extends State<ShelfDetailScreen> {
             actions: [
               if (_vm.selectionMode) ...[
                 IconButton(
-                  tooltip: 'Seleccionar todos',
+                  tooltip: context.l10n.selectAll,
                   icon: const Icon(Icons.select_all_rounded),
                   onPressed: () => _vm.selectAllVisible(books),
                 ),
                 if (_vm.canStackSelected())
                   IconButton(
-                    tooltip: 'Apilar libros',
+                    tooltip: context.l10n.stackBooks,
                     icon: const Icon(Icons.layers_rounded),
                     onPressed: _vm.stackSelectedBooks,
                   ),
                 IconButton(
-                  tooltip: 'Salir de selección',
+                  tooltip: context.l10n.exitSelection,
                   icon: const Icon(Icons.close_rounded),
                   onPressed: _vm.exitSelectionMode,
                 ),
@@ -126,9 +127,12 @@ class _ShelfDetailScreenState extends State<ShelfDetailScreen> {
                     if (v == 'select') _vm.enterSelectionMode();
                     if (v == 'share') {
                       final text = [
-                        'Estante "${shelf.name}" (${books.length}):',
+                        context.l10n.shelfShareTitle(shelf.name, books.length),
                         for (final b in books)
-                          '• ${b.title} — ${b.primaryAuthor}',
+                          context.l10n.shareShelfBookLine(
+                            b.title,
+                            b.primaryAuthor,
+                          ),
                       ].join('\n');
                       await SharePlus.instance.share(ShareParams(text: text));
                     }
@@ -136,23 +140,26 @@ class _ShelfDetailScreenState extends State<ShelfDetailScreen> {
                       _openSortSheet(context, shelf);
                     }
                   },
-                  itemBuilder: (_) => const [
+                  itemBuilder: (menuContext) => [
                     PopupMenuItem(
                       value: 'select',
-                      child: Text('Seleccionar libros'),
+                      child: Text(menuContext.l10n.selectBooks),
                     ),
                     PopupMenuItem(
                       value: 'share',
-                      child: Text('Compartir estante'),
+                      child: Text(menuContext.l10n.shareShelf),
                     ),
-                    PopupMenuItem(value: 'sort', child: Text('Ordenar libros')),
+                    PopupMenuItem(
+                      value: 'sort',
+                      child: Text(menuContext.l10n.sortBooks),
+                    ),
                   ],
                 ),
               ],
             ],
           ),
           body: books.isEmpty
-              ? Center(child: Text('No hay libros en "${shelf.name}".'))
+              ? Center(child: Text(context.l10n.noBooksInShelf(shelf.name)))
               : GridView.builder(
                   padding: const EdgeInsets.all(16),
                   gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
@@ -190,7 +197,7 @@ class _ShelfDetailScreenState extends State<ShelfDetailScreen> {
         children: [
           ListTile(
             title: Text(
-              'Ordenar "${shelf.name}"',
+              ctx.l10n.sortShelfTitle(shelf.name),
               style: Theme.of(ctx).textTheme.titleMedium,
             ),
             trailing: TextButton(
@@ -200,7 +207,7 @@ class _ShelfDetailScreenState extends State<ShelfDetailScreen> {
                 );
                 if (ctx.mounted) Navigator.pop(ctx);
               },
-              child: const Text('Manual'),
+              child: Text(ctx.l10n.manualSort),
             ),
           ),
           for (final opt in BookSortOption.values)

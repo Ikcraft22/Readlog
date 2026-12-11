@@ -10,6 +10,7 @@ import '../../../core/constants/catalogs.dart';
 import '../../../data/repositories/readlog_repository.dart';
 import '../../../domain/models/book.dart';
 import '../../../domain/models/goal_and_profile.dart';
+import '../../../l10n/context_localizations.dart';
 import '../../../domain/use_cases/stats_calculator.dart';
 import '../../core/widgets/book_cover_widget.dart';
 
@@ -51,25 +52,27 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
         return Scaffold(
           appBar: AppBar(
-            title: const Text('Perfil'),
+            title: Text(context.l10n.profile),
             actions: [
               IconButton(
-                tooltip: 'Compartir perfil',
+                tooltip: context.l10n.shareProfile,
                 icon: const Icon(Icons.share_rounded),
                 onPressed: () {
                   SharePlus.instance.share(
                     ShareParams(
-                      text:
-                          'Perfil lector de ${profile.displayName} (${profile.username}) en Readlog: '
-                          '${stats.finishedBooksCount} libros terminados, '
-                          '${stats.totalPagesRead} páginas leídas, '
-                          '${stats.daysReadCount} días leídos.',
+                      text: context.l10n.profileShareMessage(
+                        profile.displayName,
+                        profile.username,
+                        stats.finishedBooksCount,
+                        stats.totalPagesRead,
+                        stats.daysReadCount,
+                      ),
                     ),
                   );
                 },
               ),
               IconButton(
-                tooltip: 'Configuración',
+                tooltip: context.l10n.settings,
                 icon: const Icon(Icons.settings_outlined),
                 onPressed: () => context.push('/settings'),
               ),
@@ -172,13 +175,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      'Estadísticas resumidas',
+                    Text(
+                      context.l10n.summaryStatistics,
                       style: TextStyle(fontWeight: FontWeight.bold),
                     ),
                     TextButton(
                       onPressed: () => context.go('/stats'),
-                      child: const Text('Ver'),
+                      child: Text(context.l10n.view),
                     ),
                   ],
                 ),
@@ -188,17 +191,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   children: [
                     _MiniStat(
                       '${stats.totalBooksFiltered}',
-                      'Libros (lectura)',
+                      context.l10n.booksReading,
                     ),
-                    _MiniStat('${stats.daysReadCount}', 'Días leídos'),
-                    _MiniStat('${stats.totalPagesRead}', 'Páginas leídas'),
+                    _MiniStat('${stats.daysReadCount}', context.l10n.daysRead),
+                    _MiniStat(
+                      '${stats.totalPagesRead}',
+                      context.l10n.pagesRead,
+                    ),
                   ],
                 ),
                 if (stats.totalBooksInLibrary != stats.totalBooksFiltered)
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
                     child: Text(
-                      'Total en biblioteca (incluyendo Lista de Deseos): ${stats.totalBooksInLibrary}',
+                      context.l10n.libraryTotalWishlist(
+                        stats.totalBooksInLibrary,
+                      ),
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ),
@@ -216,13 +224,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ? ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: const Icon(Icons.flag_outlined),
-                    title: const Text('Crea tu meta de lectura'),
-                    subtitle: const Text(
-                      'Define libros, páginas o tiempo para este año o mes.',
-                    ),
+                    title: Text(context.l10n.createReadingGoal),
+                    subtitle: Text(context.l10n.goalEmptyDescription),
                     trailing: FilledButton(
                       onPressed: () => context.push('/profile/goals'),
-                      child: const Text('Crear meta'),
+                      child: Text(context.l10n.createGoal),
                     ),
                   )
                 : _GoalRingSummary(
@@ -259,8 +265,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Estantes',
+                Text(
+                  context.l10n.shelves,
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8),
@@ -295,8 +301,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Leyendo ahora',
+                Text(
+                  context.l10n.readingNow,
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8),
@@ -305,7 +311,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     contentPadding: EdgeInsets.zero,
                     leading: BookCoverThumbnail(book: b, width: 38, height: 56),
                     title: Text(b.title),
-                    subtitle: Text('${b.progressPercent}% completado'),
+                    subtitle: Text(
+                      context.l10n.completedPercent(b.progressPercent),
+                    ),
                     onTap: () => context.push('/book/${b.id}'),
                   ),
               ],
@@ -400,7 +408,7 @@ class _GoalRingSummary extends StatelessWidget {
                 Text(
                   goal.title?.isNotEmpty == true
                       ? goal.title!
-                      : 'Meta ${goal.startDate.year}',
+                      : context.l10n.goalYear(goal.startDate.year),
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
@@ -408,16 +416,22 @@ class _GoalRingSummary extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '$current / ${goal.targetAmount} ${goal.metric.label.toLowerCase()}',
+                  context.l10n.goalCurrentProgress(
+                    current,
+                    goal.targetAmount,
+                    goal.metric.label.toLowerCase(),
+                  ),
                 ),
                 if (daysUntilStart > 0)
                   Text(
-                    'Comienza en $daysUntilStart días',
+                    context.l10n.goalStartsInDays(daysUntilStart),
                     style: Theme.of(context).textTheme.bodySmall,
                   )
                 else
                   Text(
-                    'Hasta ${DateFormat('dd/MM/yyyy').format(goal.endDate)}',
+                    context.l10n.goalUntilDate(
+                      DateFormat('dd/MM/yyyy').format(goal.endDate),
+                    ),
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
               ],
@@ -468,9 +482,13 @@ class _MonthlyReadingCalendar extends StatelessWidget {
       }
     }
 
-    final weekdayHeaders = startWeekday == DateTime.sunday
-        ? const ['D', 'L', 'M', 'X', 'J', 'V', 'S']
-        : const ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+    final weekdayHeaders = List.generate(7, (index) {
+      final weekday = ((startWeekday - 1 + index) % 7) + 1;
+      return DateFormat.E('es')
+          .format(DateTime(2024, 1, weekday))
+          .substring(0, 1)
+          .toUpperCase();
+    });
 
     final monthLabel = DateFormat.yMMMM('es').format(month);
 
@@ -480,8 +498,8 @@ class _MonthlyReadingCalendar extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text(
-              'Calendario de lectura',
+            Text(
+              context.l10n.readingCalendar,
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
             Row(

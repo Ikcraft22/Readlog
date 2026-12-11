@@ -13,6 +13,7 @@ import '../../../data/repositories/readlog_repository.dart';
 import '../../../data/services/cover_storage_service.dart';
 import '../../../domain/models/book.dart';
 import '../../../domain/models/reading_activity.dart';
+import '../../../l10n/context_localizations.dart';
 import '../../core/widgets/book_cover_widget.dart';
 
 class BookDetailScreen extends StatefulWidget {
@@ -71,8 +72,8 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
         final idx = repo.books.indexWhere((b) => b.id == widget.bookId);
         if (idx == -1) {
           return Scaffold(
-            appBar: AppBar(title: const Text('Detalle')),
-            body: const Center(child: Text('Libro no encontrado.')),
+            appBar: AppBar(title: Text(context.l10n.detail)),
+            body: Center(child: Text(context.l10n.bookNotFound)),
           );
         }
 
@@ -96,8 +97,8 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
               actions: [
                 IconButton(
                   tooltip: book.isFavorite
-                      ? 'Quitar de favoritos'
-                      : 'Marcar como favorito',
+                      ? context.l10n.removeFavorite
+                      : context.l10n.markFavorite,
                   icon: Icon(
                     book.isFavorite ? Icons.favorite : Icons.favorite_border,
                     color: book.isFavorite ? const Color(0xFFF28482) : null,
@@ -108,7 +109,9 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                   ),
                 ),
                 IconButton(
-                  tooltip: book.isPrivate ? 'Libro privado' : 'Libro visible',
+                  tooltip: book.isPrivate
+                      ? context.l10n.privateBook
+                      : context.l10n.visibleBook,
                   icon: Icon(
                     book.isPrivate
                         ? Icons.lock_outline_rounded
@@ -130,28 +133,28 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                       if (context.mounted) context.pop();
                     }
                   },
-                  itemBuilder: (_) => const [
+                  itemBuilder: (menuContext) => [
                     PopupMenuItem(
                       value: 'edit',
-                      child: Text('Editar detalles'),
+                      child: Text(menuContext.l10n.editBookDetails),
                     ),
                     PopupMenuItem(
                       value: 'reread',
-                      child: Text('Iniciar relectura'),
+                      child: Text(menuContext.l10n.startReread),
                     ),
                     PopupMenuItem(
                       value: 'cover_photo',
-                      child: Text('Cambiar portada'),
+                      child: Text(menuContext.l10n.changeCover),
                     ),
                     PopupMenuItem(
                       value: 'spine_photo',
-                      child: Text('Subir/ajustar lomo real'),
+                      child: Text(menuContext.l10n.customSpine),
                     ),
                     PopupMenuDivider(),
                     PopupMenuItem(
                       value: 'delete',
                       child: Text(
-                        'Eliminar libro',
+                        menuContext.l10n.deleteBook,
                         style: TextStyle(color: Colors.redAccent),
                       ),
                     ),
@@ -195,8 +198,8 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                                   const SizedBox(height: 6),
                                   Text(
                                     _showSpinePreview
-                                        ? 'Ver portada'
-                                        : 'Ver lomo 3D',
+                                        ? context.l10n.viewCover
+                                        : context.l10n.view3dSpine,
                                     style: Theme.of(context)
                                         .textTheme
                                         .labelSmall
@@ -244,8 +247,8 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                                   const SizedBox(height: 10),
                                   DropdownButtonFormField<String>(
                                     initialValue: book.shelfId,
-                                    decoration: const InputDecoration(
-                                      labelText: 'Estante',
+                                    decoration: InputDecoration(
+                                      labelText: context.l10n.shelf,
                                       isDense: true,
                                     ),
                                     items: [
@@ -320,8 +323,14 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                                   children: [
                                     Text(
                                       book.pageCount != null
-                                          ? 'Progreso: ${book.currentPage} / ${book.pageCount} pág. (${book.progressPercent}%)'
-                                          : 'Página actual: ${book.currentPage}',
+                                          ? context.l10n.readingProgress(
+                                              book.currentPage,
+                                              book.pageCount!,
+                                              book.progressPercent,
+                                            )
+                                          : context.l10n.currentPage(
+                                              book.currentPage,
+                                            ),
                                       style: const TextStyle(
                                         fontWeight: FontWeight.w600,
                                       ),
@@ -329,7 +338,7 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                                     TextButton(
                                       onPressed: () =>
                                           _openLogSessionDialog(context, book),
-                                      child: const Text('Registrar lectura'),
+                                      child: Text(context.l10n.logReading),
                                     ),
                                   ],
                                 ),
@@ -367,7 +376,9 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                                             : Icons.play_arrow_rounded,
                                       ),
                                       label: Text(
-                                        _timerRunning ? 'Pausar' : 'Iniciar',
+                                        _timerRunning
+                                            ? context.l10n.pause
+                                            : context.l10n.start,
                                       ),
                                     ),
                                     if (_elapsedSeconds > 0) ...[
@@ -385,7 +396,7 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                                             prefillMinutes: mins,
                                           );
                                         },
-                                        child: const Text('Guardar'),
+                                        child: Text(context.l10n.save),
                                       ),
                                     ],
                                   ],
@@ -398,14 +409,14 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                     ),
                   ),
                 ),
-                const SliverToBoxAdapter(
+                SliverToBoxAdapter(
                   child: TabBar(
                     isScrollable: true,
                     tabs: [
-                      Tab(text: 'Ficha'),
-                      Tab(text: 'Sesiones'),
-                      Tab(text: 'Citas y notas'),
-                      Tab(text: 'Compras / Préstamos'),
+                      Tab(text: context.l10n.bookInfoTab),
+                      Tab(text: context.l10n.sessionsTab),
+                      Tab(text: context.l10n.quotesAndNotes),
+                      Tab(text: context.l10n.purchasesLoansTab),
                     ],
                   ),
                 ),
@@ -497,22 +508,22 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setModalState) => AlertDialog(
-          title: const Text('Registrar sesión de lectura'),
+          title: Text(ctx.l10n.readingSessionTitle),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Sesión de escucha (audiolibro)'),
+                  title: Text(ctx.l10n.audiobookSession),
                   value: isListening,
                   onChanged: (v) => setModalState(() => isListening = v),
                 ),
                 TextField(
                   controller: minsCtrl,
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'Duración (min)',
+                  decoration: InputDecoration(
+                    labelText: ctx.l10n.durationMinutes,
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -520,14 +531,14 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                   controller: endPageCtrl,
                   keyboardType: TextInputType.number,
                   decoration: InputDecoration(
-                    labelText: 'Página alcanzada (antes: ${book.currentPage})',
+                    labelText: ctx.l10n.pageReached(book.currentPage),
                   ),
                 ),
                 const SizedBox(height: 10),
                 TextField(
                   controller: noteCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Nota breve (opcional)',
+                  decoration: InputDecoration(
+                    labelText: ctx.l10n.shortNoteOptional,
                   ),
                 ),
               ],
@@ -536,7 +547,7 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancelar'),
+              child: Text(ctx.l10n.cancel),
             ),
             FilledButton(
               onPressed: () async {
@@ -557,7 +568,7 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                 setState(() => _elapsedSeconds = 0);
                 if (ctx.mounted) Navigator.pop(ctx);
               },
-              child: const Text('Guardar sesión'),
+              child: Text(ctx.l10n.saveSession),
             ),
           ],
         ),
@@ -577,17 +588,20 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setModalState) => AlertDialog(
-          title: const Text('Añadir cita o nota'),
+          title: Text(ctx.l10n.addQuoteOrNote),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               SegmentedButton<QuoteNoteKind>(
-                segments: const [
+                segments: [
                   ButtonSegment(
                     value: QuoteNoteKind.quote,
-                    label: Text('Cita'),
+                    label: Text(ctx.l10n.quote),
                   ),
-                  ButtonSegment(value: QuoteNoteKind.note, label: Text('Nota')),
+                  ButtonSegment(
+                    value: QuoteNoteKind.note,
+                    label: Text(ctx.l10n.note),
+                  ),
                 ],
                 selected: {kind},
                 onSelectionChanged: (s) => setModalState(() => kind = s.first),
@@ -596,22 +610,20 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
               TextField(
                 controller: textCtrl,
                 maxLines: 3,
-                decoration: const InputDecoration(labelText: 'Texto'),
+                decoration: InputDecoration(labelText: ctx.l10n.text),
               ),
               const SizedBox(height: 10),
               TextField(
                 controller: pageCtrl,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Página (opcional)',
-                ),
+                decoration: InputDecoration(labelText: ctx.l10n.optionalPage),
               ),
             ],
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancelar'),
+              child: Text(ctx.l10n.cancel),
             ),
             FilledButton(
               onPressed: () async {
@@ -630,7 +642,7 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                 );
                 if (ctx.mounted) Navigator.pop(ctx);
               },
-              child: const Text('Guardar'),
+              child: Text(ctx.l10n.save),
             ),
           ],
         ),
@@ -649,23 +661,23 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setModalState) => AlertDialog(
-          title: const Text('Registrar compra / préstamo / regalo'),
+          title: Text(ctx.l10n.purchaseLoanGiftTitle),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               SegmentedButton<PurchaseKind>(
-                segments: const [
+                segments: [
                   ButtonSegment(
                     value: PurchaseKind.purchase,
-                    label: Text('Compra'),
+                    label: Text(ctx.l10n.purchase),
                   ),
                   ButtonSegment(
                     value: PurchaseKind.loan,
-                    label: Text('Préstamo'),
+                    label: Text(ctx.l10n.loan),
                   ),
                   ButtonSegment(
                     value: PurchaseKind.gift,
-                    label: Text('Regalo'),
+                    label: Text(ctx.l10n.gift),
                   ),
                 ],
                 selected: {kind},
@@ -675,23 +687,19 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
               TextField(
                 controller: priceCtrl,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Precio (opcional)',
-                ),
+                decoration: InputDecoration(labelText: ctx.l10n.priceOptional),
               ),
               const SizedBox(height: 10),
               TextField(
                 controller: storeCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Tienda o persona',
-                ),
+                decoration: InputDecoration(labelText: ctx.l10n.storeOrPerson),
               ),
             ],
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancelar'),
+              child: Text(ctx.l10n.cancel),
             ),
             FilledButton(
               onPressed: () async {
@@ -711,7 +719,7 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                 );
                 if (ctx.mounted) Navigator.pop(ctx);
               },
-              child: const Text('Guardar'),
+              child: Text(ctx.l10n.save),
             ),
           ],
         ),
@@ -738,7 +746,7 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setModalState) => AlertDialog(
-          title: const Text('Editar detalles del libro'),
+          title: Text(ctx.l10n.editBookDetails),
           content: SizedBox(
             width: 420,
             child: SingleChildScrollView(
@@ -747,13 +755,13 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                 children: [
                   TextField(
                     controller: titleCtrl,
-                    decoration: const InputDecoration(labelText: 'Título'),
+                    decoration: InputDecoration(labelText: ctx.l10n.title),
                   ),
                   const SizedBox(height: 10),
                   TextField(
                     controller: authorsCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Autores (separados por coma)',
+                    decoration: InputDecoration(
+                      labelText: ctx.l10n.authorsSeparatedByComma,
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -763,8 +771,8 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                         child: TextField(
                           controller: pagesCtrl,
                           keyboardType: TextInputType.number,
-                          decoration: const InputDecoration(
-                            labelText: 'Páginas',
+                          decoration: InputDecoration(
+                            labelText: ctx.l10n.pages,
                           ),
                         ),
                       ),
@@ -772,8 +780,8 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                       Expanded(
                         child: DropdownButtonFormField<BookFormat>(
                           initialValue: format,
-                          decoration: const InputDecoration(
-                            labelText: 'Formato',
+                          decoration: InputDecoration(
+                            labelText: ctx.l10n.format,
                           ),
                           items: [
                             for (final f in BookFormat.values)
@@ -791,7 +799,7 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                     initialValue: ReadlogCatalogs.languages.containsKey(lang)
                         ? lang
                         : 'es',
-                    decoration: const InputDecoration(labelText: 'Idioma'),
+                    decoration: InputDecoration(labelText: ctx.l10n.language),
                     items: [
                       for (final e in ReadlogCatalogs.languages.entries)
                         DropdownMenuItem(value: e.key, child: Text(e.value)),
@@ -803,23 +811,27 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                   const SizedBox(height: 10),
                   TextField(
                     controller: seriesCtrl,
-                    decoration: const InputDecoration(labelText: 'Serie'),
+                    decoration: InputDecoration(
+                      labelText: ctx.l10n.seriesNameLabel,
+                    ),
                   ),
                   const SizedBox(height: 10),
                   TextField(
                     controller: isbnCtrl,
-                    decoration: const InputDecoration(labelText: 'ISBN'),
+                    decoration: InputDecoration(labelText: ctx.l10n.isbn),
                   ),
                   const SizedBox(height: 10),
                   TextField(
                     controller: publisherCtrl,
-                    decoration: const InputDecoration(labelText: 'Editorial'),
+                    decoration: InputDecoration(labelText: ctx.l10n.publisher),
                   ),
                   const SizedBox(height: 10),
                   TextField(
                     controller: descCtrl,
                     maxLines: 3,
-                    decoration: const InputDecoration(labelText: 'Descripción'),
+                    decoration: InputDecoration(
+                      labelText: ctx.l10n.description,
+                    ),
                   ),
                 ],
               ),
@@ -828,7 +840,7 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancelar'),
+              child: Text(ctx.l10n.cancel),
             ),
             FilledButton(
               onPressed: () async {
@@ -863,7 +875,7 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                 );
                 if (ctx.mounted) Navigator.pop(ctx);
               },
-              child: const Text('Guardar cambios'),
+              child: Text(ctx.l10n.saveChanges),
             ),
           ],
         ),
@@ -892,13 +904,19 @@ class _BookInfoTab extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       children: [
         if (book.description != null && book.description!.isNotEmpty) ...[
-          Text('Descripción', style: Theme.of(context).textTheme.titleSmall),
+          Text(
+            context.l10n.description,
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
           const SizedBox(height: 6),
           Text(book.description!),
           const SizedBox(height: 16),
         ],
         if (book.genres.isNotEmpty) ...[
-          Text('Géneros', style: Theme.of(context).textTheme.titleSmall),
+          Text(
+            context.l10n.genres,
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
           const SizedBox(height: 6),
           Wrap(
             spacing: 8,
@@ -908,7 +926,10 @@ class _BookInfoTab extends StatelessWidget {
           const SizedBox(height: 12),
         ],
         if (book.tags.isNotEmpty) ...[
-          Text('Etiquetas', style: Theme.of(context).textTheme.titleSmall),
+          Text(
+            context.l10n.tags,
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
           const SizedBox(height: 6),
           Wrap(
             spacing: 8,
@@ -926,43 +947,43 @@ class _BookInfoTab extends StatelessWidget {
           child: Column(
             children: [
               ListTile(
-                title: const Text('Formato'),
+                title: Text(context.l10n.format),
                 trailing: Text(book.format.label),
               ),
               ListTile(
-                title: const Text('Idioma'),
+                title: Text(context.l10n.language),
                 trailing: Text(
                   ReadlogCatalogs.languageLabel(book.languageCode),
                 ),
               ),
               if (book.bestIsbn != null)
                 ListTile(
-                  title: const Text('ISBN'),
+                  title: Text(context.l10n.isbn),
                   trailing: Text(book.bestIsbn!),
                 ),
               if (book.publisher != null)
                 ListTile(
-                  title: const Text('Editorial'),
+                  title: Text(context.l10n.publisher),
                   trailing: Text(book.publisher!),
                 ),
               if (book.publishedDate != null)
                 ListTile(
-                  title: const Text('Publicación'),
+                  title: Text(context.l10n.publication),
                   trailing: Text(book.publishedDate!),
                 ),
               if (book.seriesName != null)
                 ListTile(
-                  title: const Text('Serie'),
+                  title: Text(context.l10n.seriesNameLabel),
                   trailing: Text(book.seriesName!),
                 ),
               if (book.startedAt != null)
                 ListTile(
-                  title: const Text('Inicio de lectura'),
+                  title: Text(context.l10n.readingStart),
                   trailing: Text(df.format(book.startedAt!)),
                 ),
               if (book.finishedAt != null)
                 ListTile(
-                  title: const Text('Finalización'),
+                  title: Text(context.l10n.readingFinish),
                   trailing: Text(df.format(book.finishedAt!)),
                 ),
             ],
@@ -971,7 +992,7 @@ class _BookInfoTab extends StatelessWidget {
         if (reads.isNotEmpty) ...[
           const SizedBox(height: 16),
           Text(
-            'Lecturas y relecturas',
+            context.l10n.readingHistory,
             style: Theme.of(context).textTheme.titleSmall,
           ),
           const SizedBox(height: 6),
@@ -979,13 +1000,13 @@ class _BookInfoTab extends StatelessWidget {
             Card(
               child: ListTile(
                 leading: CircleAvatar(child: Text('#${r.readNumber}')),
-                title: Text('Lectura ${r.readNumber}'),
+                title: Text(context.l10n.readNumber(r.readNumber)),
                 subtitle: Text(
                   [
                     if (r.startedAt != null)
-                      'Inicio: ${df.format(r.startedAt!)}',
+                      context.l10n.readStartedAt(df.format(r.startedAt!)),
                     if (r.finishedAt != null)
-                      'Fin: ${df.format(r.finishedAt!)}',
+                      context.l10n.readFinishedAt(df.format(r.finishedAt!)),
                   ].join(' · '),
                 ),
               ),
@@ -1009,7 +1030,7 @@ class _BookSessionsTab extends StatelessWidget {
         child: FilledButton.icon(
           onPressed: onAdd,
           icon: const Icon(Icons.add_rounded),
-          label: const Text('Registrar primera sesión'),
+          label: Text(context.l10n.firstReadingSession),
         ),
       );
     }
@@ -1026,7 +1047,12 @@ class _BookSessionsTab extends StatelessWidget {
                   ? Icons.headphones_rounded
                   : Icons.menu_book_rounded,
             ),
-            title: Text('${s.pagesRead} pág. · ${s.durationMinutes} min'),
+            title: Text(
+              context.l10n.readingSessionSummary(
+                s.pagesRead,
+                s.durationMinutes,
+              ),
+            ),
             subtitle: Text(
               [
                 DateFormat('dd/MM/yyyy HH:mm').format(s.startedAt.toLocal()),
@@ -1061,12 +1087,11 @@ class _BookQuotesTab extends StatelessWidget {
           child: FilledButton.tonalIcon(
             onPressed: onAdd,
             icon: const Icon(Icons.add_rounded),
-            label: const Text('Añadir cita o nota'),
+            label: Text(context.l10n.addQuoteOrNote),
           ),
         ),
         const SizedBox(height: 8),
-        if (quotes.isEmpty)
-          const Center(child: Text('Sin citas ni notas para este libro.')),
+        if (quotes.isEmpty) Center(child: Text(context.l10n.noBookQuotes)),
         for (final q in quotes)
           Card(
             margin: const EdgeInsets.only(bottom: 8),
@@ -1078,7 +1103,7 @@ class _BookQuotesTab extends StatelessWidget {
               ),
               title: Text(q.content),
               subtitle: q.pageNumber != null
-                  ? Text('Página ${q.pageNumber}')
+                  ? Text(context.l10n.pageNumberFull(q.pageNumber!))
                   : null,
               trailing: IconButton(
                 icon: const Icon(Icons.delete_outline),
@@ -1107,12 +1132,12 @@ class _BookPurchasesTab extends StatelessWidget {
           child: FilledButton.tonalIcon(
             onPressed: onAdd,
             icon: const Icon(Icons.add_rounded),
-            label: const Text('Registrar compra / préstamo'),
+            label: Text(context.l10n.registerPurchaseLoan),
           ),
         ),
         const SizedBox(height: 8),
         if (purchases.isEmpty)
-          const Center(child: Text('Sin registros de compra o préstamo.')),
+          Center(child: Text(context.l10n.noBookPurchases)),
         for (final p in purchases)
           Card(
             margin: const EdgeInsets.only(bottom: 8),

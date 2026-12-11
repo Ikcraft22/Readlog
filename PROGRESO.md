@@ -27,7 +27,7 @@ Plan rector: `C:\Users\IKER GARCIA\Downloads\PLAN_PENDIENTE.md`
 | B2 | [x] | IDs canónicos para estantes del sistema y géneros predeterminados; actualización migra IDs antiguos y relaciones. |
 | B3 | [x] | Cada dispositivo mantiene su propio archivo de cambios en `appDataFolder`; merge LWW/tombstones, desempate por `deviceId` y cola segura ante offline/reintentos. |
 | B4 | [x] | Android usa `flutter_secure_storage`/Keystore; las claves del JSON legado se migran y el archivo en claro se elimina tras completar la migración. |
-| C1 | [ ] | No hay `l10n.yaml` ni ARB; textos de UI permanecen en Dart. |
+| C1 | [x] | Localización Flutter ARB generada; interfaz y ajustes usan mensajes españoles, sin textos fijos visibles en `lib/ui`. |
 | C2 | [ ] | Hay búsqueda en memoria; no hay FTS5 ni pruebas/migración para índice. |
 | C3 | [ ] | Modelo de perfil tiene campos y tarjetas; faltan edición y UI para mostrar/ocultar/reordenar, además de prueba de persistencia. |
 | C4 | [ ] | Hay calendario mensual y campos de configuración; falta validar/completar selector de semana, días adyacentes y cronología. |
@@ -123,3 +123,12 @@ Plan rector: `C:\Users\IKER GARCIA\Downloads\PLAN_PENDIENTE.md`
 - **Resultado:** análisis sin errores/warnings (30 diagnósticos informativos); 19 pruebas pasan; APK Android debug compila.
 - **Esquema:** sin cambio de Drift; no se requieren migración de base ni incremento de `schemaVersion`.
 - **Commit:** este registro se versiona en el commit `B4` de la tarea.
+
+### C1 — Localización
+
+- **Estado:** [x] Hecho y verificado.
+- **Cambio:** se añadieron `l10n.yaml`, el catálogo español `lib/l10n/app_es.arb`, el acceso `context.l10n` y la configuración de delegates/locales de Flutter. Se trasladaron al catálogo los textos visibles de biblioteca, alta/búsqueda de libros, ficha, perfil, metas, estadísticas, colecciones y configuración; los nombres de presets de tema también se obtienen del catálogo.
+- **Cobertura:** se comprobó que no quedan textos fijos de interfaz en `lib/ui`; permanecen solo la marca Readlog y valores/datos dinámicos. Se añadió una prueba que carga el catálogo español y verifica mensajes fijos y con parámetros.
+- **Verificación:** `flutter gen-l10n`; `dart format` sobre los archivos modificados; `flutter analyze --no-fatal-infos`; `flutter test --reporter compact`.
+- **Resultado:** generación correcta; análisis sin errores ni warnings (32 diagnósticos informativos de Flutter); 20 pruebas pasan, incluida la prueba nueva de localización.
+- **Commit:** este registro se versiona en el commit `C1` de la tarea.

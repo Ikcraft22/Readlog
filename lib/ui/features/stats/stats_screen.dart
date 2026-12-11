@@ -7,6 +7,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../../data/repositories/readlog_repository.dart';
 import '../../../domain/models/book.dart';
 import '../../../domain/use_cases/stats_calculator.dart';
+import '../../../l10n/context_localizations.dart';
 
 class StatsScreen extends StatefulWidget {
   const StatsScreen({super.key, required this.repository});
@@ -57,21 +58,26 @@ class _StatsScreenState extends State<StatsScreen> {
           length: 5,
           child: Scaffold(
             appBar: AppBar(
-              title: const Text('Estadísticas'),
+              title: Text(context.l10n.statistics),
               actions: [
                 ActionChip(
                   avatar: const Icon(Icons.flag_rounded, size: 16),
-                  label: Text('Hitos $unlockedMilestones/$totalMilestones'),
+                  label: Text(
+                    context.l10n.milestonesCount(
+                      unlockedMilestones,
+                      totalMilestones,
+                    ),
+                  ),
                   onPressed: () => context.push('/profile/goals'),
                 ),
                 const SizedBox(width: 6),
                 IconButton(
-                  tooltip: 'Resúmenes de lectura',
+                  tooltip: context.l10n.readingSummaries,
                   icon: const Icon(Icons.auto_stories_outlined),
                   onPressed: () => _openSummariesSheet(context, stats),
                 ),
                 IconButton(
-                  tooltip: 'Filtros de estadísticas',
+                  tooltip: context.l10n.statisticsFilters,
                   icon: Badge(
                     isLabelVisible: _filter.hasCustomFilters,
                     child: const Icon(Icons.filter_list_rounded),
@@ -79,14 +85,14 @@ class _StatsScreenState extends State<StatsScreen> {
                   onPressed: () => _openStatsFilterSheet(context),
                 ),
               ],
-              bottom: const TabBar(
+              bottom: TabBar(
                 isScrollable: true,
                 tabs: [
-                  Tab(text: 'Actividad'),
-                  Tab(text: 'Hitos'),
-                  Tab(text: 'Libros'),
-                  Tab(text: 'Historial'),
-                  Tab(text: 'Perspectivas'),
+                  Tab(text: context.l10n.tabActivity),
+                  Tab(text: context.l10n.tabMilestones),
+                  Tab(text: context.l10n.tabBooks),
+                  Tab(text: context.l10n.tabHistory),
+                  Tab(text: context.l10n.tabInsights),
                 ],
               ),
             ),
@@ -117,16 +123,20 @@ class _StatsScreenState extends State<StatsScreen> {
     final monthName = DateFormat.MMMM('es').format(now);
     final cards = [
       (
-        title: 'Resumen de $monthName ${now.year}',
-        value: '${stats.monthlyPages[now.month - 1]} páginas',
-        detail:
-            '${stats.totalSessions} sesiones · Racha actual: ${stats.currentStreakDays} días',
+        title: context.l10n.monthlySummaryTitle(monthName, now.year),
+        value: context.l10n.monthlyPagesRead(stats.monthlyPages[now.month - 1]),
+        detail: context.l10n.monthlySessionsStreak(
+          stats.totalSessions,
+          stats.currentStreakDays,
+        ),
       ),
       (
-        title: 'Resumen anual $_selectedYear',
-        value: '${stats.finishedBooksCount} libros terminados',
-        detail:
-            '${stats.totalPagesRead} páginas · Mejor racha: ${stats.bestStreakDays} días',
+        title: context.l10n.yearlySummaryTitle(_selectedYear),
+        value: context.l10n.booksFinishedCount(stats.finishedBooksCount),
+        detail: context.l10n.pagesBestStreak(
+          stats.totalPagesRead,
+          stats.bestStreakDays,
+        ),
       ),
     ];
 
@@ -138,7 +148,7 @@ class _StatsScreenState extends State<StatsScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'Resúmenes de lectura',
+              ctx.l10n.readingSummaries,
               style: Theme.of(ctx).textTheme.titleLarge,
             ),
             const SizedBox(height: 12),
@@ -172,12 +182,15 @@ class _StatsScreenState extends State<StatsScreen> {
                           TextButton.icon(
                             onPressed: () => SharePlus.instance.share(
                               ShareParams(
-                                text:
-                                    'Readlog · ${c.title}: ${c.value} (${c.detail})',
+                                text: context.l10n.shareSummaryText(
+                                  c.title,
+                                  c.value,
+                                  c.detail,
+                                ),
                               ),
                             ),
                             icon: const Icon(Icons.share_rounded, size: 18),
-                            label: const Text('Compartir tarjeta'),
+                            label: Text(ctx.l10n.shareCard),
                           ),
                         ],
                       ),
@@ -211,13 +224,13 @@ class _StatsScreenState extends State<StatsScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'Filtros de estadísticas',
+                      ctx.l10n.statisticsFilters,
                       style: Theme.of(ctx).textTheme.titleLarge,
                     ),
                     TextButton(
                       onPressed: () =>
                           setModalState(() => temp = const StatsFilter()),
-                      child: const Text('Restablecer'),
+                      child: Text(ctx.l10n.reset),
                     ),
                   ],
                 ),
@@ -229,10 +242,8 @@ class _StatsScreenState extends State<StatsScreen> {
                   children: [
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
-                      title: const Text('Incluir Lista de Deseos'),
-                      subtitle: const Text(
-                        'Por defecto se excluye para mantener métricas reales de lectura.',
-                      ),
+                      title: Text(ctx.l10n.includeWishlist),
+                      subtitle: Text(ctx.l10n.wishlistMetricNote),
                       value: temp.includeWishlist,
                       onChanged: (v) => setModalState(
                         () => temp = StatsFilter(
@@ -247,8 +258,8 @@ class _StatsScreenState extends State<StatsScreen> {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    const Text(
-                      'Por estante',
+                    Text(
+                      ctx.l10n.shelvesFilter,
                       style: TextStyle(fontWeight: FontWeight.bold),
                     ),
                     Wrap(
@@ -277,8 +288,8 @@ class _StatsScreenState extends State<StatsScreen> {
                       ],
                     ),
                     const SizedBox(height: 12),
-                    const Text(
-                      'Por formato',
+                    Text(
+                      ctx.l10n.formatFilter,
                       style: TextStyle(fontWeight: FontWeight.bold),
                     ),
                     Wrap(
@@ -318,7 +329,7 @@ class _StatsScreenState extends State<StatsScreen> {
                       setState(() => _filter = temp);
                       Navigator.pop(ctx);
                     },
-                    child: const Text('Aplicar filtros'),
+                    child: Text(ctx.l10n.applyStatisticsFilters),
                   ),
                 ),
               ),
@@ -363,7 +374,7 @@ class _ActivityTab extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'Páginas leídas · $selectedYear',
+              context.l10n.pagesReadForYear(selectedYear),
               style: Theme.of(context).textTheme.titleMedium,
             ),
             Row(
@@ -443,7 +454,11 @@ class _ActivityTab extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         Text(
-          'Comparación con ${selectedYear - 1}: $yearPages pág. vs $prevYearPages pág.',
+          context.l10n.yearComparison(
+            selectedYear - 1,
+            yearPages,
+            prevYearPages,
+          ),
           style: Theme.of(context).textTheme.bodySmall,
         ),
         const SizedBox(height: 16),
@@ -452,32 +467,32 @@ class _ActivityTab extends StatelessWidget {
           runSpacing: 12,
           children: [
             _StatMetricCard(
-              title: 'Libros en métricas',
+              title: context.l10n.booksInMetrics,
               value: '${stats.totalBooksFiltered}',
               icon: Icons.menu_book_rounded,
             ),
             _StatMetricCard(
-              title: 'Terminados',
+              title: context.l10n.finished,
               value: '${stats.finishedBooksCount}',
               icon: Icons.check_circle_outline,
             ),
             _StatMetricCard(
-              title: 'Páginas leídas',
+              title: context.l10n.pagesRead,
               value: '${stats.totalPagesRead}',
               icon: Icons.auto_stories_outlined,
             ),
             _StatMetricCard(
-              title: 'Días leídos',
+              title: context.l10n.daysRead,
               value: '${stats.daysReadCount}',
               icon: Icons.calendar_today_outlined,
             ),
             _StatMetricCard(
-              title: 'Promedio pág./día',
+              title: context.l10n.averagePagesPerDay,
               value: stats.averagePagesPerDay.toStringAsFixed(1),
               icon: Icons.speed_rounded,
             ),
             _StatMetricCard(
-              title: 'Sesiones / Mejor racha',
+              title: context.l10n.sessionsBestStreak,
               value: '${stats.totalSessions} · ${stats.bestStreakDays} d',
               icon: Icons.local_fire_department_outlined,
             ),
@@ -510,8 +525,8 @@ class _MilestonesTab extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Próximo logro',
+                  Text(
+                    context.l10n.nextMilestone,
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 6),
@@ -546,7 +561,12 @@ class _MilestonesTab extends StatelessWidget {
                         style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
                       Chip(
-                        label: Text('Nivel ${m.currentLevel}/${m.maxLevel}'),
+                        label: Text(
+                          context.l10n.milestoneLevel(
+                            m.currentLevel,
+                            m.maxLevel,
+                          ),
+                        ),
                         visualDensity: VisualDensity.compact,
                       ),
                     ],
@@ -565,7 +585,10 @@ class _MilestonesTab extends StatelessWidget {
                   Text(
                     m.nextThreshold != null
                         ? '${m.currentValue} / ${m.nextThreshold} ${m.unit}'
-                        : 'Completado (${m.currentValue} ${m.unit})',
+                        : context.l10n.milestoneCompleted(
+                            m.currentValue,
+                            m.unit,
+                          ),
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ],
@@ -592,14 +615,14 @@ class _BooksBreakdownTab extends StatelessWidget {
           runSpacing: 12,
           children: [
             _StatMetricCard(
-              title: 'Longitud promedio',
-              value: '${stats.averageBookLength.round()} pág.',
+              title: context.l10n.averageLength,
+              value: context.l10n.pagesCount(stats.averageBookLength.round()),
               icon: Icons.straighten_rounded,
             ),
             _StatMetricCard(
-              title: 'Libro más largo',
+              title: context.l10n.longestBook,
               value: stats.longestBook != null
-                  ? '${stats.longestBook!.pageCount} pág.'
+                  ? context.l10n.pagesCount(stats.longestBook!.pageCount ?? 0)
                   : '—',
               icon: Icons.height_rounded,
             ),
@@ -607,27 +630,27 @@ class _BooksBreakdownTab extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         _DistributionCard(
-          title: 'Libros por género',
+          title: context.l10n.booksByGenre,
           counts: stats.genreCounts,
         ),
         _DistributionCard(
-          title: 'Libros por autor',
+          title: context.l10n.booksByAuthor,
           counts: stats.authorCounts,
         ),
         _DistributionCard(
-          title: 'Distribución por formato',
+          title: context.l10n.formatDistribution,
           counts: stats.formatCounts,
         ),
         _DistributionCard(
-          title: 'Distribución por idioma',
+          title: context.l10n.languageDistribution,
           counts: stats.languageCounts,
         ),
         _DistributionCard(
-          title: 'Distribución por número de páginas',
+          title: context.l10n.pageCountDistribution,
           counts: stats.pageBucketCounts,
         ),
         _DistributionCard(
-          title: 'Distribución por calificación',
+          title: context.l10n.ratingDistribution,
           counts: stats.ratingBucketCounts,
         ),
       ],
@@ -654,28 +677,30 @@ class _HistoryTab extends StatelessWidget {
           runSpacing: 12,
           children: [
             _StatMetricCard(
-              title: 'Días promedio para terminar',
+              title: context.l10n.averageDaysToFinish,
               value: stats.averageDaysToFinish > 0
-                  ? '${stats.averageDaysToFinish.toStringAsFixed(1)} días'
+                  ? context.l10n.daysCountFormatted(
+                      stats.averageDaysToFinish.toStringAsFixed(1),
+                    )
                   : '—',
               icon: Icons.timelapse_rounded,
             ),
             _StatMetricCard(
-              title: 'Finalización más rápida',
+              title: context.l10n.fastestFinish,
               value: stats.fastestFinishDays != null
-                  ? '${stats.fastestFinishDays} días'
+                  ? context.l10n.daysCount(stats.fastestFinishDays!)
                   : '—',
               icon: Icons.bolt_rounded,
             ),
             _StatMetricCard(
-              title: 'Más páginas en un día',
-              value: '${stats.mostPagesInADay} pág.',
+              title: context.l10n.mostPagesInDay,
+              value: context.l10n.pagesCount(stats.mostPagesInADay),
               icon: Icons.trending_up_rounded,
             ),
             _StatMetricCard(
-              title: 'Libro más corto',
+              title: context.l10n.shortestBook,
               value: stats.shortestBook != null
-                  ? '${stats.shortestBook!.pageCount} pág.'
+                  ? context.l10n.pagesCount(stats.shortestBook!.pageCount ?? 0)
                   : '—',
               icon: Icons.compress_rounded,
             ),
@@ -683,7 +708,7 @@ class _HistoryTab extends StatelessWidget {
         ),
         const SizedBox(height: 20),
         Text(
-          'Agregados recientemente',
+          context.l10n.recentlyAdded,
           style: Theme.of(context).textTheme.titleMedium,
         ),
         const SizedBox(height: 8),
@@ -721,26 +746,30 @@ class _InsightsTab extends StatelessWidget {
           runSpacing: 12,
           children: [
             _StatMetricCard(
-              title: 'Velocidad de lectura',
-              value: '${speed.toStringAsFixed(0)} pág./h',
+              title: context.l10n.readingSpeed,
+              value: context.l10n.pagesPerHour(speed.toStringAsFixed(0)),
               icon: Icons.speed_rounded,
             ),
             _StatMetricCard(
-              title: 'Calificación promedio',
+              title: context.l10n.averageRating,
               value: stats.averageRating != null
-                  ? '${stats.averageRating!.toStringAsFixed(2)} ★'
+                  ? context.l10n.ratingStars(
+                      stats.averageRating!.toStringAsFixed(2),
+                    )
                   : '—',
               icon: Icons.star_rounded,
             ),
             _StatMetricCard(
-              title: 'Tasa de abandono',
+              title: context.l10n.abandonmentRate,
               value: '${stats.abandonmentRatePercent.toStringAsFixed(1)}%',
               icon: Icons.pause_circle_outline_rounded,
             ),
             _StatMetricCard(
-              title: 'Libros abandonados',
-              value:
-                  '${stats.abandonedBooksCount} de ${stats.startedBooksCount}',
+              title: context.l10n.abandonedBooks,
+              value: context.l10n.abandonedBooksSummary(
+                stats.abandonedBooksCount,
+                stats.startedBooksCount,
+              ),
               icon: Icons.bookmark_remove_outlined,
             ),
           ],
@@ -814,7 +843,7 @@ class _DistributionCard extends StatelessWidget {
             Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
             const SizedBox(height: 10),
             if (entries.isEmpty)
-              const Text('Sin datos suficientes todavía.')
+              Text(context.l10n.notEnoughData)
             else
               for (final e in entries.take(8))
                 Padding(

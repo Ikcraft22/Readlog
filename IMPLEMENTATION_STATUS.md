@@ -1,6 +1,6 @@
 # Estado de implementación de Readlog
 
-**Actualización:** B3 completada; el registro de tareas y verificaciones está en `PROGRESO.md`.
+**Actualización:** C1 completada; el registro de tareas y verificaciones está en `PROGRESO.md`.
 
 **Plan de referencia:** `implementation_plan.md` compartido desde Downloads. El plan original no se modificó.
 
@@ -19,7 +19,7 @@ La presencia de código no implica que se haya validado manualmente cada caso de
 |---|---|---|
 | 0. Entorno y scaffolding | **Completada** | Flutter/Android están configurados, existe el proyecto Flutter y los builds principales funcionan. |
 | 1. MVP Core | **Implementada en gran parte** | Persistencia local, navegación, biblioteca, alta de libros, detalle de lectura y estadísticas están conectados. Faltan partes de la especificación, FTS5 y pruebas de flujos UI completos. |
-| 2. Drive, perfil, metas e importación | **Parcial** | Hay sincronización, perfil, metas, calendario y herramientas de importación/exportación. OAuth real no se probó; el perfil no tiene todos los editores previstos y el ZIP de importación solo restaura libros. |
+| 2. Drive, perfil, metas e importación | **Parcial** | Hay sincronización, perfil, metas, calendario y herramientas de importación/exportación. OAuth real no se probó y el perfil no tiene todos los editores previstos. |
 | 3. Biblioteca avanzada, estadísticas y nativos | **Parcial** | Hay lomos 3D, apilado, decoraciones, cinco pestañas de estadísticas y Kobo. Faltan widgets y recordatorios Android, además de editores y comportamientos avanzados. |
 
 ## Fase 0 — Preparación del entorno y scaffolding
@@ -31,10 +31,10 @@ La presencia de código no implica que se haya validado manualmente cada caso de
 - El scaffold de Flutter existe en la raíz del repositorio para Android, iOS, Windows y Web.
 - Las dependencias principales de Flutter, Drift, routing, gráficos, escaneo, archivos, Google Sign-In y ZIP/CSV están declaradas.
 - `flutter doctor -v` se verificó sin incidencias en el entorno preparado.
+- La interfaz usa localización Flutter generada desde `l10n.yaml` y `lib/l10n/app_es.arb`; los textos fijos visibles se trasladaron al catálogo español.
 
 ### Parcial o pendiente
 
-- No se encontró configuración de localización ARB (`l10n.yaml` y catálogos ARB). La interfaz está escrita mayoritariamente en español, pero no hay infraestructura de localización.
 - La lista de pruebas no está dividida en `test/unit/` y `test/widget/` como propone el plan.
 
 ## Fase 1 — MVP Core
@@ -104,11 +104,11 @@ La presencia de código no implica que se haya validado manualmente cada caso de
 
 ## Verificación ejecutada
 
-- `flutter test --reporter compact`: **19 pruebas pasan**. Incluyen estadísticas, merge/tombstones, restauración ZIP completa e idempotente, migración/merge de IDs, migración del almacenamiento seguro, Goodreads, duplicados, deduplicación de autores, recomendaciones sin API key, respuestas HTTP 429 y sincronización Drive simulada.
+- `flutter test --reporter compact`: **20 pruebas pasan**. Incluyen estadísticas, merge/tombstones, restauración ZIP completa e idempotente, migración/merge de IDs, migración del almacenamiento seguro, localización, Goodreads, duplicados, deduplicación de autores, recomendaciones sin API key, respuestas HTTP 429 y sincronización Drive simulada.
 - `flutter build web`: **correcto**.
 - `flutter build apk --debug`: **correcto**; artefacto en `build/app/outputs/flutter-apk/app-debug.apk`.
 - `flutter build windows`: **correcto**; artefacto en `build/windows/x64/runner/Release/readlog.exe`. Se comprobó que el proceso inicia.
-- `flutter analyze --no-fatal-infos`: sin errores ni warnings; quedan avisos informativos/deprecaciones. Tras B3: 18 pruebas y diagnósticos informativos; ver el registro de B3 en `PROGRESO.md`.
+- `flutter analyze --no-fatal-infos`: sin errores ni warnings; quedan diagnósticos informativos/deprecaciones. Tras C1: 20 pruebas y 32 diagnósticos informativos; ver el registro de C1 en `PROGRESO.md`.
 
 ## Validaciones manuales pendientes
 

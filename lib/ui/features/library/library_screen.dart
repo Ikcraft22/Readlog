@@ -9,6 +9,7 @@ import '../../../domain/models/book.dart';
 import '../../../domain/models/goal_and_profile.dart';
 import '../../../domain/models/shelf.dart';
 import '../../core/widgets/book_cover_widget.dart';
+import '../../../l10n/context_localizations.dart';
 import 'library_view_model.dart';
 
 class LibraryScreen extends StatefulWidget {
@@ -58,40 +59,40 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 ? TextField(
                     controller: _searchCtrl,
                     autofocus: true,
-                    decoration: const InputDecoration(
-                      hintText: 'Buscar por título, autor o ISBN...',
+                    decoration: InputDecoration(
+                      hintText: context.l10n.searchBooksHint,
                       border: InputBorder.none,
                       filled: false,
                     ),
                     onChanged: _vm.setSearchQuery,
                   )
-                : const Text('Biblioteca'),
+                : Text(context.l10n.library),
             actions: [
               if (_vm.selectionMode) ...[
                 Center(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                     child: Text(
-                      '${_vm.selectedBookIds.length} seleccionados',
+                      context.l10n.selectedCount(_vm.selectedBookIds.length),
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Seleccionar todos',
+                  tooltip: context.l10n.selectAll,
                   icon: const Icon(Icons.select_all_rounded),
                   onPressed: () => _vm.selectAllVisible(allFiltered),
                 ),
                 IconButton(
-                  tooltip: 'Cancelar selección',
+                  tooltip: context.l10n.cancelSelection,
                   icon: const Icon(Icons.close_rounded),
                   onPressed: _vm.exitSelectionMode,
                 ),
               ] else ...[
                 IconButton(
                   tooltip: _searching
-                      ? 'Cerrar búsqueda'
-                      : 'Buscar en tus libros',
+                      ? context.l10n.closeSearch
+                      : context.l10n.searchInBooks,
                   icon: Icon(
                     _searching ? Icons.close_rounded : Icons.search_rounded,
                   ),
@@ -106,7 +107,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   },
                 ),
                 IconButton(
-                  tooltip: 'Ordenar y filtrar',
+                  tooltip: context.l10n.sortAndFilter,
                   icon: Badge(
                     isLabelVisible: !_vm.filter.isEmpty,
                     child: const Icon(Icons.tune_rounded),
@@ -114,7 +115,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   onPressed: () => _openSortAndFilterSheet(context),
                 ),
                 PopupMenuButton<String>(
-                  tooltip: 'Más opciones',
+                  tooltip: context.l10n.moreOptions,
                   onSelected: (value) {
                     if (value == 'select') {
                       _vm.enterSelectionMode();
@@ -130,12 +131,12 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       context.push('/library/purchases');
                     }
                   },
-                  itemBuilder: (_) => const [
+                  itemBuilder: (menuContext) => [
                     PopupMenuItem(
                       value: 'select',
                       child: ListTile(
                         leading: Icon(Icons.checklist_rounded),
-                        title: Text('Seleccionar libros'),
+                        title: Text(menuContext.l10n.selectBooks),
                         contentPadding: EdgeInsets.zero,
                       ),
                     ),
@@ -143,7 +144,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       value: 'appearance',
                       child: ListTile(
                         leading: Icon(Icons.view_quilt_rounded),
-                        title: Text('Estantes y visualización'),
+                        title: Text(menuContext.l10n.shelvesAndDisplay),
                         contentPadding: EdgeInsets.zero,
                       ),
                     ),
@@ -151,7 +152,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       value: 'new_shelf',
                       child: ListTile(
                         leading: Icon(Icons.create_new_folder_outlined),
-                        title: Text('Nuevo estante'),
+                        title: Text(menuContext.l10n.newShelf),
                         contentPadding: EdgeInsets.zero,
                       ),
                     ),
@@ -160,7 +161,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       value: 'series',
                       child: ListTile(
                         leading: Icon(Icons.collections_bookmark_outlined),
-                        title: Text('Series'),
+                        title: Text(menuContext.l10n.series),
                         contentPadding: EdgeInsets.zero,
                       ),
                     ),
@@ -168,7 +169,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       value: 'quotes',
                       child: ListTile(
                         leading: Icon(Icons.format_quote_rounded),
-                        title: Text('Citas y notas'),
+                        title: Text(menuContext.l10n.quotesAndNotes),
                         contentPadding: EdgeInsets.zero,
                       ),
                     ),
@@ -176,7 +177,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       value: 'purchases',
                       child: ListTile(
                         leading: Icon(Icons.receipt_long_outlined),
-                        title: Text('Registros de compra'),
+                        title: Text(menuContext.l10n.purchaseRecords),
                         contentPadding: EdgeInsets.zero,
                       ),
                     ),
@@ -199,19 +200,21 @@ class _LibraryScreenState extends State<LibraryScreen> {
                         Icons.collections_bookmark_outlined,
                         size: 17,
                       ),
-                      label: const Text('Series'),
+                      label: Text(context.l10n.series),
                       onPressed: () => context.push('/library/series'),
                     ),
                     const SizedBox(width: 8),
                     ActionChip(
                       avatar: const Icon(Icons.format_quote_rounded, size: 17),
-                      label: Text('Citas y notas (${repo.quotes.length})'),
+                      label: Text(context.l10n.quotesCount(repo.quotes.length)),
                       onPressed: () => context.push('/library/quotes'),
                     ),
                     const SizedBox(width: 8),
                     ActionChip(
                       avatar: const Icon(Icons.receipt_long_outlined, size: 17),
-                      label: Text('Compras (${repo.purchases.length})'),
+                      label: Text(
+                        context.l10n.purchasesCount(repo.purchases.length),
+                      ),
                       onPressed: () => context.push('/library/purchases'),
                     ),
                     const SizedBox(width: 8),
@@ -293,7 +296,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
                             goalBookIds: goalBookIds,
                             onOpenShelf: () =>
                                 context.push('/library/shelf/${shelf.id}'),
-                            onShareShelf: () => _shareShelf(shelf, shelfBooks),
+                            onShareShelf: () =>
+                                _shareShelf(context, shelf, shelfBooks),
                             onCustomizeShelf: () =>
                                 _openCustomizeShelfDialog(context, shelf),
                             onSortShelf: () =>
@@ -334,35 +338,35 @@ class _LibraryScreenState extends State<LibraryScreen> {
             children: [
               TextButton.icon(
                 icon: const Icon(Icons.drive_file_move_outline),
-                label: const Text('Mover estante'),
+                label: Text(context.l10n.moveShelf),
                 onPressed: ids.isEmpty
                     ? null
                     : () => _pickShelfForBatch(context, ids),
               ),
               TextButton.icon(
                 icon: const Icon(Icons.menu_book_outlined),
-                label: const Text('Formato'),
+                label: Text(context.l10n.format),
                 onPressed: ids.isEmpty
                     ? null
                     : () => _pickFormatForBatch(context, ids),
               ),
               TextButton.icon(
                 icon: const Icon(Icons.language_rounded),
-                label: const Text('Idioma'),
+                label: Text(context.l10n.language),
                 onPressed: ids.isEmpty
                     ? null
                     : () => _pickLanguageForBatch(context, ids),
               ),
               TextButton.icon(
                 icon: const Icon(Icons.category_outlined),
-                label: const Text('Añadir género'),
+                label: Text(context.l10n.addGenre),
                 onPressed: ids.isEmpty
                     ? null
                     : () => _pickGenreForBatch(context, ids),
               ),
               TextButton.icon(
                 icon: const Icon(Icons.label_outline_rounded),
-                label: const Text('Añadir etiqueta'),
+                label: Text(context.l10n.addTag),
                 onPressed: ids.isEmpty
                     ? null
                     : () => _addTagForBatch(context, ids),
@@ -370,13 +374,13 @@ class _LibraryScreenState extends State<LibraryScreen> {
               if (_vm.canStackSelected())
                 TextButton.icon(
                   icon: const Icon(Icons.layers_rounded),
-                  label: const Text('Apilar'),
+                  label: Text(context.l10n.stack),
                   onPressed: _vm.stackSelectedBooks,
                 ),
               TextButton.icon(
                 icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
-                label: const Text(
-                  'Eliminar',
+                label: Text(
+                  context.l10n.delete,
                   style: TextStyle(color: Colors.redAccent),
                 ),
                 onPressed: ids.isEmpty
@@ -402,7 +406,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
       builder: (ctx) => ListView(
         shrinkWrap: true,
         children: [
-          const ListTile(title: Text('Mover libros seleccionados a...')),
+          ListTile(title: Text(ctx.l10n.moveSelectedBooksTo)),
           for (final s in widget.repository.shelves)
             ListTile(
               leading: Icon(
@@ -430,7 +434,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
       builder: (ctx) => ListView(
         shrinkWrap: true,
         children: [
-          const ListTile(title: Text('Cambiar formato')),
+          ListTile(title: Text(ctx.l10n.changeFormat)),
           for (final f in BookFormat.values)
             ListTile(title: Text(f.label), onTap: () => Navigator.pop(ctx, f)),
         ],
@@ -454,7 +458,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
       builder: (ctx) => ListView(
         shrinkWrap: true,
         children: [
-          const ListTile(title: Text('Asignar idioma')),
+          ListTile(title: Text(ctx.l10n.assignLanguage)),
           for (final e in ReadlogCatalogs.languages.entries)
             ListTile(
               title: Text(e.value),
@@ -480,7 +484,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
     final picked = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Añadir género'),
+        title: Text(ctx.l10n.addGenre),
         content: SizedBox(
           width: 340,
           height: 320,
@@ -488,8 +492,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
             children: [
               TextField(
                 controller: ctrl,
-                decoration: const InputDecoration(
-                  labelText: 'Nuevo género (opcional)',
+                decoration: InputDecoration(
+                  labelText: ctx.l10n.newGenreOptional,
                 ),
               ),
               const SizedBox(height: 8),
@@ -511,11 +515,11 @@ class _LibraryScreenState extends State<LibraryScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancelar'),
+            child: Text(ctx.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
-            child: const Text('Añadir'),
+            child: Text(ctx.l10n.add),
           ),
         ],
       ),
@@ -537,20 +541,20 @@ class _LibraryScreenState extends State<LibraryScreen> {
     final tag = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Añadir etiqueta'),
+        title: Text(ctx.l10n.addTag),
         content: TextField(
           controller: ctrl,
           autofocus: true,
-          decoration: const InputDecoration(labelText: 'Nombre de etiqueta'),
+          decoration: InputDecoration(labelText: ctx.l10n.tagName),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancelar'),
+            child: Text(ctx.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
-            child: const Text('Aplicar'),
+            child: Text(ctx.l10n.apply),
           ),
         ],
       ),
@@ -565,10 +569,15 @@ class _LibraryScreenState extends State<LibraryScreen> {
     }
   }
 
-  Future<void> _shareShelf(Shelf shelf, List<Book> books) async {
+  Future<void> _shareShelf(
+    BuildContext context,
+    Shelf shelf,
+    List<Book> books,
+  ) async {
     final lines = [
-      'Estante "${shelf.name}" en Readlog (${books.length} libros):',
-      for (final b in books) '• ${b.title} — ${b.primaryAuthor}',
+      context.l10n.shelfShareTitle(shelf.name, books.length),
+      for (final b in books)
+        context.l10n.shareShelfBookLine(b.title, b.primaryAuthor),
     ];
     await SharePlus.instance.share(ShareParams(text: lines.join('\n')));
   }
@@ -578,20 +587,20 @@ class _LibraryScreenState extends State<LibraryScreen> {
     final name = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Nuevo estante'),
+        title: Text(ctx.l10n.newShelf),
         content: TextField(
           controller: ctrl,
           autofocus: true,
-          decoration: const InputDecoration(labelText: 'Nombre del estante'),
+          decoration: InputDecoration(labelText: ctx.l10n.newShelfName),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancelar'),
+            child: Text(ctx.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
-            child: const Text('Crear'),
+            child: Text(ctx.l10n.create),
           ),
         ],
       ),
@@ -625,13 +634,13 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Ordenar "${shelf.name}"',
+                    ctx.l10n.sortShelfTitle(shelf.name),
                     style: Theme.of(ctx).textTheme.titleMedium,
                   ),
                   TextButton(
                     onPressed: () =>
                         setModalState(() => selected = BookSortOption.manual),
-                    child: const Text('Restablecer a Manual'),
+                    child: Text(ctx.l10n.resetManual),
                   ),
                 ],
               ),
@@ -662,7 +671,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     );
                     if (ctx.mounted) Navigator.pop(ctx);
                   },
-                  child: const Text('Aplicar orden'),
+                  child: Text(ctx.l10n.applyOrder),
                 ),
               ),
             ),
@@ -692,7 +701,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'Personalizar "${shelf.name}"',
+                  ctx.l10n.customizeShelfTitle(shelf.name),
                   style: Theme.of(ctx).textTheme.titleLarge,
                 ),
                 const SizedBox(height: 12),
@@ -732,8 +741,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                const Text(
-                  'Elegir icono',
+                Text(
+                  ctx.l10n.chooseIcon,
                   style: TextStyle(fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 8),
@@ -751,8 +760,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   ],
                 ),
                 const SizedBox(height: 16),
-                const Text(
-                  'Elegir color',
+                Text(
+                  ctx.l10n.chooseColor,
                   style: TextStyle(fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 8),
@@ -778,8 +787,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   ],
                 ),
                 const SizedBox(height: 16),
-                const Text(
-                  'Elegir color de la balda',
+                Text(
+                  ctx.l10n.chooseShelfBoardColor,
                   style: TextStyle(fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 8),
@@ -815,7 +824,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                           boardColorHex = 0xFF3E2C22;
                         });
                       },
-                      child: const Text('Restablecer'),
+                      child: Text(ctx.l10n.reset),
                     ),
                     const Spacer(),
                     FilledButton(
@@ -829,7 +838,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                         );
                         if (ctx.mounted) Navigator.pop(ctx);
                       },
-                      child: const Text('Guardar personalización'),
+                      child: Text(ctx.l10n.saveCustomization),
                     ),
                   ],
                 ),
@@ -856,13 +865,11 @@ class _LibraryScreenState extends State<LibraryScreen> {
           padding: const EdgeInsets.all(16),
           children: [
             Text(
-              'Rincones de Libro · ${shelf.name}',
+              ctx.l10n.bookNooksTitle(shelf.name),
               style: Theme.of(ctx).textTheme.titleLarge,
             ),
             const SizedBox(height: 4),
-            const Text(
-              'Añade objetos decorativos en la balda de tu estante (todos desbloqueados).',
-            ),
+            Text(ctx.l10n.bookNooksDescription),
             const SizedBox(height: 12),
             for (final cat in ReadlogCatalogs.decorationCategories.entries) ...[
               Padding(
@@ -924,18 +931,18 @@ class _LibraryScreenState extends State<LibraryScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Editar decoración',
+                ctx.l10n.editDecoration,
                 style: Theme.of(ctx).textTheme.titleMedium,
               ),
               const SizedBox(height: 12),
-              const Text('Posición horizontal en la balda'),
+              Text(ctx.l10n.horizontalPosition),
               Slider(
                 value: pos,
                 min: 0.05,
                 max: 0.9,
                 onChanged: (v) => setModalState(() => pos = v),
               ),
-              const Text('Tamaño'),
+              Text(ctx.l10n.size),
               Slider(
                 value: scale,
                 min: 0.7,
@@ -953,8 +960,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       Icons.delete_outline,
                       color: Colors.redAccent,
                     ),
-                    label: const Text(
-                      'Quitar',
+                    label: Text(
+                      ctx.l10n.remove,
                       style: TextStyle(color: Colors.redAccent),
                     ),
                   ),
@@ -966,7 +973,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       );
                       if (ctx.mounted) Navigator.pop(ctx);
                     },
-                    child: const Text('Guardar'),
+                    child: Text(ctx.l10n.save),
                   ),
                 ],
               ),
@@ -997,7 +1004,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'Ordenar y filtrar',
+                      ctx.l10n.sortAndFilter,
                       style: Theme.of(ctx).textTheme.titleLarge,
                     ),
                     TextButton(
@@ -1007,7 +1014,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                           tempSort = BookSortOption.manual;
                         });
                       },
-                      child: const Text('Borrar todo'),
+                      child: Text(ctx.l10n.clearAll),
                     ),
                   ],
                 ),
@@ -1017,8 +1024,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   controller: scrollCtrl,
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   children: [
-                    const Text(
-                      'Ordenar por',
+                    Text(
+                      ctx.l10n.sortBy,
                       style: TextStyle(fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 8),
@@ -1036,8 +1043,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       ],
                     ),
                     const Divider(height: 24),
-                    const Text(
-                      'Por estante',
+                    Text(
+                      ctx.l10n.byShelf,
                       style: TextStyle(fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 8),
@@ -1061,8 +1068,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       ],
                     ),
                     const SizedBox(height: 14),
-                    const Text(
-                      'Por formato',
+                    Text(
+                      ctx.l10n.byFormat,
                       style: TextStyle(fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 8),
@@ -1087,8 +1094,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     ),
                     if (repo.allAuthors.isNotEmpty) ...[
                       const SizedBox(height: 14),
-                      const Text(
-                        'Por autores',
+                      Text(
+                        ctx.l10n.byAuthors,
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 8),
@@ -1113,8 +1120,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       ),
                     ],
                     const SizedBox(height: 14),
-                    const Text(
-                      'Por géneros',
+                    Text(
+                      ctx.l10n.byGenres,
                       style: TextStyle(fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 8),
@@ -1138,8 +1145,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       ],
                     ),
                     const SizedBox(height: 14),
-                    const Text(
-                      'Por fecha',
+                    Text(
+                      ctx.l10n.byDate,
                       style: TextStyle(fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 8),
@@ -1161,9 +1168,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     const SizedBox(height: 10),
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
-                      title: const Text(
-                        'Mostrar solo libros sin números de página',
-                      ),
+                      title: Text(ctx.l10n.onlyBooksWithoutPageCount),
                       value: tempFilter.onlyWithoutPageCount,
                       onChanged: (v) => setModalState(
                         () => tempFilter = tempFilter.copyWith(
@@ -1184,7 +1189,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       _vm.setFilter(tempFilter);
                       Navigator.pop(ctx);
                     },
-                    child: const Text('Aplicar'),
+                    child: Text(ctx.l10n.apply),
                   ),
                 ),
               ),
@@ -1212,12 +1217,12 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 padding: const EdgeInsets.all(16),
                 children: [
                   Text(
-                    'Estantes y visualización',
+                    ctx.l10n.shelvesAndDisplay,
                     style: Theme.of(ctx).textTheme.titleLarge,
                   ),
                   const SizedBox(height: 12),
-                  const Text(
-                    'Modo de visualización',
+                  Text(
+                    ctx.l10n.displayMode,
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
@@ -1235,8 +1240,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     ],
                   ),
                   const SizedBox(height: 12),
-                  const Text(
-                    'Disposición',
+                  Text(
+                    ctx.l10n.layout,
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
@@ -1254,8 +1259,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     ],
                   ),
                   const SizedBox(height: 12),
-                  const Text(
-                    'Altura del libro',
+                  Text(
+                    ctx.l10n.bookHeight,
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
@@ -1273,8 +1278,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     ],
                   ),
                   const SizedBox(height: 12),
-                  const Text(
-                    'Espaciado',
+                  Text(
+                    ctx.l10n.spacing,
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
@@ -1292,66 +1297,66 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     ],
                   ),
                   const Divider(height: 24),
-                  const Text(
-                    'Indicadores de progreso y calificación',
+                  Text(
+                    ctx.l10n.progressAndRatingIndicators,
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                   SwitchListTile(
-                    title: const Text('Progreso en libros Leyendo'),
+                    title: Text(ctx.l10n.progressInReadingBooks),
                     value: s.showProgressReading,
                     onChanged: (v) => widget.repository.updateSettings(
                       s.copyWith(showProgressReading: v),
                     ),
                   ),
                   SwitchListTile(
-                    title: const Text('Progreso en libros Por Leer'),
+                    title: Text(ctx.l10n.progressInToReadBooks),
                     value: s.showProgressToRead,
                     onChanged: (v) => widget.repository.updateSettings(
                       s.copyWith(showProgressToRead: v),
                     ),
                   ),
                   SwitchListTile(
-                    title: const Text('Calificación en libros Terminados'),
+                    title: Text(ctx.l10n.ratingInFinishedBooks),
                     value: s.showRatingFinished,
                     onChanged: (v) => widget.repository.updateSettings(
                       s.copyWith(showRatingFinished: v),
                     ),
                   ),
                   SwitchListTile(
-                    title: const Text('Progreso en libros Abandonados'),
+                    title: Text(ctx.l10n.progressInAbandonedBooks),
                     value: s.showProgressAbandoned,
                     onChanged: (v) => widget.repository.updateSettings(
                       s.copyWith(showProgressAbandoned: v),
                     ),
                   ),
                   const Divider(height: 20),
-                  const Text(
-                    'Elementos visuales',
+                  Text(
+                    ctx.l10n.visualElements,
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                   SwitchListTile(
-                    title: const Text('Conteo de libros por estante'),
+                    title: Text(ctx.l10n.bookCountPerShelf),
                     value: s.showShelfBookCount,
                     onChanged: (v) => widget.repository.updateSettings(
                       s.copyWith(showShelfBookCount: v),
                     ),
                   ),
                   SwitchListTile(
-                    title: const Text('Insignias de objetivo'),
+                    title: Text(ctx.l10n.goalBadges),
                     value: s.showGoalBadges,
                     onChanged: (v) => widget.repository.updateSettings(
                       s.copyWith(showGoalBadges: v),
                     ),
                   ),
                   SwitchListTile(
-                    title: const Text('Insignias de favoritos'),
+                    title: Text(ctx.l10n.favoriteBadges),
                     value: s.showFavoriteBadges,
                     onChanged: (v) => widget.repository.updateSettings(
                       s.copyWith(showFavoriteBadges: v),
                     ),
                   ),
                   SwitchListTile(
-                    title: const Text('Colores de estantes'),
+                    title: Text(ctx.l10n.shelfColors),
                     value: s.showShelfColors,
                     onChanged: (v) => widget.repository.updateSettings(
                       s.copyWith(showShelfColors: v),
@@ -1465,19 +1470,22 @@ class _ShelfSection extends StatelessWidget {
                   if (v == 'sort') onSortShelf();
                   if (v == 'customize') onCustomizeShelf();
                 },
-                itemBuilder: (_) => const [
+                itemBuilder: (menuContext) => [
                   PopupMenuItem(
                     value: 'select',
-                    child: Text('Seleccionar libros'),
+                    child: Text(menuContext.l10n.selectBooks),
                   ),
                   PopupMenuItem(
                     value: 'share',
-                    child: Text('Compartir estante'),
+                    child: Text(menuContext.l10n.shareShelf),
                   ),
-                  PopupMenuItem(value: 'sort', child: Text('Ordenar libros')),
+                  PopupMenuItem(
+                    value: 'sort',
+                    child: Text(menuContext.l10n.sortBooks),
+                  ),
                   PopupMenuItem(
                     value: 'customize',
-                    child: Text('Personalizar estante'),
+                    child: Text(menuContext.l10n.customizeShelf),
                   ),
                 ],
               ),
@@ -1497,7 +1505,7 @@ class _ShelfSection extends StatelessWidget {
                 ),
               ),
               child: Text(
-                'Aún no hay libros en "${shelf.name}".',
+                context.l10n.emptyShelf(shelf.name),
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             )
@@ -1581,9 +1589,7 @@ class _MergedSearchResultsView extends StatelessWidget {
   Widget build(BuildContext context) {
     final shelfById = {for (final s in shelves) s.id: s};
     if (books.isEmpty) {
-      return const Center(
-        child: Text('No hay libros que coincidan con tu búsqueda o filtros.'),
-      );
+      return Center(child: Text(context.l10n.noMatchingBooks));
     }
     if (settings.layoutMode == ShelfLayoutMode.list) {
       return ListView.builder(
@@ -1666,7 +1672,8 @@ class _BookListTile extends StatelessWidget {
             book.primaryAuthor,
             shelfName,
             if (book.genres.isNotEmpty) book.genres.first,
-            if (book.pageCount != null) '${book.pageCount} pág.',
+            if (book.pageCount != null)
+              context.l10n.pageAbbreviation(book.pageCount!),
           ].join(' · '),
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
@@ -1719,20 +1726,20 @@ class _EmptyLibraryState extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'Tu biblioteca está lista',
+              context.l10n.libraryReady,
               style: Theme.of(context).textTheme.headlineSmall,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Escanea un ISBN, busca en línea o añade tu primer libro manualmente para organizar tus estantes y registrar lecturas.',
+            Text(
+              context.l10n.libraryEmptyDescription,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 20),
             FilledButton.icon(
               onPressed: onAddBook,
               icon: const Icon(Icons.add_rounded),
-              label: const Text('Agregar primer libro'),
+              label: Text(context.l10n.addFirstBook),
             ),
           ],
         ),

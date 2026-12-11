@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../data/repositories/readlog_repository.dart';
 import '../../../data/services/google_drive_sync_service.dart';
+import '../../../l10n/context_localizations.dart';
 
 class ResponsiveShellScaffold extends StatelessWidget {
   const ResponsiveShellScaffold({
@@ -27,6 +28,7 @@ class ResponsiveShellScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final width = MediaQuery.sizeOf(context).width;
     final isDesktop = width >= _desktopBreakpoint;
 
@@ -68,12 +70,12 @@ class ResponsiveShellScaffold extends StatelessWidget {
                         ? FilledButton.icon(
                             onPressed: onOpenAddBook,
                             icon: const Icon(Icons.add_rounded),
-                            label: const Text('Agregar libro'),
+                            label: Text(l10n.addBook),
                           )
                         : FloatingActionButton.small(
                             heroTag: 'rail_add_book',
                             onPressed: onOpenAddBook,
-                            tooltip: 'Agregar libro',
+                            tooltip: l10n.addBook,
                             child: const Icon(Icons.add_rounded),
                           ),
                   ],
@@ -95,26 +97,26 @@ class ResponsiveShellScaffold extends StatelessWidget {
                   ),
                 ),
               ),
-              destinations: const [
+              destinations: [
                 NavigationRailDestination(
                   icon: Icon(Icons.shelves),
                   selectedIcon: Icon(Icons.shelves),
-                  label: Text('Biblioteca'),
+                  label: Text(l10n.library),
                 ),
                 NavigationRailDestination(
                   icon: Icon(Icons.bar_chart_rounded),
                   selectedIcon: Icon(Icons.bar_chart_rounded),
-                  label: Text('Estadísticas'),
+                  label: Text(l10n.statistics),
                 ),
                 NavigationRailDestination(
                   icon: Icon(Icons.explore_outlined),
                   selectedIcon: Icon(Icons.explore_rounded),
-                  label: Text('Explorar'),
+                  label: Text(l10n.explore),
                 ),
                 NavigationRailDestination(
                   icon: Icon(Icons.person_outline_rounded),
                   selectedIcon: Icon(Icons.person_rounded),
-                  label: Text('Perfil'),
+                  label: Text(l10n.profile),
                 ),
               ],
             ),
@@ -142,13 +144,10 @@ class ResponsiveShellScaffold extends StatelessWidget {
           _onSelectIndex(branchIdx);
         },
         destinations: [
-          const NavigationDestination(
-            icon: Icon(Icons.shelves),
-            label: 'Biblioteca',
-          ),
-          const NavigationDestination(
+          NavigationDestination(icon: Icon(Icons.shelves), label: l10n.library),
+          NavigationDestination(
             icon: Icon(Icons.bar_chart_rounded),
-            label: 'Estadísticas',
+            label: l10n.statistics,
           ),
           NavigationDestination(
             icon: Container(
@@ -162,17 +161,17 @@ class ResponsiveShellScaffold extends StatelessWidget {
                 color: Theme.of(context).colorScheme.onPrimary,
               ),
             ),
-            label: 'Agregar',
+            label: l10n.add,
           ),
-          const NavigationDestination(
+          NavigationDestination(
             icon: Icon(Icons.explore_outlined),
             selectedIcon: Icon(Icons.explore_rounded),
-            label: 'Explorar',
+            label: l10n.explore,
           ),
-          const NavigationDestination(
+          NavigationDestination(
             icon: Icon(Icons.person_outline_rounded),
             selectedIcon: Icon(Icons.person_rounded),
-            label: 'Perfil',
+            label: l10n.profile,
           ),
         ],
       ),
@@ -193,6 +192,7 @@ class _SyncBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final (icon, color) = switch (state) {
       SyncConnectionState.disconnected => (
         Icons.cloud_off_rounded,
@@ -216,7 +216,7 @@ class _SyncBadge extends StatelessWidget {
     if (compact) {
       return IconButton(
         onPressed: onTap,
-        tooltip: 'Drive: ${state.label}',
+        tooltip: l10n.driveSyncTooltip(state.label),
         icon: Icon(icon, color: color),
       );
     }

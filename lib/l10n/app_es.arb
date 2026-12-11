@@ -1,0 +1,1062 @@
+{
+  "@@locale": "es",
+  "addBook": "Agregar libro",
+  "library": "Biblioteca",
+  "statistics": "Estadísticas",
+  "explore": "Explorar",
+  "profile": "Perfil",
+  "add": "Agregar",
+  "save": "Guardar",
+  "driveSyncTooltip": "Drive: {state}",
+  "@driveSyncTooltip": {
+    "placeholders": {
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "decoration": "Decoración",
+  "shelfDecorationTooltip": "Añadir decoración al estante",
+  "decorationEditTooltip": "{decoration} (toca para editar)",
+  "@decorationEditTooltip": {
+    "placeholders": {
+      "decoration": {
+        "type": "String"
+      }
+    }
+  },
+  "searchBooksHint": "Buscar por título, autor o ISBN...",
+  "selectedCount": "{count} seleccionados",
+  "@selectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "selectAll": "Seleccionar todos",
+  "cancelSelection": "Cancelar selección",
+  "closeSearch": "Cerrar búsqueda",
+  "searchInBooks": "Buscar en tus libros",
+  "sortAndFilter": "Ordenar y filtrar",
+  "moreOptions": "Más opciones",
+  "selectBooks": "Seleccionar libros",
+  "shelvesAndDisplay": "Estantes y visualización",
+  "newShelf": "Nuevo estante",
+  "series": "Series",
+  "quotesAndNotes": "Citas y notas",
+  "purchaseRecords": "Registros de compra",
+  "quotesCount": "Citas y notas ({count})",
+  "@quotesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "purchasesCount": "Compras ({count})",
+  "@purchasesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moveShelf": "Mover estante",
+  "format": "Formato",
+  "language": "Idioma",
+  "addGenre": "Añadir género",
+  "addTag": "Añadir etiqueta",
+  "stack": "Apilar",
+  "delete": "Eliminar",
+  "moveSelectedBooksTo": "Mover libros seleccionados a...",
+  "changeFormat": "Cambiar formato",
+  "assignLanguage": "Asignar idioma",
+  "newGenreOptional": "Nuevo género (opcional)",
+  "cancel": "Cancelar",
+  "create": "Crear",
+  "tagName": "Nombre de etiqueta",
+  "apply": "Aplicar",
+  "newShelfName": "Nombre del estante",
+  "shelfShareTitle": "Estante \"{shelf}\" en Readlog ({count} libros):",
+  "@shelfShareTitle": {
+    "placeholders": {
+      "shelf": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sortShelfTitle": "Ordenar \"{shelf}\"",
+  "@sortShelfTitle": {
+    "placeholders": {
+      "shelf": {
+        "type": "String"
+      }
+    }
+  },
+  "resetManual": "Restablecer a Manual",
+  "applyOrder": "Aplicar orden",
+  "customizeShelfTitle": "Personalizar \"{shelf}\"",
+  "@customizeShelfTitle": {
+    "placeholders": {
+      "shelf": {
+        "type": "String"
+      }
+    }
+  },
+  "chooseIcon": "Elegir icono",
+  "chooseColor": "Elegir color",
+  "chooseShelfBoardColor": "Elegir color de la balda",
+  "reset": "Restablecer",
+  "saveCustomization": "Guardar personalización",
+  "bookNooksTitle": "Rincones de Libro · {shelf}",
+  "@bookNooksTitle": {
+    "placeholders": {
+      "shelf": {
+        "type": "String"
+      }
+    }
+  },
+  "bookNooksDescription": "Añade objetos decorativos en la balda de tu estante (todos desbloqueados).",
+  "editDecoration": "Editar decoración",
+  "horizontalPosition": "Posición horizontal en la balda",
+  "size": "Tamaño",
+  "remove": "Quitar",
+  "clearAll": "Borrar todo",
+  "sortBy": "Ordenar por",
+  "byShelf": "Por estante",
+  "byFormat": "Por formato",
+  "byAuthors": "Por autores",
+  "byGenres": "Por géneros",
+  "byDate": "Por fecha",
+  "onlyBooksWithoutPageCount": "Mostrar solo libros sin números de página",
+  "displayMode": "Modo de visualización",
+  "layout": "Disposición",
+  "bookHeight": "Altura del libro",
+  "spacing": "Espaciado",
+  "progressAndRatingIndicators": "Indicadores de progreso y calificación",
+  "progressInReadingBooks": "Progreso en libros Leyendo",
+  "progressInToReadBooks": "Progreso en libros Por Leer",
+  "ratingInFinishedBooks": "Calificación en libros Terminados",
+  "progressInAbandonedBooks": "Progreso en libros Abandonados",
+  "visualElements": "Elementos visuales",
+  "bookCountPerShelf": "Conteo de libros por estante",
+  "goalBadges": "Insignias de objetivo",
+  "favoriteBadges": "Insignias de favoritos",
+  "shelfColors": "Colores de estantes",
+  "shareShelf": "Compartir estante",
+  "sortBooks": "Ordenar libros",
+  "customizeShelf": "Personalizar estante",
+  "emptyShelf": "Aún no hay libros en \"{shelf}\".",
+  "@emptyShelf": {
+    "placeholders": {
+      "shelf": {
+        "type": "String"
+      }
+    }
+  },
+  "noMatchingBooks": "No hay libros que coincidan con tu búsqueda o filtros.",
+  "pageAbbreviation": "{count} pág.",
+  "@pageAbbreviation": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryReady": "Tu biblioteca está lista",
+  "libraryEmptyDescription": "Escanea un ISBN, busca en línea o añade tu primer libro manualmente para organizar tus estantes y registrar lecturas.",
+  "addFirstBook": "Agregar primer libro",
+  "shareShelfBookLine": "• {title} — {author}",
+  "@shareShelfBookLine": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "author": {
+        "type": "String"
+      }
+    }
+  },
+  "shelf": "Estante",
+  "shelfNotFound": "Estante no encontrado.",
+  "filterInShelf": "Filtrar en este estante...",
+  "stackBooks": "Apilar libros",
+  "exitSelection": "Salir de selección",
+  "noBooksInShelf": "No hay libros en \"{shelf}\".",
+  "@noBooksInShelf": {
+    "placeholders": {
+      "shelf": {
+        "type": "String"
+      }
+    }
+  },
+  "manualSort": "Manual",
+  "createSeries": "Crear serie",
+  "seriesBooksCount": "{count} libros",
+  "@seriesBooksCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "standaloneBooks": "Independientes",
+  "standaloneBooksCount": "{count} libros sin serie",
+  "@standaloneBooksCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "newSeries": "Nueva serie",
+  "seriesName": "Nombre de la serie",
+  "quotes": "Citas",
+  "quote": "Cita",
+  "note": "Nota",
+  "notes": "Notas",
+  "newQuoteNote": "Nueva cita/nota",
+  "searchQuotesHint": "Buscar en citas, notas o títulos...",
+  "all": "Todas",
+  "noQuotesNotes": "Aún no hay citas ni notas registradas.",
+  "deletedBook": "Libro eliminado",
+  "pageNumber": "Pág. {page}",
+  "@pageNumber": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "newQuoteOrNote": "Nueva cita o nota",
+  "book": "Libro",
+  "content": "Contenido",
+  "optionalPage": "Página (opcional)",
+  "searchPurchaseHint": "Buscar por libro o tienda...",
+  "purchasesTotal": "Total registrado en compras",
+  "noPurchaseRecords": "Sin registros aún. Puedes añadir compras, préstamos o regalos desde la ficha de cualquier libro.",
+  "readingGoals": "Metas de lectura",
+  "newGoal": "Nueva meta",
+  "createFirstGoal": "Crear primera meta",
+  "goalTitleFallback": "Meta {metric} ({period})",
+  "@goalTitleFallback": {
+    "placeholders": {
+      "metric": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "goalDateRange": "{start} – {end} · {activity}",
+  "@goalDateRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      },
+      "activity": {
+        "type": "String"
+      }
+    }
+  },
+  "goalProgress": "{current} de {target} {metric} ({percent}%)",
+  "@goalProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      },
+      "metric": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "editGoal": "Editar meta",
+  "whatToCount": "Qué contar",
+  "period": "Periodo",
+  "thisMonth": "Este mes",
+  "next30Days": "Próximos 30 días",
+  "restOfYear": "Resto del año",
+  "targetAndName": "Cantidad y nombre",
+  "targetAmount": "Cantidad objetivo",
+  "estimatedPace": "Ritmo estimado necesario: ~{pace} {metric} por mes",
+  "@estimatedPace": {
+    "placeholders": {
+      "pace": {
+        "type": "String"
+      },
+      "metric": {
+        "type": "String"
+      }
+    }
+  },
+  "optionalName": "Nombre opcional",
+  "pinToProfile": "Fijar en el perfil",
+  "ringColor": "Color del anillo",
+  "chooseSpecificBooks": "Elegir libros específicos (opcional)",
+  "personalNote": "Nota personal",
+  "saveGoal": "Guardar meta",
+  "shareProfile": "Compartir perfil",
+  "settings": "Configuración",
+  "view": "Ver",
+  "createReadingGoal": "Crea tu meta de lectura",
+  "createGoal": "Crear meta",
+  "completedPercent": "{percent}% completado",
+  "@completedPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "detail": "Detalle",
+  "bookNotFound": "Libro no encontrado.",
+  "removeFavorite": "Quitar de favoritos",
+  "markFavorite": "Marcar como favorito",
+  "privateBook": "Libro privado",
+  "visibleBook": "Libro visible",
+  "editBookDetails": "Editar detalles",
+  "startReread": "Iniciar relectura",
+  "changeCover": "Cambiar portada",
+  "customSpine": "Subir/ajustar lomo real",
+  "deleteBook": "Eliminar libro",
+  "readingProgress": "Progreso: {current} / {total} pág. ({percent}%)",
+  "@readingProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "currentPage": "Página actual: {page}",
+  "@currentPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "logReading": "Registrar lectura",
+  "pause": "Pausar",
+  "start": "Iniciar",
+  "bookInfoTab": "Ficha",
+  "sessionsTab": "Sesiones",
+  "purchasesLoansTab": "Compras / Préstamos",
+  "readingSessionTitle": "Registrar sesión de lectura",
+  "audiobookSession": "Sesión de escucha (audiolibro)",
+  "durationMinutes": "Duración (min)",
+  "pageReached": "Página alcanzada (antes: {page})",
+  "@pageReached": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "shortNoteOptional": "Nota breve (opcional)",
+  "saveSession": "Guardar sesión",
+  "addQuoteOrNote": "Añadir cita o nota",
+  "text": "Texto",
+  "purchaseLoanGiftTitle": "Registrar compra / préstamo / regalo",
+  "purchase": "Compra",
+  "loan": "Préstamo",
+  "gift": "Regalo",
+  "priceOptional": "Precio (opcional)",
+  "storeOrPerson": "Tienda o persona",
+  "saveChanges": "Guardar cambios",
+  "description": "Descripción",
+  "genres": "Géneros",
+  "tags": "Etiquetas",
+  "isbn": "ISBN",
+  "publisher": "Editorial",
+  "publication": "Publicación",
+  "seriesNameLabel": "Serie",
+  "readingStart": "Inicio de lectura",
+  "readingFinish": "Finalización",
+  "readingHistory": "Lecturas y relecturas",
+  "readNumber": "Lectura {number}",
+  "@readNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "readStartedAt": "Inicio: {date}",
+  "@readStartedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "readFinishedAt": "Fin: {date}",
+  "@readFinishedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "firstReadingSession": "Registrar primera sesión",
+  "readingSessionSummary": "{pages} pág. · {minutes} min",
+  "@readingSessionSummary": {
+    "placeholders": {
+      "pages": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "noBookQuotes": "Sin citas ni notas para este libro.",
+  "pageNumberFull": "Página {page}",
+  "@pageNumberFull": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "registerPurchaseLoan": "Registrar compra / préstamo",
+  "noBookPurchases": "Sin registros de compra o préstamo.",
+  "title": "Título",
+  "authorsSeparatedByComma": "Autores (separados por coma)",
+  "pages": "Páginas",
+  "scanBarcode": "Escanear código de barras",
+  "isbnCameraOrScanner": "Lectura de ISBN por cámara o lector USB",
+  "searchOnline": "Buscar en línea",
+  "searchTitleAuthorIsbnFilters": "Título, autor o ISBN con filtros",
+  "addManually": "Agregar manualmente",
+  "recommendations": "Recomendaciones",
+  "addedToBulkQueue": "Añadido a lote: {title}",
+  "@addedToBulkQueue": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "pageCount": "{count} páginas",
+  "@pageCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addToLibrary": "Agregar a biblioteca",
+  "bookAddedToLibrary": "\"{title}\" añadido a tu biblioteca.",
+  "@bookAddedToLibrary": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "booksAdded": "{count} libros añadidos.",
+  "@booksAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scanIsbn": "Escanear ISBN",
+  "flash": "Flash",
+  "bulkMode": "Modo masivo",
+  "isbnExample": "Ej. 9788497592208",
+  "retry": "Reintentar",
+  "saveAll": "Guardar todos",
+  "scanBarcodeTooltip": "Escanear código de barras",
+  "advancedSearchTooltip": "Búsqueda avanzada",
+  "searchTitleAuthorIsbn": "Título, autor o ISBN...",
+  "sortOrder": "Orden: {sort}",
+  "@sortOrder": {
+    "placeholders": {
+      "sort": {
+        "type": "String"
+      }
+    }
+  },
+  "addBookNamed": "Agregar \"{title}\"",
+  "@addBookNamed": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "bookSavedToLibrary": "\"{title}\" guardado en tu biblioteca.",
+  "@bookSavedToLibrary": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "clear": "Limpiar",
+  "allFormats": "Todos",
+  "author": "Autor",
+  "externalAverageRating": "Valoración media (0–5)",
+  "applyFilters": "Aplicar filtros",
+  "advancedSearch": "Búsqueda avanzada",
+  "unspecified": "Sin especificar",
+  "saveToLibrary": "Guardar en biblioteca",
+  "exploreRecommendations": "Explorar y Recomendaciones",
+  "refresh": "Actualizar",
+  "weekly": "Semanal",
+  "monthly": "Mensual",
+  "lastYear": "Último año",
+  "milestonesCount": "Hitos {unlocked}/{total}",
+  "@milestonesCount": {
+    "placeholders": {
+      "unlocked": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "readingSummaries": "Resúmenes de lectura",
+  "statisticsFilters": "Filtros de estadísticas",
+  "monthlySummaryTitle": "Resumen de {month} {year}",
+  "@monthlySummaryTitle": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "yearlySummaryTitle": "Resumen anual {year}",
+  "@yearlySummaryTitle": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "shareCard": "Compartir tarjeta",
+  "includeWishlist": "Incluir Lista de Deseos",
+  "applyStatisticsFilters": "Aplicar filtros",
+  "booksInMetrics": "Libros en métricas",
+  "finished": "Terminados",
+  "pagesRead": "Páginas leídas",
+  "daysRead": "Días leídos",
+  "averagePagesPerDay": "Promedio pág./día",
+  "sessionsBestStreak": "Sesiones / Mejor racha",
+  "levelProgress": "Nivel {current}/{max}",
+  "@levelProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "averageLength": "Longitud promedio",
+  "longestBook": "Libro más largo",
+  "booksByGenre": "Libros por género",
+  "booksByAuthor": "Libros por autor",
+  "formatDistribution": "Distribución por formato",
+  "languageDistribution": "Distribución por idioma",
+  "pageCountDistribution": "Distribución por número de páginas",
+  "ratingDistribution": "Distribución por calificación",
+  "averageDaysToFinish": "Días promedio para terminar",
+  "fastestFinish": "Finalización más rápida",
+  "mostPagesInDay": "Más páginas en un día",
+  "shortestBook": "Libro más corto",
+  "readingSpeed": "Velocidad de lectura",
+  "averageRating": "Calificación promedio",
+  "abandonmentRate": "Tasa de abandono",
+  "abandonedBooks": "Libros abandonados",
+  "notEnoughData": "Sin datos suficientes todavía.",
+  "manualBookSubtitle": "Ficha completa, portada y datos editoriales",
+  "recommendationsSubtitle": "Populares y listas de ficción / no ficción",
+  "isbnNotFound": "Libro no encontrado ({isbn})",
+  "@isbnNotFound": {
+    "placeholders": {
+      "isbn": {
+        "type": "String"
+      }
+    }
+  },
+  "noIsbnMatch": "No encontramos coincidencia automática para este código. Puedes reintentar o buscarlo manualmente en línea.",
+  "scannedBooksCount": "Escaneados en lote ({count})",
+  "@scannedBooksCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "desktopScannerTitle": "Modo escritorio / lector USB",
+  "desktopScannerDescription": "Escanea el código de barras con un lector USB o escribe el ISBN-10 / ISBN-13 y pulsa Enter.",
+  "isbnCodeDigits": "Código ISBN (10 o 13 dígitos)",
+  "flashlight": "Flash",
+  "searchLanguage": "Idioma",
+  "yearRange": "Año {start}–{end}",
+  "@yearRange": {
+    "placeholders": {
+      "start": {
+        "type": "int"
+      },
+      "end": {
+        "type": "int"
+      }
+    }
+  },
+  "genre": "Género",
+  "recentSearches": "Búsquedas recientes",
+  "noOnlineResults": "No encontramos resultados con esos criterios.\nPrueba otro término o agrega el libro manualmente.",
+  "searchFilters": "Filtros de búsqueda",
+  "byLanguage": "Por idioma",
+  "byGenre": "Por género",
+  "publicationYearRange": "Año de publicación: {start} – {end}",
+  "@publicationYearRange": {
+    "placeholders": {
+      "start": {
+        "type": "int"
+      },
+      "end": {
+        "type": "int"
+      }
+    }
+  },
+  "bookType": "Tipo de libro",
+  "search": "Buscar",
+  "inLibrary": "EN BIBLIOTECA",
+  "addCopy": "Añadir copia",
+  "bookDetails": "Detalles del libro",
+  "coverSelected": "Portada seleccionada",
+  "coverFromFile": "Portada desde archivo",
+  "coverUrlOptional": "o URL de portada",
+  "titleRequired": "Título *",
+  "enterTitle": "Ingresa un título",
+  "authorsSeparatedByCommaLabel": "Autor(es), separados por coma",
+  "totalPages": "Total de páginas",
+  "startDate": "Fecha inicio",
+  "startDateValue": "Inicio: {date}",
+  "@startDateValue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "endDate": "Fecha fin",
+  "endDateValue": "Fin: {date}",
+  "@endDateValue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "tagsSeparatedByComma": "Etiquetas (separadas por coma)",
+  "publicationDetails": "Datos editoriales",
+  "publicationDate": "Fecha de publicación",
+  "exploreOfflineError": "No se pudieron cargar recomendaciones sin conexión.",
+  "tabActivity": "Actividad",
+  "tabMilestones": "Hitos",
+  "tabBooks": "Libros",
+  "tabHistory": "Historial",
+  "tabInsights": "Perspectivas",
+  "monthlyPagesRead": "{count} páginas",
+  "@monthlyPagesRead": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "monthlySessionsStreak": "{sessions} sesiones · Racha actual: {days} días",
+  "@monthlySessionsStreak": {
+    "placeholders": {
+      "sessions": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "booksFinishedCount": "{count} libros terminados",
+  "@booksFinishedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pagesBestStreak": "{pages} páginas · Mejor racha: {days} días",
+  "@pagesBestStreak": {
+    "placeholders": {
+      "pages": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "shareSummaryText": "Readlog · {title}: {value} ({detail})",
+  "@shareSummaryText": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "wishlistMetricNote": "Por defecto se excluye para mantener métricas reales de lectura.",
+  "shelvesFilter": "Por estante",
+  "formatFilter": "Por formato",
+  "yearComparison": "Comparación con {year}: {current} pág. vs {previous} pág.",
+  "@yearComparison": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      },
+      "current": {
+        "type": "int"
+      },
+      "previous": {
+        "type": "int"
+      }
+    }
+  },
+  "nextMilestone": "Próximo logro",
+  "milestoneLevel": "Nivel {current}/{max}",
+  "@milestoneLevel": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "milestoneCompleted": "Completado ({current} {unit})",
+  "@milestoneCompleted": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "daysCount": "{count} días",
+  "@daysCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pagesCount": "{count} pág.",
+  "@pagesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recentlyAdded": "Agregados recientemente",
+  "pagesPerHour": "{count} pág./h",
+  "@pagesPerHour": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "ratingStars": "{rating} ★",
+  "@ratingStars": {
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
+  "abandonedBooksSummary": "{abandoned} de {started}",
+  "@abandonedBooksSummary": {
+    "placeholders": {
+      "abandoned": {
+        "type": "int"
+      },
+      "started": {
+        "type": "int"
+      }
+    }
+  },
+  "daysCountFormatted": "{count} días",
+  "@daysCountFormatted": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "profileShareMessage": "Perfil lector de {name} ({username}) en Readlog: {books} libros terminados, {pages} páginas leídas, {days} días leídos.",
+  "@profileShareMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "username": {
+        "type": "String"
+      },
+      "books": {
+        "type": "int"
+      },
+      "pages": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "summaryStatistics": "Estadísticas resumidas",
+  "booksReading": "Libros (lectura)",
+  "libraryTotalWishlist": "Total en biblioteca (incluyendo Lista de Deseos): {count}",
+  "@libraryTotalWishlist": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goalEmptyDescription": "Define libros, páginas o tiempo para este año o mes.",
+  "shelves": "Estantes",
+  "readingNow": "Leyendo ahora",
+  "goalYear": "Meta {year}",
+  "@goalYear": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "goalCurrentProgress": "{current} / {target} {metric}",
+  "@goalCurrentProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      },
+      "metric": {
+        "type": "String"
+      }
+    }
+  },
+  "goalStartsInDays": "Comienza en {days} días",
+  "@goalStartsInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "goalUntilDate": "Hasta {date}",
+  "@goalUntilDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "readingCalendar": "Calendario de lectura",
+  "pagesReadForYear": "Páginas leídas · {year}",
+  "@pagesReadForYear": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "viewCover": "Ver portada",
+  "view3dSpine": "Ver lomo 3D",
+  "themeMidnight": "Medianoche",
+  "themeObsidian": "Obsidiana cálida",
+  "themeForest": "Bosque nocturno",
+  "themePlum": "Ciruela profunda",
+  "themeParchment": "Pergamino claro",
+  "themePaper": "Papel nórdico",
+  "themeCustom": "Personalizado",
+  "themeUnknown": "Tema",
+  "driveAvailablePlatforms": "La sincronización de Google Drive está disponible en Android, iOS y Windows.",
+  "driveConnectError": "No se pudo conectar Google Drive: {error}",
+  "@driveConnectError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "driveUnsupportedPlatform": "La sincronización de Google Drive no está configurada para esta plataforma.",
+  "configureGoogleDrive": "Configurar Google Drive",
+  "desktopOAuthClientId": "OAuth Client ID para escritorio",
+  "googleClientIdHint": "...apps.googleusercontent.com",
+  "saveAndConnect": "Guardar y conectar",
+  "googleBooks": "Google Books",
+  "apiKeyOptional": "API key (opcional)",
+  "missingLocalImage": "No se encontró una imagen local para exportar.",
+  "saveReadlogExport": "Guardar exportación de Readlog",
+  "createBackupError": "No se pudo crear la copia: {error}",
+  "@createBackupError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "cannotAccessSelectedFile": "No se pudo acceder al archivo seleccionado.",
+  "cannotReadSelectedFile": "No se pudo leer el archivo seleccionado.",
+  "invalidFileError": "El archivo no es válido: {error}",
+  "@invalidFileError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "importNamedFile": "Importar {name}",
+  "@importNamedFile": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "completeBackupDetails": "La copia contiene {books} libros, {sessions} sesiones, {quotes} citas/notas y el resto de tus datos y ajustes. Se fusionará por ID sin duplicar registros.",
+  "@completeBackupDetails": {
+    "placeholders": {
+      "books": {
+        "type": "int"
+      },
+      "sessions": {
+        "type": "int"
+      },
+      "quotes": {
+        "type": "int"
+      }
+    }
+  },
+  "importBookCounts": "{books} libros nuevos y {duplicates} duplicados que se omitirán.",
+  "@importBookCounts": {
+    "placeholders": {
+      "books": {
+        "type": "int"
+      },
+      "duplicates": {
+        "type": "int"
+      }
+    }
+  },
+  "import": "Importar",
+  "restoreBackupError": "No se pudo restaurar la copia: {error}",
+  "@restoreBackupError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "completeBackupRestored": "Copia completa de Readlog restaurada.",
+  "importResultSummary": "{name}: {added} agregados, {duplicates} duplicados omitidos.",
+  "@importResultSummary": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "added": {
+        "type": "int"
+      },
+      "duplicates": {
+        "type": "int"
+      }
+    }
+  },
+  "cannotAccessKoboFile": "No se pudo acceder al archivo de Kobo.",
+  "koboImportSummary": "Kobo: {books} libros procesados, {quotes} citas y notas importadas.",
+  "@koboImportSummary": {
+    "placeholders": {
+      "books": {
+        "type": "int"
+      },
+      "quotes": {
+        "type": "int"
+      }
+    }
+  },
+  "koboImportError": "No se pudo importar la base de Kobo: {error}",
+  "@koboImportError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "configuration": "Configuración",
+  "synchronization": "Sincronización",
+  "driveNotConnected": "Google Drive no está conectado.",
+  "driveAccount": "Cuenta: {email}",
+  "@driveAccount": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "sync": "Sincronizar",
+  "connect": "Conectar",
+  "disconnect": "Desconectar",
+  "exportLibrary": "Exportar biblioteca",
+  "exportLibraryDescription": "Guardar ZIP con libros, sesiones, citas y metas.",
+  "importCsvZip": "Importar CSV o ZIP",
+  "importCsvZipDescription": "Goodreads, StoryGraph, Bookmory o CSV/ZIP de Readlog.",
+  "importKoboDatabase": "Importar base de Kobo",
+  "importKoboDescription": "Progreso, marcadores y anotaciones desde KoboReader.sqlite.",
+  "searchServices": "Servicios de búsqueda",
+  "catalogKeys": "Claves de catálogos",
+  "googleBooksOptional": "Google Books (opcional).",
+  "theme": "Tema"
+}

@@ -12,6 +12,7 @@ import '../../../core/constants/catalogs.dart';
 import '../../../data/repositories/readlog_repository.dart';
 import '../../../data/services/book_search_service.dart';
 import '../../../domain/models/book.dart';
+import '../../../l10n/context_localizations.dart';
 
 Future<void> showAddBookOptionsSheet(
   BuildContext context,
@@ -25,12 +26,12 @@ Future<void> showAddBookOptionsSheet(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('Agregar libro', style: Theme.of(ctx).textTheme.titleLarge),
+            Text(ctx.l10n.addBook, style: Theme.of(ctx).textTheme.titleLarge),
             const SizedBox(height: 8),
             ListTile(
               leading: const CircleAvatar(child: Icon(Icons.qr_code_scanner)),
-              title: const Text('Escanear código de barras'),
-              subtitle: const Text('Lectura de ISBN por cámara o lector USB'),
+              title: Text(ctx.l10n.scanBarcode),
+              subtitle: Text(ctx.l10n.isbnCameraOrScanner),
               onTap: () {
                 Navigator.pop(ctx);
                 context.push('/add-book/scanner');
@@ -38,8 +39,8 @@ Future<void> showAddBookOptionsSheet(
             ),
             ListTile(
               leading: const CircleAvatar(child: Icon(Icons.search_rounded)),
-              title: const Text('Buscar en línea'),
-              subtitle: const Text('Título, autor o ISBN con filtros'),
+              title: Text(ctx.l10n.searchOnline),
+              subtitle: Text(ctx.l10n.searchTitleAuthorIsbnFilters),
               onTap: () {
                 Navigator.pop(ctx);
                 context.push('/add-book/online');
@@ -47,10 +48,8 @@ Future<void> showAddBookOptionsSheet(
             ),
             ListTile(
               leading: const CircleAvatar(child: Icon(Icons.edit_note_rounded)),
-              title: const Text('Agregar manualmente'),
-              subtitle: const Text(
-                'Ficha completa, portada y datos editoriales',
-              ),
+              title: Text(ctx.l10n.addManually),
+              subtitle: Text(ctx.l10n.manualBookSubtitle),
               onTap: () {
                 Navigator.pop(ctx);
                 context.push('/add-book/manual');
@@ -58,10 +57,8 @@ Future<void> showAddBookOptionsSheet(
             ),
             ListTile(
               leading: const CircleAvatar(child: Icon(Icons.auto_awesome)),
-              title: const Text('Recomendaciones'),
-              subtitle: const Text(
-                'Populares y listas de ficción / no ficción',
-              ),
+              title: Text(ctx.l10n.recommendations),
+              subtitle: Text(ctx.l10n.recommendationsSubtitle),
               onTap: () {
                 Navigator.pop(ctx);
                 context.go('/explore');
@@ -151,9 +148,9 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
         _scannedIsbns.add(clean);
         _bulkQueue.add(found);
       });
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Añadido a lote: ${found.title}')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.addedToBulkQueue(found.title))),
+      );
     } else {
       await _confirmAndSaveSingle(found);
     }
@@ -175,11 +172,12 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(result.primaryAuthor),
-              if (result.pageCount != null) Text('${result.pageCount} páginas'),
+              if (result.pageCount != null)
+                Text(ctx.l10n.pageCount(result.pageCount!)),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
                 initialValue: chosenShelfId,
-                decoration: const InputDecoration(labelText: 'Estante'),
+                decoration: InputDecoration(labelText: ctx.l10n.shelf),
                 items: [
                   for (final s in repo.shelves)
                     DropdownMenuItem(value: s.id, child: Text(s.name)),
@@ -193,11 +191,11 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancelar'),
+              child: Text(ctx.l10n.cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Agregar a biblioteca'),
+              child: Text(ctx.l10n.addToLibrary),
             ),
           ],
         ),
@@ -210,7 +208,9 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
       );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('"${result.title}" añadido a tu biblioteca.')),
+          SnackBar(
+            content: Text(context.l10n.bookAddedToLibrary(result.title)),
+          ),
         );
         context.pop();
       }
@@ -227,7 +227,7 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
     }
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('${_bulkQueue.length} libros añadidos.')),
+      SnackBar(content: Text(context.l10n.booksAdded(_bulkQueue.length))),
     );
     context.pop();
   }
@@ -237,11 +237,11 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
     final hasCamera = _scannerCtrl != null;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Escanear ISBN'),
+        title: Text(context.l10n.scanIsbn),
         actions: [
           if (hasCamera)
             IconButton(
-              tooltip: 'Flash',
+              tooltip: context.l10n.flashlight,
               icon: Icon(_flashOn ? Icons.flash_on : Icons.flash_off),
               onPressed: () {
                 _scannerCtrl.toggleTorch();
@@ -249,7 +249,7 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
               },
             ),
           FilterChip(
-            label: const Text('Modo masivo'),
+            label: Text(context.l10n.bulkMode),
             selected: _bulkMode,
             onSelected: (v) => setState(() => _bulkMode = v),
           ),
@@ -290,13 +290,13 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
                       color: Theme.of(context).colorScheme.primary,
                     ),
                     const SizedBox(height: 8),
-                    const Text(
-                      'Modo escritorio / lector USB',
+                    Text(
+                      context.l10n.desktopScannerTitle,
                       style: TextStyle(fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 4),
-                    const Text(
-                      'Escanea el código de barras con un lector USB o escribe el ISBN-10 / ISBN-13 y pulsa Enter.',
+                    Text(
+                      context.l10n.desktopScannerDescription,
                       textAlign: TextAlign.center,
                     ),
                   ],
@@ -311,9 +311,9 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
                   controller: _isbnCtrl,
                   autofocus: !hasCamera,
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'Código ISBN (10 o 13 dígitos)',
-                    hintText: 'Ej. 9788497592208',
+                  decoration: InputDecoration(
+                    labelText: context.l10n.isbnCodeDigits,
+                    hintText: context.l10n.isbnExample,
                   ),
                   onSubmitted: _handleIsbn,
                 ),
@@ -327,7 +327,7 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
                         height: 18,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : const Text('Buscar'),
+                    : Text(context.l10n.search),
               ),
             ],
           ),
@@ -342,26 +342,24 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Libro no encontrado ($_notFoundIsbn)',
+                      context.l10n.isbnNotFound(_notFoundIsbn!),
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 4),
-                    const Text(
-                      'No encontramos coincidencia automática para este código. Puedes reintentar o buscarlo manualmente en línea.',
-                    ),
+                    Text(context.l10n.noIsbnMatch),
                     const SizedBox(height: 12),
                     Wrap(
                       spacing: 8,
                       children: [
                         OutlinedButton(
                           onPressed: () => _handleIsbn(_notFoundIsbn!),
-                          child: const Text('Reintentar'),
+                          child: Text(context.l10n.retry),
                         ),
                         FilledButton.icon(
                           onPressed: () =>
                               context.push('/add-book/online?q=$_notFoundIsbn'),
                           icon: const Icon(Icons.search_rounded),
-                          label: const Text('Buscar en línea'),
+                          label: Text(context.l10n.searchOnline),
                         ),
                       ],
                     ),
@@ -376,13 +374,13 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Escaneados en lote (${_bulkQueue.length})',
+                  context.l10n.scannedBooksCount(_bulkQueue.length),
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 FilledButton.icon(
                   onPressed: _saveBulkQueue,
                   icon: const Icon(Icons.check_rounded),
-                  label: const Text('Guardar todos'),
+                  label: Text(context.l10n.saveAll),
                 ),
               ],
             ),
@@ -511,15 +509,15 @@ class _OnlineBookSearchScreenState extends State<OnlineBookSearchScreen> {
         final recent = widget.repository.recentSearches;
         return Scaffold(
           appBar: AppBar(
-            title: const Text('Buscar en línea'),
+            title: Text(context.l10n.searchOnline),
             actions: [
               IconButton(
-                tooltip: 'Escanear código de barras',
+                tooltip: context.l10n.scanBarcodeTooltip,
                 icon: const Icon(Icons.qr_code_scanner),
                 onPressed: () => context.push('/add-book/scanner'),
               ),
               IconButton(
-                tooltip: 'Búsqueda avanzada',
+                tooltip: context.l10n.advancedSearchTooltip,
                 icon: const Icon(Icons.manage_search_rounded),
                 onPressed: () => _openAdvancedSearchDialog(context),
               ),
@@ -537,9 +535,9 @@ class _OnlineBookSearchScreenState extends State<OnlineBookSearchScreen> {
                           child: TextField(
                             controller: _queryCtrl,
                             textInputAction: TextInputAction.search,
-                            decoration: const InputDecoration(
+                            decoration: InputDecoration(
                               prefixIcon: Icon(Icons.search),
-                              hintText: 'Título, autor o ISBN...',
+                              hintText: context.l10n.searchTitleAuthorIsbn,
                             ),
                             onSubmitted: (_) => _runSearch(),
                           ),
@@ -547,7 +545,7 @@ class _OnlineBookSearchScreenState extends State<OnlineBookSearchScreen> {
                         const SizedBox(width: 8),
                         FilledButton(
                           onPressed: _loading ? null : () => _runSearch(),
-                          child: const Text('Buscar'),
+                          child: Text(context.l10n.search),
                         ),
                       ],
                     ),
@@ -563,7 +561,7 @@ class _OnlineBookSearchScreenState extends State<OnlineBookSearchScreen> {
                               for (final s in OnlineSearchSort.values)
                                 DropdownMenuItem(
                                   value: s,
-                                  child: Text('Orden: ${s.label}'),
+                                  child: Text(context.l10n.sortOrder(s.label)),
                                 ),
                             ],
                             onChanged: (v) {
@@ -577,7 +575,7 @@ class _OnlineBookSearchScreenState extends State<OnlineBookSearchScreen> {
                           FilterChip(
                             label: Text(
                               _languageFilter == null
-                                  ? 'Idioma'
+                                  ? context.l10n.searchLanguage
                                   : ReadlogCatalogs.languageLabel(
                                       _languageFilter,
                                     ),
@@ -588,7 +586,10 @@ class _OnlineBookSearchScreenState extends State<OnlineBookSearchScreen> {
                           const SizedBox(width: 8),
                           FilterChip(
                             label: Text(
-                              'Año ${_yearRange.start.round()}–${_yearRange.end.round()}',
+                              context.l10n.yearRange(
+                                _yearRange.start.round(),
+                                _yearRange.end.round(),
+                              ),
                             ),
                             selected:
                                 _yearRange.start > 1900 ||
@@ -597,7 +598,7 @@ class _OnlineBookSearchScreenState extends State<OnlineBookSearchScreen> {
                           ),
                           const SizedBox(width: 8),
                           FilterChip(
-                            label: Text(_genreFilter ?? 'Género'),
+                            label: Text(_genreFilter ?? context.l10n.genre),
                             selected: _genreFilter != null,
                             onSelected: (_) => _openFiltersSheet(context),
                           ),
@@ -616,13 +617,13 @@ class _OnlineBookSearchScreenState extends State<OnlineBookSearchScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text(
-                            'Búsquedas recientes',
+                          Text(
+                            context.l10n.recentSearches,
                             style: TextStyle(fontWeight: FontWeight.bold),
                           ),
                           TextButton(
                             onPressed: widget.repository.clearRecentSearches,
-                            child: const Text('Borrar todo'),
+                            child: Text(context.l10n.clearAll),
                           ),
                         ],
                       ),
@@ -654,10 +655,10 @@ class _OnlineBookSearchScreenState extends State<OnlineBookSearchScreen> {
                   ),
                 )
               else if (_hasSearched && _results.isEmpty)
-                const Expanded(
+                Expanded(
                   child: Center(
                     child: Text(
-                      'No encontramos resultados con esos criterios.\nPrueba otro término o agrega el libro manualmente.',
+                      context.l10n.noOnlineResults,
                       textAlign: TextAlign.center,
                     ),
                   ),
@@ -703,13 +704,13 @@ class _OnlineBookSearchScreenState extends State<OnlineBookSearchScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setModalState) => AlertDialog(
-          title: Text('Agregar "${result.title}"'),
+          title: Text(ctx.l10n.addBookNamed(result.title)),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               DropdownButtonFormField<String>(
                 initialValue: shelfId,
-                decoration: const InputDecoration(labelText: 'Estante'),
+                decoration: InputDecoration(labelText: ctx.l10n.shelf),
                 items: [
                   for (final s in repo.shelves)
                     DropdownMenuItem(value: s.id, child: Text(s.name)),
@@ -721,7 +722,7 @@ class _OnlineBookSearchScreenState extends State<OnlineBookSearchScreen> {
               const SizedBox(height: 12),
               DropdownButtonFormField<BookFormat>(
                 initialValue: format,
-                decoration: const InputDecoration(labelText: 'Tipo de libro'),
+                decoration: InputDecoration(labelText: ctx.l10n.bookType),
                 items: [
                   for (final f in BookFormat.values)
                     DropdownMenuItem(value: f, child: Text(f.label)),
@@ -735,11 +736,11 @@ class _OnlineBookSearchScreenState extends State<OnlineBookSearchScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancelar'),
+              child: Text(ctx.l10n.cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Agregar'),
+              child: Text(ctx.l10n.add),
             ),
           ],
         ),
@@ -753,7 +754,7 @@ class _OnlineBookSearchScreenState extends State<OnlineBookSearchScreen> {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('"${result.title}" guardado en tu biblioteca.'),
+            content: Text(context.l10n.bookSavedToLibrary(result.title)),
           ),
         );
       }
@@ -779,7 +780,7 @@ class _OnlineBookSearchScreenState extends State<OnlineBookSearchScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'Filtros de búsqueda',
+                      ctx.l10n.searchFilters,
                       style: Theme.of(ctx).textTheme.titleLarge,
                     ),
                     TextButton(
@@ -788,16 +789,19 @@ class _OnlineBookSearchScreenState extends State<OnlineBookSearchScreen> {
                         range = const RangeValues(1900, 2030);
                         genre = null;
                       }),
-                      child: const Text('Limpiar'),
+                      child: Text(ctx.l10n.clear),
                     ),
                   ],
                 ),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String?>(
                   initialValue: lang,
-                  decoration: const InputDecoration(labelText: 'Por idioma'),
+                  decoration: InputDecoration(labelText: ctx.l10n.byLanguage),
                   items: [
-                    const DropdownMenuItem(value: null, child: Text('Todos')),
+                    DropdownMenuItem(
+                      value: null,
+                      child: Text(ctx.l10n.allFormats),
+                    ),
                     for (final e in ReadlogCatalogs.languages.entries)
                       DropdownMenuItem(value: e.key, child: Text(e.value)),
                   ],
@@ -805,7 +809,10 @@ class _OnlineBookSearchScreenState extends State<OnlineBookSearchScreen> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'Año de publicación: ${range.start.round()} – ${range.end.round()}',
+                  ctx.l10n.publicationYearRange(
+                    range.start.round(),
+                    range.end.round(),
+                  ),
                 ),
                 RangeSlider(
                   values: range,
@@ -817,9 +824,12 @@ class _OnlineBookSearchScreenState extends State<OnlineBookSearchScreen> {
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String?>(
                   initialValue: genre,
-                  decoration: const InputDecoration(labelText: 'Por género'),
+                  decoration: InputDecoration(labelText: ctx.l10n.byGenre),
                   items: [
-                    const DropdownMenuItem(value: null, child: Text('Todos')),
+                    DropdownMenuItem(
+                      value: null,
+                      child: Text(ctx.l10n.allFormats),
+                    ),
                     for (final g in widget.repository.genresCatalog)
                       DropdownMenuItem(value: g, child: Text(g)),
                   ],
@@ -838,7 +848,7 @@ class _OnlineBookSearchScreenState extends State<OnlineBookSearchScreen> {
                       Navigator.pop(ctx);
                       _runSearch();
                     },
-                    child: const Text('Aplicar filtros'),
+                    child: Text(ctx.l10n.applyFilters),
                   ),
                 ),
               ],
@@ -857,30 +867,30 @@ class _OnlineBookSearchScreenState extends State<OnlineBookSearchScreen> {
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Búsqueda avanzada'),
+        title: Text(ctx.l10n.advancedSearch),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: titleCtrl,
-              decoration: const InputDecoration(labelText: 'Título'),
+              decoration: InputDecoration(labelText: ctx.l10n.title),
             ),
             const SizedBox(height: 10),
             TextField(
               controller: authorCtrl,
-              decoration: const InputDecoration(labelText: 'Autor'),
+              decoration: InputDecoration(labelText: ctx.l10n.author),
             ),
             const SizedBox(height: 10),
             TextField(
               controller: isbnCtrl,
-              decoration: const InputDecoration(labelText: 'ISBN'),
+              decoration: InputDecoration(labelText: ctx.l10n.isbn),
             ),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancelar'),
+            child: Text(ctx.l10n.cancel),
           ),
           FilledButton(
             onPressed: () {
@@ -892,7 +902,7 @@ class _OnlineBookSearchScreenState extends State<OnlineBookSearchScreen> {
               Navigator.pop(ctx);
               _runSearch();
             },
-            child: const Text('Buscar'),
+            child: Text(ctx.l10n.search),
           ),
         ],
       ),
@@ -970,7 +980,7 @@ class _OnlineResultCard extends StatelessWidget {
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
-                            'EN BIBLIOTECA',
+                            context.l10n.inLibrary,
                             style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
@@ -1000,7 +1010,7 @@ class _OnlineResultCard extends StatelessWidget {
             const SizedBox(width: 8),
             FilledButton.tonal(
               onPressed: onAdd,
-              child: Text(inLibrary ? 'Añadir copia' : 'Agregar'),
+              child: Text(inLibrary ? context.l10n.addCopy : context.l10n.add),
             ),
           ],
         ),
@@ -1134,8 +1144,8 @@ class _ManualBookFormScreenState extends State<ManualBookFormScreen> {
     final df = DateFormat('dd/MM/yyyy');
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Agregar manualmente'),
-        actions: [TextButton(onPressed: _save, child: const Text('Guardar'))],
+        title: Text(context.l10n.addManually),
+        actions: [TextButton(onPressed: _save, child: Text(context.l10n.save))],
       ),
       body: Form(
         key: _formKey,
@@ -1143,7 +1153,7 @@ class _ManualBookFormScreenState extends State<ManualBookFormScreen> {
           padding: const EdgeInsets.all(16),
           children: [
             Text(
-              'Detalles del libro',
+              context.l10n.bookDetails,
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 10),
@@ -1161,16 +1171,16 @@ class _ManualBookFormScreenState extends State<ManualBookFormScreen> {
                   icon: const Icon(Icons.image_outlined),
                   label: Text(
                     _localCoverPath != null
-                        ? 'Portada seleccionada'
-                        : 'Portada desde archivo',
+                        ? context.l10n.coverSelected
+                        : context.l10n.coverFromFile,
                   ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: TextFormField(
                     controller: _coverUrlCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'o URL de portada',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.coverUrlOptional,
                     ),
                   ),
                 ),
@@ -1179,15 +1189,18 @@ class _ManualBookFormScreenState extends State<ManualBookFormScreen> {
             const SizedBox(height: 12),
             TextFormField(
               controller: _titleCtrl,
-              decoration: const InputDecoration(labelText: 'Título *'),
-              validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? 'Ingresa un título' : null,
+              decoration: InputDecoration(
+                labelText: context.l10n.titleRequired,
+              ),
+              validator: (v) => (v == null || v.trim().isEmpty)
+                  ? context.l10n.enterTitle
+                  : null,
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _authorsCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Autor(es), separados por coma',
+              decoration: InputDecoration(
+                labelText: context.l10n.authorsSeparatedByCommaLabel,
               ),
             ),
             const SizedBox(height: 12),
@@ -1196,7 +1209,7 @@ class _ManualBookFormScreenState extends State<ManualBookFormScreen> {
                 Expanded(
                   child: DropdownButtonFormField<String>(
                     initialValue: _shelfId,
-                    decoration: const InputDecoration(labelText: 'Estante'),
+                    decoration: InputDecoration(labelText: context.l10n.shelf),
                     items: [
                       for (final s in repo.shelves)
                         DropdownMenuItem(value: s.id, child: Text(s.name)),
@@ -1210,8 +1223,8 @@ class _ManualBookFormScreenState extends State<ManualBookFormScreen> {
                 Expanded(
                   child: DropdownButtonFormField<BookFormat>(
                     initialValue: _format,
-                    decoration: const InputDecoration(
-                      labelText: 'Tipo de libro',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.bookType,
                     ),
                     items: [
                       for (final f in BookFormat.values)
@@ -1231,8 +1244,8 @@ class _ManualBookFormScreenState extends State<ManualBookFormScreen> {
                   child: TextFormField(
                     controller: _pagesCtrl,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                      labelText: 'Total de páginas',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.totalPages,
                     ),
                   ),
                 ),
@@ -1240,7 +1253,9 @@ class _ManualBookFormScreenState extends State<ManualBookFormScreen> {
                 Expanded(
                   child: TextFormField(
                     controller: _seriesCtrl,
-                    decoration: const InputDecoration(labelText: 'Serie'),
+                    decoration: InputDecoration(
+                      labelText: context.l10n.seriesNameLabel,
+                    ),
                   ),
                 ),
               ],
@@ -1262,8 +1277,8 @@ class _ManualBookFormScreenState extends State<ManualBookFormScreen> {
                     icon: const Icon(Icons.calendar_today_outlined, size: 16),
                     label: Text(
                       _startedAt == null
-                          ? 'Fecha inicio'
-                          : 'Inicio: ${df.format(_startedAt!)}',
+                          ? context.l10n.startDate
+                          : context.l10n.startDateValue(df.format(_startedAt!)),
                     ),
                   ),
                 ),
@@ -1282,8 +1297,8 @@ class _ManualBookFormScreenState extends State<ManualBookFormScreen> {
                     icon: const Icon(Icons.event_available_outlined, size: 16),
                     label: Text(
                       _finishedAt == null
-                          ? 'Fecha fin'
-                          : 'Fin: ${df.format(_finishedAt!)}',
+                          ? context.l10n.endDate
+                          : context.l10n.endDateValue(df.format(_finishedAt!)),
                     ),
                   ),
                 ),
@@ -1293,11 +1308,11 @@ class _ManualBookFormScreenState extends State<ManualBookFormScreen> {
             TextFormField(
               controller: _descCtrl,
               maxLines: 3,
-              decoration: const InputDecoration(labelText: 'Descripción'),
+              decoration: InputDecoration(labelText: context.l10n.description),
             ),
             const SizedBox(height: 12),
-            const Text(
-              'Géneros',
+            Text(
+              context.l10n.genres,
               style: TextStyle(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 6),
@@ -1318,24 +1333,24 @@ class _ManualBookFormScreenState extends State<ManualBookFormScreen> {
             const SizedBox(height: 12),
             TextFormField(
               controller: _tagsCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Etiquetas (separadas por coma)',
+              decoration: InputDecoration(
+                labelText: context.l10n.tagsSeparatedByComma,
               ),
             ),
             const Divider(height: 28),
             Text(
-              'Datos editoriales',
+              context.l10n.publicationDetails,
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 10),
             TextFormField(
               controller: _isbnCtrl,
-              decoration: const InputDecoration(labelText: 'ISBN'),
+              decoration: InputDecoration(labelText: context.l10n.isbn),
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _publisherCtrl,
-              decoration: const InputDecoration(labelText: 'Editorial'),
+              decoration: InputDecoration(labelText: context.l10n.publisher),
             ),
             const SizedBox(height: 12),
             Row(
@@ -1343,8 +1358,8 @@ class _ManualBookFormScreenState extends State<ManualBookFormScreen> {
                 Expanded(
                   child: TextFormField(
                     controller: _pubDateCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Fecha de publicación',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.publicationDate,
                     ),
                   ),
                 ),
@@ -1352,11 +1367,13 @@ class _ManualBookFormScreenState extends State<ManualBookFormScreen> {
                 Expanded(
                   child: DropdownButtonFormField<String?>(
                     initialValue: _languageCode,
-                    decoration: const InputDecoration(labelText: 'Idioma'),
+                    decoration: InputDecoration(
+                      labelText: context.l10n.language,
+                    ),
                     items: [
-                      const DropdownMenuItem(
+                      DropdownMenuItem(
                         value: null,
-                        child: Text('Sin especificar'),
+                        child: Text(context.l10n.unspecified),
                       ),
                       for (final e in ReadlogCatalogs.languages.entries)
                         DropdownMenuItem(value: e.key, child: Text(e.value)),
@@ -1370,15 +1387,15 @@ class _ManualBookFormScreenState extends State<ManualBookFormScreen> {
             TextFormField(
               controller: _extRatingCtrl,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: 'Valoración media (0–5)',
+              decoration: InputDecoration(
+                labelText: context.l10n.externalAverageRating,
               ),
             ),
             const SizedBox(height: 24),
             FilledButton.icon(
               onPressed: _save,
               icon: const Icon(Icons.save_rounded),
-              label: const Text('Guardar en biblioteca'),
+              label: Text(context.l10n.saveToLibrary),
             ),
           ],
         ),
@@ -1437,15 +1454,15 @@ class _ExploreRecommendationsScreenState
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Explorar y Recomendaciones'),
+        title: Text(context.l10n.exploreRecommendations),
         actions: [
           IconButton(
-            tooltip: 'Buscar en línea',
+            tooltip: context.l10n.searchOnline,
             icon: const Icon(Icons.search_rounded),
             onPressed: () => context.push('/add-book/online'),
           ),
           IconButton(
-            tooltip: 'Actualizar',
+            tooltip: context.l10n.refresh,
             icon: const Icon(Icons.refresh_rounded),
             onPressed: _load,
           ),
@@ -1456,10 +1473,19 @@ class _ExploreRecommendationsScreenState
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: SegmentedButton<String>(
-              segments: const [
-                ButtonSegment(value: 'weekly', label: Text('Semanal')),
-                ButtonSegment(value: 'monthly', label: Text('Mensual')),
-                ButtonSegment(value: 'yearly', label: Text('Último año')),
+              segments: [
+                ButtonSegment(
+                  value: 'weekly',
+                  label: Text(context.l10n.weekly),
+                ),
+                ButtonSegment(
+                  value: 'monthly',
+                  label: Text(context.l10n.monthly),
+                ),
+                ButtonSegment(
+                  value: 'yearly',
+                  label: Text(context.l10n.lastYear),
+                ),
               ],
               selected: {_period},
               onSelectionChanged: (s) {
@@ -1485,13 +1511,11 @@ class _ExploreRecommendationsScreenState
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Text(
-                          'No se pudieron cargar recomendaciones sin conexión.',
-                        ),
+                        Text(context.l10n.exploreOfflineError),
                         const SizedBox(height: 12),
                         FilledButton(
                           onPressed: _load,
-                          child: const Text('Reintentar'),
+                          child: Text(context.l10n.retry),
                         ),
                       ],
                     ),

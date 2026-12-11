@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 import '../../../data/repositories/readlog_repository.dart';
 import '../../../domain/models/book.dart';
 import '../../../domain/models/reading_activity.dart';
+import '../../../l10n/context_localizations.dart';
 import '../../core/widgets/book_cover_widget.dart';
 
 class SeriesListScreen extends StatelessWidget {
@@ -38,10 +39,10 @@ class SeriesListScreen extends StatelessWidget {
 
         return Scaffold(
           appBar: AppBar(
-            title: const Text('Series'),
+            title: Text(context.l10n.series),
             actions: [
               IconButton(
-                tooltip: 'Crear serie',
+                tooltip: context.l10n.createSeries,
                 icon: const Icon(Icons.add_rounded),
                 onPressed: () => _createSeriesDialog(context),
               ),
@@ -58,7 +59,9 @@ class SeriesListScreen extends StatelessWidget {
                       name,
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
-                    subtitle: Text('${seriesMap[name]!.length} libros'),
+                    subtitle: Text(
+                      context.l10n.seriesBooksCount(seriesMap[name]!.length),
+                    ),
                     children: [
                       for (final b in seriesMap[name]!)
                         ListTile(
@@ -81,11 +84,13 @@ class SeriesListScreen extends StatelessWidget {
               Card(
                 child: ExpansionTile(
                   initiallyExpanded: sortedSeries.isEmpty,
-                  title: const Text(
-                    'Independientes',
+                  title: Text(
+                    context.l10n.standaloneBooks,
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
-                  subtitle: Text('${standalone.length} libros sin serie'),
+                  subtitle: Text(
+                    context.l10n.standaloneBooksCount(standalone.length),
+                  ),
                   children: [
                     for (final b in standalone)
                       ListTile(
@@ -113,20 +118,20 @@ class SeriesListScreen extends StatelessWidget {
     final name = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Nueva serie'),
+        title: Text(context.l10n.newSeries),
         content: TextField(
           controller: ctrl,
           autofocus: true,
-          decoration: const InputDecoration(labelText: 'Nombre de la serie'),
+          decoration: InputDecoration(labelText: context.l10n.seriesName),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancelar'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
-            child: const Text('Crear'),
+            child: Text(context.l10n.create),
           ),
         ],
       ),
@@ -175,13 +180,13 @@ class _QuotesAndNotesScreenState extends State<QuotesAndNotesScreen> {
         }).toList();
 
         return Scaffold(
-          appBar: AppBar(title: const Text('Citas y notas')),
+          appBar: AppBar(title: Text(context.l10n.quotesAndNotes)),
           floatingActionButton: widget.repository.books.isEmpty
               ? null
               : FloatingActionButton.extended(
                   onPressed: () => _addQuoteDialog(context),
                   icon: const Icon(Icons.add_rounded),
-                  label: const Text('Nueva cita/nota'),
+                  label: Text(context.l10n.newQuoteNote),
                 ),
           body: Column(
             children: [
@@ -190,9 +195,9 @@ class _QuotesAndNotesScreenState extends State<QuotesAndNotesScreen> {
                 child: Column(
                   children: [
                     TextField(
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         prefixIcon: Icon(Icons.search),
-                        hintText: 'Buscar en citas, notas o títulos...',
+                        hintText: context.l10n.searchQuotesHint,
                       ),
                       onChanged: (v) => setState(() => _query = v),
                     ),
@@ -200,20 +205,20 @@ class _QuotesAndNotesScreenState extends State<QuotesAndNotesScreen> {
                     Row(
                       children: [
                         ChoiceChip(
-                          label: const Text('Todas'),
+                          label: Text(context.l10n.all),
                           selected: _kindFilter == null,
                           onSelected: (_) => setState(() => _kindFilter = null),
                         ),
                         const SizedBox(width: 8),
                         ChoiceChip(
-                          label: const Text('Citas'),
+                          label: Text(context.l10n.quotes),
                           selected: _kindFilter == QuoteNoteKind.quote,
                           onSelected: (_) =>
                               setState(() => _kindFilter = QuoteNoteKind.quote),
                         ),
                         const SizedBox(width: 8),
                         ChoiceChip(
-                          label: const Text('Notas'),
+                          label: Text(context.l10n.notes),
                           selected: _kindFilter == QuoteNoteKind.note,
                           onSelected: (_) =>
                               setState(() => _kindFilter = QuoteNoteKind.note),
@@ -225,9 +230,7 @@ class _QuotesAndNotesScreenState extends State<QuotesAndNotesScreen> {
               ),
               Expanded(
                 child: filtered.isEmpty
-                    ? const Center(
-                        child: Text('Aún no hay citas ni notas registradas.'),
-                      )
+                    ? Center(child: Text(context.l10n.noQuotesNotes))
                     : ListView.builder(
                         padding: const EdgeInsets.fromLTRB(16, 4, 16, 88),
                         itemCount: filtered.length,
@@ -245,9 +248,9 @@ class _QuotesAndNotesScreenState extends State<QuotesAndNotesScreen> {
                               title: Text(q.content),
                               subtitle: Text(
                                 [
-                                  book?.title ?? 'Libro eliminado',
+                                  book?.title ?? context.l10n.deletedBook,
                                   if (q.pageNumber != null)
-                                    'Pág. ${q.pageNumber}',
+                                    context.l10n.pageNumber(q.pageNumber!),
                                   q.kind.label,
                                 ].join(' · '),
                               ),
@@ -282,7 +285,7 @@ class _QuotesAndNotesScreenState extends State<QuotesAndNotesScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setModalState) => AlertDialog(
-          title: const Text('Nueva cita o nota'),
+          title: Text(ctx.l10n.newQuoteOrNote),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -290,7 +293,7 @@ class _QuotesAndNotesScreenState extends State<QuotesAndNotesScreen> {
                 DropdownButtonFormField<String>(
                   initialValue: selectedBookId,
                   isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'Libro'),
+                  decoration: InputDecoration(labelText: ctx.l10n.book),
                   items: [
                     for (final b in books)
                       DropdownMenuItem(value: b.id, child: Text(b.title)),
@@ -301,14 +304,14 @@ class _QuotesAndNotesScreenState extends State<QuotesAndNotesScreen> {
                 ),
                 const SizedBox(height: 10),
                 SegmentedButton<QuoteNoteKind>(
-                  segments: const [
+                  segments: [
                     ButtonSegment(
                       value: QuoteNoteKind.quote,
-                      label: Text('Cita'),
+                      label: Text(ctx.l10n.quote),
                     ),
                     ButtonSegment(
                       value: QuoteNoteKind.note,
-                      label: Text('Nota'),
+                      label: Text(ctx.l10n.notes),
                     ),
                   ],
                   selected: {kind},
@@ -319,15 +322,13 @@ class _QuotesAndNotesScreenState extends State<QuotesAndNotesScreen> {
                 TextField(
                   controller: textCtrl,
                   maxLines: 3,
-                  decoration: const InputDecoration(labelText: 'Contenido'),
+                  decoration: InputDecoration(labelText: ctx.l10n.content),
                 ),
                 const SizedBox(height: 10),
                 TextField(
                   controller: pageCtrl,
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'Página (opcional)',
-                  ),
+                  decoration: InputDecoration(labelText: ctx.l10n.optionalPage),
                 ),
               ],
             ),
@@ -335,7 +336,7 @@ class _QuotesAndNotesScreenState extends State<QuotesAndNotesScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancelar'),
+              child: Text(ctx.l10n.cancel),
             ),
             FilledButton(
               onPressed: () async {
@@ -354,7 +355,7 @@ class _QuotesAndNotesScreenState extends State<QuotesAndNotesScreen> {
                 );
                 if (ctx.mounted) Navigator.pop(ctx);
               },
-              child: const Text('Guardar'),
+              child: Text(ctx.l10n.save),
             ),
           ],
         ),
@@ -396,7 +397,7 @@ class _PurchaseRecordsScreenState extends State<PurchaseRecordsScreen> {
             .fold<double>(0, (sum, p) => sum + p.price!);
 
         return Scaffold(
-          appBar: AppBar(title: const Text('Registros de compra')),
+          appBar: AppBar(title: Text(context.l10n.purchaseRecords)),
           body: Column(
             children: [
               Padding(
@@ -404,9 +405,9 @@ class _PurchaseRecordsScreenState extends State<PurchaseRecordsScreen> {
                 child: Column(
                   children: [
                     TextField(
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         prefixIcon: Icon(Icons.search),
-                        hintText: 'Buscar por libro o tienda...',
+                        hintText: context.l10n.searchPurchaseHint,
                       ),
                       onChanged: (v) => setState(() => _query = v),
                     ),
@@ -414,7 +415,7 @@ class _PurchaseRecordsScreenState extends State<PurchaseRecordsScreen> {
                     Card(
                       child: ListTile(
                         leading: const Icon(Icons.payments_outlined),
-                        title: const Text('Total registrado en compras'),
+                        title: Text(context.l10n.purchasesTotal),
                         trailing: Text(
                           NumberFormat.currency(
                             symbol: '\$',
@@ -432,9 +433,9 @@ class _PurchaseRecordsScreenState extends State<PurchaseRecordsScreen> {
               ),
               Expanded(
                 child: filtered.isEmpty
-                    ? const Center(
+                    ? Center(
                         child: Text(
-                          'Sin registros aún. Puedes añadir compras, préstamos o regalos desde la ficha de cualquier libro.',
+                          context.l10n.noPurchaseRecords,
                           textAlign: TextAlign.center,
                         ),
                       )
@@ -447,7 +448,7 @@ class _PurchaseRecordsScreenState extends State<PurchaseRecordsScreen> {
                           return Card(
                             margin: const EdgeInsets.only(bottom: 10),
                             child: ListTile(
-                              title: Text(book?.title ?? 'Libro'),
+                              title: Text(book?.title ?? context.l10n.book),
                               subtitle: Text(
                                 [
                                   r.kind.label,

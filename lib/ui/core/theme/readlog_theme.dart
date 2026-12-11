@@ -5,7 +5,6 @@ import '../../../domain/models/goal_and_profile.dart';
 class ThemePresetInfo {
   const ThemePresetInfo({
     required this.id,
-    required this.name,
     required this.isDark,
     required this.background,
     required this.surface,
@@ -14,7 +13,6 @@ class ThemePresetInfo {
   });
 
   final String id;
-  final String name;
   final bool isDark;
   final Color background;
   final Color surface;
@@ -28,7 +26,6 @@ class ReadlogTheme {
   static const List<ThemePresetInfo> presets = [
     ThemePresetInfo(
       id: 'midnight',
-      name: 'Medianoche',
       isDark: true,
       background: Color(0xFF0E1117),
       surface: Color(0xFF171C26),
@@ -37,7 +34,6 @@ class ReadlogTheme {
     ),
     ThemePresetInfo(
       id: 'obsidian',
-      name: 'Obsidiana cálida',
       isDark: true,
       background: Color(0xFF12100E),
       surface: Color(0xFF1E1A17),
@@ -46,7 +42,6 @@ class ReadlogTheme {
     ),
     ThemePresetInfo(
       id: 'forest',
-      name: 'Bosque nocturno',
       isDark: true,
       background: Color(0xFF0D1512),
       surface: Color(0xFF16221D),
@@ -55,7 +50,6 @@ class ReadlogTheme {
     ),
     ThemePresetInfo(
       id: 'plum',
-      name: 'Ciruela profunda',
       isDark: true,
       background: Color(0xFF14101B),
       surface: Color(0xFF201A2B),
@@ -64,7 +58,6 @@ class ReadlogTheme {
     ),
     ThemePresetInfo(
       id: 'parchment',
-      name: 'Pergamino claro',
       isDark: false,
       background: Color(0xFFF8F4EC),
       surface: Color(0xFFFFFFFF),
@@ -73,7 +66,6 @@ class ReadlogTheme {
     ),
     ThemePresetInfo(
       id: 'paper',
-      name: 'Papel nórdico',
       isDark: false,
       background: Color(0xFFF4F6FA),
       surface: Color(0xFFFFFFFF),
@@ -87,7 +79,6 @@ class ReadlogTheme {
     if (settings.themePreset == 'custom' && settings.customColors.length >= 4) {
       preset = ThemePresetInfo(
         id: 'custom',
-        name: 'Personalizado',
         isDark: settings.isDarkMode,
         background: Color(settings.customColors[0]),
         surface: Color(settings.customColors[1]),
