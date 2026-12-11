@@ -21,7 +21,7 @@ Plan rector: `C:\Users\IKER GARCIA\Downloads\PLAN_PENDIENTE.md`
 |---|---|---|
 | A1 | [x] | Línea base registrada y formato aplicado. |
 | A2 | [x] | Auditoría completada en esta tabla. Comandos: lectura de ambos planes y estado; búsquedas y lecturas acotadas en `lib/`. |
-| A3 | [ ] | `sqlite3` 3.x está declarado, pero también sigue `sqlite3_flutter_libs`; no hay migración probada de una base existente. |
+| A3 | [x] | Eliminada la dependencia directa antigua; `sqlite3` 3.x empaqueta SQLite. `drift_flutter` aún la requiere transitoriamente como compatibilidad no-op. |
 | A4 | [ ] | Sigue el servicio NYT, su API key y textos/UI de recomendaciones. |
 | B1 | [ ] | ZIP exporta varias entidades; importador solo restaura libros desde `books.csv`. |
 | B2 | [ ] | Hay estantes y géneros predeterminados; no está demostrada la estabilidad de IDs entre instalaciones ni migración. |
@@ -55,3 +55,14 @@ Plan rector: `C:\Users\IKER GARCIA\Downloads\PLAN_PENDIENTE.md`
 - **Verificación:** lectura del plan/estado; búsqueda de símbolos y lectura directa de arranque, base de datos, sincronización, perfil, estadísticas, biblioteca y servicios.
 - **Comandos posteriores:** `flutter analyze --no-fatal-infos`; `flutter test --reporter compact`.
 - **Resultado posterior:** análisis sin errores/warnings (30 issues informativos); 7 pruebas pasan.
+
+### A3 — Dependencias SQLite descontinuadas
+
+- **Estado:** [x] Hecho y verificado.
+- **Cambio:** se quitó `sqlite3_flutter_libs` de dependencias directas con `flutter pub remove`; `sqlite3: ^3.9.3` ya provee SQLite mediante native assets/hooks. `drift_flutter 0.3.1` lo conserva como dependencia transitiva no-op para evitar versiones antiguas de Flutter scripts.
+- **Paleta:** no existe dependencia `palette_generator`; no correspondía reemplazarla. La extracción de color existente no usaba ese paquete.
+- **Prueba:** `test/database_compatibility_test.dart` crea una base Drift en disco, la cierra y vuelve a abrirla, comprobando que conserva los estantes sembrados.
+- **Comandos:** `flutter analyze --no-fatal-infos`; `flutter test --reporter compact`; `flutter build apk --debug`; `flutter build windows`.
+- **Resultado:** análisis sin errores/warnings (30 issues informativos); 8 pruebas pasan; APK Android y Windows Release compilan; persistencia tras reabrir verificada.
+- **Esquema:** sin cambio de esquema; `schemaVersion` no requería incremento ni migración.
+- **Commit:** este registro se versiona en el commit `A3` de la tarea.
