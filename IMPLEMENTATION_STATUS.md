@@ -43,6 +43,7 @@ La presencia de código no implica que se haya validado manualmente cada caso de
 
 - Arranque real en [main.dart](./lib/main.dart), base de datos Drift/SQLite y repositorio local en [app_database.dart](./lib/data/local/app_database.dart) y [readlog_repository.dart](./lib/data/repositories/readlog_repository.dart).
 - Modelos y persistencia para libros, estantes, series, lecturas, sesiones, citas/notas, compras, metas, decoraciones y operaciones pendientes de sincronización.
+- IDs deterministas para estantes del sistema y géneros predeterminados; actualización de bases antiguas migra IDs y referencias relacionadas.
 - Shell adaptativo y rutas principales Android/desktop en [app.dart](./lib/app.dart) y [responsive_scaffold.dart](./lib/ui/core/widgets/responsive_scaffold.dart).
 - Biblioteca con estantes, búsqueda, filtros/orden, selección por lote y acciones para mover/apilar libros.
 - Alta manual, búsqueda de catálogo y escaneo con cámara; existe modo de escaneo en lote.
@@ -102,7 +103,7 @@ La presencia de código no implica que se haya validado manualmente cada caso de
 
 ## Verificación ejecutada
 
-- `flutter test --reporter compact`: **11 pruebas pasan**. Incluyen estadísticas, merge/tombstones, restauración ZIP completa e idempotente, Goodreads, duplicados, deduplicación de autores, recomendaciones sin API key y respuestas HTTP 429 simuladas.
+- `flutter test --reporter compact`: **13 pruebas pasan**. Incluyen estadísticas, merge/tombstones, restauración ZIP completa e idempotente, migración/merge de IDs, Goodreads, duplicados, deduplicación de autores, recomendaciones sin API key y respuestas HTTP 429 simuladas.
 - `flutter build web`: **correcto**.
 - `flutter build apk --debug`: **correcto**; artefacto en `build/app/outputs/flutter-apk/app-debug.apk`.
 - `flutter build windows`: **correcto**; artefacto en `build/windows/x64/runner/Release/readlog.exe`. Se comprobó que el proceso inicia.

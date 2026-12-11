@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 class ReadlogCatalogs {
   ReadlogCatalogs._();
 
+  static String defaultGenreId(int index) => 'genre_${index + 1}';
+
   /// Géneros base normalizados (elimina variantes duplicadas como Clasico/Classics/Fiction).
   static const List<String> defaultGenres = [
     'Ficción',

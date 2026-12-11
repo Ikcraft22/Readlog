@@ -24,7 +24,7 @@ Plan rector: `C:\Users\IKER GARCIA\Downloads\PLAN_PENDIENTE.md`
 | A3 | [x] | Eliminada la dependencia directa antigua; `sqlite3` 3.x empaqueta SQLite. `drift_flutter` aún la requiere transitoriamente como compatibilidad no-op. |
 | A4 | [x] | Servicio NYT, ajuste y textos eliminados; recomendaciones funcionan sin clave y notifican límites 429. |
 | B1 | [x] | ZIP restaura snapshot completo por IDs, preferencias y archivos de portada/lomo; importación repetida no duplica. |
-| B2 | [ ] | Hay estantes y géneros predeterminados; no está demostrada la estabilidad de IDs entre instalaciones ni migración. |
+| B2 | [x] | IDs canónicos para estantes del sistema y géneros predeterminados; actualización migra IDs antiguos y relaciones. |
 | B3 | [ ] | Hay cola y merge LWW, pero el sync actual usa un snapshot; falta el modelo de archivos de cambio por dispositivo y pruebas de Drive simulado completas. |
 | B4 | [ ] | DPAPI en Windows; en Android los secretos aún usan JSON en almacenamiento privado sin cifrar ni migración segura probada. |
 | C1 | [ ] | No hay `l10n.yaml` ni ARB; textos de UI permanecen en Dart. |
@@ -88,3 +88,13 @@ Plan rector: `C:\Users\IKER GARCIA\Downloads\PLAN_PENDIENTE.md`
 - **Resultado:** análisis sin errores ni warnings (30 diagnósticos informativos); 11 pruebas pasan. La prueba de integración verifica restauración completa y repetida sin duplicados.
 - **Esquema:** sin cambio de tablas/columnas; se amplía el JSON del snapshot con catálogos opcionales compatibles con snapshots previos.
 - **Commit:** este registro se versiona en el commit `B1` de la tarea.
+
+### B2 — IDs fijos de estantes y géneros
+
+- **Estado:** [x] Hecho y verificado.
+- **Cambio:** centralizado el generador de ID de los géneros por posición canónica y declarado el mapa fijo de IDs para los cinco estantes del sistema.
+- **Migración:** Drift `schemaVersion` 2 migra filas del sistema con IDs antiguos por slug/nombre normalizado, conserva la versión más reciente, actualiza referencias de libros, decoraciones y cola de sync, y elimina duplicados. Los géneros predeterminados quedan con `genre_1...genre_N`.
+- **Pruebas:** una base con `user_version=1` y IDs heredados migra estante, género y relaciones; dos instalaciones nuevas fusionadas por `SyncMerger` conservan exactamente un estante «Leyendo» y un género «Ficción».
+- **Verificación:** `dart format` sobre cambios; `flutter analyze --no-fatal-infos`; `flutter test --reporter compact`.
+- **Resultado:** análisis sin errores ni warnings (30 diagnósticos informativos); 13 pruebas pasan, incluidas las dos nuevas de migración/merge.
+- **Commit:** este registro se versiona en el commit `B2` de la tarea.

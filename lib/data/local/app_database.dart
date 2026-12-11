@@ -12,6 +12,14 @@ import '../../domain/models/shelf.dart';
 
 part 'app_database.g.dart';
 
+const _systemShelfIds = {
+  'reading': 'shelf_reading',
+  'to_read': 'shelf_to_read',
+  'wishlist': 'shelf_wishlist',
+  'finished': 'shelf_finished',
+  'abandoned': 'shelf_abandoned',
+};
+
 class ShelvesTable extends Table {
   @override
   String get tableName => 'shelves';
@@ -309,13 +317,16 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) async {
       await m.createAll();
       await _seedDefaults();
+    },
+    onUpgrade: (m, from, to) async {
+      if (from < 2) await _migrateStableCatalogIds();
     },
   );
 
@@ -396,7 +407,7 @@ class AppDatabase extends _$AppDatabase {
       final genreName = ReadlogCatalogs.defaultGenres[i];
       await into(genresTable).insert(
         GenresTableCompanion.insert(
-          id: 'genre_${i + 1}',
+          id: ReadlogCatalogs.defaultGenreId(i),
           name: genreName,
           sortOrder: Value(i),
           updatedAt: now,
@@ -413,6 +424,119 @@ class AppDatabase extends _$AppDatabase {
       ),
       mode: InsertMode.insertOrIgnore,
     );
+  }
+
+  Future<void> _migrateStableCatalogIds() async {
+    await transaction(() async {
+      final allShelves = await select(shelvesTable).get();
+      for (final entry in _systemShelfIds.entries) {
+        final matching = allShelves
+            .where((row) => row.slug == entry.key && row.isSystem)
+            .toList();
+        if (matching.isEmpty) continue;
+
+        matching.sort((a, b) {
+          final updated = b.updatedAt.compareTo(a.updatedAt);
+          if (updated != 0) return updated;
+          if (a.id == entry.value) return -1;
+          if (b.id == entry.value) return 1;
+          return 0;
+        });
+        final selected = matching.first;
+        await into(shelvesTable).insertOnConflictUpdate(
+          ShelvesTableCompanion.insert(
+            id: entry.value,
+            name: selected.name,
+            slug: selected.slug,
+            iconKey: Value(selected.iconKey),
+            colorHex: Value(selected.colorHex),
+            shelfBoardColorHex: Value(selected.shelfBoardColorHex),
+            sortOrder: Value(selected.sortOrder),
+            isVisibleWhenEmpty: Value(selected.isVisibleWhenEmpty),
+            isHidden: Value(selected.isHidden),
+            isSystem: const Value(true),
+            preferredSortCode: Value(selected.preferredSortCode),
+            updatedAt: selected.updatedAt,
+            deletedAt: Value(selected.deletedAt),
+          ),
+        );
+
+        for (final duplicate in matching.where(
+          (row) => row.id != entry.value,
+        )) {
+          await (update(booksTable)
+                ..where((row) => row.shelfId.equals(duplicate.id)))
+              .write(BooksTableCompanion(shelfId: Value(entry.value)));
+          await (update(
+            shelfDecorationsTable,
+          )..where((row) => row.shelfId.equals(duplicate.id))).write(
+            ShelfDecorationsTableCompanion(shelfId: Value(entry.value)),
+          );
+          await (update(pendingSyncOpsTable)..where(
+                (row) =>
+                    row.entityType.equals('shelf') &
+                    row.entityId.equals(duplicate.id),
+              ))
+              .write(
+                PendingSyncOpsTableCompanion(entityId: Value(entry.value)),
+              );
+          await (delete(
+            shelvesTable,
+          )..where((row) => row.id.equals(duplicate.id))).go();
+        }
+      }
+
+      final allGenres = await select(genresTable).get();
+      for (
+        var index = 0;
+        index < ReadlogCatalogs.defaultGenres.length;
+        index++
+      ) {
+        final name = ReadlogCatalogs.defaultGenres[index];
+        final canonicalId = ReadlogCatalogs.defaultGenreId(index);
+        final matching = allGenres
+            .where(
+              (row) =>
+                  ReadlogCatalogs.normalizeGenreName(row.name).toLowerCase() ==
+                  name.toLowerCase(),
+            )
+            .toList();
+        if (matching.isEmpty) continue;
+
+        matching.sort((a, b) {
+          final updated = b.updatedAt.compareTo(a.updatedAt);
+          if (updated != 0) return updated;
+          if (a.id == canonicalId) return -1;
+          if (b.id == canonicalId) return 1;
+          return 0;
+        });
+        final selected = matching.first;
+        await into(genresTable).insertOnConflictUpdate(
+          GenresTableCompanion.insert(
+            id: canonicalId,
+            name: name,
+            sortOrder: Value(index),
+            updatedAt: selected.updatedAt,
+            deletedAt: Value(selected.deletedAt),
+          ),
+        );
+        for (final duplicate in matching.where(
+          (row) => row.id != canonicalId,
+        )) {
+          await (update(pendingSyncOpsTable)..where(
+                (row) =>
+                    row.entityType.equals('genre') &
+                    row.entityId.equals(duplicate.id),
+              ))
+              .write(
+                PendingSyncOpsTableCompanion(entityId: Value(canonicalId)),
+              );
+          await (delete(
+            genresTable,
+          )..where((row) => row.id.equals(duplicate.id))).go();
+        }
+      }
+    });
   }
 
   // --- Conversores a Domain Models ---
