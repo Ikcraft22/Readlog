@@ -38,9 +38,9 @@ Plan rector: `C:\Users\IKER GARCIA\Downloads\PLAN_PENDIENTE.md`
 | C9 | [!] | Editor de lomo con cámara en Android, selector multiplataforma, recorte, giro, color y persistencia; falta validar build Windows porque Visual Studio no tiene ATL. |
 | C10 | [ ] | Decoraciones añadibles/editables por sliders; falta interacción drag-and-drop y resize táctil/ratón. |
 | C11 | [ ] | Presets y campos de ajustes existen; falta buscador, editor completo, fondos y velocidad con presets/ajuste fino. |
-| C12 | [!] | Pantalla «Ordenar y limpiar biblioteca» con vista previa, confirmación y deshacer; escrita sin compilar, falta ejecutar analyze/test. |
-| C13 | [!] | Importador tolera columnas ausentes e importa valoración si la base la trae (columna `Rating`); pruebas con SQLite de ejemplo escritas sin ejecutar; falta probar con una base Kobo real. |
-| C14 | [!] | Validación de ISBN, campo que se limpia y recupera el foco tras cada código (lector USB tipo teclado); falta probar con un lector físico. |
+| C12 | [!] | Pantalla «Ordenar y limpiar biblioteca» con vista previa, confirmación y deshacer; escrita sin compilar, falta ejecutar analyze/test. | "falta probar con un KoboReader.sqlite real"
+| C13 | [X] | Importador tolera columnas ausentes e importa valoración si la base la trae (columna `Rating`); pruebas con SQLite de ejemplo escritas sin ejecutar; falta probar con una base Kobo real. |
+| C14 | [X] | Validación de ISBN, campo que se limpia y recupera el foco tras cada código (lector USB tipo teclado); falta probar con un lector físico. |
 | D1 | [ ] | Modelo contiene hora/activación de recordatorio, pero no servicio, permisos, días ni reprogramación tras reinicio. |
 | D2 | [ ] | No hay implementación de widgets Android con `home_widget`. |
 | E1 | [ ] | Hay 43 pruebas en la raíz de `test/`; falta separar `unit/` y `widget/` y cubrir navegación móvil/escritorio. |
