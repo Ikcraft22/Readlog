@@ -1224,5 +1224,53 @@
         "type": "int"
       }
     }
-  }
+  },
+  "tidyLibraryTitle": "Ordenar y limpiar biblioteca",
+  "tidyLibraryIntro": "Revisa los autores y géneros parecidos y unifícalos. Verás los cambios antes de aplicarlos y podrás deshacerlos.",
+  "tidyLibraryEmpty": "No encontramos autores ni géneros para unificar.",
+  "tidyKindAuthor": "Autor",
+  "tidyKindGenre": "Género",
+  "tidyAffectedBooks": "Libros afectados: {count}",
+  "@tidyAffectedBooks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tidyApply": "Aplicar cambios ({count})",
+  "@tidyApply": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tidyConfirmTitle": "¿Aplicar los cambios?",
+  "tidyConfirmBody": "Se actualizarán los libros de las sugerencias marcadas. Podrás deshacerlo desde esta pantalla.",
+  "tidyApplied": "Libros actualizados: {count}",
+  "@tidyApplied": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tidyUndo": "Deshacer",
+  "tidyUndone": "Cambios deshechos.",
+  "tidyLibraryMenu": "Ordenar y limpiar biblioteca",
+  "isbnInvalid": "El código {isbn} no es un ISBN válido. Revisa los dígitos.",
+  "@isbnInvalid": {
+    "placeholders": {
+      "isbn": {
+        "type": "String"
+      }
+    }
+  },
+  "readingReminders": "Recordatorios de lectura",
+  "readingRemindersDescription": "Recibe un aviso diario para continuar tu lectura.",
+  "readingReminderTime": "Hora del recordatorio",
+  "readingReminderPermissionDenied": "Permite las notificaciones para activar los recordatorios.",
+  "readingReminderNotificationTitle": "Hora de leer",
+  "readingReminderNotificationBody": "Dedica unos minutos a tu libro de hoy."
 }

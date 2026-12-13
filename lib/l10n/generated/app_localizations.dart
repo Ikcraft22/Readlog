@@ -2982,6 +2982,126 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Los capítulos leídos deben ser cero o más.'**
   String get chaptersReadMustBeNonNegative;
+
+  /// No description provided for @tidyLibraryTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Ordenar y limpiar biblioteca'**
+  String get tidyLibraryTitle;
+
+  /// No description provided for @tidyLibraryIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa los autores y géneros parecidos y unifícalos. Verás los cambios antes de aplicarlos y podrás deshacerlos.'**
+  String get tidyLibraryIntro;
+
+  /// No description provided for @tidyLibraryEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos autores ni géneros para unificar.'**
+  String get tidyLibraryEmpty;
+
+  /// No description provided for @tidyKindAuthor.
+  ///
+  /// In es, this message translates to:
+  /// **'Autor'**
+  String get tidyKindAuthor;
+
+  /// No description provided for @tidyKindGenre.
+  ///
+  /// In es, this message translates to:
+  /// **'Género'**
+  String get tidyKindGenre;
+
+  /// No description provided for @tidyAffectedBooks.
+  ///
+  /// In es, this message translates to:
+  /// **'Libros afectados: {count}'**
+  String tidyAffectedBooks(int count);
+
+  /// No description provided for @tidyApply.
+  ///
+  /// In es, this message translates to:
+  /// **'Aplicar cambios ({count})'**
+  String tidyApply(int count);
+
+  /// No description provided for @tidyConfirmTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Aplicar los cambios?'**
+  String get tidyConfirmTitle;
+
+  /// No description provided for @tidyConfirmBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Se actualizarán los libros de las sugerencias marcadas. Podrás deshacerlo desde esta pantalla.'**
+  String get tidyConfirmBody;
+
+  /// No description provided for @tidyApplied.
+  ///
+  /// In es, this message translates to:
+  /// **'Libros actualizados: {count}'**
+  String tidyApplied(int count);
+
+  /// No description provided for @tidyUndo.
+  ///
+  /// In es, this message translates to:
+  /// **'Deshacer'**
+  String get tidyUndo;
+
+  /// No description provided for @tidyUndone.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambios deshechos.'**
+  String get tidyUndone;
+
+  /// No description provided for @tidyLibraryMenu.
+  ///
+  /// In es, this message translates to:
+  /// **'Ordenar y limpiar biblioteca'**
+  String get tidyLibraryMenu;
+
+  /// No description provided for @isbnInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'El código {isbn} no es un ISBN válido. Revisa los dígitos.'**
+  String isbnInvalid(String isbn);
+
+  /// No description provided for @readingReminders.
+  ///
+  /// In es, this message translates to:
+  /// **'Recordatorios de lectura'**
+  String get readingReminders;
+
+  /// No description provided for @readingRemindersDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Recibe un aviso diario para continuar tu lectura.'**
+  String get readingRemindersDescription;
+
+  /// No description provided for @readingReminderTime.
+  ///
+  /// In es, this message translates to:
+  /// **'Hora del recordatorio'**
+  String get readingReminderTime;
+
+  /// No description provided for @readingReminderPermissionDenied.
+  ///
+  /// In es, this message translates to:
+  /// **'Permite las notificaciones para activar los recordatorios.'**
+  String get readingReminderPermissionDenied;
+
+  /// No description provided for @readingReminderNotificationTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Hora de leer'**
+  String get readingReminderNotificationTitle;
+
+  /// No description provided for @readingReminderNotificationBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Dedica unos minutos a tu libro de hoy.'**
+  String get readingReminderNotificationBody;
 }
 
 class _AppLocalizationsDelegate

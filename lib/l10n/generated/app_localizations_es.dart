@@ -1683,4 +1683,78 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get chaptersReadMustBeNonNegative =>
       'Los capítulos leídos deben ser cero o más.';
+
+  @override
+  String get tidyLibraryTitle => 'Ordenar y limpiar biblioteca';
+
+  @override
+  String get tidyLibraryIntro =>
+      'Revisa los autores y géneros parecidos y unifícalos. Verás los cambios antes de aplicarlos y podrás deshacerlos.';
+
+  @override
+  String get tidyLibraryEmpty =>
+      'No encontramos autores ni géneros para unificar.';
+
+  @override
+  String get tidyKindAuthor => 'Autor';
+
+  @override
+  String get tidyKindGenre => 'Género';
+
+  @override
+  String tidyAffectedBooks(int count) {
+    return 'Libros afectados: $count';
+  }
+
+  @override
+  String tidyApply(int count) {
+    return 'Aplicar cambios ($count)';
+  }
+
+  @override
+  String get tidyConfirmTitle => '¿Aplicar los cambios?';
+
+  @override
+  String get tidyConfirmBody =>
+      'Se actualizarán los libros de las sugerencias marcadas. Podrás deshacerlo desde esta pantalla.';
+
+  @override
+  String tidyApplied(int count) {
+    return 'Libros actualizados: $count';
+  }
+
+  @override
+  String get tidyUndo => 'Deshacer';
+
+  @override
+  String get tidyUndone => 'Cambios deshechos.';
+
+  @override
+  String get tidyLibraryMenu => 'Ordenar y limpiar biblioteca';
+
+  @override
+  String isbnInvalid(String isbn) {
+    return 'El código $isbn no es un ISBN válido. Revisa los dígitos.';
+  }
+
+  @override
+  String get readingReminders => 'Recordatorios de lectura';
+
+  @override
+  String get readingRemindersDescription =>
+      'Recibe un aviso diario para continuar tu lectura.';
+
+  @override
+  String get readingReminderTime => 'Hora del recordatorio';
+
+  @override
+  String get readingReminderPermissionDenied =>
+      'Permite las notificaciones para activar los recordatorios.';
+
+  @override
+  String get readingReminderNotificationTitle => 'Hora de leer';
+
+  @override
+  String get readingReminderNotificationBody =>
+      'Dedica unos minutos a tu libro de hoy.';
 }

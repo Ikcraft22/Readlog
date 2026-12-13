@@ -12,6 +12,7 @@ import '../../../core/constants/catalogs.dart';
 import '../../../data/repositories/readlog_repository.dart';
 import '../../../data/services/book_search_service.dart';
 import '../../../domain/models/book.dart';
+import '../../../domain/use_cases/isbn_utils.dart';
 import '../../../l10n/context_localizations.dart';
 
 Future<void> showAddBookOptionsSheet(
@@ -95,6 +96,7 @@ class BarcodeScannerScreen extends StatefulWidget {
 
 class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
   final _isbnCtrl = TextEditingController();
+  final _isbnFocus = FocusNode();
   final MobileScannerController? _scannerCtrl =
       (!kIsWeb && (Platform.isAndroid || Platform.isIOS))
       ? MobileScannerController()
@@ -110,13 +112,36 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
   @override
   void dispose() {
     _isbnCtrl.dispose();
+    _isbnFocus.dispose();
     _scannerCtrl?.dispose();
     super.dispose();
   }
 
-  Future<void> _handleIsbn(String rawIsbn) async {
-    final clean = rawIsbn.replaceAll(RegExp(r'[^0-9Xx]'), '');
-    if (clean.length < 10 || _loading) return;
+  /// Envío desde el campo de texto: lo usa también un lector USB, que escribe
+  /// los dígitos como si fuera un teclado y termina con Enter.
+  Future<void> _submitTyped(String rawIsbn) async {
+    if (_loading) return;
+    final clean = IsbnUtils.normalize(rawIsbn);
+    if (clean.isEmpty) return;
+    _isbnCtrl.clear();
+    await _handleIsbn(clean, typed: true);
+    // Deja el campo listo para el siguiente código (lector USB o teclado).
+    if (mounted) _isbnFocus.requestFocus();
+  }
+
+  Future<void> _handleIsbn(String rawIsbn, {bool typed = false}) async {
+    final clean = IsbnUtils.normalize(rawIsbn);
+    if (_loading) return;
+    if (!IsbnUtils.isValid(clean)) {
+      // La cámara ve muchos códigos que no son libros: se ignoran en silencio.
+      // Si el código se escribió o llegó de un lector USB, se avisa.
+      if (typed && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.isbnInvalid(clean))),
+        );
+      }
+      return;
+    }
     if (_bulkMode && _scannedIsbns.contains(clean)) return;
 
     setState(() {
@@ -313,18 +338,19 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
               Expanded(
                 child: TextField(
                   controller: _isbnCtrl,
+                  focusNode: _isbnFocus,
                   autofocus: !hasCamera,
                   keyboardType: TextInputType.number,
                   decoration: InputDecoration(
                     labelText: context.l10n.isbnCodeDigits,
                     hintText: context.l10n.isbnExample,
                   ),
-                  onSubmitted: _handleIsbn,
+                  onSubmitted: _submitTyped,
                 ),
               ),
               const SizedBox(width: 8),
               FilledButton(
-                onPressed: _loading ? null : () => _handleIsbn(_isbnCtrl.text),
+                onPressed: _loading ? null : () => _submitTyped(_isbnCtrl.text),
                 child: _loading
                     ? const SizedBox(
                         width: 18,

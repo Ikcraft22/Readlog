@@ -12,6 +12,7 @@ import '../../core/widgets/book_cover_widget.dart';
 import '../../../l10n/context_localizations.dart';
 import '../add_book/add_book_screens.dart';
 import 'library_catalog_manager.dart';
+import 'library_tidy_screen.dart';
 import 'library_view_model.dart';
 
 class LibraryScreen extends StatefulWidget {
@@ -133,6 +134,13 @@ class _LibraryScreenState extends State<LibraryScreen> {
                           ),
                         ),
                       );
+                    } else if (value == 'tidy_library') {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) =>
+                              LibraryTidyScreen(repository: widget.repository),
+                        ),
+                      );
                     } else if (value == 'series') {
                       context.push('/library/series');
                     } else if (value == 'quotes') {
@@ -171,6 +179,14 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       child: ListTile(
                         leading: Icon(Icons.tune_rounded),
                         title: Text(menuContext.l10n.manageLibraryData),
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                    ),
+                    PopupMenuItem(
+                      value: 'tidy_library',
+                      child: ListTile(
+                        leading: Icon(Icons.auto_fix_high_rounded),
+                        title: Text(menuContext.l10n.tidyLibraryMenu),
                         contentPadding: EdgeInsets.zero,
                       ),
                     ),

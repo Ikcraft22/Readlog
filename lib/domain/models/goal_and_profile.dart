@@ -322,6 +322,7 @@ class AppSettings {
     this.remindersEnabled = false,
     this.reminderHour = 20,
     this.reminderMinute = 30,
+    this.reminderDays = const [1, 2, 3, 4, 5, 6, 7],
     this.monthlySummaryNotification = true,
   });
 
@@ -351,6 +352,7 @@ class AppSettings {
   final bool remindersEnabled;
   final int reminderHour;
   final int reminderMinute;
+  final List<int> reminderDays;
   final bool monthlySummaryNotification;
 
   AppSettings copyWith({
@@ -380,6 +382,7 @@ class AppSettings {
     bool? remindersEnabled,
     int? reminderHour,
     int? reminderMinute,
+    List<int>? reminderDays,
     bool? monthlySummaryNotification,
   }) {
     return AppSettings(
@@ -414,6 +417,7 @@ class AppSettings {
       remindersEnabled: remindersEnabled ?? this.remindersEnabled,
       reminderHour: reminderHour ?? this.reminderHour,
       reminderMinute: reminderMinute ?? this.reminderMinute,
+      reminderDays: reminderDays ?? this.reminderDays,
       monthlySummaryNotification:
           monthlySummaryNotification ?? this.monthlySummaryNotification,
     );
@@ -446,6 +450,7 @@ class AppSettings {
     'remindersEnabled': remindersEnabled,
     'reminderHour': reminderHour,
     'reminderMinute': reminderMinute,
+    'reminderDays': reminderDays,
     'monthlySummaryNotification': monthlySummaryNotification,
   };
 
@@ -484,6 +489,10 @@ class AppSettings {
     remindersEnabled: json['remindersEnabled'] as bool? ?? false,
     reminderHour: (json['reminderHour'] as num?)?.toInt() ?? 20,
     reminderMinute: (json['reminderMinute'] as num?)?.toInt() ?? 30,
+    reminderDays:
+        (json['reminderDays'] as List<dynamic>? ?? const [1, 2, 3, 4, 5, 6, 7])
+            .map((day) => (day as num).toInt())
+            .toList(),
     monthlySummaryNotification:
         json['monthlySummaryNotification'] as bool? ?? true,
   );

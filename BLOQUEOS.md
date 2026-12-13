@@ -13,9 +13,15 @@
 - La única comprobación E2 no satisfecha es `flutter build windows`, que falla por el mismo componente ATL ausente descrito en C9.
 - La sesión no tiene elevación administrativa y no puede abrir el instalador con control de escritorio. Tras instalar ATL, repetir el build para retirar este bloqueo.
 
+## D1 — Validación manual de recordatorios Android
+
+- **Implementación y pruebas:** recordatorios semanales con días/hora local, permiso de notificaciones, persistencia y receptor de reinicio; las pruebas enfocadas pasan y `flutter build apk --debug` compila.
+- **Pendiente:** `flutter devices` no detectó emulador ni Android físico, así que no se pudo comprobar el aviso real, el permiso del sistema ni la restauración al reiniciar.
+- **Acción necesaria:** iniciar un emulador Android o conectar un teléfono, instalar `build/app/outputs/flutter-apk/app-debug.apk`, activar un día/hora, comprobar la notificación y reiniciar el dispositivo. Entonces cambiar D1 de `[!]` a `[x]`.
+
 ## Tareas del plan que siguen pendientes
 
-- C10–C14: interacciones de decoraciones, configuración, unificación de duplicados, importación Kobo con valoración y escáner USB Windows.
-- D1–D2: recordatorios y widgets Android.
+- C10, C12–C14: interacciones de decoraciones, unificación de duplicados, importación Kobo con valoración y escáner USB Windows.
+- D1 `[!]`: validar recordatorios en Android; D2: widgets Android.
 - E1: reorganización de pruebas en `test/unit/` y `test/widget/`, y flujos de navegación móvil/escritorio.
 - Las pruebas manuales que requieren cuenta real, dispositivo o archivos de usuario están enumeradas en `VALIDACION_MANUAL.md`.

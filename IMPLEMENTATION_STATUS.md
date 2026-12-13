@@ -1,6 +1,6 @@
 # Estado de implementación de Readlog
 
-**Actualización:** corregido el arranque en móvil y el flujo de biblioteca vacía. E2: APK, análisis y pruebas correctos; Windows bloqueado por ATL. E3 documentada. El plan global aún no está completo: C10–C14, D1–D2 y E1 siguen pendientes. Ver `PROGRESO.md`, `BLOQUEOS.md` y `VALIDACION_MANUAL.md`.
+**Actualización:** C11 está completada. D1 está implementada y probada; falta validarla en un emulador o dispositivo Android. El APK compila; Windows sigue bloqueado por ATL. C10, C12–C14, D2 y E1 siguen pendientes. Ver `PROGRESO.md`, `BLOQUEOS.md` y `VALIDACION_MANUAL.md`.
 
 **Plan de referencia:** `implementation_plan.md` compartido desde Downloads. El plan original no se modificó.
 
@@ -20,7 +20,7 @@ La presencia de código no implica que se haya validado manualmente cada caso de
 | 0. Entorno y scaffolding | **Parcial** | Flutter/Android están configurados y el APK compila. Windows requiere instalar ATL para que compilen los plugins nativos. |
 | 1. MVP Core | **Implementada en gran parte** | Persistencia local, navegación, biblioteca, alta de libros, detalle de lectura, búsqueda FTS5 y estadísticas están conectados. Faltan partes de la especificación y pruebas de flujos UI completos. |
 | 2. Drive, perfil, metas e importación | **Parcial** | Hay sincronización, edición de perfil, metas, calendario y herramientas de importación/exportación. OAuth real no se probó. |
-| 3. Biblioteca avanzada, estadísticas y nativos | **Parcial** | Hay lomos 3D, apilado, decoraciones, cinco pestañas de estadísticas y Kobo. Faltan widgets y recordatorios Android, además de editores y comportamientos avanzados. |
+| 3. Biblioteca avanzada, estadísticas y nativos | **Parcial** | Hay lomos 3D, apilado, decoraciones, cinco pestañas de estadísticas y Kobo. Recordatorios Android implementados, pendientes de validación en dispositivo; faltan widgets y otras funciones avanzadas. |
 
 ## Fase 0 — Preparación del entorno y scaffolding
 
@@ -36,7 +36,7 @@ La presencia de código no implica que se haya validado manualmente cada caso de
 ### Parcial o pendiente
 
 - La lista de pruebas no está dividida en `test/unit/` y `test/widget/` como propone el plan.
-- Quedan pendientes las funciones C10–C14, los recordatorios/widgets Android (D1–D2) y la reorganización/cobertura de pruebas (E1).
+- Quedan pendientes C10, C12–C14, widgets Android (D2) y la reorganización/cobertura de pruebas (E1). D1 requiere validación manual en Android.
 
 ## Fase 1 — MVP Core
 
@@ -100,9 +100,9 @@ La presencia de código no implica que se haya validado manualmente cada caso de
 
 - No se encontró la edición completa de lomo fotográfico con recorte, rotación y ajuste de color prevista en el plan.
 - Las decoraciones se posicionan con sliders; no se encontró el flujo completo de drag-and-drop/redimensionado directo con ratón o táctil.
-- No se encontró una pantalla para configurar/buscar todos los ajustes, editar los cuatro colores del tema y fondos, o configurar la velocidad de lectura prevista.
+- Configuración C11 completada: buscador, editor de cuatro colores, fondos seleccionables y velocidades predefinidas con ajuste fino; prueba de UI/persistencia aprobada.
 - El servicio de deduplicación existe, pero no se encontró un flujo UI completo para unificar datos con acción de deshacer.
-- Los campos de recordatorio existen en los ajustes, pero no hay servicio de notificaciones, permisos ni programación Android.
+- Recordatorios D1 implementados: programación semanal por días y hora local, permiso de notificaciones, persistencia y reprogramación al iniciar/reiniciar. Falta validar en emulador o dispositivo Android.
 - No se encontró implementación de widgets Android con `home_widget`.
 
 ## Verificación ejecutada
@@ -110,11 +110,12 @@ La presencia de código no implica que se haya validado manualmente cada caso de
 - `dart format lib test`: **correcto**, 59 archivos comprobados y ninguno requirió cambios.
 - `flutter analyze --no-fatal-infos`: **correcto**, sin errores ni warnings; quedan 55 diagnósticos informativos/deprecaciones.
 - `flutter test --reporter expanded`: **43 pruebas pasan**. Incluyen migración Drift v3→v4, reseñas/capítulos, editor y persistencia del lomo, arranque móvil, alta desde biblioteca vacía, catálogos, sincronización simulada y restauración ZIP.
+- `flutter test test/settings_test.dart --reporter expanded`: **2 pruebas pasan** para C11. `flutter test test/reminder_schedule_test.dart test/reminder_settings_test.dart --reporter expanded`: **4 pruebas pasan** para D1.
 - `flutter build apk --debug`: **correcto** tras el arreglo móvil; artefacto en `build/app/outputs/flutter-apk/app-debug.apk`.
 - `flutter build windows`: **bloqueado**; falta `atlstr.h` de ATL, requerido por `flutter_secure_storage_windows`. Hace falta instalar como administrador el componente **C++ ATL for v143 build tools**; ver `BLOQUEOS.md`.
 
 ## Pendientes funcionales y validación manual
 
-- C10–C14 y D1–D2 no se implementaron en este cierre; E1 aún requiere reorganizar y ampliar la suite.
-- La validación interactiva de OAuth/sync real, cámara, notificaciones, widgets, escáner USB y archivos de importación reales queda pendiente. Los pasos están en `VALIDACION_MANUAL.md`.
+- C10, C12–C14, D2 y E1 siguen pendientes. D1 está implementada, pero requiere validación manual de permiso, aviso y reinicio en Android.
+- La validación interactiva de OAuth/sync real, cámara, recordatorios Android, widgets, escáner USB y archivos de importación reales queda pendiente. Los pasos están en `VALIDACION_MANUAL.md` y `BLOQUEOS.md`.
 - La compilación Windows depende de resolver primero el bloqueo ATL indicado en `BLOQUEOS.md`.

@@ -36,6 +36,9 @@ class LibraryDeduplicator {
         .trim();
   }
 
+  static int _accentCount(String input) =>
+      RegExp(r'[^\x00-\x7F]').allMatches(input).length;
+
   static List<MergeSuggestion> analyze(List<Book> books) {
     final suggestions = <MergeSuggestion>[];
 
@@ -51,8 +54,16 @@ class LibraryDeduplicator {
     }
     for (final entry in authorGroups.entries) {
       if (entry.value.length > 1) {
+        // Gana la variante más larga; a igualdad, la que conserva más tildes
+        // y, por último, el orden alfabético para que el resultado sea estable.
         final variants = entry.value.keys.toList()
-          ..sort((a, b) => b.length.compareTo(a.length));
+          ..sort((a, b) {
+            final byLength = b.length.compareTo(a.length);
+            if (byLength != 0) return byLength;
+            final byAccents = _accentCount(b).compareTo(_accentCount(a));
+            if (byAccents != 0) return byAccents;
+            return a.compareTo(b);
+          });
         final affected = entry.value.values.expand((e) => e).toSet().toList();
         suggestions.add(
           MergeSuggestion(

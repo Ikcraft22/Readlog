@@ -13,6 +13,7 @@ import 'data/services/book_search_service.dart';
 import 'data/services/google_drive_sync_service.dart';
 import 'data/services/import_export_service.dart';
 import 'data/services/kobo_import_service_platform.dart';
+import 'data/services/reading_reminder_service.dart';
 import 'core/constants/catalogs.dart';
 import 'domain/models/goal_and_profile.dart';
 import 'l10n/context_localizations.dart';
@@ -353,10 +354,72 @@ class _ThemeColorPickerDialogState extends State<_ThemeColorPickerDialog> {
   );
 }
 
+class _TextEntryDialog extends StatefulWidget {
+  const _TextEntryDialog({
+    required this.title,
+    required this.label,
+    required this.initialText,
+    required this.cancelLabel,
+    required this.confirmLabel,
+    this.hint,
+  });
+
+  final String title;
+  final String label;
+  final String? hint;
+  final String initialText;
+  final String cancelLabel;
+  final String confirmLabel;
+
+  @override
+  State<_TextEntryDialog> createState() => _TextEntryDialogState();
+}
+
+class _TextEntryDialogState extends State<_TextEntryDialog> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialText);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: Text(widget.title),
+    content: TextField(
+      controller: _controller,
+      autofocus: true,
+      decoration: InputDecoration(labelText: widget.label, hintText: widget.hint),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: Text(widget.cancelLabel),
+      ),
+      FilledButton(
+        onPressed: () => Navigator.pop(context, _controller.text.trim()),
+        child: Text(widget.confirmLabel),
+      ),
+    ],
+  );
+}
+
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({super.key, required this.repository});
+  const SettingsScreen({
+    super.key,
+    required this.repository,
+    this.reminderScheduler,
+  });
 
   final ReadlogRepository repository;
+  final ReadingReminderScheduler? reminderScheduler;
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -412,33 +475,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final savedClientId = await repository.driveService
         .getSavedDesktopClientId();
     if (!context.mounted) return null;
-    final controller = TextEditingController(text: savedClientId ?? '');
     final clientId = await showDialog<String>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(dialogContext.l10n.configureGoogleDrive),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          decoration: InputDecoration(
-            labelText: dialogContext.l10n.desktopOAuthClientId,
-            hintText: dialogContext.l10n.googleClientIdHint,
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: Text(dialogContext.l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () =>
-                Navigator.pop(dialogContext, controller.text.trim()),
-            child: Text(dialogContext.l10n.saveAndConnect),
-          ),
-        ],
+      builder: (dialogContext) => _TextEntryDialog(
+        title: dialogContext.l10n.configureGoogleDrive,
+        label: dialogContext.l10n.desktopOAuthClientId,
+        hint: dialogContext.l10n.googleClientIdHint,
+        initialText: savedClientId ?? '',
+        cancelLabel: dialogContext.l10n.cancel,
+        confirmLabel: dialogContext.l10n.saveAndConnect,
       ),
     );
-    controller.dispose();
     if (clientId == null || clientId.isEmpty) return null;
     await repository.driveService.saveDesktopOAuthCredentials(
       clientId: clientId,
@@ -448,37 +495,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Future<void> _configureCatalogKeys(BuildContext context) async {
     final settings = repository.settings;
-    final googleBooksController = TextEditingController(
-      text: settings.googleBooksApiKey,
-    );
-    final save = await showDialog<bool>(
+    final newKey = await showDialog<String>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(dialogContext.l10n.googleBooks),
-        content: TextField(
-          controller: googleBooksController,
-          decoration: InputDecoration(
-            labelText: dialogContext.l10n.apiKeyOptional,
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(dialogContext.l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(dialogContext.l10n.save),
-          ),
-        ],
+      builder: (dialogContext) => _TextEntryDialog(
+        title: dialogContext.l10n.googleBooks,
+        label: dialogContext.l10n.apiKeyOptional,
+        initialText: settings.googleBooksApiKey,
+        cancelLabel: dialogContext.l10n.cancel,
+        confirmLabel: dialogContext.l10n.save,
       ),
     );
-    if (save == true) {
+    if (newKey != null) {
       await repository.updateSettings(
-        settings.copyWith(googleBooksApiKey: googleBooksController.text.trim()),
+        settings.copyWith(googleBooksApiKey: newKey),
       );
     }
-    googleBooksController.dispose();
   }
 
   Future<void> _exportLibrary(BuildContext context) async {
@@ -704,6 +735,49 @@ class _SettingsScreenState extends State<SettingsScreen> {
       if (!context.mounted) return;
       _showImportError(context, context.l10n.koboImportError('$error'));
     }
+  }
+
+  ReadingReminderScheduler get _scheduler =>
+      widget.reminderScheduler ?? ReadingReminderService.instance;
+
+  bool get _remindersSupported =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+
+  Future<void> _toggleReminders(BuildContext context, bool enabled) async {
+    final settings = repository.settings;
+    if (enabled) {
+      final granted = await _scheduler.requestPermission();
+      if (!context.mounted) return;
+      if (!granted) {
+        _showImportError(context, context.l10n.readingReminderPermissionDenied);
+        return;
+      }
+    }
+    await repository.updateSettings(settings.copyWith(remindersEnabled: enabled));
+  }
+
+  Future<void> _toggleReminderDay(int day) async {
+    final settings = repository.settings;
+    final days = settings.reminderDays.toSet();
+    if (!days.remove(day)) days.add(day);
+    await repository.updateSettings(
+      settings.copyWith(reminderDays: days.toList()..sort()),
+    );
+  }
+
+  Future<void> _pickReminderTime(BuildContext context) async {
+    final settings = repository.settings;
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(
+        hour: settings.reminderHour,
+        minute: settings.reminderMinute,
+      ),
+    );
+    if (picked == null) return;
+    await repository.updateSettings(
+      settings.copyWith(reminderHour: picked.hour, reminderMinute: picked.minute),
+    );
   }
 
   @override
@@ -1050,6 +1124,67 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                       ],
                     ),
+                  ),
+                ),
+              ],
+              if (_remindersSupported &&
+                  _matchesSettings(query, [
+                    context.l10n.readingReminders,
+                    'recordatorios',
+                    'notificaciones',
+                  ])) ...[
+                const SizedBox(height: 24),
+                Text(
+                  context.l10n.readingReminders,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                Card(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SwitchListTile(
+                        key: const ValueKey('reading-reminders-enabled'),
+                        title: Text(context.l10n.readingReminders),
+                        subtitle: Text(context.l10n.readingRemindersDescription),
+                        value: settings.remindersEnabled,
+                        onChanged: (value) => _toggleReminders(context, value),
+                      ),
+                      ListTile(
+                        key: const ValueKey('reading-reminder-time'),
+                        leading: const Icon(Icons.schedule_rounded),
+                        title: Text(context.l10n.readingReminderTime),
+                        trailing: Text(
+                          TimeOfDay(
+                            hour: settings.reminderHour,
+                            minute: settings.reminderMinute,
+                          ).format(context),
+                        ),
+                        onTap: () => _pickReminderTime(context),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                        child: Wrap(
+                          spacing: 8,
+                          children: [
+                            for (final (day, label) in [
+                              (DateTime.monday, context.l10n.monday),
+                              (DateTime.tuesday, context.l10n.tuesday),
+                              (DateTime.wednesday, context.l10n.wednesday),
+                              (DateTime.thursday, context.l10n.thursday),
+                              (DateTime.friday, context.l10n.friday),
+                              (DateTime.saturday, context.l10n.saturday),
+                              (DateTime.sunday, context.l10n.sunday),
+                            ])
+                              FilterChip(
+                                key: ValueKey('reading-reminder-day-$day'),
+                                label: Text(label),
+                                selected: settings.reminderDays.contains(day),
+                                onSelected: (_) => _toggleReminderDay(day),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
