@@ -46,3 +46,21 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Secretos y firma
+*.jks
+*.keystore
+key.properties
+**/android/key.properties
+google-services.json
+.env
+.env.*
+*.pem
+
+# Archivos locales y temporales
+*.patch
+*.zip
+*.sqlite
+*.db
+.claude/
+.history/

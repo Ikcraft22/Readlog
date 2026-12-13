@@ -243,9 +243,18 @@ class GoogleDriveSyncService {
 
   bool _googleSignInInitialized = false;
 
+  /// ID de cliente OAuth de tipo «Aplicación web» (no es un secreto). Android
+  /// lo necesita como `serverClientId`. Se puede sustituir al compilar con
+  /// `--dart-define=GOOGLE_SERVER_CLIENT_ID=...`.
+  static const String _serverClientId = String.fromEnvironment(
+    'GOOGLE_SERVER_CLIENT_ID',
+    defaultValue:
+        '403390797924-sv69q5ms7rg6qnu0tqmtpvl0npv6crrn.apps.googleusercontent.com',
+  );
+
   Future<void> _ensureMobileInitialized() async {
     if (_googleSignInInitialized) return;
-    await GoogleSignIn.instance.initialize();
+    await GoogleSignIn.instance.initialize(serverClientId: _serverClientId);
     _googleSignInInitialized = true;
   }
 
