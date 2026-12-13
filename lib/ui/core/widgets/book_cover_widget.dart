@@ -417,11 +417,17 @@ class ShelfLedgeBar extends StatelessWidget {
     required this.decorations,
     this.onTapDecoration,
     this.onAddDecoration,
+    this.onDecorationChanged,
   });
 
   final int boardColorHex;
   final List<ShelfDecoration> decorations;
   final ValueChanged<ShelfDecoration>? onTapDecoration;
+
+  /// Se llama al soltar una decoración tras arrastrarla o cambiarle el tamaño
+  /// con el gesto de pellizco. Recibe la decoración con la nueva posición y
+  /// escala.
+  final ValueChanged<ShelfDecoration>? onDecorationChanged;
   final VoidCallback? onAddDecoration;
 
   @override
@@ -432,7 +438,7 @@ class ShelfLedgeBar extends StatelessWidget {
       children: [
         if (decorations.isNotEmpty || onAddDecoration != null)
           SizedBox(
-            height: 36,
+            height: 64,
             child: LayoutBuilder(
               builder: (context, constraints) {
                 return Stack(
@@ -445,6 +451,7 @@ class ShelfLedgeBar extends StatelessWidget {
                         onTap: onTapDecoration == null
                             ? null
                             : () => onTapDecoration!(deco),
+                        onChanged: onDecorationChanged,
                       ),
                     if (onAddDecoration != null)
                       Positioned(
@@ -494,16 +501,82 @@ class ShelfLedgeBar extends StatelessWidget {
   }
 }
 
-class _PositionedDecoration extends StatelessWidget {
+class _PositionedDecoration extends StatefulWidget {
   const _PositionedDecoration({
     required this.decoration,
     required this.maxWidth,
     this.onTap,
+    this.onChanged,
   });
 
   final ShelfDecoration decoration;
   final double maxWidth;
   final VoidCallback? onTap;
+  final ValueChanged<ShelfDecoration>? onChanged;
+
+  @override
+  State<_PositionedDecoration> createState() => _PositionedDecorationState();
+}
+
+class _PositionedDecorationState extends State<_PositionedDecoration> {
+  static const double _minScale = 0.7;
+  static const double _maxScale = 2.4;
+  static const double _slotWidth = 44;
+
+  double? _fraction;
+  double? _scale;
+  double _startFraction = 0;
+  double _startScale = 1;
+  double _startFocalX = 0;
+  bool _changed = false;
+
+  double get _maxFraction =>
+      widget.maxWidth <= _slotWidth ? 0.0 : (widget.maxWidth - _slotWidth) / widget.maxWidth;
+
+  @override
+  void didUpdateWidget(_PositionedDecoration oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final old = oldWidget.decoration;
+    final now = widget.decoration;
+    if (old.positionFraction != now.positionFraction ||
+        old.scale != now.scale ||
+        old.id != now.id) {
+      _fraction = null;
+      _scale = null;
+    }
+  }
+
+  void _onScaleStart(ScaleStartDetails details) {
+    _startFraction = _fraction ?? widget.decoration.positionFraction;
+    _startScale = _scale ?? widget.decoration.scale;
+    _startFocalX = details.focalPoint.dx;
+    _changed = false;
+  }
+
+  void _onScaleUpdate(ScaleUpdateDetails details) {
+    if (widget.maxWidth <= 0) return;
+    setState(() {
+      _changed = true;
+      _fraction = (_startFraction +
+              (details.focalPoint.dx - _startFocalX) / widget.maxWidth)
+          .clamp(0.0, _maxFraction)
+          .toDouble();
+      _scale = (_startScale * details.scale)
+          .clamp(_minScale, _maxScale)
+          .toDouble();
+    });
+  }
+
+  void _onScaleEnd(ScaleEndDetails details) {
+    final onChanged = widget.onChanged;
+    if (onChanged == null || !_changed) return;
+    onChanged(
+      widget.decoration.copyWith(
+        positionFraction: _fraction ?? widget.decoration.positionFraction,
+        scale: _scale ?? widget.decoration.scale,
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -511,7 +584,7 @@ class _PositionedDecoration extends StatelessWidget {
     DecorationCatalogItem? found;
     for (final list in ReadlogCatalogs.decorationCategories.values) {
       for (final item in list) {
-        if (item.key == decoration.itemKey) {
+        if (item.key == widget.decoration.itemKey) {
           found = item;
           break;
         }
@@ -521,20 +594,30 @@ class _PositionedDecoration extends StatelessWidget {
 
     final iconData = found?.icon ?? Icons.auto_awesome_rounded;
     final color = Color(found?.colorHex ?? 0xFFFFB703);
-    final size = (22 * decoration.scale).clamp(16.0, 34.0);
+    final scale = _scale ?? widget.decoration.scale;
+    final fraction = _fraction ?? widget.decoration.positionFraction;
+    final size = (22 * scale).clamp(16.0, 56.0).toDouble();
     final left = math.max(
       4.0,
-      math.min(maxWidth - 44, decoration.positionFraction * maxWidth),
+      math.min(widget.maxWidth - _slotWidth, fraction * widget.maxWidth),
     );
+    final editable = widget.onChanged != null;
 
     return Positioned(
       left: left,
       bottom: 0,
       child: GestureDetector(
-        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onTap,
+        onScaleStart: editable ? _onScaleStart : null,
+        onScaleUpdate: editable ? _onScaleUpdate : null,
+        onScaleEnd: editable ? _onScaleEnd : null,
         child: Tooltip(
           message: l10n.decorationEditTooltip(found?.label ?? l10n.decoration),
-          child: Icon(iconData, size: size, color: color),
+          child: Padding(
+            padding: const EdgeInsets.all(6),
+            child: Icon(iconData, size: size, color: color),
+          ),
         ),
       ),
     );

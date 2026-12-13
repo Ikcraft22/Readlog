@@ -349,6 +349,12 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                 _openAddDecorationSheet(context, shelf),
                             onTapDecoration: (deco) =>
                                 _openEditDecorationSheet(context, deco),
+                            onChangeDecoration: (deco) =>
+                                widget.repository.upsertDecoration(
+                                  deco.copyWith(
+                                    updatedAt: DateTime.now().toUtc(),
+                                  ),
+                                ),
                           );
                         },
                       ),
@@ -990,7 +996,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
               Slider(
                 value: scale,
                 min: 0.7,
-                max: 1.5,
+                max: 2.4,
                 onChanged: (v) => setModalState(() => scale = v),
               ),
               Row(
@@ -1430,6 +1436,7 @@ class _ShelfSection extends StatelessWidget {
     required this.onSortShelf,
     required this.onAddDecoration,
     required this.onTapDecoration,
+    required this.onChangeDecoration,
   });
 
   final Shelf shelf;
@@ -1444,6 +1451,7 @@ class _ShelfSection extends StatelessWidget {
   final VoidCallback onSortShelf;
   final VoidCallback onAddDecoration;
   final ValueChanged<ShelfDecoration> onTapDecoration;
+  final ValueChanged<ShelfDecoration> onChangeDecoration;
 
   @override
   Widget build(BuildContext context) {
@@ -1605,6 +1613,7 @@ class _ShelfSection extends StatelessWidget {
                   decorations: decorations,
                   onAddDecoration: onAddDecoration,
                   onTapDecoration: onTapDecoration,
+                  onDecorationChanged: onChangeDecoration,
                 ),
               ],
             ),
