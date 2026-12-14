@@ -438,7 +438,7 @@ class ShelfLedgeBar extends StatelessWidget {
       children: [
         if (decorations.isNotEmpty || onAddDecoration != null)
           SizedBox(
-            height: 64,
+            height: 76,
             child: LayoutBuilder(
               builder: (context, constraints) {
                 return Stack(
@@ -497,6 +497,35 @@ class ShelfLedgeBar extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Ilustración de una decoración de estante, con el icono como respaldo.
+class DecorationGlyph extends StatelessWidget {
+  const DecorationGlyph({super.key, required this.item, required this.size});
+
+  final DecorationCatalogItem? item;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final current = item;
+    if (current == null) {
+      return Icon(
+        Icons.auto_awesome_rounded,
+        size: size,
+        color: const Color(0xFFFFB703),
+      );
+    }
+    return Image.asset(
+      current.assetPath,
+      width: size,
+      height: size,
+      fit: BoxFit.contain,
+      filterQuality: FilterQuality.medium,
+      errorBuilder: (context, error, stackTrace) =>
+          Icon(current.icon, size: size, color: Color(current.colorHex)),
     );
   }
 }
@@ -592,11 +621,9 @@ class _PositionedDecorationState extends State<_PositionedDecoration> {
       if (found != null) break;
     }
 
-    final iconData = found?.icon ?? Icons.auto_awesome_rounded;
-    final color = Color(found?.colorHex ?? 0xFFFFB703);
     final scale = _scale ?? widget.decoration.scale;
     final fraction = _fraction ?? widget.decoration.positionFraction;
-    final size = (22 * scale).clamp(16.0, 56.0).toDouble();
+    final size = (30 * scale).clamp(20.0, 68.0).toDouble();
     final left = math.max(
       4.0,
       math.min(widget.maxWidth - _slotWidth, fraction * widget.maxWidth),
@@ -616,7 +643,7 @@ class _PositionedDecorationState extends State<_PositionedDecoration> {
           message: l10n.decorationEditTooltip(found?.label ?? l10n.decoration),
           child: Padding(
             padding: const EdgeInsets.all(6),
-            child: Icon(iconData, size: size, color: color),
+            child: DecorationGlyph(item: found, size: size),
           ),
         ),
       ),

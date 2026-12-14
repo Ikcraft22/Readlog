@@ -364,6 +364,9 @@ class DecorationCatalogItem {
   final String label;
   final IconData icon;
   final int colorHex;
+
+  /// Ilustración de la decoración (si falta, se usa el icono).
+  String get assetPath => 'assets/decorations/$key.png';
 }
 
 class ReadingSpeedPreset {

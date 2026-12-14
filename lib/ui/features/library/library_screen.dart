@@ -935,11 +935,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 children: [
                   for (final item in cat.value)
                     ActionChip(
-                      avatar: Icon(
-                        item.icon,
-                        size: 18,
-                        color: Color(item.colorHex),
-                      ),
+                      avatar: DecorationGlyph(item: item, size: 28),
                       label: Text(item.label),
                       onPressed: () async {
                         await widget.repository.upsertDecoration(
