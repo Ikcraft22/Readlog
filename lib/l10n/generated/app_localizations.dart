@@ -3102,6 +3102,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Dedica unos minutos a tu libro de hoy.'**
   String get readingReminderNotificationBody;
+
+  /// No description provided for @desktopOAuthClientSecret.
+  ///
+  /// In es, this message translates to:
+  /// **'Secreto de cliente (déjalo vacío si ya está guardado)'**
+  String get desktopOAuthClientSecret;
 }
 
 class _AppLocalizationsDelegate

@@ -1757,4 +1757,8 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get readingReminderNotificationBody =>
       'Dedica unos minutos a tu libro de hoy.';
+
+  @override
+  String get desktopOAuthClientSecret =>
+      'Secreto de cliente (déjalo vacío si ya está guardado)';
 }

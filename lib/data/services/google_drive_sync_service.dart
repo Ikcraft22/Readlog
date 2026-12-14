@@ -19,7 +19,7 @@ import 'windows_secret_protection_stub.dart'
 class LocalSecretStorage {
   LocalSecretStorage()
     : _androidStore = const FlutterSecretKeyValueStore(),
-      _isAndroid = _isAndroidPlatform,
+      _isAndroid = _usesSecureStorePlatform,
       _fileProvider = null;
 
   @visibleForTesting
@@ -122,11 +122,24 @@ class LocalSecretStorage {
     final file = await _file;
     if (!await file.exists()) return;
 
-    final value = jsonDecode(await file.readAsString());
+    final legacyBytes = await file.readAsBytes();
+    if (_startsWithWindowsDpapiHeader(legacyBytes)) {
+      // Formato antiguo cifrado con DPAPI (causaba cierres en Windows). Se
+      // descarta sin descifrar; hay que volver a conectar Google Drive.
+      await file.delete();
+      return;
+    }
+    final Object? value;
+    try {
+      value = jsonDecode(utf8.decode(legacyBytes));
+    } on FormatException {
+      // Archivo vacío o dañado (por ejemplo, tras un cierre inesperado).
+      await file.delete();
+      return;
+    }
     if (value is! Map<String, dynamic>) {
-      throw const FormatException(
-        'El almacén local de credenciales no es válido.',
-      );
+      await file.delete();
+      return;
     }
     for (final entry in value.entries) {
       final secret = entry.value;
@@ -166,7 +179,9 @@ class LocalSecretStorage {
   final Future<File> Function()? _fileProvider;
   Future<void>? _androidMigration;
 
-  static bool _isAndroidPlatform() => Platform.isAndroid;
+  /// Android y Windows guardan los secretos con `flutter_secure_storage`.
+  static bool _usesSecureStorePlatform() =>
+      Platform.isAndroid || Platform.isWindows;
 }
 
 abstract interface class SecretKeyValueStore {
@@ -280,6 +295,36 @@ class GoogleDriveSyncService {
   Future<String?> getSavedDesktopClientId() =>
       _storage.read(key: _kDesktopClientIdKey);
 
+  /// Plan B cuando Windows no tiene un navegador asociado a `https`: abre
+  /// Chrome o Edge directamente desde sus rutas de instalación habituales.
+  Future<bool> _openWithKnownWindowsBrowser(Uri uri) async {
+    final env = Platform.environment;
+    final bases = <String>[
+      for (final key in ['ProgramFiles', 'ProgramFiles(x86)', 'LOCALAPPDATA'])
+        if (env[key] case final value? when value.isNotEmpty) value,
+    ];
+    final candidates = <String>[
+      for (final base in bases) ...[
+        '$base\\Google\\Chrome\\Application\\chrome.exe',
+        '$base\\Microsoft\\Edge\\Application\\msedge.exe',
+      ],
+    ];
+    for (final path in candidates) {
+      if (!await File(path).exists()) continue;
+      try {
+        await Process.start(
+          path,
+          [uri.toString()],
+          mode: ProcessStartMode.detached,
+        );
+        return true;
+      } catch (_) {
+        continue;
+      }
+    }
+    return false;
+  }
+
   Future<DriveSyncAccount> signIn({String? desktopClientIdOverride}) async {
     if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) {
       await _ensureMobileInitialized();
@@ -332,10 +377,18 @@ class GoogleDriveSyncService {
         'prompt': 'consent',
       });
 
-      final launched = await launchUrl(
-        authUri,
-        mode: LaunchMode.externalApplication,
-      );
+      var launched = false;
+      try {
+        launched = await launchUrl(
+          authUri,
+          mode: LaunchMode.externalApplication,
+        );
+      } catch (_) {
+        launched = false;
+      }
+      if (!launched && Platform.isWindows) {
+        launched = await _openWithKnownWindowsBrowser(authUri);
+      }
       if (!launched) {
         throw StateError('No se pudo abrir el navegador para iniciar sesión.');
       }

@@ -1272,5 +1272,6 @@
   "readingReminderTime": "Hora del recordatorio",
   "readingReminderPermissionDenied": "Permite las notificaciones para activar los recordatorios.",
   "readingReminderNotificationTitle": "Hora de leer",
-  "readingReminderNotificationBody": "Dedica unos minutos a tu libro de hoy."
+  "readingReminderNotificationBody": "Dedica unos minutos a tu libro de hoy.",
+  "desktopOAuthClientSecret": "Secreto de cliente (déjalo vacío si ya está guardado)"
 }

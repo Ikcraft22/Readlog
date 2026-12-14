@@ -411,6 +411,87 @@ class _TextEntryDialogState extends State<_TextEntryDialog> {
   );
 }
 
+class _DesktopOAuthDialog extends StatefulWidget {
+  const _DesktopOAuthDialog({
+    required this.title,
+    required this.clientIdLabel,
+    required this.clientIdHint,
+    required this.clientSecretLabel,
+    required this.initialClientId,
+    required this.cancelLabel,
+    required this.confirmLabel,
+  });
+
+  final String title;
+  final String clientIdLabel;
+  final String clientIdHint;
+  final String clientSecretLabel;
+  final String initialClientId;
+  final String cancelLabel;
+  final String confirmLabel;
+
+  @override
+  State<_DesktopOAuthDialog> createState() => _DesktopOAuthDialogState();
+}
+
+class _DesktopOAuthDialogState extends State<_DesktopOAuthDialog> {
+  late final TextEditingController _clientId;
+  final _clientSecret = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _clientId = TextEditingController(text: widget.initialClientId);
+  }
+
+  @override
+  void dispose() {
+    _clientId.dispose();
+    _clientSecret.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: Text(widget.title),
+    content: SizedBox(
+      width: 420,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: _clientId,
+            autofocus: true,
+            decoration: InputDecoration(
+              labelText: widget.clientIdLabel,
+              hintText: widget.clientIdHint,
+            ),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _clientSecret,
+            obscureText: true,
+            decoration: InputDecoration(labelText: widget.clientSecretLabel),
+          ),
+        ],
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: Text(widget.cancelLabel),
+      ),
+      FilledButton(
+        onPressed: () => Navigator.pop(context, (
+          _clientId.text.trim(),
+          _clientSecret.text.trim(),
+        )),
+        child: Text(widget.confirmLabel),
+      ),
+    ],
+  );
+}
+
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({
     super.key,
@@ -475,22 +556,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final savedClientId = await repository.driveService
         .getSavedDesktopClientId();
     if (!context.mounted) return null;
-    final clientId = await showDialog<String>(
+    final credentials = await showDialog<(String, String)>(
       context: context,
-      builder: (dialogContext) => _TextEntryDialog(
+      builder: (dialogContext) => _DesktopOAuthDialog(
         title: dialogContext.l10n.configureGoogleDrive,
-        label: dialogContext.l10n.desktopOAuthClientId,
-        hint: dialogContext.l10n.googleClientIdHint,
-        initialText: savedClientId ?? '',
+        clientIdLabel: dialogContext.l10n.desktopOAuthClientId,
+        clientIdHint: dialogContext.l10n.googleClientIdHint,
+        clientSecretLabel: dialogContext.l10n.desktopOAuthClientSecret,
+        initialClientId: savedClientId ?? '',
         cancelLabel: dialogContext.l10n.cancel,
         confirmLabel: dialogContext.l10n.saveAndConnect,
       ),
     );
-    if (clientId == null || clientId.isEmpty) return null;
+    if (credentials == null || credentials.$1.isEmpty) return null;
     await repository.driveService.saveDesktopOAuthCredentials(
-      clientId: clientId,
+      clientId: credentials.$1,
+      clientSecret: credentials.$2,
     );
-    return clientId;
+    return credentials.$1;
   }
 
   Future<void> _configureCatalogKeys(BuildContext context) async {
