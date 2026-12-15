@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:path/path.dart' as p;
 
@@ -823,6 +824,44 @@ class _SettingsScreenState extends State<SettingsScreen> {
   ReadingReminderScheduler get _scheduler =>
       widget.reminderScheduler ?? ReadingReminderService.instance;
 
+  static const MethodChannel _appSettingsChannel = MethodChannel(
+    'readlog/app_settings',
+  );
+
+  Future<void> _openBatteryOptimizationSettings() async {
+    if (kIsWeb || !Platform.isAndroid) return;
+    try {
+      await _appSettingsChannel.invokeMethod<bool>('openBatteryOptimization');
+    } catch (_) {
+      // El canal nativo puede no existir en tests o en builds antiguos.
+    }
+  }
+
+  Future<void> _showBatteryOptimizationNotice(BuildContext context) async {
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(dialogContext.l10n.reminderBatteryTitle),
+        content: Text(dialogContext.l10n.reminderBatteryMessage),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(dialogContext.l10n.reminderBatteryDismiss),
+          ),
+          FilledButton(
+            onPressed: () async {
+              await _openBatteryOptimizationSettings();
+              if (dialogContext.mounted) {
+                Navigator.of(dialogContext).pop();
+              }
+            },
+            child: Text(dialogContext.l10n.reminderBatteryOpenSettings),
+          ),
+        ],
+      ),
+    );
+  }
+
   bool get _remindersSupported =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
@@ -839,6 +878,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     await repository.updateSettings(
       settings.copyWith(remindersEnabled: enabled),
     );
+    if (enabled && context.mounted) {
+      await _showBatteryOptimizationNotice(context);
+    }
   }
 
   Future<void> _toggleReminderDay(int day) async {

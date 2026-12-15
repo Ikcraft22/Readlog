@@ -3133,6 +3133,30 @@ abstract class AppLocalizations {
   /// **'Dedica unos minutos a tu libro de hoy.'**
   String get readingReminderNotificationBody;
 
+  /// No description provided for @reminderBatteryTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Optimización de batería'**
+  String get reminderBatteryTitle;
+
+  /// No description provided for @reminderBatteryMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Para que los recordatorios lleguen puntuales, desactiva la optimización de batería de Readlog en los ajustes de Android.'**
+  String get reminderBatteryMessage;
+
+  /// No description provided for @reminderBatteryOpenSettings.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir ajustes'**
+  String get reminderBatteryOpenSettings;
+
+  /// No description provided for @reminderBatteryDismiss.
+  ///
+  /// In es, this message translates to:
+  /// **'Ahora no'**
+  String get reminderBatteryDismiss;
+
   /// No description provided for @desktopOAuthClientSecret.
   ///
   /// In es, this message translates to:

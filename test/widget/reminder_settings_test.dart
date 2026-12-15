@@ -71,6 +71,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(repository.settings.remindersEnabled, isTrue);
 
+    // G1: tras activar se avisa de la optimización de batería.
+    expect(find.text('Optimización de batería'), findsOneWidget);
+    expect(find.text('Abrir ajustes'), findsOneWidget);
+    await tester.tap(find.text('Ahora no'));
+    await tester.pumpAndSettle();
+    expect(find.text('Optimización de batería'), findsNothing);
+
     final monday = find.byKey(const ValueKey('reading-reminder-day-1'));
     await tester.ensureVisible(monday);
     expect(tester.widget<FilterChip>(monday).selected, isTrue);

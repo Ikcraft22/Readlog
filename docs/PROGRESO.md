@@ -310,3 +310,10 @@ Plan rector: `docs/PLAN_PENDIENTE.md`
 - **Estado:** [x] Hecho.
 - **Cambio:** el archivo ya cubría `*.jks`, `*.keystore`, `key.properties`, `google-services.json`, `.env*`, `*.pem`, `*.patch`, `*.zip` y `.claude/`; se añadió `client_secret*.json`.
 - **Verificación:** `git check-ignore` confirma que los patrones aplican.
+
+### G1 — Aviso de optimización de batería al activar recordatorios
+
+- **Estado:** [x] Implementado; pendiente comprobación en dispositivo (el diálogo y el canal están cubiertos por tests de widget).
+- **Cambio:** al activar los recordatorios con permiso concedido, `SettingsScreen` muestra un diálogo "Optimización de batería" con el mensaje de desactivar la optimización y dos acciones: "Ahora no" y "Abrir ajustes". El botón invoca el MethodChannel nativo `readlog/app_settings` → `openBatteryOptimization`, que en `MainActivity.kt` abre `ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` (con `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` en el manifiesto) y, si falla, la pantalla `ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS`.
+- **Pruebas:** `reminder_settings_test.dart` verifica el diálogo y su cierre; los textos nuevos están en ARB (`reminderBattery*`).
+- **Verificación:** `flutter analyze` sin warnings nuevos; tests de recordatorios y ajustes en verde; `flutter build apk --debug` para validar Kotlin/manifiesto.

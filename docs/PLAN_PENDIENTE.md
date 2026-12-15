@@ -47,7 +47,7 @@ Los activos ya están: `assets/decorations/*.png` (25) y `assets/shelf/plank.png
 
 ## G. Lanzamiento y calidad
 
-- [ ] **G1.** Al activar recordatorios, avisa en la app: "Para que lleguen, desactiva la optimización de batería" y ofrece abrir los ajustes.
+- [x] **G1.** Al activar recordatorios, avisa en la app: "Para que lleguen, desactiva la optimización de batería" y ofrece abrir los ajustes.
 - [x] **G2.** Limpieza técnica: `dispose()` → `close()` en `kobo_import_service.dart` y su test, import sin usar en `test/widget/settings_test.dart`, `RadioListTile` → `RadioGroup`, `BuildContext` tras `await` en `app.dart`.
 - [x] **G3.** Actualiza `.gitignore`: `*.jks`, `*.keystore`, `key.properties`, `google-services.json`, `.env*`, `*.pem`, `*.patch`, `*.zip`, `client_secret*.json`, `.claude/`.
 - [ ] **G4.** Firma de release propia (hoy usa la clave de debug) y verificar el cliente OAuth de Android con su huella.

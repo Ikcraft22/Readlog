@@ -1775,6 +1775,19 @@ class AppLocalizationsEs extends AppLocalizations {
       'Dedica unos minutos a tu libro de hoy.';
 
   @override
+  String get reminderBatteryTitle => 'Optimización de batería';
+
+  @override
+  String get reminderBatteryMessage =>
+      'Para que los recordatorios lleguen puntuales, desactiva la optimización de batería de Readlog en los ajustes de Android.';
+
+  @override
+  String get reminderBatteryOpenSettings => 'Abrir ajustes';
+
+  @override
+  String get reminderBatteryDismiss => 'Ahora no';
+
+  @override
   String get desktopOAuthClientSecret =>
       'Secreto de cliente (déjalo vacío si ya está guardado)';
 
