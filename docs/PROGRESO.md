@@ -244,3 +244,28 @@ Plan rector: `docs/PLAN_PENDIENTE.md`
 - **Prueba:** `test/widget_test.dart` abre la app desde la ruta de plataforma `/`, verifica Biblioteca y el selector «Buscar en línea».
 - **Verificación:** `dart format` sobre los archivos modificados; `flutter analyze --no-fatal-infos`; `flutter test --reporter expanded`; `flutter build apk --debug`.
 - **Resultado:** análisis exit 0, sin errores ni warnings (55 infos/deprecaciones); 43 pruebas pasan; APK debug Android compila. El build Windows permanece bloqueado por ATL (BLOQUEOS.md).
+
+### F3 (parcial) — Decoraciones apoyadas en la tabla y margen uniforme
+
+- **Estado:** en curso; falta el ancho máximo del estante en escritorio.
+- **Causa:** los 25 PNG de `assets/decorations` tenían entre 12 % y 31 % de borde transparente por lado. El estante medía y colocaba la caja cuadrada, no el dibujo: los objetos flotaban (croissant 25 %, tetera 22 % de borde inferior) y el margen entre ellos variaba.
+- **Cambio:** PNG recortados al dibujo (2 px de margen arriba y a los lados, 0 abajo). `DecorationCatalogItem.aspect` guarda la proporción de cada uno; el hueco, el fantasma de arrastre y el tamaño usan esa proporción. Margen fijo de 10 px entre objetos y tamaño base 56 (antes 46 sobre una caja con borde vacío).
+- **Pruebas:** `test/decoration_assets_test.dart` comprueba que `aspect` coincide con cada PNG.
+- **Verificación:** pendiente en el equipo de Iker: `flutter test`, `flutter analyze` y ver el estante en Android y Windows. Las posiciones guardadas se conservan; con objetos más grandes alguno podría solaparse con su vecino hasta moverlo.
+
+### F4 — Tablas con salto de línea, "+" por hueco y modo edición
+
+- **Estado:** [x] Hecho y verificado en suite automatizada (pendiente revisión visual en dispositivo). Se apoya en el parche F3 (parcial).
+- **Cambio:** `ShelfRows` (`lib/ui/core/widgets/shelf_rows.dart`) reparte libros y decoraciones en una o varias tablas: si un objeto pasa del final de la tabla empieza otra. Solo se dibujan tablas con objetos; un estante sin libros no deja tabla ni botones. La lógica pura está en `shelf_layout.dart`.
+- **"+" por hueco:** en modo edición hay uno entre objetos contiguos (dos libros juntos comparten uno), otro al principio de cada fila y otro al final. Al tocarlo se abre el selector y la decoración queda en ese hueco.
+- **Modo edición:** se activa desde el menú del estante ("Editar rincones"). Aviso superior con "¡Listo!". Cada decoración tiene una ✕ roja para quitarla, se mantiene pulsada para arrastrarla a otro "+", y se toca para cambiar su tamaño. Se quitó el deslizador de posición horizontal de la hoja de edición y el pellizco libre del estante.
+- **Datos:** sin cambio de esquema. `positionFraction >= 500` es ahora una posición ordinal (`1000 + coordenada`, el libro `i` vale `i + 1`) que sitúa la decoración entre libros; los valores antiguos (0 a 1) se tratan como "después del último libro", en su orden.
+- **Limitación conocida:** como la decoración se ancla a la posición entre libros y no a un libro concreto, al reordenar o añadir libros delante puede desplazarse un hueco.
+- **Pruebas:** `test/shelf_layout_test.dart` (orden, filas, "+" únicos, mover) y `test/shelf_rows_test.dart` (modo edición, filas, tabla vacía, toque y arrastre). Sustituyen a `test/shelf_decoration_gesture_test.dart`, que probaba el arrastre libre eliminado.
+
+### F1 — Repisa de madera (`plank.png`) y vistas sobre tabla
+
+- **Estado:** [x] Hecho y verificado.
+- **Cambio:** `ShelfLedgeBar` (`lib/ui/core/widgets/book_cover_widget.dart`) usa `assets/shelf/plank.png` con `BlendMode.modulate` suavizado (`Color.lerp(Colors.white, base, 0.45)`) sobre `boardColorHex` y `_FlatPlank` como respaldo. Se corrigió además un desborde de `1.8 px` en la insignia de calificación/progreso sobre lomos 3D estrechos usando `FittedBox`.
+- **Prueba:** `test/widget/shelf_plank_test.dart` comprueba `plank.png` + tinte y las vistas portada, lomo 3D, mixta y lista en `LibraryScreen` sin excepciones ni desbordes.
+- **Verificación:** `flutter analyze --no-fatal-infos` y `flutter test --no-pub --reporter compact` completos antes del commit `F1`.

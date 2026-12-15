@@ -180,18 +180,21 @@ class ReadlogCatalogs {
         'Monstera',
         Icons.eco_rounded,
         0xFF52B788,
+        aspect: 0.881,
       ),
       DecorationCatalogItem(
         'plant_cactus',
         'Cactus',
         Icons.park_rounded,
         0xFF74C69D,
+        aspect: 0.629,
       ),
       DecorationCatalogItem(
         'plant_bonsai',
         'Bonsái',
         Icons.nature_rounded,
         0xFF40916C,
+        aspect: 0.928,
       ),
     ],
     'Comida': [
@@ -200,18 +203,21 @@ class ReadlogCatalogs {
         'Taza de café',
         Icons.coffee_rounded,
         0xFFC68B59,
+        aspect: 1.202,
       ),
       DecorationCatalogItem(
         'food_tea',
         'Tetera',
         Icons.emoji_food_beverage_rounded,
         0xFF90BE6D,
+        aspect: 1.342,
       ),
       DecorationCatalogItem(
         'food_croissant',
         'Croissant',
         Icons.bakery_dining_rounded,
         0xFFF4A261,
+        aspect: 1.508,
       ),
     ],
     'Relojes': [
@@ -220,12 +226,14 @@ class ReadlogCatalogs {
         'Reloj vintage',
         Icons.access_time_filled_rounded,
         0xFFFFB703,
+        aspect: 0.716,
       ),
       DecorationCatalogItem(
         'clock_hourglass',
         'Reloj de arena',
         Icons.hourglass_bottom_rounded,
         0xFFE9C46A,
+        aspect: 0.536,
       ),
     ],
     'Velas': [
@@ -234,12 +242,14 @@ class ReadlogCatalogs {
         'Vela aromática',
         Icons.local_fire_department_rounded,
         0xFFF4A261,
+        aspect: 0.732,
       ),
       DecorationCatalogItem(
         'candle_lamp',
         'Lámpara de mesa',
         Icons.light_rounded,
         0xFFFFD166,
+        aspect: 0.696,
       ),
     ],
     'Vehículos': [
@@ -248,12 +258,14 @@ class ReadlogCatalogs {
         'Tren miniatura',
         Icons.train_rounded,
         0xFF6C8EF5,
+        aspect: 1.188,
       ),
       DecorationCatalogItem(
         'vehicle_rocket',
         'Cohete',
         Icons.rocket_launch_rounded,
         0xFFE76F51,
+        aspect: 0.603,
       ),
     ],
     'Edificios': [
@@ -262,12 +274,14 @@ class ReadlogCatalogs {
         'Torre / Castillo',
         Icons.castle_rounded,
         0xFF8D99AE,
+        aspect: 0.608,
       ),
       DecorationCatalogItem(
         'building_library',
         'Templo clásico',
         Icons.account_balance_rounded,
         0xFFB0A8B9,
+        aspect: 1.101,
       ),
     ],
     'Decoración': [
@@ -276,18 +290,21 @@ class ReadlogCatalogs {
         'Globo terráqueo',
         Icons.public_rounded,
         0xFF4EA8DE,
+        aspect: 0.732,
       ),
       DecorationCatalogItem(
         'decor_glasses',
         'Gafas de lectura',
         Icons.visibility_rounded,
         0xFFB388EB,
+        aspect: 1.941,
       ),
       DecorationCatalogItem(
         'decor_cat',
         'Gato lector',
         Icons.pets_rounded,
         0xFFF28482,
+        aspect: 1.371,
       ),
     ],
     'Marcos': [
@@ -296,12 +313,14 @@ class ReadlogCatalogs {
         'Marco clásico',
         Icons.crop_portrait_rounded,
         0xFFD4A373,
+        aspect: 0.856,
       ),
       DecorationCatalogItem(
         'frame_art',
         'Cuadro',
         Icons.palette_rounded,
         0xFF9B5DE5,
+        aspect: 1.16,
       ),
     ],
     'Deportes': [
@@ -310,12 +329,14 @@ class ReadlogCatalogs {
         'Ajedrez / Trofeo',
         Icons.emoji_events_rounded,
         0xFFFFB703,
+        aspect: 0.897,
       ),
       DecorationCatalogItem(
         'sport_compass',
         'Brújula',
         Icons.explore_rounded,
         0xFF4ECDC4,
+        aspect: 0.856,
       ),
     ],
     'Fiestas': [
@@ -324,12 +345,14 @@ class ReadlogCatalogs {
         'Estrella festiva',
         Icons.auto_awesome_rounded,
         0xFFFFD166,
+        aspect: 1.048,
       ),
       DecorationCatalogItem(
         'party_gift',
         'Regalo',
         Icons.card_giftcard_rounded,
         0xFFD96B98,
+        aspect: 0.969,
       ),
     ],
     'Otros': [
@@ -338,15 +361,26 @@ class ReadlogCatalogs {
         'Pluma',
         Icons.edit_rounded,
         0xFFA8DADC,
+        aspect: 0.747,
       ),
       DecorationCatalogItem(
         'other_music',
         'Gramófono / Música',
         Icons.music_note_rounded,
         0xFFF28482,
+        aspect: 0.701,
       ),
     ],
   };
+
+  static final Map<String, DecorationCatalogItem> _decorationsByKey = {
+    for (final list in decorationCategories.values)
+      for (final item in list) item.key: item,
+  };
+
+  /// Busca una decoración del catálogo por su clave.
+  static DecorationCatalogItem? decorationByKey(String key) =>
+      _decorationsByKey[key];
 
   /// Velocidades predefinidas de lectura (páginas por hora).
   static const List<ReadingSpeedPreset> readingSpeedPresets = [
@@ -359,11 +393,20 @@ class ReadlogCatalogs {
 }
 
 class DecorationCatalogItem {
-  const DecorationCatalogItem(this.key, this.label, this.icon, this.colorHex);
+  const DecorationCatalogItem(
+    this.key,
+    this.label,
+    this.icon,
+    this.colorHex, {
+    this.aspect = 1.0,
+  });
   final String key;
   final String label;
   final IconData icon;
   final int colorHex;
+
+  /// Proporción ancho/alto del PNG recortado al dibujo visible.
+  final double aspect;
 
   /// Ilustración de la decoración (si falta, se usa el icono).
   String get assetPath => 'assets/decorations/$key.png';

@@ -36,12 +36,12 @@ Estados: `[ ]` pendiente, `[x]` hecho y verificado, `[!]` hecho en lo posible, f
 
 Los activos ya están: `assets/decorations/*.png` (25) y `assets/shelf/plank.png`.
 
-- [ ] **F1. Repisa de madera.** Usa `assets/shelf/plank.png` como tabla del estante (cara superior clara, frente oscuro con veta), en lugar de la barra plana. Respeta el color de balda elegido en ajustes aplicándole un tinte suave.
+- [x] **F1. Repisa de madera.** Usa `assets/shelf/plank.png` como tabla del estante (cara superior clara, frente oscuro con veta), en lugar de la barra plana. Respeta el color de balda elegido en ajustes aplicándole un tinte suave.
   Listo cuando: las vistas portada, lomo 3D, mixta y lista se ven bien sobre la tabla y hay una prueba de widget.
 - [ ] **F2. Libros y decoraciones en la misma fila,** apoyados sobre la tabla. Las decoraciones dejan de ir en una franja aparte debajo.
   Listo cuando: arrastrar y redimensionar (C10) siguen funcionando, con las posiciones ya guardadas migradas sin perder datos.
 - [ ] **F3. Proporciones.** Decoraciones más grandes, en proporción a las portadas. Limita el ancho del estante en escritorio y rellena el espacio vacío (rejilla o columna centrada).
-- [ ] **F4. Modo de edición de rincones.** Aviso superior con botón "¡Listo!", "+" sobre la tabla para añadir y ✕ roja en cada decoración para quitarla.
+- [x] **F4. Modo de edición de rincones.** Aviso superior con botón "¡Listo!", "+" sobre la tabla para añadir y ✕ roja en cada decoración para quitarla.
 - [ ] **F5. Ajustes de estantería:** elegir madera, luz y fondo de pared. Más decoraciones: cada una con su PNG y su clave en el catálogo.
 - [ ] **F6. Revisión visual:** tema claro, textos largos, tablet y escritorio, sin desbordes.
 

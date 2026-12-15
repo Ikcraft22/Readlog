@@ -197,6 +197,22 @@ class AppLocalizationsEs extends AppLocalizations {
   String get editDecoration => 'Editar decoración';
 
   @override
+  String get editCorners => 'Editar rincones';
+
+  @override
+  String get cornerEditTitle => 'Modo de edición de rincones';
+
+  @override
+  String get cornerEditHint =>
+      'Toca + para añadir una decoración. Toca una para cambiar su tamaño o mantenla pulsada para moverla.';
+
+  @override
+  String get cornerEditDone => '¡Listo!';
+
+  @override
+  String get removeDecoration => 'Quitar decoración';
+
+  @override
   String get horizontalPosition => 'Posición horizontal en la balda';
 
   @override

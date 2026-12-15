@@ -427,6 +427,36 @@ abstract class AppLocalizations {
   /// **'Editar decoración'**
   String get editDecoration;
 
+  /// No description provided for @editCorners.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar rincones'**
+  String get editCorners;
+
+  /// No description provided for @cornerEditTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Modo de edición de rincones'**
+  String get cornerEditTitle;
+
+  /// No description provided for @cornerEditHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca + para añadir una decoración. Toca una para cambiar su tamaño o mantenla pulsada para moverla.'**
+  String get cornerEditHint;
+
+  /// No description provided for @cornerEditDone.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Listo!'**
+  String get cornerEditDone;
+
+  /// No description provided for @removeDecoration.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar decoración'**
+  String get removeDecoration;
+
   /// No description provided for @horizontalPosition.
   ///
   /// In es, this message translates to:

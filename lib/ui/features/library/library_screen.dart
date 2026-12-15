@@ -9,6 +9,7 @@ import '../../../domain/models/book.dart';
 import '../../../domain/models/goal_and_profile.dart';
 import '../../../domain/models/shelf.dart';
 import '../../core/widgets/book_cover_widget.dart';
+import '../../core/widgets/shelf_rows.dart';
 import '../../../l10n/context_localizations.dart';
 import '../add_book/add_book_screens.dart';
 import 'library_catalog_manager.dart';
@@ -27,6 +28,7 @@ class LibraryScreen extends StatefulWidget {
 class _LibraryScreenState extends State<LibraryScreen> {
   late final LibraryViewModel _vm;
   bool _searching = false;
+  bool _cornerEdit = false;
   final _searchCtrl = TextEditingController();
 
   @override
@@ -222,6 +224,12 @@ class _LibraryScreenState extends State<LibraryScreen> {
           ),
           body: Column(
             children: [
+              if (_cornerEdit &&
+                  !showAllMerged &&
+                  settings.layoutMode != ShelfLayoutMode.list)
+                _CornerEditBanner(
+                  onDone: () => setState(() => _cornerEdit = false),
+                ),
               // Accesos rápidos a colecciones de Biblioteca y cambio rápido portada/lomo/lista
               SizedBox(
                 height: 48,
@@ -345,15 +353,22 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                 _openCustomizeShelfDialog(context, shelf),
                             onSortShelf: () =>
                                 _openShelfSortDialog(context, shelf),
-                            onAddDecoration: () =>
-                                _openAddDecorationSheet(context, shelf),
+                            editMode: _cornerEdit,
+                            onEditCorners: () =>
+                                setState(() => _cornerEdit = true),
+                            onAddDecorationAt: (position) =>
+                                _openAddDecorationSheet(
+                                  context,
+                                  shelf,
+                                  position,
+                                ),
                             onTapDecoration: (deco) =>
                                 _openEditDecorationSheet(context, deco),
-                            onChangeDecoration: (deco) =>
+                            onRemoveDecoration: (deco) =>
+                                widget.repository.deleteDecoration(deco.id),
+                            onMoveDecoration: (deco, position) =>
                                 widget.repository.upsertDecoration(
-                                  deco.copyWith(
-                                    updatedAt: DateTime.now().toUtc(),
-                                  ),
+                                  deco.copyWith(positionFraction: position),
                                 ),
                           );
                         },
@@ -783,10 +798,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                         ],
                       ),
                       const SizedBox(height: 10),
-                      ShelfLedgeBar(
-                        boardColorHex: boardColorHex,
-                        decorations: const [],
-                      ),
+                      ShelfLedgeBar(boardColorHex: boardColorHex),
                     ],
                   ),
                 ),
@@ -903,6 +915,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
   Future<void> _openAddDecorationSheet(
     BuildContext context,
     Shelf shelf,
+    double position,
   ) async {
     await showModalBottomSheet<void>(
       context: context,
@@ -944,7 +957,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                             shelfId: shelf.id,
                             category: cat.key,
                             itemKey: item.key,
-                            positionFraction: 0.72,
+                            positionFraction: position,
                             scale: 1.0,
                             updatedAt: DateTime.now().toUtc(),
                           ),
@@ -965,7 +978,6 @@ class _LibraryScreenState extends State<LibraryScreen> {
     BuildContext context,
     ShelfDecoration deco,
   ) async {
-    var pos = deco.positionFraction;
     var scale = deco.scale;
     await showModalBottomSheet<void>(
       context: context,
@@ -981,13 +993,6 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 style: Theme.of(ctx).textTheme.titleMedium,
               ),
               const SizedBox(height: 12),
-              Text(ctx.l10n.horizontalPosition),
-              Slider(
-                value: pos,
-                min: 0.05,
-                max: 0.9,
-                onChanged: (v) => setModalState(() => pos = v),
-              ),
               Text(ctx.l10n.size),
               Slider(
                 value: scale,
@@ -1015,7 +1020,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   FilledButton(
                     onPressed: () async {
                       await widget.repository.upsertDecoration(
-                        deco.copyWith(positionFraction: pos, scale: scale),
+                        deco.copyWith(scale: scale),
                       );
                       if (ctx.mounted) Navigator.pop(ctx);
                     },
@@ -1418,6 +1423,55 @@ class _LibraryScreenState extends State<LibraryScreen> {
   }
 }
 
+/// Aviso superior del modo de edición de rincones.
+class _CornerEditBanner extends StatelessWidget {
+  const _CornerEditBanner({required this.onDone});
+
+  final VoidCallback onDone;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+      padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: scheme.primary.withValues(alpha: 0.4)),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.yard_outlined, color: scheme.primary),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  context.l10n.cornerEditTitle,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  context.l10n.cornerEditHint,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          FilledButton(
+            onPressed: onDone,
+            child: Text(context.l10n.cornerEditDone),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _ShelfSection extends StatelessWidget {
   const _ShelfSection({
     required this.shelf,
@@ -1430,9 +1484,12 @@ class _ShelfSection extends StatelessWidget {
     required this.onShareShelf,
     required this.onCustomizeShelf,
     required this.onSortShelf,
-    required this.onAddDecoration,
+    required this.editMode,
+    required this.onEditCorners,
+    required this.onAddDecorationAt,
     required this.onTapDecoration,
-    required this.onChangeDecoration,
+    required this.onRemoveDecoration,
+    required this.onMoveDecoration,
   });
 
   final Shelf shelf;
@@ -1445,9 +1502,12 @@ class _ShelfSection extends StatelessWidget {
   final VoidCallback onShareShelf;
   final VoidCallback onCustomizeShelf;
   final VoidCallback onSortShelf;
-  final VoidCallback onAddDecoration;
+  final bool editMode;
+  final VoidCallback onEditCorners;
+  final ValueChanged<double> onAddDecorationAt;
   final ValueChanged<ShelfDecoration> onTapDecoration;
-  final ValueChanged<ShelfDecoration> onChangeDecoration;
+  final ValueChanged<ShelfDecoration> onRemoveDecoration;
+  final void Function(ShelfDecoration deco, double position) onMoveDecoration;
 
   @override
   Widget build(BuildContext context) {
@@ -1456,6 +1516,22 @@ class _ShelfSection extends StatelessWidget {
         : Theme.of(context).colorScheme.primary;
     final iconData =
         ReadlogCatalogs.shelfIcons[shelf.iconKey] ?? Icons.auto_stories_rounded;
+
+    ShelfBookEntry bookEntry(Book book) {
+      final tile = BookShelfItemTile(
+        book: book,
+        shelfSlug: shelf.slug,
+        settings: settings,
+        isSelected: vm.selectedBookIds.contains(book.id),
+        selectionMode: vm.selectionMode,
+        isInGoal: goalBookIds.contains(book.id),
+        onTap: () => vm.selectionMode
+            ? vm.toggleBookSelection(book.id)
+            : context.push('/book/${book.id}'),
+        onLongPress: () => vm.enterSelectionMode(book.id),
+      );
+      return ShelfBookEntry(id: book.id, width: tile.width, child: tile);
+    }
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 22),
@@ -1517,6 +1593,7 @@ class _ShelfSection extends StatelessWidget {
                   if (v == 'share') onShareShelf();
                   if (v == 'sort') onSortShelf();
                   if (v == 'customize') onCustomizeShelf();
+                  if (v == 'corners') onEditCorners();
                 },
                 itemBuilder: (menuContext) => [
                   PopupMenuItem(
@@ -1534,6 +1611,10 @@ class _ShelfSection extends StatelessWidget {
                   PopupMenuItem(
                     value: 'customize',
                     child: Text(menuContext.l10n.customizeShelf),
+                  ),
+                  PopupMenuItem(
+                    value: 'corners',
+                    child: Text(menuContext.l10n.editCorners),
                   ),
                 ],
               ),
@@ -1574,104 +1655,19 @@ class _ShelfSection extends StatelessWidget {
               ],
             )
           else
-            _MeasuredLedge(
+            ShelfRows(
               boardColorHex: shelf.shelfBoardColorHex,
               rowHeight: settings.bookHeight.height + 16,
-              gap: settings.shelfSpacing.gap,
+              bookGap: settings.shelfSpacing.gap,
+              editMode: editMode,
               decorations: decorations,
-              onAddDecoration: onAddDecoration,
               onTapDecoration: onTapDecoration,
-              onDecorationChanged: onChangeDecoration,
-              children: [
-                for (final book in books)
-                  Align(
-                    alignment: Alignment.bottomCenter,
-                    child: BookShelfItemTile(
-                      book: book,
-                      shelfSlug: shelf.slug,
-                      settings: settings,
-                      isSelected: vm.selectedBookIds.contains(book.id),
-                      selectionMode: vm.selectionMode,
-                      isInGoal: goalBookIds.contains(book.id),
-                      onTap: () => vm.selectionMode
-                          ? vm.toggleBookSelection(book.id)
-                          : context.push('/book/${book.id}'),
-                      onLongPress: () => vm.enterSelectionMode(book.id),
-                    ),
-                  ),
-              ],
+              onRemoveDecoration: onRemoveDecoration,
+              onAddDecorationAt: onAddDecorationAt,
+              onMoveDecoration: onMoveDecoration,
+              books: [for (final book in books) bookEntry(book)],
             ),
         ],
-      ),
-    );
-  }
-}
-
-/// Fila de libros sobre la tabla. Mide el ancho que ocupan los libros para que
-/// las decoraciones no se coloquen encima de ellos.
-class _MeasuredLedge extends StatefulWidget {
-  const _MeasuredLedge({
-    required this.boardColorHex,
-    required this.rowHeight,
-    required this.gap,
-    required this.decorations,
-    required this.children,
-    this.onAddDecoration,
-    this.onTapDecoration,
-    this.onDecorationChanged,
-  });
-
-  final int boardColorHex;
-  final double rowHeight;
-  final double gap;
-  final List<ShelfDecoration> decorations;
-  final List<Widget> children;
-  final VoidCallback? onAddDecoration;
-  final ValueChanged<ShelfDecoration>? onTapDecoration;
-  final ValueChanged<ShelfDecoration>? onDecorationChanged;
-
-  @override
-  State<_MeasuredLedge> createState() => _MeasuredLedgeState();
-}
-
-class _MeasuredLedgeState extends State<_MeasuredLedge> {
-  final GlobalKey _rowKey = GlobalKey();
-  double _booksWidth = 0;
-
-  void _measure() {
-    if (!mounted) return;
-    final width = _rowKey.currentContext?.size?.width ?? 0;
-    final reserved = widget.children.isEmpty ? 0.0 : width + 4;
-    if ((reserved - _booksWidth).abs() > 0.5) {
-      setState(() => _booksWidth = reserved);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
-    return ShelfLedgeBar(
-      boardColorHex: widget.boardColorHex,
-      rowHeight: widget.rowHeight,
-      reservedLeft: _booksWidth,
-      decorations: widget.decorations,
-      onAddDecoration: widget.onAddDecoration,
-      onTapDecoration: widget.onTapDecoration,
-      onDecorationChanged: widget.onDecorationChanged,
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-        child: Row(
-          key: _rowKey,
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            for (var i = 0; i < widget.children.length; i++) ...[
-              if (i > 0) SizedBox(width: widget.gap),
-              widget.children[i],
-            ],
-          ],
-        ),
       ),
     );
   }
