@@ -410,7 +410,7 @@ class _SpineView extends StatelessWidget {
 }
 
 /// Repisa visual inferior del estante con soporte para decoraciones (Rincones de Libro).
-class ShelfLedgeBar extends StatelessWidget {
+class ShelfLedgeBar extends StatefulWidget {
   const ShelfLedgeBar({
     super.key,
     required this.boardColorHex,
@@ -418,7 +418,20 @@ class ShelfLedgeBar extends StatelessWidget {
     this.onTapDecoration,
     this.onAddDecoration,
     this.onDecorationChanged,
+    this.child,
+    this.rowHeight = 112,
+    this.reservedLeft = 0,
   });
+
+  /// Fila de libros que se apoya sobre la tabla (opcional).
+  final Widget? child;
+
+  /// Altura de la fila de libros/decoraciones sobre la tabla.
+  final double rowHeight;
+
+  /// Ancho que ocupan los libros a la izquierda; las decoraciones no se
+  /// colocan encima de ese espacio.
+  final double reservedLeft;
 
   final int boardColorHex;
   final List<ShelfDecoration> decorations;
@@ -431,32 +444,128 @@ class ShelfLedgeBar extends StatelessWidget {
   final VoidCallback? onAddDecoration;
 
   @override
+  State<ShelfLedgeBar> createState() => _ShelfLedgeBarState();
+}
+
+class _ShelfLedgeBarState extends State<ShelfLedgeBar> {
+  /// Hueco donde caerá la decoración que se está arrastrando: (izquierda, ancho).
+  ({double left, double width})? _ghost;
+
+  @override
   Widget build(BuildContext context) {
-    final base = Color(boardColorHex);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (decorations.isNotEmpty || onAddDecoration != null)
-          SizedBox(
-            height: 76,
+    final base = Color(widget.boardColorHex);
+    final decorations = widget.decorations;
+    final onAddDecoration = widget.onAddDecoration;
+    final hasStrip =
+        widget.child != null ||
+        decorations.isNotEmpty ||
+        onAddDecoration != null;
+    const plankHeight = 28.0;
+    final stripHeight = widget.rowHeight;
+    // Las decoraciones se apoyan sobre la cara superior de la tabla.
+    const overlap = 9.0;
+    final plank = Image.asset(
+      'assets/shelf/plank.png',
+      height: plankHeight,
+      width: double.infinity,
+      fit: BoxFit.fill,
+      filterQuality: FilterQuality.medium,
+      color: Color.lerp(Colors.white, base, 0.45),
+      colorBlendMode: BlendMode.modulate,
+      errorBuilder: (context, error, stackTrace) => _FlatPlank(base: base),
+    );
+    final plankShadow = DecoratedBox(
+      decoration: BoxDecoration(
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.4),
+            blurRadius: 8,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: SizedBox(height: plankHeight - 8, width: double.infinity),
+    );
+    if (!hasStrip) {
+      return Stack(
+        children: [
+          Positioned(left: 0, right: 0, bottom: 0, child: plankShadow),
+          plank,
+        ],
+      );
+    }
+    return SizedBox(
+      height: stripHeight + plankHeight - overlap,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned(left: 0, right: 0, bottom: 0, child: plankShadow),
+          Positioned(left: 0, right: 0, bottom: 0, child: plank),
+          if (widget.child != null)
+            Positioned(
+              left: 0,
+              right: 0,
+              top: 0,
+              height: stripHeight,
+              child: widget.child!,
+            ),
+          Positioned(
+            left: 0,
+            right: 0,
+            top: 0,
+            height: stripHeight,
             child: LayoutBuilder(
               builder: (context, constraints) {
+                final maxWidth = constraints.maxWidth;
+                final maxHeight = constraints.maxHeight;
+                final ghost = _ghost;
                 return Stack(
                   clipBehavior: Clip.none,
                   children: [
+                    if (ghost != null)
+                      Positioned(
+                        left: ghost.left,
+                        width: ghost.width,
+                        bottom: 0,
+                        height: ghost.width,
+                        child: IgnorePointer(
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.10),
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.5),
+                                width: 1.2,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                     for (final deco in decorations)
                       _PositionedDecoration(
+                        key: ValueKey(deco.id),
                         decoration: deco,
-                        maxWidth: constraints.maxWidth,
-                        onTap: onTapDecoration == null
+                        maxWidth: maxWidth,
+                        maxHeight: maxHeight,
+                        reservedLeft: widget.reservedLeft,
+                        siblings: [
+                          for (final other in decorations)
+                            if (other.id != deco.id)
+                              _slotOf(other, maxWidth, maxHeight),
+                        ],
+                        onGhost: (value) {
+                          if (_ghost == value) return;
+                          setState(() => _ghost = value);
+                        },
+                        onTap: widget.onTapDecoration == null
                             ? null
-                            : () => onTapDecoration!(deco),
-                        onChanged: onDecorationChanged,
+                            : () => widget.onTapDecoration!(deco),
+                        onChanged: widget.onDecorationChanged,
                       ),
                     if (onAddDecoration != null)
                       Positioned(
                         right: 4,
-                        bottom: 2,
+                        bottom: overlap + 2,
                         child: IconButton.filledTonal(
                           onPressed: onAddDecoration,
                           icon: const Icon(Icons.add_rounded, size: 16),
@@ -474,29 +583,95 @@ class ShelfLedgeBar extends StatelessWidget {
               },
             ),
           ),
-        Container(
-          height: 14,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(4),
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Color.lerp(base, Colors.white, 0.16)!,
-                base,
-                Color.lerp(base, Colors.black, 0.45)!,
-              ],
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.45),
-                blurRadius: 8,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
+        ],
+      ),
+    );
+  }
+}
+
+const double _decoPadding = 3;
+const double _decoGap = 3;
+
+double _decoSize(double scale, double maxHeight) => (46 * scale)
+    .clamp(30.0, math.max(30.0, math.min(104.0, maxHeight - 14)))
+    .toDouble();
+
+/// Posición (izquierda, ancho) que ocupa una decoración guardada.
+({double left, double width}) _slotOf(
+  ShelfDecoration deco,
+  double maxWidth,
+  double maxHeight,
+) {
+  final width = _decoSize(deco.scale, maxHeight) + _decoPadding * 2;
+  final left = math.max(
+    4.0,
+    math.min(maxWidth - width, deco.positionFraction * maxWidth),
+  );
+  return (left: left, width: width);
+}
+
+/// Busca el hueco libre más cercano a [desired] para un objeto de [width],
+/// evitando los libros (a la izquierda) y las demás decoraciones, con un
+/// margen de [_decoGap]. Devuelve null si no cabe.
+double? _resolveSlot({
+  required double desired,
+  required double width,
+  required double maxWidth,
+  required double reservedLeft,
+  required List<({double left, double width})> siblings,
+}) {
+  var minLeft = 4.0;
+  // Si los libros llenan casi toda la fila no hay forma de evitarlos.
+  if (reservedLeft > 0 && reservedLeft < maxWidth - width - _decoGap) {
+    minLeft = reservedLeft + _decoGap;
+  }
+  final maxLeft = maxWidth - width;
+  if (maxLeft < minLeft) return null;
+  final blocked = [
+    for (final s in siblings) (s.left - _decoGap, s.left + s.width + _decoGap),
+  ]..sort((a, b) => a.$1.compareTo(b.$1));
+  double? best;
+  var cursor = minLeft;
+  void consider(double from, double to) {
+    // Rango válido de "left": [from, to - width].
+    final hi = to - width;
+    if (hi < from) return;
+    final candidate = desired.clamp(from, hi).toDouble();
+    if (best == null || (candidate - desired).abs() < (best! - desired).abs()) {
+      best = candidate;
+    }
+  }
+
+  for (final block in blocked) {
+    if (block.$1 > cursor) consider(cursor, math.min(block.$1, maxWidth));
+    cursor = math.max(cursor, block.$2);
+  }
+  if (cursor < maxWidth) consider(cursor, maxWidth);
+  return best;
+}
+
+/// Tabla plana de respaldo si falta la imagen de madera.
+class _FlatPlank extends StatelessWidget {
+  const _FlatPlank({required this.base});
+
+  final Color base;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 14,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(4),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color.lerp(base, Colors.white, 0.16)!,
+            base,
+            Color.lerp(base, Colors.black, 0.45)!,
+          ],
         ),
-      ],
+      ),
     );
   }
 }
@@ -532,14 +707,23 @@ class DecorationGlyph extends StatelessWidget {
 
 class _PositionedDecoration extends StatefulWidget {
   const _PositionedDecoration({
+    super.key,
     required this.decoration,
     required this.maxWidth,
+    required this.maxHeight,
+    required this.reservedLeft,
+    required this.siblings,
+    required this.onGhost,
     this.onTap,
     this.onChanged,
   });
 
   final ShelfDecoration decoration;
   final double maxWidth;
+  final double maxHeight;
+  final double reservedLeft;
+  final List<({double left, double width})> siblings;
+  final ValueChanged<({double left, double width})?> onGhost;
   final VoidCallback? onTap;
   final ValueChanged<ShelfDecoration>? onChanged;
 
@@ -550,17 +734,24 @@ class _PositionedDecoration extends StatefulWidget {
 class _PositionedDecorationState extends State<_PositionedDecoration> {
   static const double _minScale = 0.7;
   static const double _maxScale = 2.4;
-  static const double _slotWidth = 44;
 
-  double? _fraction;
+  double? _left;
   double? _scale;
-  double _startFraction = 0;
+  double _startLeft = 0;
   double _startScale = 1;
   double _startFocalX = 0;
   bool _changed = false;
 
-  double get _maxFraction =>
-      widget.maxWidth <= _slotWidth ? 0.0 : (widget.maxWidth - _slotWidth) / widget.maxWidth;
+  double get _currentScale => _scale ?? widget.decoration.scale;
+
+  double get _currentWidth =>
+      _decoSize(_currentScale, widget.maxHeight) + _decoPadding * 2;
+
+  double get _savedLeft => _slotOf(
+    widget.decoration,
+    widget.maxWidth,
+    widget.maxHeight,
+  ).left;
 
   @override
   void didUpdateWidget(_PositionedDecoration oldWidget) {
@@ -570,14 +761,22 @@ class _PositionedDecorationState extends State<_PositionedDecoration> {
     if (old.positionFraction != now.positionFraction ||
         old.scale != now.scale ||
         old.id != now.id) {
-      _fraction = null;
+      _left = null;
       _scale = null;
     }
   }
 
+  double? _snap() => _resolveSlot(
+    desired: _left ?? _savedLeft,
+    width: _currentWidth,
+    maxWidth: widget.maxWidth,
+    reservedLeft: widget.reservedLeft,
+    siblings: widget.siblings,
+  );
+
   void _onScaleStart(ScaleStartDetails details) {
-    _startFraction = _fraction ?? widget.decoration.positionFraction;
-    _startScale = _scale ?? widget.decoration.scale;
+    _startLeft = _left ?? _savedLeft;
+    _startScale = _currentScale;
     _startFocalX = details.focalPoint.dx;
     _changed = false;
   }
@@ -586,23 +785,35 @@ class _PositionedDecorationState extends State<_PositionedDecoration> {
     if (widget.maxWidth <= 0) return;
     setState(() {
       _changed = true;
-      _fraction = (_startFraction +
-              (details.focalPoint.dx - _startFocalX) / widget.maxWidth)
-          .clamp(0.0, _maxFraction)
-          .toDouble();
       _scale = (_startScale * details.scale)
           .clamp(_minScale, _maxScale)
           .toDouble();
+      _left = (_startLeft + details.focalPoint.dx - _startFocalX)
+          .clamp(0.0, math.max(0.0, widget.maxWidth - _currentWidth))
+          .toDouble();
     });
+    final snapped = _snap();
+    widget.onGhost(snapped == null ? null : (left: snapped, width: _currentWidth));
   }
 
   void _onScaleEnd(ScaleEndDetails details) {
+    widget.onGhost(null);
     final onChanged = widget.onChanged;
     if (onChanged == null || !_changed) return;
+    final snapped = _snap();
+    if (snapped == null) {
+      // No cabe: vuelve a su sitio y tamaño anteriores.
+      setState(() {
+        _left = null;
+        _scale = null;
+      });
+      return;
+    }
+    setState(() => _left = snapped);
     onChanged(
       widget.decoration.copyWith(
-        positionFraction: _fraction ?? widget.decoration.positionFraction,
-        scale: _scale ?? widget.decoration.scale,
+        positionFraction: snapped / widget.maxWidth,
+        scale: _currentScale,
       ),
     );
   }
@@ -621,13 +832,8 @@ class _PositionedDecorationState extends State<_PositionedDecoration> {
       if (found != null) break;
     }
 
-    final scale = _scale ?? widget.decoration.scale;
-    final fraction = _fraction ?? widget.decoration.positionFraction;
-    final size = (30 * scale).clamp(20.0, 68.0).toDouble();
-    final left = math.max(
-      4.0,
-      math.min(widget.maxWidth - _slotWidth, fraction * widget.maxWidth),
-    );
+    final size = _decoSize(_currentScale, widget.maxHeight);
+    final left = _left ?? _savedLeft;
     final editable = widget.onChanged != null;
 
     return Positioned(
@@ -642,7 +848,7 @@ class _PositionedDecorationState extends State<_PositionedDecoration> {
         child: Tooltip(
           message: l10n.decorationEditTooltip(found?.label ?? l10n.decoration),
           child: Padding(
-            padding: const EdgeInsets.all(6),
+            padding: const EdgeInsets.all(_decoPadding),
             child: DecorationGlyph(item: found, size: size),
           ),
         ),

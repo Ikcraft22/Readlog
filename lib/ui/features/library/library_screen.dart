@@ -1574,46 +1574,104 @@ class _ShelfSection extends StatelessWidget {
               ],
             )
           else
-            Column(
+            _MeasuredLedge(
+              boardColorHex: shelf.shelfBoardColorHex,
+              rowHeight: settings.bookHeight.height + 16,
+              gap: settings.shelfSpacing.gap,
+              decorations: decorations,
+              onAddDecoration: onAddDecoration,
+              onTapDecoration: onTapDecoration,
+              onDecorationChanged: onChangeDecoration,
               children: [
-                SizedBox(
-                  height: settings.bookHeight.height + 12,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    itemCount: books.length,
-                    separatorBuilder: (_, _) =>
-                        SizedBox(width: settings.shelfSpacing.gap),
-                    itemBuilder: (context, i) {
-                      final book = books[i];
-                      return Align(
-                        alignment: Alignment.bottomCenter,
-                        child: BookShelfItemTile(
-                          book: book,
-                          shelfSlug: shelf.slug,
-                          settings: settings,
-                          isSelected: vm.selectedBookIds.contains(book.id),
-                          selectionMode: vm.selectionMode,
-                          isInGoal: goalBookIds.contains(book.id),
-                          onTap: () => vm.selectionMode
-                              ? vm.toggleBookSelection(book.id)
-                              : context.push('/book/${book.id}'),
-                          onLongPress: () => vm.enterSelectionMode(book.id),
-                        ),
-                      );
-                    },
+                for (final book in books)
+                  Align(
+                    alignment: Alignment.bottomCenter,
+                    child: BookShelfItemTile(
+                      book: book,
+                      shelfSlug: shelf.slug,
+                      settings: settings,
+                      isSelected: vm.selectedBookIds.contains(book.id),
+                      selectionMode: vm.selectionMode,
+                      isInGoal: goalBookIds.contains(book.id),
+                      onTap: () => vm.selectionMode
+                          ? vm.toggleBookSelection(book.id)
+                          : context.push('/book/${book.id}'),
+                      onLongPress: () => vm.enterSelectionMode(book.id),
+                    ),
                   ),
-                ),
-                ShelfLedgeBar(
-                  boardColorHex: shelf.shelfBoardColorHex,
-                  decorations: decorations,
-                  onAddDecoration: onAddDecoration,
-                  onTapDecoration: onTapDecoration,
-                  onDecorationChanged: onChangeDecoration,
-                ),
               ],
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// Fila de libros sobre la tabla. Mide el ancho que ocupan los libros para que
+/// las decoraciones no se coloquen encima de ellos.
+class _MeasuredLedge extends StatefulWidget {
+  const _MeasuredLedge({
+    required this.boardColorHex,
+    required this.rowHeight,
+    required this.gap,
+    required this.decorations,
+    required this.children,
+    this.onAddDecoration,
+    this.onTapDecoration,
+    this.onDecorationChanged,
+  });
+
+  final int boardColorHex;
+  final double rowHeight;
+  final double gap;
+  final List<ShelfDecoration> decorations;
+  final List<Widget> children;
+  final VoidCallback? onAddDecoration;
+  final ValueChanged<ShelfDecoration>? onTapDecoration;
+  final ValueChanged<ShelfDecoration>? onDecorationChanged;
+
+  @override
+  State<_MeasuredLedge> createState() => _MeasuredLedgeState();
+}
+
+class _MeasuredLedgeState extends State<_MeasuredLedge> {
+  final GlobalKey _rowKey = GlobalKey();
+  double _booksWidth = 0;
+
+  void _measure() {
+    if (!mounted) return;
+    final width = _rowKey.currentContext?.size?.width ?? 0;
+    final reserved = widget.children.isEmpty ? 0.0 : width + 4;
+    if ((reserved - _booksWidth).abs() > 0.5) {
+      setState(() => _booksWidth = reserved);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
+    return ShelfLedgeBar(
+      boardColorHex: widget.boardColorHex,
+      rowHeight: widget.rowHeight,
+      reservedLeft: _booksWidth,
+      decorations: widget.decorations,
+      onAddDecoration: widget.onAddDecoration,
+      onTapDecoration: widget.onTapDecoration,
+      onDecorationChanged: widget.onDecorationChanged,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: Row(
+          key: _rowKey,
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            for (var i = 0; i < widget.children.length; i++) ...[
+              if (i > 0) SizedBox(width: widget.gap),
+              widget.children[i],
+            ],
+          ],
+        ),
       ),
     );
   }
