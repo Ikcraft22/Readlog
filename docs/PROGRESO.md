@@ -317,3 +317,14 @@ Plan rector: `docs/PLAN_PENDIENTE.md`
 - **Cambio:** al activar los recordatorios con permiso concedido, `SettingsScreen` muestra un diálogo "Optimización de batería" con el mensaje de desactivar la optimización y dos acciones: "Ahora no" y "Abrir ajustes". El botón invoca el MethodChannel nativo `readlog/app_settings` → `openBatteryOptimization`, que en `MainActivity.kt` abre `ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` (con `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` en el manifiesto) y, si falla, la pantalla `ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS`.
 - **Pruebas:** `reminder_settings_test.dart` verifica el diálogo y su cierre; los textos nuevos están en ARB (`reminderBattery*`).
 - **Verificación:** `flutter analyze` sin warnings nuevos; tests de recordatorios y ajustes en verde; `flutter build apk --debug` para validar Kotlin/manifiesto.
+
+### G4 — Firma de release (parcial)
+
+- **Estado:** [!] Configuración lista; falta el keystore del usuario y la verificación OAuth.
+- **Cambio:** `android/app/build.gradle.kts` lee `android/key.properties` (ignorado por git) y crea `signingConfigs.release` cuando existe; sin él se mantiene la firma debug para que `flutter run --release` siga funcionando. Para generar el keystore: `keytool -genkey -v -keystore %USERPROFILE%\readlog-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias readlog` y crear `android/key.properties` con `storePassword`, `keyPassword`, `keyAlias`, `storeFile`.
+- **Pendiente:** generar el keystore, registrar su huella SHA-1 en el cliente OAuth Android de Google Cloud y construir `flutter build apk --release`.
+- **Verificación:** `flutter build apk --release` compila con la firma debug de respaldo.
+
+### G5 — Consentimiento OAuth en producción
+
+- **Estado:** [!] Fuera del código: requiere publicar la pantalla de consentimiento en Google Cloud Console cuando se quiera uso con más cuentas. Anotado en `BLOQUEOS.md`.

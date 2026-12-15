@@ -11,3 +11,5 @@
 - **D2 widgets:** sin implementar; validar en celular o emulador.
 - **Secreto OAuth de escritorio:** fue expuesto fuera del repositorio; rotarlo en Google Cloud (agregar secreto nuevo, deshabilitar el viejo).
 - **F6 revisión visual:** el barrido automatizado pasa, pero falta la revisión visual humana en dispositivo (tema claro/oscuro, textos largos, tablet y escritorio).
+- **G4 firma de release:** `build.gradle.kts` ya firma con `android/key.properties` cuando existe (guía en PROGRESO); falta que el usuario genere el keystore, apunte la huella SHA-1 en el cliente OAuth de Android y verifique el build release.
+- **G5 consentimiento OAuth:** publicar la pantalla de consentimiento de Google en producción es un trámite en Google Cloud Console; no se puede hacer desde el código.
