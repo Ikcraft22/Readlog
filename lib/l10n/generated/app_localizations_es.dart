@@ -1777,4 +1777,43 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get desktopOAuthClientSecret =>
       'Secreto de cliente (déjalo vacío si ya está guardado)';
+
+  @override
+  String get bookshelfSettings => 'Estantería';
+
+  @override
+  String get shelfWoodLabel => 'Madera de la estantería';
+
+  @override
+  String get shelfLightingLabel => 'Luz de la estantería';
+
+  @override
+  String get shelfLightingNone => 'Sin luz';
+
+  @override
+  String get shelfLightingWarm => 'Luz cálida';
+
+  @override
+  String get shelfLightingCool => 'Luz fría';
+
+  @override
+  String get shelfLightingSpotlight => 'Foco suave';
+
+  @override
+  String get shelfWallLabel => 'Fondo de pared';
+
+  @override
+  String get shelfWallNone => 'Del tema';
+
+  @override
+  String get shelfWallPlaster => 'Estuco suave';
+
+  @override
+  String get shelfWallWoodPanel => 'Panel de madera';
+
+  @override
+  String get shelfWallBrick => 'Ladrillo sutil';
+
+  @override
+  String get shelfWallClassic => 'Biblioteca clásica';
 }

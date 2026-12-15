@@ -313,6 +313,9 @@ class AppSettings {
     this.showGoalBadges = true,
     this.showFavoriteBadges = true,
     this.showShelfColors = true,
+    this.shelfWoodStyle = 'per_shelf',
+    this.shelfLighting = 'none',
+    this.shelfWallStyle = 'none',
     this.extractCoverColors = true,
     this.calendarShowTimelineLines = true,
     this.calendarShowAdjacentDays = false,
@@ -343,6 +346,9 @@ class AppSettings {
   final bool showGoalBadges;
   final bool showFavoriteBadges;
   final bool showShelfColors;
+  final String shelfWoodStyle;
+  final String shelfLighting;
+  final String shelfWallStyle;
   final bool extractCoverColors;
   final bool calendarShowTimelineLines;
   final bool calendarShowAdjacentDays;
@@ -373,6 +379,9 @@ class AppSettings {
     bool? showGoalBadges,
     bool? showFavoriteBadges,
     bool? showShelfColors,
+    String? shelfWoodStyle,
+    String? shelfLighting,
+    String? shelfWallStyle,
     bool? extractCoverColors,
     bool? calendarShowTimelineLines,
     bool? calendarShowAdjacentDays,
@@ -404,6 +413,9 @@ class AppSettings {
       showGoalBadges: showGoalBadges ?? this.showGoalBadges,
       showFavoriteBadges: showFavoriteBadges ?? this.showFavoriteBadges,
       showShelfColors: showShelfColors ?? this.showShelfColors,
+      shelfWoodStyle: shelfWoodStyle ?? this.shelfWoodStyle,
+      shelfLighting: shelfLighting ?? this.shelfLighting,
+      shelfWallStyle: shelfWallStyle ?? this.shelfWallStyle,
       extractCoverColors: extractCoverColors ?? this.extractCoverColors,
       calendarShowTimelineLines:
           calendarShowTimelineLines ?? this.calendarShowTimelineLines,
@@ -441,6 +453,9 @@ class AppSettings {
     'showGoalBadges': showGoalBadges,
     'showFavoriteBadges': showFavoriteBadges,
     'showShelfColors': showShelfColors,
+    'shelfWoodStyle': shelfWoodStyle,
+    'shelfLighting': shelfLighting,
+    'shelfWallStyle': shelfWallStyle,
     'extractCoverColors': extractCoverColors,
     'calendarShowTimelineLines': calendarShowTimelineLines,
     'calendarShowAdjacentDays': calendarShowAdjacentDays,
@@ -476,6 +491,9 @@ class AppSettings {
     showGoalBadges: json['showGoalBadges'] as bool? ?? true,
     showFavoriteBadges: json['showFavoriteBadges'] as bool? ?? true,
     showShelfColors: json['showShelfColors'] as bool? ?? true,
+    shelfWoodStyle: json['shelfWoodStyle'] as String? ?? 'per_shelf',
+    shelfLighting: json['shelfLighting'] as String? ?? 'none',
+    shelfWallStyle: json['shelfWallStyle'] as String? ?? 'none',
     extractCoverColors: json['extractCoverColors'] as bool? ?? true,
     calendarShowTimelineLines:
         json['calendarShowTimelineLines'] as bool? ?? true,

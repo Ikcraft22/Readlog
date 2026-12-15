@@ -1278,5 +1278,18 @@
   "readingReminderPermissionDenied": "Permite las notificaciones para activar los recordatorios.",
   "readingReminderNotificationTitle": "Hora de leer",
   "readingReminderNotificationBody": "Dedica unos minutos a tu libro de hoy.",
-  "desktopOAuthClientSecret": "Secreto de cliente (déjalo vacío si ya está guardado)"
+  "desktopOAuthClientSecret": "Secreto de cliente (déjalo vacío si ya está guardado)",
+  "bookshelfSettings": "Estantería",
+  "shelfWoodLabel": "Madera de la estantería",
+  "shelfLightingLabel": "Luz de la estantería",
+  "shelfLightingNone": "Sin luz",
+  "shelfLightingWarm": "Luz cálida",
+  "shelfLightingCool": "Luz fría",
+  "shelfLightingSpotlight": "Foco suave",
+  "shelfWallLabel": "Fondo de pared",
+  "shelfWallNone": "Del tema",
+  "shelfWallPlaster": "Estuco suave",
+  "shelfWallWoodPanel": "Panel de madera",
+  "shelfWallBrick": "Ladrillo sutil",
+  "shelfWallClassic": "Biblioteca clásica"
 }

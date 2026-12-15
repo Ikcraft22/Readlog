@@ -196,6 +196,13 @@ class ReadlogCatalogs {
         0xFF40916C,
         aspect: 0.928,
       ),
+      DecorationCatalogItem(
+        'plant_succulent',
+        'Suculenta',
+        Icons.spa_rounded,
+        0xFF66BB8A,
+        aspect: 0.714,
+      ),
     ],
     'Comida': [
       DecorationCatalogItem(
@@ -218,6 +225,13 @@ class ReadlogCatalogs {
         Icons.bakery_dining_rounded,
         0xFFF4A261,
         aspect: 1.508,
+      ),
+      DecorationCatalogItem(
+        'food_cookie',
+        'Galletas',
+        Icons.cookie_rounded,
+        0xFFD49A5A,
+        aspect: 1.533,
       ),
     ],
     'Relojes': [
@@ -250,6 +264,13 @@ class ReadlogCatalogs {
         Icons.light_rounded,
         0xFFFFD166,
         aspect: 0.696,
+      ),
+      DecorationCatalogItem(
+        'candle_lantern',
+        'Farolillo',
+        Icons.lantern_rounded,
+        0xFFFFB703,
+        aspect: 0.637,
       ),
     ],
     'Vehículos': [
@@ -306,6 +327,13 @@ class ReadlogCatalogs {
         0xFFF28482,
         aspect: 1.371,
       ),
+      DecorationCatalogItem(
+        'decor_bookends',
+        'Sujetalibros',
+        Icons.view_week_rounded,
+        0xFF6C8EF5,
+        aspect: 0.923,
+      ),
     ],
     'Marcos': [
       DecorationCatalogItem(
@@ -321,6 +349,13 @@ class ReadlogCatalogs {
         Icons.palette_rounded,
         0xFF9B5DE5,
         aspect: 1.16,
+      ),
+      DecorationCatalogItem(
+        'frame_polaroid',
+        'Polaroid',
+        Icons.photo_camera_back_rounded,
+        0xFF5C98CE,
+        aspect: 0.786,
       ),
     ],
     'Deportes': [
@@ -370,6 +405,13 @@ class ReadlogCatalogs {
         0xFFF28482,
         aspect: 0.701,
       ),
+      DecorationCatalogItem(
+        'other_vinyl',
+        'Disco de vinilo',
+        Icons.album_rounded,
+        0xFF40629E,
+        aspect: 1.353,
+      ),
     ],
   };
 
@@ -390,6 +432,32 @@ class ReadlogCatalogs {
     ReadingSpeedPreset('Ágil', 50),
     ReadingSpeedPreset('Veloz', 65),
   ];
+
+  /// Estilos globales de madera para las tablas de estantería.
+  static const List<ShelfWoodPreset> shelfWoodPresets = [
+    ShelfWoodPreset('per_shelf', 'Por estante', 0xFF3E2C22),
+    ShelfWoodPreset('walnut', 'Nogal oscuro', 0xFF3E2C22),
+    ShelfWoodPreset('oak', 'Roble cálido', 0xFF6D4C3D),
+    ShelfWoodPreset('pine', 'Pino natural', 0xFFA97C50),
+    ShelfWoodPreset('cedar', 'Cedro', 0xFF5C3A2E),
+    ShelfWoodPreset('ebony', 'Ébano', 0xFF1F2421),
+    ShelfWoodPreset('birch', 'Abedul claro', 0xFFB89A78),
+  ];
+
+  static int resolveBoardColorHex(String woodStyle, int perShelfColorHex) {
+    if (woodStyle == 'per_shelf') return perShelfColorHex;
+    for (final preset in shelfWoodPresets) {
+      if (preset.id == woodStyle) return preset.colorHex;
+    }
+    return perShelfColorHex;
+  }
+}
+
+class ShelfWoodPreset {
+  const ShelfWoodPreset(this.id, this.label, this.colorHex);
+  final String id;
+  final String label;
+  final int colorHex;
 }
 
 class DecorationCatalogItem {

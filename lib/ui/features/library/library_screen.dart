@@ -10,6 +10,7 @@ import '../../../domain/models/goal_and_profile.dart';
 import '../../../domain/models/shelf.dart';
 import '../../core/widgets/book_cover_widget.dart';
 import '../../core/widgets/shelf_rows.dart';
+import '../../core/widgets/shelf_style_controls.dart';
 import '../../../l10n/context_localizations.dart';
 import '../add_book/add_book_screens.dart';
 import 'library_catalog_manager.dart';
@@ -1348,6 +1349,11 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     ],
                   ),
                   const Divider(height: 24),
+                  ShelfStyleControls(
+                    settings: s,
+                    onChanged: widget.repository.updateSettings,
+                  ),
+                  const Divider(height: 24),
                   Text(
                     ctx.l10n.progressAndRatingIndicators,
                     style: TextStyle(fontWeight: FontWeight.bold),
@@ -1656,9 +1662,13 @@ class _ShelfSection extends StatelessWidget {
             )
           else
             ShelfRows(
-              boardColorHex: shelf.shelfBoardColorHex,
+              boardColorHex: ReadlogCatalogs.resolveBoardColorHex(
+                settings.shelfWoodStyle,
+                shelf.shelfBoardColorHex,
+              ),
               rowHeight: settings.bookHeight.height + 16,
               bookGap: settings.shelfSpacing.gap,
+              lightingStyle: settings.shelfLighting,
               editMode: editMode,
               decorations: decorations,
               onTapDecoration: onTapDecoration,

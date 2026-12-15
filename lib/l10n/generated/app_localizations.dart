@@ -3138,6 +3138,84 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Secreto de cliente (déjalo vacío si ya está guardado)'**
   String get desktopOAuthClientSecret;
+
+  /// No description provided for @bookshelfSettings.
+  ///
+  /// In es, this message translates to:
+  /// **'Estantería'**
+  String get bookshelfSettings;
+
+  /// No description provided for @shelfWoodLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Madera de la estantería'**
+  String get shelfWoodLabel;
+
+  /// No description provided for @shelfLightingLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Luz de la estantería'**
+  String get shelfLightingLabel;
+
+  /// No description provided for @shelfLightingNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin luz'**
+  String get shelfLightingNone;
+
+  /// No description provided for @shelfLightingWarm.
+  ///
+  /// In es, this message translates to:
+  /// **'Luz cálida'**
+  String get shelfLightingWarm;
+
+  /// No description provided for @shelfLightingCool.
+  ///
+  /// In es, this message translates to:
+  /// **'Luz fría'**
+  String get shelfLightingCool;
+
+  /// No description provided for @shelfLightingSpotlight.
+  ///
+  /// In es, this message translates to:
+  /// **'Foco suave'**
+  String get shelfLightingSpotlight;
+
+  /// No description provided for @shelfWallLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Fondo de pared'**
+  String get shelfWallLabel;
+
+  /// No description provided for @shelfWallNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Del tema'**
+  String get shelfWallNone;
+
+  /// No description provided for @shelfWallPlaster.
+  ///
+  /// In es, this message translates to:
+  /// **'Estuco suave'**
+  String get shelfWallPlaster;
+
+  /// No description provided for @shelfWallWoodPanel.
+  ///
+  /// In es, this message translates to:
+  /// **'Panel de madera'**
+  String get shelfWallWoodPanel;
+
+  /// No description provided for @shelfWallBrick.
+  ///
+  /// In es, this message translates to:
+  /// **'Ladrillo sutil'**
+  String get shelfWallBrick;
+
+  /// No description provided for @shelfWallClassic.
+  ///
+  /// In es, this message translates to:
+  /// **'Biblioteca clásica'**
+  String get shelfWallClassic;
 }
 
 class _AppLocalizationsDelegate

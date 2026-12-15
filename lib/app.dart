@@ -19,6 +19,7 @@ import 'domain/models/goal_and_profile.dart';
 import 'l10n/context_localizations.dart';
 import 'ui/core/theme/readlog_theme.dart';
 import 'ui/core/widgets/responsive_scaffold.dart';
+import 'ui/core/widgets/shelf_style_controls.dart';
 import 'ui/features/add_book/add_book_screens.dart';
 import 'ui/features/book_detail/book_detail_screen.dart';
 import 'ui/features/library/library_collections_screens.dart';
@@ -1131,6 +1132,32 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           );
                         }
                       },
+                    ),
+                  ),
+                ),
+              ],
+              if (_matchesSettings(query, [
+                context.l10n.bookshelfSettings,
+                context.l10n.shelfWoodLabel,
+                context.l10n.shelfLightingLabel,
+                context.l10n.shelfWallLabel,
+                'madera',
+                'luz',
+                'pared',
+                'estantería',
+              ])) ...[
+                const SizedBox(height: 24),
+                Text(
+                  context.l10n.bookshelfSettings,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 8),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: ShelfStyleControls(
+                      settings: settings,
+                      onChanged: repository.updateSettings,
                     ),
                   ),
                 ),

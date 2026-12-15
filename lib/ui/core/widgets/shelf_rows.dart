@@ -36,6 +36,7 @@ class ShelfRows extends StatelessWidget {
     required this.bookGap,
     required this.books,
     required this.decorations,
+    this.lightingStyle = 'none',
     this.editMode = false,
     this.onTapDecoration,
     this.onRemoveDecoration,
@@ -50,6 +51,7 @@ class ShelfRows extends StatelessWidget {
   final double bookGap;
   final List<ShelfBookEntry> books;
   final List<ShelfDecoration> decorations;
+  final String lightingStyle;
   final bool editMode;
   final ValueChanged<ShelfDecoration>? onTapDecoration;
   final ValueChanged<ShelfDecoration>? onRemoveDecoration;
@@ -210,6 +212,7 @@ class ShelfRows extends StatelessWidget {
     return ShelfLedgeBar(
       boardColorHex: boardColorHex,
       rowHeight: stripHeight,
+      lightingStyle: lightingStyle,
       overlay: overlay,
       child: Stack(clipBehavior: Clip.none, children: items),
     );
