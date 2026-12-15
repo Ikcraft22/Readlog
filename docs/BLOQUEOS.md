@@ -10,3 +10,4 @@
 - **C14 lector USB:** falta un lector físico tipo teclado en Windows.
 - **D2 widgets:** sin implementar; validar en celular o emulador.
 - **Secreto OAuth de escritorio:** fue expuesto fuera del repositorio; rotarlo en Google Cloud (agregar secreto nuevo, deshabilitar el viejo).
+- **F6 revisión visual:** el barrido automatizado pasa, pero falta la revisión visual humana en dispositivo (tema claro/oscuro, textos largos, tablet y escritorio).

@@ -291,3 +291,10 @@ Plan rector: `docs/PLAN_PENDIENTE.md`
 - **Cambio:** la lista de estantes se envuelve en `Center` + `ConstrainedBox(maxWidth: kShelfColumnMaxWidth = 1200)` dentro de `ShelfWallBackdrop`, así en pantallas anchas el estante queda como columna centrada y en móvil sigue a todo lo ancho. Se aprovechó para corregir un desborde real de la cabecera de `_ShelfSection`: el nombre del estante ahora es `Flexible` con elipsis dentro de un `Expanded`, por lo que nombres largos ya no rompen la fila en pantallas estrechas.
 - **Pruebas:** `test/widget/shelf_desktop_width_test.dart` verifica que a 1600 px la tabla no supera la columna centrada y queda centrada, y que a 400 px ocupa todo el ancho sin desbordes (el caso móvil destapó el desborde de la cabecera, ya corregido).
 - **Verificación:** `dart format`; `flutter analyze --no-fatal-infos` sin errores ni warnings; `flutter test` completo: 92 pruebas pasan.
+
+### F6 — Revisión visual (parcial, falta validación humana)
+
+- **Estado:** [!] Hecho en automatizado; pendiente revisión en dispositivo.
+- **Cambio:** `test/widget/visual_review_f6_test.dart` monta `LibraryScreen` con textos extremos (estante de nombre largo, título/autor largos, decoración) en 360x640, 768x1024 y 1280x800, con tema oscuro (`midnight`) y claro (`parchment`), y exige `takeException() == null` en cada combinación. La pasada destapó y verificó la corrección del desborde de cabecera de estante.
+- **Pendiente:** confirmación visual en Android/Windows reales; anotado en `BLOQUEOS.md`.
+- **Verificación:** `flutter test test/widget/visual_review_f6_test.dart` y suite completa.

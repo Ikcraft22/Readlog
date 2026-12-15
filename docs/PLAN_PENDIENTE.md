@@ -43,7 +43,7 @@ Los activos ya están: `assets/decorations/*.png` (25) y `assets/shelf/plank.png
 - [x] **F3. Proporciones.** Decoraciones más grandes, en proporción a las portadas. Limita el ancho del estante en escritorio y rellena el espacio vacío (rejilla o columna centrada).
 - [x] **F4. Modo de edición de rincones.** Aviso superior con botón "¡Listo!", "+" sobre la tabla para añadir y ✕ roja en cada decoración para quitarla.
 - [x] **F5. Ajustes de estantería:** elegir madera, luz y fondo de pared. Más decoraciones: cada una con su PNG y su clave en el catálogo.
-- [ ] **F6. Revisión visual:** tema claro, textos largos, tablet y escritorio, sin desbordes.
+- [!] **F6. Revisión visual:** cubierto en automatizado (barrido de tamaños y temas sin desbordes en `visual_review_f6_test.dart`); falta la revisión visual humana en dispositivo.
 
 ## G. Lanzamiento y calidad
 
