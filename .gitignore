@@ -63,4 +63,4 @@ google-services.json
 *.sqlite
 *.db
 .claude/
-.history/
+client_secret*.json

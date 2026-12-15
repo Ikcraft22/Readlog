@@ -733,18 +733,20 @@ class _LibraryScreenState extends State<LibraryScreen> {
               ),
             ),
             Expanded(
-              child: ListView(
-                children: [
-                  for (final opt in BookSortOption.values)
-                    RadioListTile<BookSortOption>(
-                      value: opt,
-                      groupValue: selected,
-                      title: Text(opt.label),
-                      onChanged: (v) {
-                        if (v != null) setModalState(() => selected = v);
-                      },
-                    ),
-                ],
+              child: RadioGroup<BookSortOption>(
+                groupValue: selected,
+                onChanged: (v) {
+                  if (v != null) setModalState(() => selected = v);
+                },
+                child: ListView(
+                  children: [
+                    for (final opt in BookSortOption.values)
+                      RadioListTile<BookSortOption>(
+                        value: opt,
+                        title: Text(opt.label),
+                      ),
+                  ],
+                ),
               ),
             ),
             Padding(

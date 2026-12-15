@@ -298,3 +298,15 @@ Plan rector: `docs/PLAN_PENDIENTE.md`
 - **Cambio:** `test/widget/visual_review_f6_test.dart` monta `LibraryScreen` con textos extremos (estante de nombre largo, título/autor largos, decoración) en 360x640, 768x1024 y 1280x800, con tema oscuro (`midnight`) y claro (`parchment`), y exige `takeException() == null` en cada combinación. La pasada destapó y verificó la corrección del desborde de cabecera de estante.
 - **Pendiente:** confirmación visual en Android/Windows reales; anotado en `BLOQUEOS.md`.
 - **Verificación:** `flutter test test/widget/visual_review_f6_test.dart` y suite completa.
+
+### G2 — Limpieza técnica
+
+- **Estado:** [x] Hecho y verificado.
+- **Cambio:** `db.dispose()` → `db.close()` en `kobo_import_service.dart` y su test; import sin usar retirado de `settings_test.dart`; `RadioListTile` con `groupValue`/`onChanged` migrados a `RadioGroup` (hoja de orden de estante y selector de tema en Ajustes); `BuildContext` tras `await` en `_exportLibrary` capturado como `l10n` antes del bucle.
+- **Verificación:** `flutter analyze --no-fatal-infos` sin warnings en los archivos tocados (los infos de deprecación de `material.dart`/`localizations` persisten por la migración a `material_ui`); `flutter test` completo: 93 pruebas pasan.
+
+### G3 — .gitignore
+
+- **Estado:** [x] Hecho.
+- **Cambio:** el archivo ya cubría `*.jks`, `*.keystore`, `key.properties`, `google-services.json`, `.env*`, `*.pem`, `*.patch`, `*.zip` y `.claude/`; se añadió `client_secret*.json`.
+- **Verificación:** `git check-ignore` confirma que los patrones aplican.

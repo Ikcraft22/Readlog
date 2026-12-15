@@ -221,7 +221,7 @@ class KoboImportService {
         ),
       );
     } finally {
-      db.dispose();
+      db.close();
     }
   }
 

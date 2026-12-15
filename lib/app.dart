@@ -595,6 +595,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _exportLibrary(BuildContext context) async {
+    final l10n = context.l10n;
     try {
       final snapshot = await repository.buildSnapshot(includeDeleted: false);
       final mediaAssets = <BackupMediaAsset>[];
@@ -606,7 +607,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           if (path == null) continue;
           final file = File(path);
           if (!await file.exists()) {
-            throw FileSystemException(context.l10n.missingLocalImage, path);
+            throw FileSystemException(l10n.missingLocalImage, path);
           }
           mediaAssets.add(
             BackupMediaAsset(
@@ -623,7 +624,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         mediaAssets: mediaAssets,
       );
       await FilePicker.saveFile(
-        dialogTitle: context.l10n.saveReadlogExport,
+        dialogTitle: l10n.saveReadlogExport,
         fileName: 'readlog_export.zip',
         bytes: bytes,
         mimeType: 'application/zip',
@@ -1031,60 +1032,54 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 const SizedBox(height: 8),
                 Card(
-                  child: Column(
-                    children: [
-                      for (final preset in ReadlogTheme.presets)
-                        RadioListTile<String>(
-                          title: Text(
-                            context.localizedThemePresetName(preset.id),
-                          ),
-                          value: preset.id,
-                          groupValue: settings.themePreset,
-                          onChanged: (value) {
-                            if (value != null) {
-                              repository.updateSettings(
-                                settings.copyWith(themePreset: value),
-                              );
-                            }
-                          },
-                        ),
-                      RadioListTile<String>(
-                        title: Text(context.l10n.customTheme),
-                        value: 'custom',
-                        groupValue: settings.themePreset,
-                        onChanged: (value) {
-                          if (value != null) {
-                            repository.updateSettings(
-                              settings.copyWith(themePreset: value),
-                            );
-                          }
-                        },
-                      ),
-                      for (final (index, label) in [
-                        context.l10n.themeBackgroundColor,
-                        context.l10n.themeSurfaceColor,
-                        context.l10n.themeAccentColor,
-                        context.l10n.themeTextColor,
-                      ].indexed)
-                        ListTile(
-                          key: ValueKey('theme-color-$index'),
-                          title: Text(label),
-                          trailing: CircleAvatar(
-                            backgroundColor: Color(
-                              settings.customColors.length == 4
-                                  ? settings.customColors[index]
-                                  : const [
-                                      0xFF0E1117,
-                                      0xFF171C26,
-                                      0xFF6C8EF5,
-                                      0xFFE6EAF2,
-                                    ][index],
+                  child: RadioGroup<String>(
+                    groupValue: settings.themePreset,
+                    onChanged: (value) {
+                      if (value != null) {
+                        repository.updateSettings(
+                          settings.copyWith(themePreset: value),
+                        );
+                      }
+                    },
+                    child: Column(
+                      children: [
+                        for (final preset in ReadlogTheme.presets)
+                          RadioListTile<String>(
+                            title: Text(
+                              context.localizedThemePresetName(preset.id),
                             ),
+                            value: preset.id,
                           ),
-                          onTap: () =>
-                              _editThemeColor(context, settings, index),
+                        RadioListTile<String>(
+                          title: Text(context.l10n.customTheme),
+                          value: 'custom',
                         ),
-                    ],
+                        for (final (index, label) in [
+                          context.l10n.themeBackgroundColor,
+                          context.l10n.themeSurfaceColor,
+                          context.l10n.themeAccentColor,
+                          context.l10n.themeTextColor,
+                        ].indexed)
+                          ListTile(
+                            key: ValueKey('theme-color-$index'),
+                            title: Text(label),
+                            trailing: CircleAvatar(
+                              backgroundColor: Color(
+                                settings.customColors.length == 4
+                                    ? settings.customColors[index]
+                                    : const [
+                                        0xFF0E1117,
+                                        0xFF171C26,
+                                        0xFF6C8EF5,
+                                        0xFFE6EAF2,
+                                      ][index],
+                              ),
+                            ),
+                            onTap: () =>
+                                _editThemeColor(context, settings, index),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ],

@@ -37,7 +37,7 @@ void main() {
     final path = '${dir.path}/KoboReader.sqlite';
     final db = sq.sqlite3.open(path);
     fill(db);
-    db.dispose();
+    db.close();
     return path;
   }
 
