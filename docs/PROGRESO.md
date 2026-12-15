@@ -2,7 +2,7 @@
 
 Rama de trabajo: `feature/plan-pendiente`
 
-Plan rector: `C:\Users\IKER GARCIA\Downloads\PLAN_PENDIENTE.md`
+Plan rector: `docs/PLAN_PENDIENTE.md`
 
 ## Registro de tareas
 
@@ -35,16 +35,16 @@ Plan rector: `C:\Users\IKER GARCIA\Downloads\PLAN_PENDIENTE.md`
 | C6 | [x] | Modo lista presenta título, autor, calificación, estado, todos los géneros y páginas; prueba widget y persistencia. |
 | C7 | [x] | Pantalla de gestión permite CRUD de géneros/etiquetas y estantes, ocultar/reordenar; borrado confirmado y traslado de libros; prueba de persistencia. |
 | C8 | [x] | Reseñas por libro y capítulos totales/por sesión persistentes; estadística y pruebas de migración, persistencia e interfaz. |
-| C9 | [!] | Editor de lomo con cámara en Android, selector multiplataforma, recorte, giro, color y persistencia; falta validar build Windows porque Visual Studio no tiene ATL. |
-| C10 | [ ] | Decoraciones añadibles/editables por sliders; falta interacción drag-and-drop y resize táctil/ratón. |
-| C11 | [ ] | Presets y campos de ajustes existen; falta buscador, editor completo, fondos y velocidad con presets/ajuste fino. |
-| C12 | [!] | Pantalla «Ordenar y limpiar biblioteca» con vista previa, confirmación y deshacer; escrita sin compilar, falta ejecutar analyze/test. | "falta probar con un KoboReader.sqlite real"
-| C13 | [X] | Importador tolera columnas ausentes e importa valoración si la base la trae (columna `Rating`); pruebas con SQLite de ejemplo escritas sin ejecutar; falta probar con una base Kobo real. |
-| C14 | [X] | Validación de ISBN, campo que se limpia y recupera el foco tras cada código (lector USB tipo teclado); falta probar con un lector físico. |
-| D1 | [ ] | Modelo contiene hora/activación de recordatorio, pero no servicio, permisos, días ni reprogramación tras reinicio. |
+| C9 | [x] | Editor de lomo verificado; Windows ya compila y abre (ATL instalado).
+| C10 | [x] | Decoraciones arrastrables y redimensionables con pellizco; probado en celular y Windows. Ilustraciones PNG en `assets/decorations/`.
+| C11 | [x] | Buscador, editor de colores, fondos y velocidad; prueba de UI aprobada.
+| C12 | [x] | «Ordenar y limpiar biblioteca» con vista previa, confirmación y deshacer; probado en celular.
+| C13 | [!] | Importador Kobo tolerante con valoración; falta probar con un `KoboReader.sqlite` real.
+| C14 | [!] | Validación de ISBN y campo con foco para lector USB; ISBN probado, falta lector físico.
+| D1 | [x] | Recordatorios semanales probados en celular (requiere batería «Sin restricciones»).
 | D2 | [ ] | No hay implementación de widgets Android con `home_widget`. |
-| E1 | [ ] | Hay 43 pruebas en la raíz de `test/`; falta separar `unit/` y `widget/` y cubrir navegación móvil/escritorio. |
-| E2 | [!] | Formato, análisis, pruebas y APK verificados; build Windows bloqueado por ATL ausente en Visual Studio. |
+| E1 | [x] | Pruebas separadas en `test/unit/` y `test/widget/`; 61 pasan.
+| E2 | [!] | Analyze y pruebas OK; APK debug y Windows compilan. Falta `flutter build apk --release` final.
 | E3 | [x] | Estado actualizado y `VALIDACION_MANUAL.md` creado; varias tareas funcionales siguen pendientes. |
 
 ### A2 — Auditoría

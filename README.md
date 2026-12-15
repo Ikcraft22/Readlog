@@ -38,7 +38,8 @@ Aplicación multiplataforma construida con **Flutter y Dart** (`SDK ^3.14.2`) ba
 
 ```text
 ├── android/                  # Configuración nativa y recursos de Android
-├── assets/decorations/       # Ilustraciones y recursos decorativos para estantes
+├── assets/decorations/       # Ilustraciones decorativas para estantes
+├── assets/shelf/             # Tabla de madera del estante
 ├── docs/                     # Documentación adicional del repositorio
 ├── ios/                      # Configuración nativa y proyecto Xcode de iOS
 ├── lib/
@@ -102,10 +103,10 @@ Aplicación multiplataforma construida con **Flutter y Dart** (`SDK ^3.14.2`) ba
 
 El repositorio mantiene el seguimiento técnico y las guías de verificación en los siguientes documentos:
 
-* `IMPLEMENTATION_STATUS.md` — Estado detallado por fases y funcionalidades.
-* `PROGRESO.md` — Bitácora de tareas y verificaciones en dispositivo.
-* `BLOQUEOS.md` — Incidencias o bloqueos de entorno/compilación (por ejemplo, requisitos de herramientas nativas de Visual Studio/ATL en Windows).
-* `VALIDACION_MANUAL.md` — Guía de pruebas manuales (OAuth/Google Drive, cámara, recordatorios, lector USB, importaciones Kobo/CSV y decoraciones).
+* `docs/IMPLEMENTATION_STATUS.md` — Estado detallado por fases y funcionalidades.
+* `docs/PROGRESO.md` — Bitácora de tareas y verificaciones en dispositivo.
+* `docs/BLOQUEOS.md` — Incidencias o bloqueos de entorno/compilación (por ejemplo, requisitos de herramientas nativas de Visual Studio/ATL en Windows).
+* `docs/VALIDACION_MANUAL.md` — Guía de pruebas manuales (OAuth/Google Drive, cámara, recordatorios, lector USB, importaciones Kobo/CSV y decoraciones).
 
 ---
 
