@@ -284,3 +284,10 @@ Plan rector: `docs/PLAN_PENDIENTE.md`
 - **Decoraciones:** 6 PNG nuevos en `assets/decorations/` (suculenta, galletas, farolillo, sujetalibros, polaroid, vinilo) con su clave, etiqueta, icono, color y `aspect` en `ReadlogCatalogs.decorationCategories`.
 - **Pruebas:** `test/widget/shelf_style_f5_test.dart` cubre `resolveBoardColorHex`, los controles, `ShelfWallBackdrop` y la aplicación integrada en `LibraryScreen`. `test/decoration_assets_test.dart` ya verifica la proporción de los PNG nuevos.
 - **Verificación:** `dart format lib test`; `flutter analyze --no-fatal-infos` sin errores ni warnings (82 infos/deprecaciones); `flutter test` completo: 90 pruebas pasan.
+
+### F3 — Proporciones: columna centrada con ancho máximo en escritorio
+
+- **Estado:** [x] Hecho y verificado.
+- **Cambio:** la lista de estantes se envuelve en `Center` + `ConstrainedBox(maxWidth: kShelfColumnMaxWidth = 1200)` dentro de `ShelfWallBackdrop`, así en pantallas anchas el estante queda como columna centrada y en móvil sigue a todo lo ancho. Se aprovechó para corregir un desborde real de la cabecera de `_ShelfSection`: el nombre del estante ahora es `Flexible` con elipsis dentro de un `Expanded`, por lo que nombres largos ya no rompen la fila en pantallas estrechas.
+- **Pruebas:** `test/widget/shelf_desktop_width_test.dart` verifica que a 1600 px la tabla no supera la columna centrada y queda centrada, y que a 400 px ocupa todo el ancho sin desbordes (el caso móvil destapó el desborde de la cabecera, ya corregido).
+- **Verificación:** `dart format`; `flutter analyze --no-fatal-infos` sin errores ni warnings; `flutter test` completo: 92 pruebas pasan.

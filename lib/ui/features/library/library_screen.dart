@@ -17,6 +17,10 @@ import 'library_catalog_manager.dart';
 import 'library_tidy_screen.dart';
 import 'library_view_model.dart';
 
+/// Ancho máximo de la columna de estantes: en pantallas anchas (escritorio,
+/// tablet) el estante no se estira de lado a lado, queda centrado.
+const double kShelfColumnMaxWidth = 1200;
+
 class LibraryScreen extends StatefulWidget {
   const LibraryScreen({super.key, required this.repository});
 
@@ -326,57 +330,69 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       )
                     : ShelfWallBackdrop(
                         wallStyle: settings.shelfWallStyle,
-                        child: ListView.builder(
-                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
-                          itemCount: shelves.length,
-                          itemBuilder: (context, idx) {
-                            final shelf = shelves[idx];
-                            final shelfSort = shelf.preferredSortCode != null
-                                ? BookSortOption.fromCode(
-                                    shelf.preferredSortCode,
-                                  )
-                                : null;
-                            final shelfBooks = _vm.filterAndSortBooks(
-                              repo.booksForShelf(shelf.id),
-                              overrideSort: shelfSort,
-                            );
-                            final shelfDecos = repo.decorations
-                                .where((d) => d.shelfId == shelf.id)
-                                .toList();
-                            return _ShelfSection(
-                              shelf: shelf,
-                              books: shelfBooks,
-                              decorations: shelfDecos,
-                              settings: settings,
-                              vm: _vm,
-                              goalBookIds: goalBookIds,
-                              onOpenShelf: () =>
-                                  context.push('/library/shelf/${shelf.id}'),
-                              onShareShelf: () =>
-                                  _shareShelf(context, shelf, shelfBooks),
-                              onCustomizeShelf: () =>
-                                  _openCustomizeShelfDialog(context, shelf),
-                              onSortShelf: () =>
-                                  _openShelfSortDialog(context, shelf),
-                              editMode: _cornerEdit,
-                              onEditCorners: () =>
-                                  setState(() => _cornerEdit = true),
-                              onAddDecorationAt: (position) =>
-                                  _openAddDecorationSheet(
-                                    context,
-                                    shelf,
-                                    position,
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(
+                              maxWidth: kShelfColumnMaxWidth,
+                            ),
+                            child: ListView.builder(
+                              padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+                              itemCount: shelves.length,
+                              itemBuilder: (context, idx) {
+                                final shelf = shelves[idx];
+                                final shelfSort =
+                                    shelf.preferredSortCode != null
+                                    ? BookSortOption.fromCode(
+                                        shelf.preferredSortCode,
+                                      )
+                                    : null;
+                                final shelfBooks = _vm.filterAndSortBooks(
+                                  repo.booksForShelf(shelf.id),
+                                  overrideSort: shelfSort,
+                                );
+                                final shelfDecos = repo.decorations
+                                    .where((d) => d.shelfId == shelf.id)
+                                    .toList();
+                                return _ShelfSection(
+                                  shelf: shelf,
+                                  books: shelfBooks,
+                                  decorations: shelfDecos,
+                                  settings: settings,
+                                  vm: _vm,
+                                  goalBookIds: goalBookIds,
+                                  onOpenShelf: () => context.push(
+                                    '/library/shelf/${shelf.id}',
                                   ),
-                              onTapDecoration: (deco) =>
-                                  _openEditDecorationSheet(context, deco),
-                              onRemoveDecoration: (deco) =>
-                                  widget.repository.deleteDecoration(deco.id),
-                              onMoveDecoration: (deco, position) =>
-                                  widget.repository.upsertDecoration(
-                                    deco.copyWith(positionFraction: position),
-                                  ),
-                            );
-                          },
+                                  onShareShelf: () =>
+                                      _shareShelf(context, shelf, shelfBooks),
+                                  onCustomizeShelf: () =>
+                                      _openCustomizeShelfDialog(context, shelf),
+                                  onSortShelf: () =>
+                                      _openShelfSortDialog(context, shelf),
+                                  editMode: _cornerEdit,
+                                  onEditCorners: () =>
+                                      setState(() => _cornerEdit = true),
+                                  onAddDecorationAt: (position) =>
+                                      _openAddDecorationSheet(
+                                        context,
+                                        shelf,
+                                        position,
+                                      ),
+                                  onTapDecoration: (deco) =>
+                                      _openEditDecorationSheet(context, deco),
+                                  onRemoveDecoration: (deco) => widget
+                                      .repository
+                                      .deleteDecoration(deco.id),
+                                  onMoveDecoration: (deco, position) =>
+                                      widget.repository.upsertDecoration(
+                                        deco.copyWith(
+                                          positionFraction: position,
+                                        ),
+                                      ),
+                                );
+                              },
+                            ),
+                          ),
                         ),
                       ),
               ),
@@ -1556,52 +1572,58 @@ class _ShelfSection extends StatelessWidget {
         children: [
           Row(
             children: [
-              InkWell(
-                onTap: onOpenShelf,
-                borderRadius: BorderRadius.circular(10),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 6,
-                    horizontal: 4,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(iconData, color: accent, size: 22),
-                      const SizedBox(width: 8),
-                      Text(
-                        shelf.name,
-                        style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(fontWeight: FontWeight.bold),
-                      ),
-                      if (settings.showShelfBookCount) ...[
+              Expanded(
+                child: InkWell(
+                  onTap: onOpenShelf,
+                  borderRadius: BorderRadius.circular(10),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 6,
+                      horizontal: 4,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(iconData, color: accent, size: 22),
                         const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: accent.withValues(alpha: 0.16),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
+                        Flexible(
+                          fit: FlexFit.loose,
                           child: Text(
-                            '${books.length}',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: accent,
-                            ),
+                            shelf.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.titleMedium
+                                ?.copyWith(fontWeight: FontWeight.bold),
                           ),
                         ),
+                        if (settings.showShelfBookCount) ...[
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: accent.withValues(alpha: 0.16),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Text(
+                              '${books.length}',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: accent,
+                              ),
+                            ),
+                          ),
+                        ],
+                        const SizedBox(width: 4),
+                        const Icon(Icons.chevron_right_rounded, size: 20),
                       ],
-                      const SizedBox(width: 4),
-                      const Icon(Icons.chevron_right_rounded, size: 20),
-                    ],
+                    ),
                   ),
                 ),
               ),
-              const Spacer(),
               PopupMenuButton<String>(
                 icon: const Icon(Icons.more_horiz_rounded),
                 onSelected: (v) {
