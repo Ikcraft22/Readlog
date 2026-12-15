@@ -92,7 +92,9 @@ void main() {
         CREATE TABLE content (
           ContentID TEXT, ContentType INTEGER, Title TEXT, Attribution TEXT
         )''');
-      db.execute("INSERT INTO content VALUES ('b1', 6, 'Solo título', 'Autor')");
+      db.execute(
+        "INSERT INTO content VALUES ('b1', 6, 'Solo título', 'Autor')",
+      );
     });
 
     final result = KoboImportService.importFromFile(
@@ -114,7 +116,9 @@ void main() {
           ContentID TEXT, ContentType INTEGER, Title TEXT, Attribution TEXT,
           ReadStatus INTEGER, ___PercentRead INTEGER, Rating REAL
         )''');
-      db.execute("INSERT INTO content VALUES ('b1', 6, 'Mi libro', 'A', 2, 100, 2)");
+      db.execute(
+        "INSERT INTO content VALUES ('b1', 6, 'Mi libro', 'A', 2, 100, 2)",
+      );
     });
     final mine = Book(
       id: 'mine',

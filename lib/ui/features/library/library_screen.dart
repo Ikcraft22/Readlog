@@ -324,55 +324,60 @@ class _LibraryScreenState extends State<LibraryScreen> {
                         vm: _vm,
                         goalBookIds: goalBookIds,
                       )
-                    : ListView.builder(
-                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
-                        itemCount: shelves.length,
-                        itemBuilder: (context, idx) {
-                          final shelf = shelves[idx];
-                          final shelfSort = shelf.preferredSortCode != null
-                              ? BookSortOption.fromCode(shelf.preferredSortCode)
-                              : null;
-                          final shelfBooks = _vm.filterAndSortBooks(
-                            repo.booksForShelf(shelf.id),
-                            overrideSort: shelfSort,
-                          );
-                          final shelfDecos = repo.decorations
-                              .where((d) => d.shelfId == shelf.id)
-                              .toList();
-                          return _ShelfSection(
-                            shelf: shelf,
-                            books: shelfBooks,
-                            decorations: shelfDecos,
-                            settings: settings,
-                            vm: _vm,
-                            goalBookIds: goalBookIds,
-                            onOpenShelf: () =>
-                                context.push('/library/shelf/${shelf.id}'),
-                            onShareShelf: () =>
-                                _shareShelf(context, shelf, shelfBooks),
-                            onCustomizeShelf: () =>
-                                _openCustomizeShelfDialog(context, shelf),
-                            onSortShelf: () =>
-                                _openShelfSortDialog(context, shelf),
-                            editMode: _cornerEdit,
-                            onEditCorners: () =>
-                                setState(() => _cornerEdit = true),
-                            onAddDecorationAt: (position) =>
-                                _openAddDecorationSheet(
-                                  context,
-                                  shelf,
-                                  position,
-                                ),
-                            onTapDecoration: (deco) =>
-                                _openEditDecorationSheet(context, deco),
-                            onRemoveDecoration: (deco) =>
-                                widget.repository.deleteDecoration(deco.id),
-                            onMoveDecoration: (deco, position) =>
-                                widget.repository.upsertDecoration(
-                                  deco.copyWith(positionFraction: position),
-                                ),
-                          );
-                        },
+                    : ShelfWallBackdrop(
+                        wallStyle: settings.shelfWallStyle,
+                        child: ListView.builder(
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+                          itemCount: shelves.length,
+                          itemBuilder: (context, idx) {
+                            final shelf = shelves[idx];
+                            final shelfSort = shelf.preferredSortCode != null
+                                ? BookSortOption.fromCode(
+                                    shelf.preferredSortCode,
+                                  )
+                                : null;
+                            final shelfBooks = _vm.filterAndSortBooks(
+                              repo.booksForShelf(shelf.id),
+                              overrideSort: shelfSort,
+                            );
+                            final shelfDecos = repo.decorations
+                                .where((d) => d.shelfId == shelf.id)
+                                .toList();
+                            return _ShelfSection(
+                              shelf: shelf,
+                              books: shelfBooks,
+                              decorations: shelfDecos,
+                              settings: settings,
+                              vm: _vm,
+                              goalBookIds: goalBookIds,
+                              onOpenShelf: () =>
+                                  context.push('/library/shelf/${shelf.id}'),
+                              onShareShelf: () =>
+                                  _shareShelf(context, shelf, shelfBooks),
+                              onCustomizeShelf: () =>
+                                  _openCustomizeShelfDialog(context, shelf),
+                              onSortShelf: () =>
+                                  _openShelfSortDialog(context, shelf),
+                              editMode: _cornerEdit,
+                              onEditCorners: () =>
+                                  setState(() => _cornerEdit = true),
+                              onAddDecorationAt: (position) =>
+                                  _openAddDecorationSheet(
+                                    context,
+                                    shelf,
+                                    position,
+                                  ),
+                              onTapDecoration: (deco) =>
+                                  _openEditDecorationSheet(context, deco),
+                              onRemoveDecoration: (deco) =>
+                                  widget.repository.deleteDecoration(deco.id),
+                              onMoveDecoration: (deco, position) =>
+                                  widget.repository.upsertDecoration(
+                                    deco.copyWith(positionFraction: position),
+                                  ),
+                            );
+                          },
+                        ),
                       ),
               ),
             ],
@@ -799,7 +804,12 @@ class _LibraryScreenState extends State<LibraryScreen> {
                         ],
                       ),
                       const SizedBox(height: 10),
-                      ShelfLedgeBar(boardColorHex: boardColorHex),
+                      ShelfLedgeBar(
+                        boardColorHex: ReadlogCatalogs.resolveBoardColorHex(
+                          widget.repository.settings.shelfWoodStyle,
+                          boardColorHex,
+                        ),
+                      ),
                     ],
                   ),
                 ),

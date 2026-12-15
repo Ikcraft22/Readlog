@@ -15,9 +15,7 @@ ShelfDecoration deco(String id, double position, {String key = 'unknown'}) =>
 
 List<ShelfEntry> order(int books, List<ShelfDecoration> decos) =>
     orderShelfEntries(
-      books: [
-        for (var i = 0; i < books; i++) (id: 'b$i', width: 80.0),
-      ],
+      books: [for (var i = 0; i < books; i++) (id: 'b$i', width: 80.0)],
       decorations: decos,
       decorationWidth: (_) => 40,
     );

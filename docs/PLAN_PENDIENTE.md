@@ -42,7 +42,7 @@ Los activos ya están: `assets/decorations/*.png` (25) y `assets/shelf/plank.png
   Listo cuando: arrastrar y redimensionar (C10) siguen funcionando, con las posiciones ya guardadas migradas sin perder datos.
 - [ ] **F3. Proporciones.** Decoraciones más grandes, en proporción a las portadas. Limita el ancho del estante en escritorio y rellena el espacio vacío (rejilla o columna centrada).
 - [x] **F4. Modo de edición de rincones.** Aviso superior con botón "¡Listo!", "+" sobre la tabla para añadir y ✕ roja en cada decoración para quitarla.
-- [ ] **F5. Ajustes de estantería:** elegir madera, luz y fondo de pared. Más decoraciones: cada una con su PNG y su clave en el catálogo.
+- [x] **F5. Ajustes de estantería:** elegir madera, luz y fondo de pared. Más decoraciones: cada una con su PNG y su clave en el catálogo.
 - [ ] **F6. Revisión visual:** tema claro, textos largos, tablet y escritorio, sin desbordes.
 
 ## G. Lanzamiento y calidad

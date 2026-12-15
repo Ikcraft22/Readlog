@@ -100,9 +100,8 @@ class _LibraryTidyScreenState extends State<LibraryTidyScreen> {
       _working = false;
       _undoBooks = null;
     });
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(context.l10n.tidyUndone)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(context.l10n.tidyUndone)));
   }
 
   @override
@@ -195,8 +194,7 @@ class _LibraryTidyScreenState extends State<LibraryTidyScreen> {
                     ChoiceChip(
                       label: Text(variant),
                       selected: variant == s.canonicalValue,
-                      onSelected: (_) =>
-                          setState(() => _chosen[key] = variant),
+                      onSelected: (_) => setState(() => _chosen[key] = variant),
                     )
                   else
                     Chip(label: Text(variant)),

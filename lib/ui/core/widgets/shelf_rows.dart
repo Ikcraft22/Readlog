@@ -335,11 +335,7 @@ class _RemoveBadge extends StatelessWidget {
 }
 
 class _GapButton extends StatelessWidget {
-  const _GapButton({
-    required this.size,
-    required this.highlighted,
-    this.onTap,
-  });
+  const _GapButton({required this.size, required this.highlighted, this.onTap});
 
   final double size;
   final bool highlighted;
@@ -359,9 +355,7 @@ class _GapButton extends StatelessWidget {
           height: size,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: highlighted
-                ? accent
-                : Colors.black.withValues(alpha: 0.55),
+            color: highlighted ? accent : Colors.black.withValues(alpha: 0.55),
             border: Border.all(
               color: highlighted ? accent : Colors.white70,
               width: 1.4,

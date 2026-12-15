@@ -103,9 +103,7 @@ void main() {
         );
       });
 
-      await tester.pumpWidget(
-        _wrapApp(LibraryScreen(repository: repository)),
-      );
+      await tester.pumpWidget(_wrapApp(LibraryScreen(repository: repository)));
       await tester.pumpAndSettle();
 
       // 1. Vista Portada (Leyendo visible; Terminado tras scroll)

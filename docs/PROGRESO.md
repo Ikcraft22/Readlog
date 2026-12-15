@@ -276,3 +276,11 @@ Plan rector: `docs/PLAN_PENDIENTE.md`
 - **Cambio:** Verificado en `LibraryScreen` con `ShelfRows` que libros y decoraciones comparten exactamente la misma fila y línea base sobre `plank.png` (sin franja aparte debajo), migrando posiciones previas `0..1` sin pérdida y conservando tanto el redimensionado (al tocar la decoración) como el arrastre entre huecos en modo edición.
 - **Prueba:** `test/widget/shelf_decorations_f2_test.dart` verifica misma fila/línea base, migración ordenada de posiciones heredadas `0.2`/`0.8`, redimensionado con `Slider`, arrastre a otro hueco `+` y persistencia al reabrir SQLite.
 - **Verificación:** `flutter analyze --no-fatal-infos` y `flutter test --no-pub --reporter compact` completos para el commit `F2`.
+
+### F5 — Ajustes de estantería: madera, luz, fondo de pared y más decoraciones
+
+- **Estado:** [x] Hecho y verificado.
+- **Cambio:** `AppSettings` gana `shelfWoodStyle`, `shelfLighting` y `shelfWallStyle` (persistidos en el JSON de ajustes, sin cambio de esquema Drift). `ShelfStyleControls` ofrece 7 maderas (incluido "Por estante", que conserva el color de cada balda), 4 luces y 5 fondos de pared, y está en Ajustes y en la hoja "Estanterías y visualización". `resolveBoardColorHex` aplica la madera global al tinte de `plank.png` en `ShelfRows` y en la vista previa de personalizar estante; `ShelfLedgeBar` dibuja el brillo de luz (`_ShelfLightingGlow`) y `ShelfWallBackdrop` pinta la pared (`_ShelfWallPainter`: estuco, paneles, ladrillo, biblioteca) tras la lista de estanterías. Se añadió el icono de reserva `Icons.lightbulb_outline_rounded` para el farolillo (el icono `lantern_rounded` no existe) y se retiró el parámetro `hint` sin uso de `_TextEntryDialog`.
+- **Decoraciones:** 6 PNG nuevos en `assets/decorations/` (suculenta, galletas, farolillo, sujetalibros, polaroid, vinilo) con su clave, etiqueta, icono, color y `aspect` en `ReadlogCatalogs.decorationCategories`.
+- **Pruebas:** `test/widget/shelf_style_f5_test.dart` cubre `resolveBoardColorHex`, los controles, `ShelfWallBackdrop` y la aplicación integrada en `LibraryScreen`. `test/decoration_assets_test.dart` ya verifica la proporción de los PNG nuevos.
+- **Verificación:** `dart format lib test`; `flutter analyze --no-fatal-infos` sin errores ni warnings (82 infos/deprecaciones); `flutter test` completo: 90 pruebas pasan.

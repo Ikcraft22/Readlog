@@ -268,7 +268,7 @@ class ReadlogCatalogs {
       DecorationCatalogItem(
         'candle_lantern',
         'Farolillo',
-        Icons.lantern_rounded,
+        Icons.lightbulb_outline_rounded,
         0xFFFFB703,
         aspect: 0.637,
       ),

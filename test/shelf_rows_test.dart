@@ -62,9 +62,7 @@ ShelfRows rows({
 
 void main() {
   testWidgets('fuera del modo edición no hay botones + ni ✕', (tester) async {
-    await tester.pumpWidget(
-      host(rows(decorations: [deco('d', 1001.5)])),
-    );
+    await tester.pumpWidget(host(rows(decorations: [deco('d', 1001.5)])));
     expect(find.byIcon(Icons.add_rounded), findsNothing);
     expect(find.byIcon(Icons.close_rounded), findsNothing);
   });
@@ -80,7 +78,9 @@ void main() {
     expect(find.byIcon(Icons.close_rounded), findsOneWidget);
   });
 
-  testWidgets('dos libros juntos tienen un único + entre ellos', (tester) async {
+  testWidgets('dos libros juntos tienen un único + entre ellos', (
+    tester,
+  ) async {
     await tester.pumpWidget(host(rows(bookCount: 2, editMode: true)));
     expect(find.byIcon(Icons.add_rounded), findsNWidgets(3));
   });
@@ -93,7 +93,9 @@ void main() {
 
   testWidgets('sin libros no se dibuja ninguna tabla', (tester) async {
     await tester.pumpWidget(
-      host(rows(bookCount: 0, editMode: true, decorations: [deco('d', 1000.5)])),
+      host(
+        rows(bookCount: 0, editMode: true, decorations: [deco('d', 1000.5)]),
+      ),
     );
     expect(find.byType(ShelfLedgeBar), findsNothing);
     expect(find.byIcon(Icons.add_rounded), findsNothing);
@@ -102,9 +104,7 @@ void main() {
   testWidgets('tocar un + informa de la posición del hueco', (tester) async {
     double? position;
     await tester.pumpWidget(
-      host(
-        rows(bookCount: 2, editMode: true, onAdd: (p) => position = p),
-      ),
+      host(rows(bookCount: 2, editMode: true, onAdd: (p) => position = p)),
     );
     await tester.tap(find.byIcon(Icons.add_rounded).first);
     await tester.pump();

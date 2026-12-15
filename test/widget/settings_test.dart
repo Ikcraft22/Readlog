@@ -7,7 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:readlog/data/local/app_database.dart';
 import 'package:readlog/data/repositories/readlog_repository.dart';
-import 'package:readlog/domain/models/goal_and_profile.dart';
 import 'package:readlog/l10n/generated/app_localizations.dart';
 import 'package:readlog/ui/core/theme/readlog_theme.dart';
 import 'package:readlog/app.dart';

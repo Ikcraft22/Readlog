@@ -263,8 +263,7 @@ class GoogleDriveSyncService {
   /// `--dart-define=GOOGLE_SERVER_CLIENT_ID=...`.
   static const String _serverClientId = String.fromEnvironment(
     'GOOGLE_SERVER_CLIENT_ID',
-    defaultValue:
-        '403390797924-sv69q5ms7rg6qnu0tqmtpvl0npv6crrn.apps.googleusercontent.com',
+    defaultValue: '403390797924-sv69q5ms7rg6qnu0tqmtpvl0npv6crrn.apps.googleusercontent.com',
   );
 
   Future<void> _ensureMobileInitialized() async {
@@ -312,11 +311,9 @@ class GoogleDriveSyncService {
     for (final path in candidates) {
       if (!await File(path).exists()) continue;
       try {
-        await Process.start(
-          path,
-          [uri.toString()],
-          mode: ProcessStartMode.detached,
-        );
+        await Process.start(path, [
+          uri.toString(),
+        ], mode: ProcessStartMode.detached);
         return true;
       } catch (_) {
         continue;

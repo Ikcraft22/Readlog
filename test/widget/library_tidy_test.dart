@@ -44,8 +44,14 @@ void main() {
 
     await tester.runAsync(() async {
       await repository.reloadAll();
-      await repository.upsertBook(_book('a', 'G. García Márquez'), cacheCover: false);
-      await repository.upsertBook(_book('b', 'G García Marquez'), cacheCover: false);
+      await repository.upsertBook(
+        _book('a', 'G. García Márquez'),
+        cacheCover: false,
+      );
+      await repository.upsertBook(
+        _book('b', 'G García Marquez'),
+        cacheCover: false,
+      );
     });
 
     await tester.pumpWidget(
@@ -76,10 +82,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(
-      repository.books.map((b) => b.authors.single).toSet(),
-      {'G. García Márquez'},
-    );
+    expect(repository.books.map((b) => b.authors.single).toSet(), {
+      'G. García Márquez',
+    });
     expect(find.text('Libros actualizados: 1'), findsOneWidget);
 
     await tester.tap(find.text('Deshacer'));
@@ -88,9 +93,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(
-      repository.books.map((b) => b.authors.single).toSet(),
-      {'G. García Márquez', 'G García Marquez'},
-    );
+    expect(repository.books.map((b) => b.authors.single).toSet(), {
+      'G. García Márquez',
+      'G García Marquez',
+    });
   });
 }

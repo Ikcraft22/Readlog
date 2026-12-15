@@ -589,7 +589,11 @@ class _ShelfLightingGlow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (Color glowColor, double peakAlpha, Alignment center) = switch (style) {
+    final (
+      Color glowColor,
+      double peakAlpha,
+      Alignment center,
+    ) = switch (style) {
       'warm' => (const Color(0xFFFFD584), 0.22, Alignment.topCenter),
       'cool' => (const Color(0xFFA8D5FF), 0.20, Alignment.topCenter),
       'spotlight' => (const Color(0xFFFFE7AD), 0.30, const Alignment(0, -1.1)),
@@ -663,38 +667,35 @@ class _ShelfWallPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     switch (wallStyle) {
       case 'plaster':
-        final base = isDark
-            ? const Color(0xFF1A1816)
-            : const Color(0xFFF3ECE1);
+        final base = isDark ? const Color(0xFF1A1816) : const Color(0xFFF3ECE1);
         canvas.drawRect(Offset.zero & size, Paint()..color = base);
         final dotPaint = Paint()
-          ..color = (isDark ? Colors.white : Colors.brown)
-              .withValues(alpha: 0.035);
+          ..color = (isDark ? Colors.white : Colors.brown).withValues(
+            alpha: 0.035,
+          );
         for (var y = 10.0; y < size.height; y += 26) {
           for (var x = 10.0; x < size.width; x += 26) {
             canvas.drawCircle(Offset(x, y), 1.3, dotPaint);
           }
         }
       case 'wood_panel':
-        final base = isDark
-            ? const Color(0xFF1B1410)
-            : const Color(0xFFEBE0D0);
+        final base = isDark ? const Color(0xFF1B1410) : const Color(0xFFEBE0D0);
         canvas.drawRect(Offset.zero & size, Paint()..color = base);
         final linePaint = Paint()
-          ..color = (isDark ? Colors.black : Colors.brown)
-              .withValues(alpha: isDark ? 0.35 : 0.14)
+          ..color = (isDark ? Colors.black : Colors.brown).withValues(
+            alpha: isDark ? 0.35 : 0.14,
+          )
           ..strokeWidth = 1.5;
         for (var x = 0.0; x < size.width; x += 56) {
           canvas.drawLine(Offset(x, 0), Offset(x, size.height), linePaint);
         }
       case 'brick':
-        final base = isDark
-            ? const Color(0xFF1D1514)
-            : const Color(0xFFF1E5DF);
+        final base = isDark ? const Color(0xFF1D1514) : const Color(0xFFF1E5DF);
         canvas.drawRect(Offset.zero & size, Paint()..color = base);
         final mortar = Paint()
-          ..color = (isDark ? Colors.white : Colors.brown)
-              .withValues(alpha: 0.07)
+          ..color = (isDark ? Colors.white : Colors.brown).withValues(
+            alpha: 0.07,
+          )
           ..strokeWidth = 1.2;
         const rowH = 30.0;
         const brickW = 64.0;
@@ -708,9 +709,7 @@ class _ShelfWallPainter extends CustomPainter {
           rowIndex++;
         }
       case 'library_dark':
-        final base = isDark
-            ? const Color(0xFF111916)
-            : const Color(0xFFE2EAE4);
+        final base = isDark ? const Color(0xFF111916) : const Color(0xFFE2EAE4);
         canvas.drawRect(Offset.zero & size, Paint()..color = base);
         final frame = Paint()
           ..color = (isDark ? const Color(0xFF284237) : const Color(0xFF9FB5A6))
@@ -718,10 +717,7 @@ class _ShelfWallPainter extends CustomPainter {
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.4;
         for (var x = 16.0; x < size.width - 16; x += 120) {
-          canvas.drawRect(
-            Rect.fromLTWH(x, 12, 96, size.height - 24),
-            frame,
-          );
+          canvas.drawRect(Rect.fromLTWH(x, 12, 96, size.height - 24), frame);
         }
     }
   }

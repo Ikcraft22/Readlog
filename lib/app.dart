@@ -362,12 +362,10 @@ class _TextEntryDialog extends StatefulWidget {
     required this.initialText,
     required this.cancelLabel,
     required this.confirmLabel,
-    this.hint,
   });
 
   final String title;
   final String label;
-  final String? hint;
   final String initialText;
   final String cancelLabel;
   final String confirmLabel;
@@ -397,7 +395,7 @@ class _TextEntryDialogState extends State<_TextEntryDialog> {
     content: TextField(
       controller: _controller,
       autofocus: true,
-      decoration: InputDecoration(labelText: widget.label, hintText: widget.hint),
+      decoration: InputDecoration(labelText: widget.label),
     ),
     actions: [
       TextButton(
@@ -837,7 +835,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
         return;
       }
     }
-    await repository.updateSettings(settings.copyWith(remindersEnabled: enabled));
+    await repository.updateSettings(
+      settings.copyWith(remindersEnabled: enabled),
+    );
   }
 
   Future<void> _toggleReminderDay(int day) async {
@@ -860,7 +860,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
     if (picked == null) return;
     await repository.updateSettings(
-      settings.copyWith(reminderHour: picked.hour, reminderMinute: picked.minute),
+      settings.copyWith(
+        reminderHour: picked.hour,
+        reminderMinute: picked.minute,
+      ),
     );
   }
 
@@ -1255,7 +1258,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       SwitchListTile(
                         key: const ValueKey('reading-reminders-enabled'),
                         title: Text(context.l10n.readingReminders),
-                        subtitle: Text(context.l10n.readingRemindersDescription),
+                        subtitle: Text(
+                          context.l10n.readingRemindersDescription,
+                        ),
                         value: settings.remindersEnabled,
                         onChanged: (value) => _toggleReminders(context, value),
                       ),

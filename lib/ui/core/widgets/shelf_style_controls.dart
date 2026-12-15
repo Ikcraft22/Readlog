@@ -55,9 +55,8 @@ class ShelfStyleControls extends StatelessWidget {
                       ),
                 label: Text(preset.label),
                 selected: settings.shelfWoodStyle == preset.id,
-                onSelected: (_) => onChanged(
-                  settings.copyWith(shelfWoodStyle: preset.id),
-                ),
+                onSelected: (_) =>
+                    onChanged(settings.copyWith(shelfWoodStyle: preset.id)),
               ),
           ],
         ),
@@ -76,9 +75,8 @@ class ShelfStyleControls extends StatelessWidget {
                 key: ValueKey('shelf-lighting-$id'),
                 label: Text(label),
                 selected: settings.shelfLighting == id,
-                onSelected: (_) => onChanged(
-                  settings.copyWith(shelfLighting: id),
-                ),
+                onSelected: (_) =>
+                    onChanged(settings.copyWith(shelfLighting: id)),
               ),
           ],
         ),
@@ -97,9 +95,8 @@ class ShelfStyleControls extends StatelessWidget {
                 key: ValueKey('shelf-wall-$id'),
                 label: Text(label),
                 selected: settings.shelfWallStyle == id,
-                onSelected: (_) => onChanged(
-                  settings.copyWith(shelfWallStyle: id),
-                ),
+                onSelected: (_) =>
+                    onChanged(settings.copyWith(shelfWallStyle: id)),
               ),
           ],
         ),
