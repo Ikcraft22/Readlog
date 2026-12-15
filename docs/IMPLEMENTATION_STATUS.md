@@ -1,6 +1,6 @@
 # Estado de implementación de Readlog
 
-**Actualización:** C11 está completada. D1 está implementada y probada; falta validarla en un emulador o dispositivo Android. El APK compila; Windows sigue bloqueado por ATL. C10, C12–C14, D2 y E1 siguen pendientes. Ver `PROGRESO.md`, `BLOQUEOS.md` y `VALIDACION_MANUAL.md`.
+**Actualización:** Las fases F1–F6 (estantería tipo Bookshelf) y G1–G5 están cerradas o documentadas; solo quedan D2 (widgets), H1 (onboarding) y las validaciones humanas de `BLOQUEOS.md`. Windows ya compila (ATL instalado) y el APK release se genera con firma debug de respaldo o `key.properties`. OAuth/Drive funciona en Android y Windows. Ver `PROGRESO.md`, `BLOQUEOS.md` y `VALIDACION_MANUAL.md`.
 
 **Plan de referencia:** `implementation_plan.md` compartido desde Downloads. El plan original no se modificó.
 
@@ -17,10 +17,10 @@ La presencia de código no implica que se haya validado manualmente cada caso de
 
 | Fase | Estado | Resumen |
 |---|---|---|
-| 0. Entorno y scaffolding | **Parcial** | Flutter/Android están configurados y el APK compila. Windows requiere instalar ATL para que compilen los plugins nativos. |
+| 0. Entorno y scaffolding | **Completada** | Flutter/Android/iOS/Windows/Web configurados; APK debug y release compilan y `flutter build windows` funciona tras instalar ATL. |
 | 1. MVP Core | **Implementada en gran parte** | Persistencia local, navegación, biblioteca, alta de libros, detalle de lectura, búsqueda FTS5 y estadísticas están conectados. Faltan partes de la especificación y pruebas de flujos UI completos. |
 | 2. Drive, perfil, metas e importación | **Parcial** | Hay sincronización, edición de perfil, metas, calendario y herramientas de importación/exportación. OAuth real no se probó. |
-| 3. Biblioteca avanzada, estadísticas y nativos | **Parcial** | Hay lomos 3D, apilado, decoraciones, cinco pestañas de estadísticas y Kobo. Recordatorios Android implementados, pendientes de validación en dispositivo; faltan widgets y otras funciones avanzadas. |
+| 3. Biblioteca avanzada, estadísticas y nativos | **Casi completa** | Estantería tipo Bookshelf (F1–F6): repisa `plank.png`, libros y decoraciones en fila, columna centrada de 1200 px, modo edición de rincones, ajustes de madera/luz/pared y 31 decoraciones. Recordatorios Android validados; faltan widgets (D2) y la revisión visual humana (F6 `[!]`). |
 
 ## Fase 0 — Preparación del entorno y scaffolding
 
@@ -107,15 +107,13 @@ La presencia de código no implica que se haya validado manualmente cada caso de
 
 ## Verificación ejecutada
 
-- `dart format lib test`: **correcto**, 59 archivos comprobados y ninguno requirió cambios.
-- `flutter analyze --no-fatal-infos`: **correcto**, sin errores ni warnings; quedan 55 diagnósticos informativos/deprecaciones.
-- `flutter test --reporter expanded`: **43 pruebas pasan**. Incluyen migración Drift v3→v4, reseñas/capítulos, editor y persistencia del lomo, arranque móvil, alta desde biblioteca vacía, catálogos, sincronización simulada y restauración ZIP.
-- `flutter test test/settings_test.dart --reporter expanded`: **2 pruebas pasan** para C11. `flutter test test/reminder_schedule_test.dart test/reminder_settings_test.dart --reporter expanded`: **4 pruebas pasan** para D1.
-- `flutter build apk --debug`: **correcto** tras el arreglo móvil; artefacto en `build/app/outputs/flutter-apk/app-debug.apk`.
-- `flutter build windows`: **bloqueado**; falta `atlstr.h` de ATL, requerido por `flutter_secure_storage_windows`. Hace falta instalar como administrador el componente **C++ ATL for v143 build tools**; ver `BLOQUEOS.md`.
+- `dart format --output=none --set-exit-if-changed lib test`: **correcto**, 79 archivos sin cambios.
+- `flutter analyze --no-fatal-infos`: **correcto**, sin errores ni warnings; quedan ~78 diagnósticos informativos/deprecaciones (migración a `material_ui`).
+- `flutter test`: **93 pruebas pasan**, incluidas las suites de estantería F1–F6 (`shelf_plank_test`, `shelf_decorations_f2_test`, `shelf_style_f5_test`, `shelf_desktop_width_test`, `visual_review_f6_test`).
+- `flutter build apk --debug` y `flutter build apk --release`: **correctos**; el release usa `android/key.properties` si existe o la firma debug.
+- `flutter build windows`: **correcto** tras instalar ATL; `readlog.exe` generado.
 
 ## Pendientes funcionales y validación manual
 
-- C10, C12–C14, D2 y E1 siguen pendientes. D1 está implementada, pero requiere validación manual de permiso, aviso y reinicio en Android.
-- La validación interactiva de OAuth/sync real, cámara, recordatorios Android, widgets, escáner USB y archivos de importación reales queda pendiente. Los pasos están en `VALIDACION_MANUAL.md` y `BLOQUEOS.md`.
-- La compilación Windows depende de resolver primero el bloqueo ATL indicado en `BLOQUEOS.md`.
+- Quedan D2 (widgets `home_widget`) y H1 (onboarding). C13 (Kobo real), C14 (lector USB), F6 (revisión visual en dispositivo), G4 (keystore + huella OAuth) y G5 (consentimiento en producción) están `[!]` en `PLAN_PENDIENTE.md` con su entrada en `BLOQUEOS.md`.
+- La validación interactiva de cámara, widgets, escáner USB y archivos de importación reales queda pendiente. Los pasos están en `VALIDACION_MANUAL.md` y `BLOQUEOS.md`.

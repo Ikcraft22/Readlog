@@ -328,3 +328,13 @@ Plan rector: `docs/PLAN_PENDIENTE.md`
 ### G5 — Consentimiento OAuth en producción
 
 - **Estado:** [!] Fuera del código: requiere publicar la pantalla de consentimiento en Google Cloud Console cuando se quiera uso con más cuentas. Anotado en `BLOQUEOS.md`.
+
+### E2 — Verificación final
+
+- **Estado:** [x] Todo en verde.
+- **Comandos:** `dart format --output=none --set-exit-if-changed lib test` (79 archivos, 0 cambios); `flutter analyze --no-fatal-infos` (sin errores ni warnings, ~78 infos/deprecaciones de `material_ui`); `flutter test` (93 pruebas); `flutter build apk --release` (91,1 MB); `flutter build windows` (`readlog.exe`, ATL ya instalado).
+
+### E3 — Informe actualizado
+
+- **Estado:** [x] Hecho.
+- **Cambio:** `IMPLEMENTATION_STATUS.md` refleja F1–F6, G1–G5, OAuth/Drive funcionando y Windows compilando; `VALIDACION_MANUAL.md` marca OAuth, notificaciones y Windows como verificados y añade el punto 8 para la revisión visual de la estantería.

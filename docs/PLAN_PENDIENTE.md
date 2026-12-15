@@ -60,8 +60,8 @@ Los activos ya están: `assets/decorations/*.png` (25) y `assets/shelf/plank.png
 
 ## E. Cierre
 
-- [ ] **E2. Verificación final:** `flutter analyze` sin errores ni warnings, formato limpio, todas las pruebas, `flutter build apk --release` y `flutter build windows`.
-- [ ] **E3. Informe.** Actualiza `docs/IMPLEMENTATION_STATUS.md` y `docs/VALIDACION_MANUAL.md`: OAuth (hecho), cámara, notificaciones (hecho), widgets, escáner USB, Kobo y CSV reales.
+- [x] **E2. Verificación final:** `flutter analyze` sin errores ni warnings, formato limpio, todas las pruebas, `flutter build apk --release` y `flutter build windows`.
+- [x] **E3. Informe.** Actualiza `docs/IMPLEMENTATION_STATUS.md` y `docs/VALIDACION_MANUAL.md`: OAuth (hecho), cámara, notificaciones (hecho), widgets, escáner USB, Kobo y CSV reales.
 
 ## H. Onboarding (al final, cuando todo lo demás esté listo)
 
