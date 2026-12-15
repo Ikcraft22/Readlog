@@ -268,4 +268,11 @@ Plan rector: `docs/PLAN_PENDIENTE.md`
 - **Estado:** [x] Hecho y verificado.
 - **Cambio:** `ShelfLedgeBar` (`lib/ui/core/widgets/book_cover_widget.dart`) usa `assets/shelf/plank.png` con `BlendMode.modulate` suavizado (`Color.lerp(Colors.white, base, 0.45)`) sobre `boardColorHex` y `_FlatPlank` como respaldo. Se corrigió además un desborde de `1.8 px` en la insignia de calificación/progreso sobre lomos 3D estrechos usando `FittedBox`.
 - **Prueba:** `test/widget/shelf_plank_test.dart` comprueba `plank.png` + tinte y las vistas portada, lomo 3D, mixta y lista en `LibraryScreen` sin excepciones ni desbordes.
-- **Verificación:** `flutter analyze --no-fatal-infos` y `flutter test --no-pub --reporter compact` completos antes del commit `F1`.
+- **Verificación:** `flutter analyze --no-fatal-infos` y `flutter test --no-pub --reporter compact` completos antes del commit `F1` (`7107301`).
+
+### F2 — Libros y decoraciones en la misma fila sobre la tabla
+
+- **Estado:** [x] Hecho y verificado.
+- **Cambio:** Verificado en `LibraryScreen` con `ShelfRows` que libros y decoraciones comparten exactamente la misma fila y línea base sobre `plank.png` (sin franja aparte debajo), migrando posiciones previas `0..1` sin pérdida y conservando tanto el redimensionado (al tocar la decoración) como el arrastre entre huecos en modo edición.
+- **Prueba:** `test/widget/shelf_decorations_f2_test.dart` verifica misma fila/línea base, migración ordenada de posiciones heredadas `0.2`/`0.8`, redimensionado con `Slider`, arrastre a otro hueco `+` y persistencia al reabrir SQLite.
+- **Verificación:** `flutter analyze --no-fatal-infos` y `flutter test --no-pub --reporter compact` completos para el commit `F2`.
