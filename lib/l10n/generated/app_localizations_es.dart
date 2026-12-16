@@ -1716,6 +1716,93 @@ class AppLocalizationsEs extends AppLocalizations {
       'Configuración completa (mientras se migran las pantallas)';
 
   @override
+  String get settingsAccountSubtitle => 'Editar perfil, Drive y eliminar datos';
+
+  @override
+  String get settingsAccount => 'Cuenta';
+
+  @override
+  String get settingsAccountName => 'NOMBRE';
+
+  @override
+  String get settingsAccountNameLabel => 'Nombre completo';
+
+  @override
+  String get settingsAccountUsername => 'USUARIO';
+
+  @override
+  String get settingsAccountUsernameLabel => 'Nombre de usuario';
+
+  @override
+  String get settingsAccountBio => 'BIOGRAFÍA';
+
+  @override
+  String get settingsAccountBioLabel => 'Biografía (opcional)';
+
+  @override
+  String get settingsAccountInfo => 'INFORMACIÓN DE CUENTA';
+
+  @override
+  String get settingsAccountEmail => 'Correo electrónico';
+
+  @override
+  String get settingsAccountEmailNotConnected => 'No conectado';
+
+  @override
+  String get signOut => 'Cerrar sesión';
+
+  @override
+  String get signOutConfirm =>
+      '¿Cerrar sesión? Tus datos locales quedarán intactos.';
+
+  @override
+  String get signOutDescription =>
+      'Desconecta Google Drive (tus datos locales quedan)';
+
+  @override
+  String get signedOut => 'Sesión cerrada';
+
+  @override
+  String get deleteAccount => 'Eliminar cuenta';
+
+  @override
+  String get deleteAccountExportWarning =>
+      'Por seguridad, exporta primero tus datos antes de eliminar tu cuenta.';
+
+  @override
+  String get exportAndDelete => 'Exportar y eliminar';
+
+  @override
+  String get deleteAccountTypeToConfirm =>
+      'Escribe \'eliminar\' para confirmar.';
+
+  @override
+  String get deleteAccountConfirmWord => 'eliminar';
+
+  @override
+  String get deleteAccountDrive => 'Eliminar cuenta y datos de Drive';
+
+  @override
+  String get deleteAccountDriveWarning =>
+      '¿Borrar también la copia de tu biblioteca en Google Drive? Si no, la próxima sincronización la restaurará.';
+
+  @override
+  String get accountDeleted => 'Cuenta eliminada';
+
+  @override
+  String get deleteAccountError => 'Error al eliminar cuenta';
+
+  @override
+  String get profileSaved => 'Perfil guardado';
+
+  @override
+  String get driveDisconnected => 'Drive desconectado';
+
+  @override
+  String get driveDisconnectConfirm =>
+      '¿Desconectar Google Drive? Tus datos locales quedarán intactos.';
+
+  @override
   String get readingSpeedAdjustment => 'Ajuste fino (10–120 pág./h)';
 
   @override

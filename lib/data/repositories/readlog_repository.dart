@@ -1802,6 +1802,37 @@ class ReadlogRepository extends ChangeNotifier {
     await reloadAll();
   }
 
+  Future<void> deleteAllData({bool deleteDriveCopy = false}) async {
+    // Borrar todos los datos locales
+    await _db.delete(_db.booksTable).go();
+    await _db.delete(_db.bookReadsTable).go();
+    await _db.delete(_db.readingSessionsTable).go();
+    await _db.delete(_db.quoteNotesTable).go();
+    await _db.delete(_db.purchaseRecordsTable).go();
+    await _db.delete(_db.shelvesTable).go();
+    await _db.delete(_db.shelfDecorationsTable).go();
+    await _db.delete(_db.readingGoalsTable).go();
+    await _db.delete(_db.seriesTable).go();
+    await _db.delete(_db.genresTable).go();
+    await _db.delete(_db.tagsTable).go();
+    await _db.delete(_db.recentSearchesTable).go();
+    await _db.delete(_db.pendingSyncOpsTable).go();
+
+    // Resetear perfil y ajustes a valores por defecto
+    _profile = const UserProfile();
+    _settings = const AppSettings();
+    await reloadAll();
+
+    // Borrar copia de Drive si se solicita
+    if (deleteDriveCopy && _driveAccount != null) {
+      try {
+        await _drive.deleteAllUserFiles();
+      } catch (error) {
+        // No fallar si Drive falla, los datos locales ya están borrados
+      }
+    }
+  }
+
   Future<void> _enqueueSync(
     String entityType,
     String entityId,

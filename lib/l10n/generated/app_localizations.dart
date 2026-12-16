@@ -3103,6 +3103,168 @@ abstract class AppLocalizations {
   /// **'Configuración completa (mientras se migran las pantallas)'**
   String get settingsLegacySubtitle;
 
+  /// No description provided for @settingsAccountSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar perfil, Drive y eliminar datos'**
+  String get settingsAccountSubtitle;
+
+  /// No description provided for @settingsAccount.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta'**
+  String get settingsAccount;
+
+  /// No description provided for @settingsAccountName.
+  ///
+  /// In es, this message translates to:
+  /// **'NOMBRE'**
+  String get settingsAccountName;
+
+  /// No description provided for @settingsAccountNameLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre completo'**
+  String get settingsAccountNameLabel;
+
+  /// No description provided for @settingsAccountUsername.
+  ///
+  /// In es, this message translates to:
+  /// **'USUARIO'**
+  String get settingsAccountUsername;
+
+  /// No description provided for @settingsAccountUsernameLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre de usuario'**
+  String get settingsAccountUsernameLabel;
+
+  /// No description provided for @settingsAccountBio.
+  ///
+  /// In es, this message translates to:
+  /// **'BIOGRAFÍA'**
+  String get settingsAccountBio;
+
+  /// No description provided for @settingsAccountBioLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Biografía (opcional)'**
+  String get settingsAccountBioLabel;
+
+  /// No description provided for @settingsAccountInfo.
+  ///
+  /// In es, this message translates to:
+  /// **'INFORMACIÓN DE CUENTA'**
+  String get settingsAccountInfo;
+
+  /// No description provided for @settingsAccountEmail.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo electrónico'**
+  String get settingsAccountEmail;
+
+  /// No description provided for @settingsAccountEmailNotConnected.
+  ///
+  /// In es, this message translates to:
+  /// **'No conectado'**
+  String get settingsAccountEmailNotConnected;
+
+  /// No description provided for @signOut.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar sesión'**
+  String get signOut;
+
+  /// No description provided for @signOutConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cerrar sesión? Tus datos locales quedarán intactos.'**
+  String get signOutConfirm;
+
+  /// No description provided for @signOutDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Desconecta Google Drive (tus datos locales quedan)'**
+  String get signOutDescription;
+
+  /// No description provided for @signedOut.
+  ///
+  /// In es, this message translates to:
+  /// **'Sesión cerrada'**
+  String get signedOut;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar cuenta'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountExportWarning.
+  ///
+  /// In es, this message translates to:
+  /// **'Por seguridad, exporta primero tus datos antes de eliminar tu cuenta.'**
+  String get deleteAccountExportWarning;
+
+  /// No description provided for @exportAndDelete.
+  ///
+  /// In es, this message translates to:
+  /// **'Exportar y eliminar'**
+  String get exportAndDelete;
+
+  /// No description provided for @deleteAccountTypeToConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe \'eliminar\' para confirmar.'**
+  String get deleteAccountTypeToConfirm;
+
+  /// No description provided for @deleteAccountConfirmWord.
+  ///
+  /// In es, this message translates to:
+  /// **'eliminar'**
+  String get deleteAccountConfirmWord;
+
+  /// No description provided for @deleteAccountDrive.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar cuenta y datos de Drive'**
+  String get deleteAccountDrive;
+
+  /// No description provided for @deleteAccountDriveWarning.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Borrar también la copia de tu biblioteca en Google Drive? Si no, la próxima sincronización la restaurará.'**
+  String get deleteAccountDriveWarning;
+
+  /// No description provided for @accountDeleted.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta eliminada'**
+  String get accountDeleted;
+
+  /// No description provided for @deleteAccountError.
+  ///
+  /// In es, this message translates to:
+  /// **'Error al eliminar cuenta'**
+  String get deleteAccountError;
+
+  /// No description provided for @profileSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Perfil guardado'**
+  String get profileSaved;
+
+  /// No description provided for @driveDisconnected.
+  ///
+  /// In es, this message translates to:
+  /// **'Drive desconectado'**
+  String get driveDisconnected;
+
+  /// No description provided for @driveDisconnectConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Desconectar Google Drive? Tus datos locales quedarán intactos.'**
+  String get driveDisconnectConfirm;
+
   /// No description provided for @readingSpeedAdjustment.
   ///
   /// In es, this message translates to:

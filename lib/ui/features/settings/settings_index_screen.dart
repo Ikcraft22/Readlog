@@ -92,8 +92,7 @@ class _SettingsIndexScreenState extends State<SettingsIndexScreen> {
                 subtitle: Text(profile.username),
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: () {
-                  // TODO: navegar a J2 (Cuenta) cuando exista
-                  GoRouter.of(context).push('/settings/legacy');
+                  GoRouter.of(context).push('/settings/account');
                 },
               ),
             ),
@@ -101,7 +100,22 @@ class _SettingsIndexScreenState extends State<SettingsIndexScreen> {
 
           // Secciones
           // Por ahora, mientras J2-J16 no estén implementadas, solo mostramos
-          // una fila que navega a la configuración antigua.
+          // CUENTA que navega a J2.
+          _buildSection(
+            query,
+            l10n.settingsSectionAccount,
+            Icons.account_circle_rounded,
+            [
+              _buildSettingItem(
+                query,
+                l10n.settingsAccount,
+                l10n.settingsAccountSubtitle,
+                Icons.person_rounded,
+                ['cuenta', 'perfil', 'editar'],
+                () => GoRouter.of(context).push('/settings/account'),
+              ),
+            ],
+          ),
           _buildSection(
             query,
             l10n.configuration,

@@ -28,6 +28,7 @@ import 'ui/features/library/library_screen.dart';
 import 'ui/features/library/shelf_detail_screen.dart';
 import 'ui/features/profile/goals_screen.dart';
 import 'ui/features/profile/profile_screen.dart';
+import 'ui/features/settings/account_screen.dart';
 import 'ui/features/settings/settings_index_screen.dart';
 import 'ui/features/stats/stats_screen.dart';
 import 'l10n/generated/app_localizations.dart';
@@ -146,6 +147,10 @@ class ReadlogApp extends StatefulWidget {
         GoRoute(
           path: '/settings',
           builder: (_, __) => SettingsIndexScreen(repository: repository),
+        ),
+        GoRoute(
+          path: '/settings/account',
+          builder: (_, __) => AccountScreen(repository: repository),
         ),
         GoRoute(
           path: '/settings/legacy',

@@ -737,6 +737,40 @@ class GoogleDriveSyncService {
     }
   }
 
+  Future<void> deleteAllUserFiles() async {
+    final token = await _storage.read(key: _kTokenKey);
+    if (token == null || token.isEmpty) return;
+
+    // Listar todos los archivos en appDataFolder
+    final uri = Uri.https('www.googleapis.com', '/drive/v3/files', {
+      'q': "'appDataFolder' in parents",
+      'fields': 'files(id)',
+    });
+    final resp = await _client.get(
+      uri,
+      headers: {'Authorization': 'Bearer $token'},
+    );
+    if (resp.statusCode != 200) {
+      throw HttpException('Drive list error: ${resp.statusCode}');
+    }
+
+    final data = jsonDecode(resp.body) as Map<String, dynamic>;
+    final files = data['files'] as List<dynamic>? ?? [];
+
+    // Borrar cada archivo
+    for (final file in files) {
+      final fileId = file['id'] as String;
+      final deleteUri = Uri.https('www.googleapis.com', '/drive/v3/files/$fileId');
+      final deleteResp = await _client.delete(
+        deleteUri,
+        headers: {'Authorization': 'Bearer $token'},
+      );
+      if (deleteResp.statusCode != 204 && deleteResp.statusCode != 200) {
+        // Continuar borrando otros archivos si uno falla
+      }
+    }
+  }
+
   String _generateCodeVerifier() {
     const chars =
         'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';

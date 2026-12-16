@@ -48,6 +48,7 @@ Plan rector: `docs/PLAN_PENDIENTE.md`
 | E3 | [x] | Estado actualizado y `VALIDACION_MANUAL.md` creado; varias tareas funcionales siguen pendientes. |
 | I1 | [!] | Prompts para Gemini generados; pendiente integración en código tras generar imágenes. |
 | J1 | [x] | Índice de Configuración creado; subpantallas J2-J16 pendientes. |
+| J2 | [x] | Pantalla de Cuenta creada: editar perfil, Drive, cerrar sesión, eliminar datos (local y Drive). |
 
 ### A2 — Auditoría
 
