@@ -47,6 +47,7 @@ Plan rector: `docs/PLAN_PENDIENTE.md`
 | E2 | [x] | Analyze y pruebas OK; APK release y Windows compilan.
 | E3 | [x] | Estado actualizado y `VALIDACION_MANUAL.md` creado; varias tareas funcionales siguen pendientes. |
 | I1 | [!] | Prompts para Gemini generados; pendiente integración en código tras generar imágenes. |
+| J1 | [x] | Índice de Configuración creado; subpantallas J2-J16 pendientes. |
 
 ### A2 — Auditoría
 
@@ -346,3 +347,11 @@ Plan rector: `docs/PLAN_PENDIENTE.md`
 - **Cambio:** generados prompts para 10 nuevos patrones de fondo (Madera, Ladrillo, Pergamino, Biblioteca, Galaxia, Seda, Hojas, Nubes, Tela tejida, Piedra) que encajen con el estilo de Readlog (procedurales, tileables, sin objetos definidos). Cada patrón debe tener versión clara y oscura. Los prompts están en la conversación.
 - **Pendiente:** generar las imágenes con Gemini, añadir las claves en `catalogs.dart` y las texturas en `assets/patterns/`, integrar como nuevas opciones en `backgroundPattern` y como texturas de pared del estante (`ShelfWallBackdrop`).
 - **Verificación:** documentación actualizada en `PLAN_PENDIENTE.md` y `PROGRESO.md`.
+
+### J1 — Índice de Configuración
+
+- **Estado:** [x] Hecho y verificado.
+- **Cambio:** creada `SettingsIndexScreen` en `lib/ui/features/settings/settings_index_screen.dart` con buscador, tarjeta de perfil (avatar, displayName, username), versión al pie (`package_info_plus` añadido a pubspec.yaml) y estructura de 6 secciones (CUENTA, APARIENCIA, BIBLIOTECA, LECTURA, DISPOSITIVOS, AYUDA). Por ahora, mientras J2-J16 no estén implementadas, el índice muestra una sola fila "Configuración completa" que navega a `/settings/legacy` (la pantalla original de SettingsScreen renombrada en ruta). La ruta `/settings` ahora apunta al índice. Añadidas claves ARB para las secciones y subtítulos.
+- **Pruebas:** 93 pruebas pasan (sin cambios funcionales). `flutter analyze --no-fatal-infos` sin errores ni warnings nuevos (solo infos de deprecación existentes).
+- **Verificación:** `flutter pub get` (package_info_plus ^10.2.2 añadido), `flutter gen-l10n`, `flutter analyze --no-fatal-infos`, `flutter test`.
+- **Commit:** este registro se versiona en el commit `J1` de la tarea.

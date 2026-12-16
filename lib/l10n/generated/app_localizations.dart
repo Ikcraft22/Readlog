@@ -2863,6 +2863,246 @@ abstract class AppLocalizations {
   /// **'Papel cuadriculado'**
   String get backgroundPaper;
 
+  /// No description provided for @settingsSectionAccount.
+  ///
+  /// In es, this message translates to:
+  /// **'CUENTA'**
+  String get settingsSectionAccount;
+
+  /// No description provided for @settingsSectionAppearance.
+  ///
+  /// In es, this message translates to:
+  /// **'APARIENCIA'**
+  String get settingsSectionAppearance;
+
+  /// No description provided for @settingsSectionLibrary.
+  ///
+  /// In es, this message translates to:
+  /// **'BIBLIOTECA'**
+  String get settingsSectionLibrary;
+
+  /// No description provided for @settingsSectionReading.
+  ///
+  /// In es, this message translates to:
+  /// **'LECTURA'**
+  String get settingsSectionReading;
+
+  /// No description provided for @settingsSectionDevices.
+  ///
+  /// In es, this message translates to:
+  /// **'DISPOSITIVOS'**
+  String get settingsSectionDevices;
+
+  /// No description provided for @settingsSectionHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'AYUDA E INFORMACIÓN'**
+  String get settingsSectionHelp;
+
+  /// No description provided for @settingsSectionHelpSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Consejos, actualizaciones y legal'**
+  String get settingsSectionHelpSubtitle;
+
+  /// No description provided for @settingsThemeSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Claro, oscuro o personalizado'**
+  String get settingsThemeSubtitle;
+
+  /// No description provided for @settingsLanguageSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Español'**
+  String get settingsLanguageSubtitle;
+
+  /// No description provided for @settingsProfileDesign.
+  ///
+  /// In es, this message translates to:
+  /// **'Diseño del perfil'**
+  String get settingsProfileDesign;
+
+  /// No description provided for @settingsProfileDesignSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tarjetas y estanterías'**
+  String get settingsProfileDesignSubtitle;
+
+  /// No description provided for @settingsCalendarDisplay.
+  ///
+  /// In es, this message translates to:
+  /// **'Visualización del calendario'**
+  String get settingsCalendarDisplay;
+
+  /// No description provided for @settingsCalendarDisplaySubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Líneas de cronología'**
+  String get settingsCalendarDisplaySubtitle;
+
+  /// No description provided for @settingsCoverColors.
+  ///
+  /// In es, this message translates to:
+  /// **'Colores de portada'**
+  String get settingsCoverColors;
+
+  /// No description provided for @settingsCoverColorsSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Anillo de colores'**
+  String get settingsCoverColorsSubtitle;
+
+  /// No description provided for @settingsSeriesSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver todas las series'**
+  String get settingsSeriesSubtitle;
+
+  /// No description provided for @settingsSortLibrary.
+  ///
+  /// In es, this message translates to:
+  /// **'Ordenar biblioteca'**
+  String get settingsSortLibrary;
+
+  /// No description provided for @settingsSortLibrarySubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Alfabético, fecha, etc.'**
+  String get settingsSortLibrarySubtitle;
+
+  /// No description provided for @settingsReadingSpeedSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'N páginas/hora'**
+  String get settingsReadingSpeedSubtitle;
+
+  /// No description provided for @readingSpeedPagesPerHour.
+  ///
+  /// In es, this message translates to:
+  /// **'páginas por hora'**
+  String get readingSpeedPagesPerHour;
+
+  /// No description provided for @settingsSummaries.
+  ///
+  /// In es, this message translates to:
+  /// **'Resúmenes'**
+  String get settingsSummaries;
+
+  /// No description provided for @settingsSummariesSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Mensuales y anuales'**
+  String get settingsSummariesSubtitle;
+
+  /// No description provided for @settingsQuotesAndNotes.
+  ///
+  /// In es, this message translates to:
+  /// **'Citas y notas'**
+  String get settingsQuotesAndNotes;
+
+  /// No description provided for @settingsQuotesAndNotesSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Todas tus citas'**
+  String get settingsQuotesAndNotesSubtitle;
+
+  /// No description provided for @settingsPurchaseRecords.
+  ///
+  /// In es, this message translates to:
+  /// **'Registros de compra'**
+  String get settingsPurchaseRecords;
+
+  /// No description provided for @settingsPurchaseRecordsSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio y fecha'**
+  String get settingsPurchaseRecordsSubtitle;
+
+  /// No description provided for @settingsKoboSync.
+  ///
+  /// In es, this message translates to:
+  /// **'Kobo Sync'**
+  String get settingsKoboSync;
+
+  /// No description provided for @settingsTips.
+  ///
+  /// In es, this message translates to:
+  /// **'Consejos y tours'**
+  String get settingsTips;
+
+  /// No description provided for @settingsTipsSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Guías rápidas'**
+  String get settingsTipsSubtitle;
+
+  /// No description provided for @settingsPreviousUpdates.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualizaciones anteriores'**
+  String get settingsPreviousUpdates;
+
+  /// No description provided for @settingsPreviousUpdatesSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Historial de cambios'**
+  String get settingsPreviousUpdatesSubtitle;
+
+  /// No description provided for @settingsSuggestions.
+  ///
+  /// In es, this message translates to:
+  /// **'Sugerencias'**
+  String get settingsSuggestions;
+
+  /// No description provided for @settingsSuggestionsSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Envía feedback'**
+  String get settingsSuggestionsSubtitle;
+
+  /// No description provided for @settingsAbout.
+  ///
+  /// In es, this message translates to:
+  /// **'Acerca de'**
+  String get settingsAbout;
+
+  /// No description provided for @settingsAboutSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión y licencia'**
+  String get settingsAboutSubtitle;
+
+  /// No description provided for @settingsTerms.
+  ///
+  /// In es, this message translates to:
+  /// **'Términos de uso'**
+  String get settingsTerms;
+
+  /// No description provided for @settingsTermsSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Condiciones del servicio'**
+  String get settingsTermsSubtitle;
+
+  /// No description provided for @settingsPrivacy.
+  ///
+  /// In es, this message translates to:
+  /// **'Política de privacidad'**
+  String get settingsPrivacy;
+
+  /// No description provided for @settingsPrivacySubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus datos y Drive'**
+  String get settingsPrivacySubtitle;
+
+  /// No description provided for @settingsLegacySubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Configuración completa (mientras se migran las pantallas)'**
+  String get settingsLegacySubtitle;
+
   /// No description provided for @readingSpeedAdjustment.
   ///
   /// In es, this message translates to:

@@ -1595,6 +1595,127 @@ class AppLocalizationsEs extends AppLocalizations {
   String get backgroundPaper => 'Papel cuadriculado';
 
   @override
+  String get settingsSectionAccount => 'CUENTA';
+
+  @override
+  String get settingsSectionAppearance => 'APARIENCIA';
+
+  @override
+  String get settingsSectionLibrary => 'BIBLIOTECA';
+
+  @override
+  String get settingsSectionReading => 'LECTURA';
+
+  @override
+  String get settingsSectionDevices => 'DISPOSITIVOS';
+
+  @override
+  String get settingsSectionHelp => 'AYUDA E INFORMACIÓN';
+
+  @override
+  String get settingsSectionHelpSubtitle => 'Consejos, actualizaciones y legal';
+
+  @override
+  String get settingsThemeSubtitle => 'Claro, oscuro o personalizado';
+
+  @override
+  String get settingsLanguageSubtitle => 'Español';
+
+  @override
+  String get settingsProfileDesign => 'Diseño del perfil';
+
+  @override
+  String get settingsProfileDesignSubtitle => 'Tarjetas y estanterías';
+
+  @override
+  String get settingsCalendarDisplay => 'Visualización del calendario';
+
+  @override
+  String get settingsCalendarDisplaySubtitle => 'Líneas de cronología';
+
+  @override
+  String get settingsCoverColors => 'Colores de portada';
+
+  @override
+  String get settingsCoverColorsSubtitle => 'Anillo de colores';
+
+  @override
+  String get settingsSeriesSubtitle => 'Ver todas las series';
+
+  @override
+  String get settingsSortLibrary => 'Ordenar biblioteca';
+
+  @override
+  String get settingsSortLibrarySubtitle => 'Alfabético, fecha, etc.';
+
+  @override
+  String get settingsReadingSpeedSubtitle => 'N páginas/hora';
+
+  @override
+  String get readingSpeedPagesPerHour => 'páginas por hora';
+
+  @override
+  String get settingsSummaries => 'Resúmenes';
+
+  @override
+  String get settingsSummariesSubtitle => 'Mensuales y anuales';
+
+  @override
+  String get settingsQuotesAndNotes => 'Citas y notas';
+
+  @override
+  String get settingsQuotesAndNotesSubtitle => 'Todas tus citas';
+
+  @override
+  String get settingsPurchaseRecords => 'Registros de compra';
+
+  @override
+  String get settingsPurchaseRecordsSubtitle => 'Precio y fecha';
+
+  @override
+  String get settingsKoboSync => 'Kobo Sync';
+
+  @override
+  String get settingsTips => 'Consejos y tours';
+
+  @override
+  String get settingsTipsSubtitle => 'Guías rápidas';
+
+  @override
+  String get settingsPreviousUpdates => 'Actualizaciones anteriores';
+
+  @override
+  String get settingsPreviousUpdatesSubtitle => 'Historial de cambios';
+
+  @override
+  String get settingsSuggestions => 'Sugerencias';
+
+  @override
+  String get settingsSuggestionsSubtitle => 'Envía feedback';
+
+  @override
+  String get settingsAbout => 'Acerca de';
+
+  @override
+  String get settingsAboutSubtitle => 'Versión y licencia';
+
+  @override
+  String get settingsTerms => 'Términos de uso';
+
+  @override
+  String get settingsTermsSubtitle => 'Condiciones del servicio';
+
+  @override
+  String get settingsPrivacy => 'Política de privacidad';
+
+  @override
+  String get settingsPrivacySubtitle => 'Tus datos y Drive';
+
+  @override
+  String get settingsLegacySubtitle =>
+      'Configuración completa (mientras se migran las pantallas)';
+
+  @override
   String get readingSpeedAdjustment => 'Ajuste fino (10–120 pág./h)';
 
   @override
