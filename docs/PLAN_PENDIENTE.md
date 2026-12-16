@@ -1,4 +1,4 @@
-# Readlog: plan de trabajo pendiente (v2, 14 dic 2026)
+# Readlog: plan de trabajo pendiente (v3, 15 dic 2026)
 
 Los documentos viven en `docs/`. Este archivo manda sobre `implementation_plan.md`. El historial detallado está en `docs/PROGRESO.md`.
 
@@ -16,7 +16,7 @@ Los documentos viven en `docs/`. Este archivo manda sobre `implementation_plan.m
 10. Textos de interfaz en español mediante ARB. Imágenes en `assets/`, con el icono de Material como respaldo si falta la imagen.
 11. Antes de editar un archivo, léelo tal como está ahora. Nunca lo reemplaces entero a partir de una copia antigua.
 
-Estados: `[ ]` pendiente, `[x]` hecho y verificado, `[!]` hecho en lo posible, falta validación humana.
+Estados: `[ ]` pendiente, `[x]` hecho y verificado, `[!]` hecho en lo posible, falta validación humana, `[-]` descartado a propósito (decisión escrita en el plan).
 
 ## Completado (ver docs/PROGRESO.md)
 
@@ -53,9 +53,64 @@ Los activos ya están: `assets/decorations/*.png` (25) y `assets/shelf/plank.png
 - [!] **G4.** Firma de release propia (hoy usa la clave de debug) y verificar el cliente OAuth de Android con su huella.
 - [!] **G5.** Publicar la pantalla de consentimiento de Google en producción cuando se quiera usar con más cuentas.
 
+## J. Configuración completa (referencia: capturas de Bookshelf v2.11.3, 15 dic 2026)
+
+Hoy `SettingsScreen` (`lib/app.dart`, ~1350 líneas) es una sola lista: búsqueda, Drive, importar/exportar, claves, tema, fondo, estantería, velocidad y recordatorios. Varios ajustes viven fuera (editar perfil, calendario y tarjetas en Perfil; apariencia de estantes, géneros y etiquetas en Biblioteca). Meta: un índice con secciones (CUENTA, APARIENCIA, BIBLIOTECA, LECTURA, DISPOSITIVOS, AYUDA E INFORMACIÓN) y una subpantalla por ajuste, como en la referencia.
+
+Reglas de esta sección:
+
+- Una pantalla por archivo en `lib/ui/features/settings/`. `app.dart` solo declara las rutas `/settings/...`. Mueve el código existente, no lo reescribas.
+- Sin candados ni Premium: todo desbloqueado.
+- Ajustes nuevos en `AppSettings` o `UserProfile` (se guardan como JSON): campo con valor por defecto en `fromJson`, sin migración Drift. Si una tarea añade tabla o columna, aplica la regla 6.
+- Textos solo en ARB, con plurales ICU ("1 libro", "2 libros"). Ningún texto en inglés visible.
+- Cada pantalla lleva prueba de widget (abre, cambia un valor y persiste) y pasa sin desbordes a 360, 768 y 1280 px (patrón de `visual_review_f6_test.dart`).
+- Mientras J no termine, el índice solo muestra filas cuyo destino ya existe. Nunca una fila muerta.
+
+Descartado `[-]` (Readlog es local-first: sin servidor propio ni pagos):
+
+- [-] Privacidad social: "permitir que me encuentren", aprobar seguidores, usuarios bloqueados, visibilidad pública.
+- [-] Notificaciones sociales: seguidos, me gusta y comentarios, resumen semanal de otros.
+- [-] Suscripción Premium y "Recomienda a un amigo".
+- [-] "Más de Bookshelf" y "Nuestros otros proyectos".
+
+Si algún día hay servidor, se reabren como tareas nuevas.
+
+- [ ] **J1. Índice de Configuración.** Pantalla raíz con buscador, tarjeta de perfil (foto, nombre, @usuario, toca para editar), las seis secciones con filas (icono, título, subtítulo, flecha) y la versión al pie (`package_info_plus`). El buscador filtra por título, subtítulo y sinónimos, incluidos los ajustes que viven dentro de subpantallas (un único índice de búsqueda). El contenido actual pasa tal cual a subpantallas: Sincronización, Importar y exportar, Claves de búsqueda, Tema, Fondo, Estantería, Velocidad y Recordatorios. Las tareas siguientes las sustituyen por las definitivas.
+  Listo cuando: no se pierde ninguna función actual, cada fila abre su pantalla, la búsqueda encuentra ajustes anidados y la ruta `/settings` sigue funcionando desde Perfil.
+- [ ] **J2. Cuenta.** Pantalla "Editar cuenta": foto (cámara o galería), nombre, usuario, biografía opcional y correo de Google en solo lectura si Drive está conectado. Reutiliza la lógica de `_ProfileEditorDialog`, que se retira de Perfil. Filas: Sincronización con Drive (estado, sincronizar, conectar/desconectar), "Cerrar sesión" (desconecta Drive con confirmación; los datos locales quedan) y "Eliminar mis datos" (borra la base local tras avisar que exporte antes y confirmar escribiendo la palabra pedida; si Drive está conectado, pregunta si borrar también la copia de `appDataFolder`, porque si no la siguiente sincronización la restauraría).
+  Listo cuando: prueba de repositorio de borrado total (queda vacío y no se vuelve a sincronizar) y pruebas de widget de guardado y confirmaciones.
+- [ ] **J3. Notificaciones.** Pantalla dedicada: interruptor de recordatorios, días (círculos con inicial, empezando por el primer día de semana configurado), hora, aviso de batería (G1) y "Resumen mensual el día 1". Hoy `monthlySummaryNotification` existe en el modelo pero nada lo programa: añade la notificación mensual a `ReadingReminderService` y `ReminderSchedulePlanner`, programada al abrir la app solo si el mes en curso tiene lecturas. En Windows se muestra la pantalla con el aviso "disponible en Android".
+  Listo cuando: pruebas del planificador (día 1, con y sin actividad), la notificación mensual llega en celular (si no, `[!]`) y los recordatorios actuales no cambian.
+- [ ] **J4. Tema y colores.** Pantalla con pestañas Temas y Fondo. Temas: cuadrícula con vista previa (fondo y cuatro puntos de color), etiqueta Claro/Oscuro y hasta 3 temas propios (editor de cuatro colores actual, con editar y borrar). El tema `custom` de hoy migra al primer tema propio. Fondo: cuadrícula con miniatura y nombre en español para Ninguno, Puntos, Líneas, Papel y los 26 PNG de `assets/fondos/` (hoy no están en `pubspec.yaml` ni se usan: regístralos), más "Tu foto" (galería, copia local). Los fondos toman el color del tema. Amplía `_ReadlogBackgroundPainter`.
+  Listo cuando: cada fondo se aplica y persiste tras reiniciar, "Tu foto" sobrevive al reinicio y hay prueba de migración del tema `custom`. I1 añadirá luego sus patrones a este catálogo.
+- [ ] **J5. Idioma.** Fila con el idioma actual y hoja inferior con ✓. Idiomas: español e inglés (`app_en.arb` completo, mismas claves que `app_es.arb`). Cambio en caliente con `settings.localeCode`. Los textos fijos de `catalogs.dart` (géneros, velocidades, maderas) pasan a claves ARB; los géneros ya guardados no se renombran. Si el volumen es excesivo, divide en J5a (ARB y selector) y J5b (catálogos).
+  Listo cuando: una prueba verifica que ambos ARB tienen las mismas claves, la app cambia de idioma sin reiniciar y no queda texto en español con el idioma en inglés (barrido de pantallas). Portugués, italiano, alemán, francés, letón, ruso, polaco y neerlandés quedan fuera salvo que se pidan.
+- [ ] **J6. Estanterías y visualización.** Una pantalla con tarjetas y vista previa viva (libros reales del usuario, o de muestra si no hay): Modo de visualización (portada o lomo; estante o lista), Apariencia (altura S/M/L, espaciado ajustado/pequeño/mediano/grande), Indicadores de progreso (subpantalla con los cuatro estados Leyendo, Por leer, Terminado y Abandonado), Elementos visuales (número de libros, insignias de objetivo, insignias de favoritos, colores de estantería) y Madera, luz y pared (F5). La hoja de apariencia de Biblioteca reutiliza los mismos widgets, sin duplicar código.
+  Listo cuando: cada control cambia la vista previa y la Biblioteca, persiste y hay prueba de widget.
+- [ ] **J7. Diseño del perfil.** Pantalla con: "Elige tus tarjetas" (vista previa real de cada una), "Vista de estantes del perfil" (predeterminada, miniestantería o lomo, nuevo `profileShelfStyle` aplicado en Perfil) y "Widgets y orden" (interruptor y arrastre para Tarjetas de perfil, Meta anual, Calendario de lectura, Cita del día, Estanterías y Libros favoritos), con "Restablecer valores predeterminados". Sustituye el editor de tarjetas que hoy está dentro de Perfil. Comprueba que las 7 claves de `profileCardsOrder` se pintan todas.
+  Listo cuando: ocultar, mostrar y reordenar se refleja en Perfil, restablecer vuelve al orden de fábrica y hay pruebas.
+- [ ] **J8. Tarjetas de perfil que faltan.** Añade a Perfil: Resumen de lectura (cuadrícula con total de libros, terminados, páginas, días leídos, racha actual y más larga), Información rápida (mejor día de lectura y sesión promedio, con "Datos insuficientes" si no hay), Estantería personalizada (libros elegidos, nuevo `customShelfBookIds` en `UserProfile`), Cita del día (usa `quoteOfTheDay`, que ya existe) y Libros favoritos. Todas entran en J7.
+  Listo cuando: cada tarjeta calcula con datos reales (pruebas con y sin datos) y no inventa cifras.
+- [ ] **J9. Visualización del calendario.** Pantalla con "Líneas de cronología de libros" (Siempre, Solo para libros sin entradas, Nunca; sustituye al booleano `calendarShowTimelineLines`, migrando true a Siempre y false a Nunca), "Mostrar días fuera del mes", "La semana comienza el" y una vista previa viva del calendario. El diálogo `_CalendarSettingsDialog` de Perfil se reemplaza por un enlace a esta pantalla.
+  Listo cuando: los tres ajustes cambian el calendario de Perfil, la migración está probada y la opción "solo libros sin entradas" dibuja línea solo en libros con fechas y sin sesiones.
+- [ ] **J10. Colores de portada.** Pantalla con explicación, interruptor `extractCoverColors`, estado "Todos tus libros ya tienen colores de portada" o botón "Generar colores (N libros)", y el gráfico de anillo "Tu biblioteca en color" (una porción por libro, tamaño según páginas, color `spineColorHex`; tocar o deslizar muestra el libro; centro con el total). Hoy `extractApproximateColor` promedia bytes del archivo comprimido, no píxeles: decodifica con el paquete `image` (ya declarado) y calcula un color dominante real.
+  Listo cuando: pruebas del color dominante con imágenes de colores conocidos, de la generación por lote y de la geometría del anillo.
+- [ ] **J11. Biblioteca: Estanterías, Géneros y Etiquetas.** Tres pantallas propias (hoy `LibraryCatalogManager` las agrupa en pestañas). Estanterías: icono y color, "N libros", reordenar arrastrando, ordenar por criterio, mostrar u ocultar, crear con "+". Géneros y Etiquetas: lista con editar, borrar y arrastrar, selección múltiple, contador y "+". Etiquetas vacías muestra estado vacío con botón "Añadir etiqueta". Los géneros predeterminados están en español.
+  Listo cuando: las acciones conservan los datos de los libros (renombrar actualiza los libros), "1 libro" en singular y pruebas de widget por pantalla.
+- [ ] **J12. Biblioteca: Series, Ordenar, Importar y Exportar.** Filas a Series y a "Ordenar biblioteca" (ya existen). Importar: pantalla con Goodreads, StoryGraph, Bookmory, Readlog (ZIP) y Kobo, con instrucciones cortas por plataforma y la lógica actual de `_importCsv` e `_importKobo`. Exportar: pantalla que lista qué incluye (libros, citas, notas, sesiones, etiquetas, géneros, estantes, metas) y qué no (ajustes), con el botón de exportar actual.
+  Listo cuando: importar y exportar siguen pasando sus pruebas desde las nuevas pantallas y no queda código duplicado en `app.dart`.
+- [ ] **J13. Lectura.** Filas a Metas (`/profile/goals`), Citas y notas y Registros de compra (rutas existentes). Velocidad de lectura con pantalla propia: los cinco niveles con nombre (Tranquilo 20, Relajado 30, Constante 40, Ágil 50, Veloz 65 páginas/h) como tarjetas, ajuste fino, y subtítulo de la fila "N páginas/h · X min/página". Resúmenes: lista de resúmenes mensuales y anuales pasados que abre el resumen existente (hoy solo se llega al del mes).
+  Listo cuando: cambiar la velocidad actualiza las estimaciones de la ficha del libro y cada resumen pasado abre y se puede compartir.
+- [ ] **J14. Dispositivos: Kobo Sync.** Pantalla con la importación de `KoboReader.sqlite` y una guía de pasos. La sincronización continua con el Kobo no es viable sin su modificación en el dispositivo, así que la pantalla dice claramente que es importación. Termina como `[!]` por C13 (falta archivo real). La fila "Widgets de la pantalla de inicio" la añade D2, solo en Android.
+  Listo cuando: la pantalla importa con la lógica actual y la limitación está escrita en la propia pantalla.
+- [ ] **J15. Ayuda e información.** Consejos (lista corta de guías con botón "Ir a", sin superposiciones), Actualizaciones anteriores (`assets/changelog.md` mostrado por versión), Sugerencias (abre las incidencias del repositorio con `url_launcher`), Acerca de (versión, autor y `showLicensePage`), Términos de uso y Política de privacidad (pantallas con texto de `assets/legal/`; la política debe describir los datos locales, la copia en `appDataFolder` de Drive y las consultas a Google Books y Open Library). "Repetir introducción" la activa H1.
+  Listo cuando: cada fila abre su contenido y hay prueba de widget. Queda `[!]` hasta que el usuario revise los textos legales, anotado en `BLOQUEOS.md`.
+- [ ] **J16. Cierre de Configuración.** Revisa que el buscador indexe todas las filas y subpantallas, que cada ruta se abra (prueba por fila), el barrido de desbordes a 360, 768 y 1280 px con tema claro y oscuro (amplía `visual_review_f6_test.dart`), y que no queden claves ARB huérfanas ni textos en inglés. Actualiza `docs/Configuracion.md` (hecho, descartado o pendiente por función), `IMPLEMENTATION_STATUS.md`, `VALIDACION_MANUAL.md` (punto 9: recorrer Configuración en celular y Windows) y `PROGRESO.md`.
+  Listo cuando: `flutter analyze --no-fatal-infos` y `flutter test` pasan; si falta la revisión visual humana, queda `[!]` con entrada en `BLOQUEOS.md`.
+
 ## D. Android nativo
 
-- [ ] **D2. Widgets** con `home_widget`: estantería, cita del día, temporizador, progreso, objetivo, racha y calendario.
+- [ ] **D2. Widgets** con `home_widget`: estantería, cita del día, temporizador, progreso, objetivo, racha y calendario. Añade también la fila "Widgets de la pantalla de inicio" en Configuración › Dispositivos (solo Android), con una pantalla que explica cómo añadir cada widget.
   Listo cuando: el APK compila, hay pruebas de la lógica y se probó en emulador o celular. Si no, `[!]`.
 
 ## E. Cierre
