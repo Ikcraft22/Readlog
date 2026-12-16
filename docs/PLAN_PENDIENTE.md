@@ -63,6 +63,11 @@ Los activos ya están: `assets/decorations/*.png` (25) y `assets/shelf/plank.png
 - [x] **E2. Verificación final:** `flutter analyze` sin errores ni warnings, formato limpio, todas las pruebas, `flutter build apk --release` y `flutter build windows`.
 - [x] **E3. Informe.** Actualiza `docs/IMPLEMENTATION_STATUS.md` y `docs/VALIDACION_MANUAL.md`: OAuth (hecho), cámara, notificaciones (hecho), widgets, escáner USB, Kobo y CSV reales.
 
+## I. Fondos y patrones generados con IA
+
+- [!] **I1. Prompts para Gemini.** Generar prompts para crear nuevos patrones de fondo (Madera, Ladrillo, Pergamino, Biblioteca, Galaxia, Seda, Hojas, Nubes, Tela tejida, Piedra) que encajen con el estilo de Readlog (procedurales, tileables, sin objetos definidos). Cada patrón debe tener versión clara y oscura.
+  Listo cuando: los prompts están documentados en `docs/` y se pueden generar las imágenes.
+
 ## H. Onboarding (al final, cuando todo lo demás esté listo)
 
 - [ ] **H1. Introducción en el primer inicio** (se puede omitir y repetir desde Configuración), en 7 pasos: bienvenida; nombre; ritmo y duración de sesión; hora del recordatorio con permiso; meta anual de libros; "qué estás leyendo ahora"; estilo de estantería. Guarda en perfil, metas y recordatorios existentes.

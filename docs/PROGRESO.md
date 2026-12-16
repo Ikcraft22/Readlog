@@ -44,8 +44,9 @@ Plan rector: `docs/PLAN_PENDIENTE.md`
 | D1 | [x] | Recordatorios semanales probados en celular (requiere batería «Sin restricciones»).
 | D2 | [ ] | No hay implementación de widgets Android con `home_widget`. |
 | E1 | [x] | Pruebas separadas en `test/unit/` y `test/widget/`; 61 pasan.
-| E2 | [!] | Analyze y pruebas OK; APK debug y Windows compilan. Falta `flutter build apk --release` final.
+| E2 | [x] | Analyze y pruebas OK; APK release y Windows compilan.
 | E3 | [x] | Estado actualizado y `VALIDACION_MANUAL.md` creado; varias tareas funcionales siguen pendientes. |
+| I1 | [!] | Prompts para Gemini generados; pendiente integración en código tras generar imágenes. |
 
 ### A2 — Auditoría
 
@@ -338,3 +339,10 @@ Plan rector: `docs/PLAN_PENDIENTE.md`
 
 - **Estado:** [x] Hecho.
 - **Cambio:** `IMPLEMENTATION_STATUS.md` refleja F1–F6, G1–G5, OAuth/Drive funcionando y Windows compilando; `VALIDACION_MANUAL.md` marca OAuth, notificaciones y Windows como verificados y añade el punto 8 para la revisión visual de la estantería.
+
+### I1 — Prompts para Gemini (fondos y patrones)
+
+- **Estado:** [!] Prompts generados; pendiente integración en código.
+- **Cambio:** generados prompts para 10 nuevos patrones de fondo (Madera, Ladrillo, Pergamino, Biblioteca, Galaxia, Seda, Hojas, Nubes, Tela tejida, Piedra) que encajen con el estilo de Readlog (procedurales, tileables, sin objetos definidos). Cada patrón debe tener versión clara y oscura. Los prompts están en la conversación.
+- **Pendiente:** generar las imágenes con Gemini, añadir las claves en `catalogs.dart` y las texturas en `assets/patterns/`, integrar como nuevas opciones en `backgroundPattern` y como texturas de pared del estante (`ShelfWallBackdrop`).
+- **Verificación:** documentación actualizada en `PLAN_PENDIENTE.md` y `PROGRESO.md`.
