@@ -101,6 +101,21 @@ class _SettingsIndexScreenState extends State<SettingsIndexScreen> {
           // Secciones
           _buildSection(
             query,
+            l10n.settingsNotifications,
+            Icons.notifications_rounded,
+            [
+              _buildSettingItem(
+                query,
+                l10n.settingsNotifications,
+                l10n.settingsNotificationsSubtitle,
+                Icons.notifications_rounded,
+                ['notificaciones', 'recordatorios', 'batería'],
+                () => GoRouter.of(context).push('/settings/notifications'),
+              ),
+            ],
+          ),
+          _buildSection(
+            query,
             l10n.configuration,
             Icons.settings_rounded,
             [

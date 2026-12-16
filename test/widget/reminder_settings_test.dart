@@ -112,4 +112,12 @@ class _FakeReminderScheduler implements ReadingReminderScheduler {
     required String title,
     required String body,
   }) async {}
+
+  @override
+  Future<void> synchronizeMonthly({
+    required bool enabled,
+    required String title,
+    required String body,
+    required bool hasActivityThisMonth,
+  }) async {}
 }

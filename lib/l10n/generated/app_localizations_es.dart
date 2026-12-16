@@ -1719,6 +1719,64 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsAccountSubtitle => 'Editar perfil, Drive y eliminar datos';
 
   @override
+  String get settingsNotifications => 'Notificaciones';
+
+  @override
+  String get settingsNotificationsSubtitle =>
+      'Recordatorios, batería y resumen mensual';
+
+  @override
+  String get settingsRemindersEnabled => 'Recordatorios de lectura';
+
+  @override
+  String get settingsRemindersEnabledSubtitle =>
+      'Recibir avisos para continuar leyendo';
+
+  @override
+  String get settingsReminderDays => 'DÍAS';
+
+  @override
+  String get settingsReminderTime => 'HORA';
+
+  @override
+  String get settingsBatteryWarning => 'Aviso de optimización de batería';
+
+  @override
+  String get settingsBatteryWarningSubtitle =>
+      'Mostrado cuando activas recordatorios';
+
+  @override
+  String get settingsBatteryOptimization => 'Optimización de batería';
+
+  @override
+  String get settingsBatteryOptimizationSubtitle =>
+      'Permite que las notificaciones funcionen en segundo plano';
+
+  @override
+  String get settingsMonthlySummary => 'Resumen mensual';
+
+  @override
+  String get settingsMonthlySummarySubtitle =>
+      'El día 1 de cada mes, si hubo actividad';
+
+  @override
+  String get notificationsNotAvailable => 'Notificaciones no disponibles';
+
+  @override
+  String get notificationsAndroidOnly =>
+      'Esta función solo está disponible en Android';
+
+  @override
+  String get notificationsPermissionDenied =>
+      'Permiso de notificaciones denegado';
+
+  @override
+  String get batterySettingsError => 'Error al abrir ajustes de batería';
+
+  @override
+  String get settingsSaved => 'Ajustes guardados';
+
+  @override
   String get settingsAccount => 'Cuenta';
 
   @override

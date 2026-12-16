@@ -24,6 +24,7 @@ class ReminderSchedulePlanner {
   ReminderSchedulePlanner._();
 
   static const int notificationIdBase = 7200;
+  static const int monthlySummaryId = 7299;
 
   static String configurationKey(AppSettings settings) => [
     settings.remindersEnabled,
@@ -76,6 +77,40 @@ class ReminderSchedulePlanner {
       );
     }).toList();
   }
+
+  static ReminderOccurrence? planMonthly({
+    required bool enabled,
+    required timezone.TZDateTime now,
+  }) {
+    if (!enabled) return null;
+
+    // Día 1 del siguiente mes a las 9:00
+    var scheduledDate = timezone.TZDateTime(
+      now.location,
+      now.year,
+      now.month + 1,
+      1,
+      9,
+      0,
+    );
+    // Si estamos en diciembre, avanzar al año siguiente
+    if (now.month == 12) {
+      scheduledDate = timezone.TZDateTime(
+        now.location,
+        now.year + 1,
+        1,
+        1,
+        9,
+        0,
+      );
+    }
+
+    return ReminderOccurrence(
+      dayOfWeek: 1,
+      notificationId: monthlySummaryId,
+      scheduledDate: scheduledDate,
+    );
+  }
 }
 
 abstract interface class ReadingReminderScheduler {
@@ -85,6 +120,13 @@ abstract interface class ReadingReminderScheduler {
     AppSettings settings, {
     required String title,
     required String body,
+  });
+
+  Future<void> synchronizeMonthly({
+    required bool enabled,
+    required String title,
+    required String body,
+    required bool hasActivityThisMonth,
   });
 }
 
@@ -176,5 +218,49 @@ class ReadingReminderService implements ReadingReminderScheduler {
       }
     }
     _lastConfiguration = configuration;
+  }
+
+  @override
+  Future<void> synchronizeMonthly({
+    required bool enabled,
+    required String title,
+    required String body,
+    required bool hasActivityThisMonth,
+  }) async {
+    if (kIsWeb || !Platform.isAndroid) return;
+    await initialize();
+
+    // Cancelar notificación mensual existente
+    await _notifications.cancel(
+      id: ReminderSchedulePlanner.monthlySummaryId,
+    );
+
+    // Solo programar si está habilitado y hubo actividad este mes
+    if (enabled && hasActivityThisMonth) {
+      final occurrence = ReminderSchedulePlanner.planMonthly(
+        enabled: true,
+        now: timezone.TZDateTime.now(timezone.local),
+      );
+      if (occurrence != null) {
+        const notificationDetails = NotificationDetails(
+          android: AndroidNotificationDetails(
+            _channelId,
+            _channelName,
+            channelDescription: 'Avisos para continuar tu lectura.',
+            importance: Importance.defaultImportance,
+            priority: Priority.defaultPriority,
+          ),
+        );
+        await _notifications.zonedSchedule(
+          id: occurrence.notificationId,
+          title: title,
+          body: body,
+          scheduledDate: occurrence.scheduledDate,
+          notificationDetails: notificationDetails,
+          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          matchDateTimeComponents: DateTimeComponents.dayOfMonthAndTime,
+        );
+      }
+    }
   }
 }

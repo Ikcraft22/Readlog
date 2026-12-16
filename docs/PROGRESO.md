@@ -49,6 +49,7 @@ Plan rector: `docs/PLAN_PENDIENTE.md`
 | I1 | [!] | Prompts para Gemini generados; pendiente integración en código tras generar imágenes. |
 | J1 | [x] | Índice de Configuración creado; subpantallas J2-J16 pendientes. |
 | J2 | [x] | Pantalla de Cuenta creada: editar perfil, Drive, cerrar sesión, eliminar datos (local y Drive). |
+| J3 | [x] | Pantalla de Notificaciones creada: interruptor, días, hora, batería y resumen mensual. Lógica de notificación mensual añadida (pendiente integración en flujo de inicio). |
 
 ### A2 — Auditoría
 

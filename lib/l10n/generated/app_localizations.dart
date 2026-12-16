@@ -3109,6 +3109,108 @@ abstract class AppLocalizations {
   /// **'Editar perfil, Drive y eliminar datos'**
   String get settingsAccountSubtitle;
 
+  /// No description provided for @settingsNotifications.
+  ///
+  /// In es, this message translates to:
+  /// **'Notificaciones'**
+  String get settingsNotifications;
+
+  /// No description provided for @settingsNotificationsSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Recordatorios, batería y resumen mensual'**
+  String get settingsNotificationsSubtitle;
+
+  /// No description provided for @settingsRemindersEnabled.
+  ///
+  /// In es, this message translates to:
+  /// **'Recordatorios de lectura'**
+  String get settingsRemindersEnabled;
+
+  /// No description provided for @settingsRemindersEnabledSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Recibir avisos para continuar leyendo'**
+  String get settingsRemindersEnabledSubtitle;
+
+  /// No description provided for @settingsReminderDays.
+  ///
+  /// In es, this message translates to:
+  /// **'DÍAS'**
+  String get settingsReminderDays;
+
+  /// No description provided for @settingsReminderTime.
+  ///
+  /// In es, this message translates to:
+  /// **'HORA'**
+  String get settingsReminderTime;
+
+  /// No description provided for @settingsBatteryWarning.
+  ///
+  /// In es, this message translates to:
+  /// **'Aviso de optimización de batería'**
+  String get settingsBatteryWarning;
+
+  /// No description provided for @settingsBatteryWarningSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrado cuando activas recordatorios'**
+  String get settingsBatteryWarningSubtitle;
+
+  /// No description provided for @settingsBatteryOptimization.
+  ///
+  /// In es, this message translates to:
+  /// **'Optimización de batería'**
+  String get settingsBatteryOptimization;
+
+  /// No description provided for @settingsBatteryOptimizationSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Permite que las notificaciones funcionen en segundo plano'**
+  String get settingsBatteryOptimizationSubtitle;
+
+  /// No description provided for @settingsMonthlySummary.
+  ///
+  /// In es, this message translates to:
+  /// **'Resumen mensual'**
+  String get settingsMonthlySummary;
+
+  /// No description provided for @settingsMonthlySummarySubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'El día 1 de cada mes, si hubo actividad'**
+  String get settingsMonthlySummarySubtitle;
+
+  /// No description provided for @notificationsNotAvailable.
+  ///
+  /// In es, this message translates to:
+  /// **'Notificaciones no disponibles'**
+  String get notificationsNotAvailable;
+
+  /// No description provided for @notificationsAndroidOnly.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta función solo está disponible en Android'**
+  String get notificationsAndroidOnly;
+
+  /// No description provided for @notificationsPermissionDenied.
+  ///
+  /// In es, this message translates to:
+  /// **'Permiso de notificaciones denegado'**
+  String get notificationsPermissionDenied;
+
+  /// No description provided for @batterySettingsError.
+  ///
+  /// In es, this message translates to:
+  /// **'Error al abrir ajustes de batería'**
+  String get batterySettingsError;
+
+  /// No description provided for @settingsSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajustes guardados'**
+  String get settingsSaved;
+
   /// No description provided for @settingsAccount.
   ///
   /// In es, this message translates to:
