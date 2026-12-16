@@ -99,23 +99,6 @@ class _SettingsIndexScreenState extends State<SettingsIndexScreen> {
           const SizedBox(height: 24),
 
           // Secciones
-          // Por ahora, mientras J2-J16 no estén implementadas, solo mostramos
-          // CUENTA que navega a J2.
-          _buildSection(
-            query,
-            l10n.settingsSectionAccount,
-            Icons.account_circle_rounded,
-            [
-              _buildSettingItem(
-                query,
-                l10n.settingsAccount,
-                l10n.settingsAccountSubtitle,
-                Icons.person_rounded,
-                ['cuenta', 'perfil', 'editar'],
-                () => GoRouter.of(context).push('/settings/account'),
-              ),
-            ],
-          ),
           _buildSection(
             query,
             l10n.configuration,
