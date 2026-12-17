@@ -62,7 +62,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 onPressed: () => showDialog<void>(
                   context: context,
                   builder: (_) =>
-                      _ProfileEditorDialog(repository: repo, profile: profile),
+                      ProfileEditorDialog(repository: repo, profile: profile),
                 ),
               ),
               IconButton(
@@ -350,17 +350,21 @@ const _profileCardIds = [
   'reading_now',
 ];
 
-class _ProfileEditorDialog extends StatefulWidget {
-  const _ProfileEditorDialog({required this.repository, required this.profile});
+class ProfileEditorDialog extends StatefulWidget {
+  const ProfileEditorDialog({
+    super.key,
+    required this.repository,
+    required this.profile,
+  });
 
   final ReadlogRepository repository;
   final UserProfile profile;
 
   @override
-  State<_ProfileEditorDialog> createState() => _ProfileEditorDialogState();
+  State<ProfileEditorDialog> createState() => _ProfileEditorDialogState();
 }
 
-class _ProfileEditorDialogState extends State<_ProfileEditorDialog> {
+class _ProfileEditorDialogState extends State<ProfileEditorDialog> {
   late final TextEditingController _nameController;
   late final TextEditingController _usernameController;
   late final TextEditingController _bioController;

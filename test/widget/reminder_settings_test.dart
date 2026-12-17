@@ -10,7 +10,7 @@ import 'package:readlog/data/repositories/readlog_repository.dart';
 import 'package:readlog/data/services/reading_reminder_service.dart';
 import 'package:readlog/domain/models/goal_and_profile.dart';
 import 'package:readlog/l10n/generated/app_localizations.dart';
-import 'package:readlog/app.dart';
+import 'package:readlog/ui/features/settings/reminders_settings_screen.dart';
 
 void main() {
   testWidgets('Android reminder settings request permission and choose days', (
@@ -39,17 +39,11 @@ void main() {
           GlobalCupertinoLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: SettingsScreen(
+        home: RemindersSettingsScreen(
           repository: repository,
           reminderScheduler: reminderScheduler,
         ),
       ),
-    );
-    await tester.pumpAndSettle();
-
-    await tester.enterText(
-      find.byKey(const ValueKey('settings-search')),
-      'recordatorios',
     );
     await tester.pumpAndSettle();
 

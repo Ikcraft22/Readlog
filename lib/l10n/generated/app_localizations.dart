@@ -3744,6 +3744,102 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Biblioteca clásica'**
   String get shelfWallClassic;
+
+  /// No description provided for @settingsSectionAccount.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta'**
+  String get settingsSectionAccount;
+
+  /// No description provided for @settingsSectionAppearance.
+  ///
+  /// In es, this message translates to:
+  /// **'Apariencia'**
+  String get settingsSectionAppearance;
+
+  /// No description provided for @settingsSectionReading.
+  ///
+  /// In es, this message translates to:
+  /// **'Lectura'**
+  String get settingsSectionReading;
+
+  /// No description provided for @importExport.
+  ///
+  /// In es, this message translates to:
+  /// **'Importar y exportar'**
+  String get importExport;
+
+  /// No description provided for @importExportSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Copia de seguridad, CSV, ZIP y Kobo'**
+  String get importExportSubtitle;
+
+  /// No description provided for @settingsShelfSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Madera, luz y fondo de pared'**
+  String get settingsShelfSubtitle;
+
+  /// No description provided for @settingsKeywordsSync.
+  ///
+  /// In es, this message translates to:
+  /// **'drive google nube copia respaldo cuenta sincronizar conectar desconectar'**
+  String get settingsKeywordsSync;
+
+  /// No description provided for @settingsKeywordsReminders.
+  ///
+  /// In es, this message translates to:
+  /// **'recordatorios notificaciones avisos alarma hora dias'**
+  String get settingsKeywordsReminders;
+
+  /// No description provided for @settingsKeywordsTheme.
+  ///
+  /// In es, this message translates to:
+  /// **'tema colores oscuro claro modo personalizado acento'**
+  String get settingsKeywordsTheme;
+
+  /// No description provided for @settingsKeywordsBackground.
+  ///
+  /// In es, this message translates to:
+  /// **'fondo patron puntos lineas papel'**
+  String get settingsKeywordsBackground;
+
+  /// No description provided for @settingsKeywordsShelf.
+  ///
+  /// In es, this message translates to:
+  /// **'estanteria estante repisa madera luz pared'**
+  String get settingsKeywordsShelf;
+
+  /// No description provided for @settingsKeywordsImportExport.
+  ///
+  /// In es, this message translates to:
+  /// **'exportar importar csv zip kobo goodreads storygraph bookmory copia respaldo'**
+  String get settingsKeywordsImportExport;
+
+  /// No description provided for @settingsKeywordsCatalogKeys.
+  ///
+  /// In es, this message translates to:
+  /// **'api clave claves google books catalogo busqueda libros'**
+  String get settingsKeywordsCatalogKeys;
+
+  /// No description provided for @settingsKeywordsReadingSpeed.
+  ///
+  /// In es, this message translates to:
+  /// **'velocidad ritmo paginas hora minutos lectura'**
+  String get settingsKeywordsReadingSpeed;
+
+  /// No description provided for @settingsNoResults.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin resultados para «{query}»'**
+  String settingsNoResults(String query);
+
+  /// No description provided for @settingsVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'Readlog v{version}'**
+  String settingsVersion(String version);
 }
 
 class _AppLocalizationsDelegate

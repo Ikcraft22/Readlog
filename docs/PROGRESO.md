@@ -47,9 +47,6 @@ Plan rector: `docs/PLAN_PENDIENTE.md`
 | E2 | [x] | Analyze y pruebas OK; APK release y Windows compilan.
 | E3 | [x] | Estado actualizado y `VALIDACION_MANUAL.md` creado; varias tareas funcionales siguen pendientes. |
 | I1 | [!] | Prompts para Gemini generados; pendiente integración en código tras generar imágenes. |
-| J1 | [x] | Índice de Configuración creado; subpantallas J2-J16 pendientes. |
-| J2 | [x] | Pantalla de Cuenta creada: editar perfil, Drive, cerrar sesión, eliminar datos (local y Drive). |
-| J3 | [x] | Pantalla de Notificaciones creada: interruptor, días, hora, batería y resumen mensual. Lógica de notificación mensual añadida (pendiente integración en flujo de inicio). |
 
 ### A2 — Auditoría
 
@@ -352,8 +349,8 @@ Plan rector: `docs/PLAN_PENDIENTE.md`
 
 ### J1 — Índice de Configuración
 
-- **Estado:** [x] Hecho y verificado.
-- **Cambio:** creada `SettingsIndexScreen` en `lib/ui/features/settings/settings_index_screen.dart` con buscador, tarjeta de perfil (avatar, displayName, username), versión al pie (`package_info_plus` añadido a pubspec.yaml) y estructura de 6 secciones (CUENTA, APARIENCIA, BIBLIOTECA, LECTURA, DISPOSITIVOS, AYUDA). Por ahora, mientras J2-J16 no estén implementadas, el índice muestra una sola fila "Configuración completa" que navega a `/settings/legacy` (la pantalla original de SettingsScreen renombrada en ruta). La ruta `/settings` ahora apunta al índice. Añadidas claves ARB para las secciones y subtítulos.
-- **Pruebas:** 93 pruebas pasan (sin cambios funcionales). `flutter analyze --no-fatal-infos` sin errores ni warnings nuevos (solo infos de deprecación existentes).
-- **Verificación:** `flutter pub get` (package_info_plus ^10.2.2 añadido), `flutter gen-l10n`, `flutter analyze --no-fatal-infos`, `flutter test`.
-- **Commit:** este registro se versiona en el commit `J1` de la tarea.
+- **Estado:** [!] Código y pruebas escritos; falta ejecutar `flutter analyze`, `flutter test` y revisar en Windows y celular (se entregó como parche sin compilar).
+- **Cambio:** `SettingsScreen` sale de `lib/app.dart` y pasa a `lib/ui/features/settings/`: índice con buscador, tarjeta de perfil (abre el editor actual, ahora público como `ProfileEditorDialog`), secciones CUENTA, APARIENCIA, BIBLIOTECA y LECTURA (solo con filas cuyo destino existe) y versión al pie con `package_info_plus`. Subpantallas con el código movido tal cual: Sincronización, Importar y exportar, Claves de búsqueda, Tema, Fondo, Estantería, Velocidad y Recordatorios (solo Android). Rutas `/settings/...` en `settings_routes.dart`; `app.dart` solo las registra.
+- **Búsqueda:** un único índice (`settings_search_index.dart`) con filas, ajustes anidados y sinónimos desde ARB; ignora tildes y exige todas las palabras.
+- **Pruebas:** `settings_test.dart` (índice, cada fila abre su pantalla, búsqueda anidada, Fondo, Tema, Velocidad), `reminder_settings_test.dart` (ahora sobre `RemindersSettingsScreen`) y `test/unit/settings_search_index_test.dart`.
+- **Pendiente:** `flutter pub get` regenera `pubspec.lock` y los archivos de plugins de Windows (nuevo plugin `package_info_plus`); comprobar que `lib/l10n/generated/` queda sin diferencias tras generar.

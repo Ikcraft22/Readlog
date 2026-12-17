@@ -1,0 +1,65 @@
+import 'package:go_router/go_router.dart';
+
+import '../../../data/repositories/readlog_repository.dart';
+import '../../../data/services/reading_reminder_service.dart';
+import 'background_settings_screen.dart';
+import 'catalog_keys_settings_screen.dart';
+import 'import_export_settings_screen.dart';
+import 'reading_speed_settings_screen.dart';
+import 'reminders_settings_screen.dart';
+import 'settings_screen.dart';
+import 'shelf_settings_screen.dart';
+import 'sync_settings_screen.dart';
+import 'theme_settings_screen.dart';
+
+/// Rutas `/settings` y sus subpantallas. `app.dart` solo las registra.
+List<GoRoute> settingsRoutes({
+  required ReadlogRepository repository,
+  ReadingReminderScheduler? reminderScheduler,
+  AppVersionLoader? appVersionLoader,
+}) => [
+  GoRoute(
+    path: '/settings',
+    builder: (_, _) => SettingsScreen(
+      repository: repository,
+      appVersionLoader: appVersionLoader,
+    ),
+    routes: [
+      GoRoute(
+        path: 'sync',
+        builder: (_, _) => SyncSettingsScreen(repository: repository),
+      ),
+      GoRoute(
+        path: 'import-export',
+        builder: (_, _) => ImportExportSettingsScreen(repository: repository),
+      ),
+      GoRoute(
+        path: 'catalog-keys',
+        builder: (_, _) => CatalogKeysSettingsScreen(repository: repository),
+      ),
+      GoRoute(
+        path: 'theme',
+        builder: (_, _) => ThemeSettingsScreen(repository: repository),
+      ),
+      GoRoute(
+        path: 'background',
+        builder: (_, _) => BackgroundSettingsScreen(repository: repository),
+      ),
+      GoRoute(
+        path: 'shelf',
+        builder: (_, _) => ShelfSettingsScreen(repository: repository),
+      ),
+      GoRoute(
+        path: 'reading-speed',
+        builder: (_, _) => ReadingSpeedSettingsScreen(repository: repository),
+      ),
+      GoRoute(
+        path: 'reminders',
+        builder: (_, _) => RemindersSettingsScreen(
+          repository: repository,
+          reminderScheduler: reminderScheduler,
+        ),
+      ),
+    ],
+  ),
+];
