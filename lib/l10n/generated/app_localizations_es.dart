@@ -1829,4 +1829,63 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get shelfWallClassic => 'Biblioteca clásica';
+
+  @override
+  String get settingsSectionAccount => 'Cuenta';
+
+  @override
+  String get settingsSectionAppearance => 'Apariencia';
+
+  @override
+  String get settingsSectionReading => 'Lectura';
+
+  @override
+  String get importExport => 'Importar y exportar';
+
+  @override
+  String get importExportSubtitle => 'Copia de seguridad, CSV, ZIP y Kobo';
+
+  @override
+  String get settingsShelfSubtitle => 'Madera, luz y fondo de pared';
+
+  @override
+  String get settingsKeywordsSync =>
+      'drive google nube copia respaldo cuenta sincronizar conectar desconectar';
+
+  @override
+  String get settingsKeywordsReminders =>
+      'recordatorios notificaciones avisos alarma hora dias';
+
+  @override
+  String get settingsKeywordsTheme =>
+      'tema colores oscuro claro modo personalizado acento';
+
+  @override
+  String get settingsKeywordsBackground => 'fondo patron puntos lineas papel';
+
+  @override
+  String get settingsKeywordsShelf =>
+      'estanteria estante repisa madera luz pared';
+
+  @override
+  String get settingsKeywordsImportExport =>
+      'exportar importar csv zip kobo goodreads storygraph bookmory copia respaldo';
+
+  @override
+  String get settingsKeywordsCatalogKeys =>
+      'api clave claves google books catalogo busqueda libros';
+
+  @override
+  String get settingsKeywordsReadingSpeed =>
+      'velocidad ritmo paginas hora minutos lectura';
+
+  @override
+  String settingsNoResults(String query) {
+    return 'Sin resultados para «$query»';
+  }
+
+  @override
+  String settingsVersion(String version) {
+    return 'Readlog v$version';
+  }
 }

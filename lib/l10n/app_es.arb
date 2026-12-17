@@ -1295,5 +1295,35 @@
   "shelfWallPlaster": "Estuco suave",
   "shelfWallWoodPanel": "Panel de madera",
   "shelfWallBrick": "Ladrillo sutil",
-  "shelfWallClassic": "Biblioteca clásica"
+  "shelfWallClassic": "Biblioteca clásica",
+  "settingsSectionAccount": "Cuenta",
+  "settingsSectionAppearance": "Apariencia",
+  "settingsSectionReading": "Lectura",
+  "importExport": "Importar y exportar",
+  "importExportSubtitle": "Copia de seguridad, CSV, ZIP y Kobo",
+  "settingsShelfSubtitle": "Madera, luz y fondo de pared",
+  "settingsKeywordsSync": "drive google nube copia respaldo cuenta sincronizar conectar desconectar",
+  "settingsKeywordsReminders": "recordatorios notificaciones avisos alarma hora dias",
+  "settingsKeywordsTheme": "tema colores oscuro claro modo personalizado acento",
+  "settingsKeywordsBackground": "fondo patron puntos lineas papel",
+  "settingsKeywordsShelf": "estanteria estante repisa madera luz pared",
+  "settingsKeywordsImportExport": "exportar importar csv zip kobo goodreads storygraph bookmory copia respaldo",
+  "settingsKeywordsCatalogKeys": "api clave claves google books catalogo busqueda libros",
+  "settingsKeywordsReadingSpeed": "velocidad ritmo paginas hora minutos lectura",
+  "settingsNoResults": "Sin resultados para «{query}»",
+  "@settingsNoResults": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsVersion": "Readlog v{version}",
+  "@settingsVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -346,3 +346,11 @@ Plan rector: `docs/PLAN_PENDIENTE.md`
 - **Cambio:** generados prompts para 10 nuevos patrones de fondo (Madera, Ladrillo, Pergamino, Biblioteca, Galaxia, Seda, Hojas, Nubes, Tela tejida, Piedra) que encajen con el estilo de Readlog (procedurales, tileables, sin objetos definidos). Cada patrón debe tener versión clara y oscura. Los prompts están en la conversación.
 - **Pendiente:** generar las imágenes con Gemini, añadir las claves en `catalogs.dart` y las texturas en `assets/patterns/`, integrar como nuevas opciones en `backgroundPattern` y como texturas de pared del estante (`ShelfWallBackdrop`).
 - **Verificación:** documentación actualizada en `PLAN_PENDIENTE.md` y `PROGRESO.md`.
+
+### J1 — Índice de Configuración
+
+- **Estado:** [!] Código y pruebas escritos; falta ejecutar `flutter analyze`, `flutter test` y revisar en Windows y celular (se entregó como parche sin compilar).
+- **Cambio:** `SettingsScreen` sale de `lib/app.dart` y pasa a `lib/ui/features/settings/`: índice con buscador, tarjeta de perfil (abre el editor actual, ahora público como `ProfileEditorDialog`), secciones CUENTA, APARIENCIA, BIBLIOTECA y LECTURA (solo con filas cuyo destino existe) y versión al pie con `package_info_plus`. Subpantallas con el código movido tal cual: Sincronización, Importar y exportar, Claves de búsqueda, Tema, Fondo, Estantería, Velocidad y Recordatorios (solo Android). Rutas `/settings/...` en `settings_routes.dart`; `app.dart` solo las registra.
+- **Búsqueda:** un único índice (`settings_search_index.dart`) con filas, ajustes anidados y sinónimos desde ARB; ignora tildes y exige todas las palabras.
+- **Pruebas:** `settings_test.dart` (índice, cada fila abre su pantalla, búsqueda anidada, Fondo, Tema, Velocidad), `reminder_settings_test.dart` (ahora sobre `RemindersSettingsScreen`) y `test/unit/settings_search_index_test.dart`.
+- **Pendiente:** `flutter pub get` regenera `pubspec.lock` y los archivos de plugins de Windows (nuevo plugin `package_info_plus`); comprobar que `lib/l10n/generated/` queda sin diferencias tras generar.
