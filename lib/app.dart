@@ -10,6 +10,7 @@ import 'ui/features/add_book/add_book_screens.dart';
 import 'ui/features/book_detail/book_detail_screen.dart';
 import 'ui/features/library/library_collections_screens.dart';
 import 'ui/features/library/library_screen.dart';
+import 'ui/features/library/library_tidy_screen.dart';
 import 'ui/features/library/shelf_detail_screen.dart';
 import 'ui/features/profile/goals_screen.dart';
 import 'ui/features/profile/profile_screen.dart';
@@ -115,6 +116,10 @@ class ReadlogApp extends StatefulWidget {
         GoRoute(
           path: '/library/series',
           builder: (_, __) => SeriesListScreen(repository: repository),
+        ),
+        GoRoute(
+          path: '/library/tidy',
+          builder: (_, __) => LibraryTidyScreen(repository: repository),
         ),
         GoRoute(
           path: '/library/quotes',

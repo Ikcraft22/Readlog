@@ -3840,6 +3840,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Readlog v{version}'**
   String settingsVersion(String version);
+
+  /// No description provided for @settingsComingSoon.
+  ///
+  /// In es, this message translates to:
+  /// **'Próximamente: esta pantalla se construye en su tarea correspondiente.'**
+  String get settingsComingSoon;
 }
 
 class _AppLocalizationsDelegate

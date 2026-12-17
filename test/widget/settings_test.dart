@@ -14,7 +14,7 @@ import 'package:readlog/ui/features/settings/background_settings_screen.dart';
 import 'package:readlog/ui/features/settings/catalog_keys_settings_screen.dart';
 import 'package:readlog/ui/features/settings/import_export_settings_screen.dart';
 import 'package:readlog/ui/features/settings/reading_speed_settings_screen.dart';
-import 'package:readlog/ui/features/settings/reminders_settings_screen.dart';
+import 'package:readlog/ui/features/settings/settings_placeholder_screen.dart';
 import 'package:readlog/ui/features/settings/settings_routes.dart';
 import 'package:readlog/ui/features/settings/settings_screen.dart';
 import 'package:readlog/ui/features/settings/shelf_settings_screen.dart';
@@ -36,7 +36,8 @@ void main() {
       expect(find.text(section), findsOneWidget);
     }
     // Secciones sin filas todavía no se muestran.
-    expect(find.text('DISPOSITIVOS'), findsNothing);
+    expect(find.text('DISPOSITIVOS'), findsOneWidget);
+    expect(find.text('AYUDA E INFORMACIÓN'), findsOneWidget);
     expect(find.text('Readlog v1.2.3'), findsOneWidget);
   });
 
@@ -47,7 +48,6 @@ void main() {
 
     final screens = <String, Type>{
       'sync': SyncSettingsScreen,
-      'reminders': RemindersSettingsScreen,
       'theme': ThemeSettingsScreen,
       'background': BackgroundSettingsScreen,
       'shelf': ShelfSettingsScreen,
@@ -68,6 +68,56 @@ void main() {
       await _goBack(tester);
       await tester.pumpAndSettle();
       expect(find.byType(SettingsScreen), findsOneWidget);
+    }
+  });
+
+  testWidgets('rows of later J tasks open the coming-soon screen', (
+    tester,
+  ) async {
+    final repository = await _repository(tester);
+    await tester.pumpWidget(_settingsApp(repository));
+    await tester.pumpAndSettle();
+
+    for (final id in [
+      'language',
+      'profile-design',
+      'calendar-display',
+      'cover-colors',
+      'shelves',
+      'genres',
+      'tags',
+      'summaries',
+      'kobo-sync',
+      'tips',
+      'previous-updates',
+      'suggestions',
+      'about',
+      'terms',
+      'privacy',
+    ]) {
+      final row = find.byKey(ValueKey('settings-row-$id'));
+      expect(row, findsOneWidget, reason: 'falta la fila $id');
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      expect(find.byType(SettingsPlaceholderScreen), findsOneWidget);
+      expect(find.textContaining('Próximamente'), findsOneWidget);
+      await _goBack(tester);
+    }
+
+    // Filas que apuntan a pantallas que ya existen fuera de Configuración.
+    for (final id in [
+      'notifications',
+      'series',
+      'sort-library',
+      'goals',
+      'quotes',
+      'purchases',
+    ]) {
+      expect(
+        find.byKey(ValueKey('settings-row-$id')),
+        findsOneWidget,
+        reason: 'falta la fila $id',
+      );
     }
   });
 
@@ -227,7 +277,7 @@ Future<void> _goBack(WidgetTester tester) async {
 }
 
 Future<ReadlogRepository> _repository(WidgetTester tester) async {
-  tester.view.physicalSize = const Size(1000, 1800);
+  tester.view.physicalSize = const Size(1000, 5000);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);

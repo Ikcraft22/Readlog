@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../../data/repositories/readlog_repository.dart';
 import '../../../l10n/context_localizations.dart';
 import '../../core/theme/readlog_theme.dart';
-import 'reminders_settings_screen.dart';
 
 /// Rutas de Configuración. `app.dart` las registra con `settingsRoutes`.
 abstract final class SettingsRoutes {
@@ -16,10 +15,22 @@ abstract final class SettingsRoutes {
   static const shelf = '/settings/shelf';
   static const readingSpeed = '/settings/reading-speed';
   static const reminders = '/settings/reminders';
+  static const account = '/settings/account';
+  static const notifications = '/settings/notifications';
+
+  /// Pantalla provisional de una fila cuya tarea J aún no se construye.
+  static String soon(String id) => '/settings/soon/$id';
+
+  // Rutas que ya existen fuera de Configuración.
+  static const series = '/library/series';
+  static const tidyLibrary = '/library/tidy';
+  static const quotes = '/library/quotes';
+  static const purchases = '/library/purchases';
+  static const goals = '/profile/goals';
 }
 
 /// Secciones del índice. Una sección sin filas no se muestra.
-enum SettingsSection { account, appearance, library, reading }
+enum SettingsSection { account, appearance, library, reading, devices, help }
 
 /// Una fila del índice o un ajuste anidado dentro de una subpantalla.
 /// Es el único índice de búsqueda de Configuración.
@@ -84,6 +95,8 @@ String settingsSectionLabel(BuildContext context, SettingsSection section) =>
       SettingsSection.appearance => context.l10n.settingsSectionAppearance,
       SettingsSection.library => context.l10n.library,
       SettingsSection.reading => context.l10n.settingsSectionReading,
+      SettingsSection.devices => context.l10n.settingsSectionDevices,
+      SettingsSection.help => context.l10n.settingsSectionHelp,
     };
 
 String _backgroundLabel(BuildContext context, String pattern) =>
@@ -109,7 +122,6 @@ List<SettingsEntry> buildSettingsEntries(
   final backgroundTitle = l10n.backgrounds;
   final shelfTitle = l10n.bookshelfSettings;
   final speedTitle = l10n.readingSpeed;
-  final remindersTitle = l10n.readingReminders;
 
   return [
     SettingsEntry(
@@ -125,16 +137,15 @@ List<SettingsEntry> buildSettingsEntries(
       keywords: l10n.settingsKeywordsSync,
       route: SettingsRoutes.sync,
     ),
-    if (settingsRemindersSupported)
-      SettingsEntry(
-        id: 'reminders',
-        section: SettingsSection.account,
-        icon: Icons.notifications_outlined,
-        title: remindersTitle,
-        subtitle: l10n.readingRemindersDescription,
-        keywords: l10n.settingsKeywordsReminders,
-        route: SettingsRoutes.reminders,
-      ),
+    SettingsEntry(
+      id: 'notifications',
+      section: SettingsSection.account,
+      icon: Icons.notifications_outlined,
+      title: l10n.settingsNotifications,
+      subtitle: l10n.settingsNotificationsSubtitle,
+      keywords: l10n.settingsKeywordsReminders,
+      route: SettingsRoutes.notifications,
+    ),
     SettingsEntry(
       id: 'theme',
       section: SettingsSection.appearance,
@@ -163,6 +174,38 @@ List<SettingsEntry> buildSettingsEntries(
       route: SettingsRoutes.shelf,
     ),
     SettingsEntry(
+      id: 'language',
+      section: SettingsSection.appearance,
+      icon: Icons.language_outlined,
+      title: l10n.language,
+      subtitle: l10n.settingsLanguageSubtitle,
+      route: SettingsRoutes.soon('language'),
+    ),
+    SettingsEntry(
+      id: 'profile-design',
+      section: SettingsSection.appearance,
+      icon: Icons.dashboard_customize_outlined,
+      title: l10n.settingsProfileDesign,
+      subtitle: l10n.settingsProfileDesignSubtitle,
+      route: SettingsRoutes.soon('profile-design'),
+    ),
+    SettingsEntry(
+      id: 'calendar-display',
+      section: SettingsSection.appearance,
+      icon: Icons.calendar_month_outlined,
+      title: l10n.settingsCalendarDisplay,
+      subtitle: l10n.settingsCalendarDisplaySubtitle,
+      route: SettingsRoutes.soon('calendar-display'),
+    ),
+    SettingsEntry(
+      id: 'cover-colors',
+      section: SettingsSection.appearance,
+      icon: Icons.color_lens_outlined,
+      title: l10n.settingsCoverColors,
+      subtitle: l10n.settingsCoverColorsSubtitle,
+      route: SettingsRoutes.soon('cover-colors'),
+    ),
+    SettingsEntry(
       id: 'import-export',
       section: SettingsSection.library,
       icon: Icons.swap_vert_rounded,
@@ -181,6 +224,43 @@ List<SettingsEntry> buildSettingsEntries(
       route: SettingsRoutes.catalogKeys,
     ),
     SettingsEntry(
+      id: 'shelves',
+      section: SettingsSection.library,
+      icon: Icons.shelves,
+      title: l10n.shelves,
+      route: SettingsRoutes.soon('shelves'),
+    ),
+    SettingsEntry(
+      id: 'genres',
+      section: SettingsSection.library,
+      icon: Icons.category_outlined,
+      title: l10n.genres,
+      route: SettingsRoutes.soon('genres'),
+    ),
+    SettingsEntry(
+      id: 'tags',
+      section: SettingsSection.library,
+      icon: Icons.label_outline,
+      title: l10n.tags,
+      route: SettingsRoutes.soon('tags'),
+    ),
+    SettingsEntry(
+      id: 'series',
+      section: SettingsSection.library,
+      icon: Icons.auto_stories_outlined,
+      title: l10n.series,
+      subtitle: l10n.settingsSeriesSubtitle,
+      route: SettingsRoutes.series,
+    ),
+    SettingsEntry(
+      id: 'sort-library',
+      section: SettingsSection.library,
+      icon: Icons.sort_rounded,
+      title: l10n.settingsSortLibrary,
+      subtitle: l10n.settingsSortLibrarySubtitle,
+      route: SettingsRoutes.tidyLibrary,
+    ),
+    SettingsEntry(
       id: 'reading-speed',
       section: SettingsSection.reading,
       icon: Icons.speed_rounded,
@@ -188,6 +268,92 @@ List<SettingsEntry> buildSettingsEntries(
       subtitle: l10n.pagesPerHour('${settings.readingSpeedPagesPerHour}'),
       keywords: l10n.settingsKeywordsReadingSpeed,
       route: SettingsRoutes.readingSpeed,
+    ),
+    SettingsEntry(
+      id: 'goals',
+      section: SettingsSection.reading,
+      icon: Icons.flag_outlined,
+      title: l10n.readingGoals,
+      route: SettingsRoutes.goals,
+    ),
+    SettingsEntry(
+      id: 'quotes',
+      section: SettingsSection.reading,
+      icon: Icons.format_quote_rounded,
+      title: l10n.settingsQuotesAndNotes,
+      subtitle: l10n.settingsQuotesAndNotesSubtitle,
+      route: SettingsRoutes.quotes,
+    ),
+    SettingsEntry(
+      id: 'purchases',
+      section: SettingsSection.reading,
+      icon: Icons.receipt_long_outlined,
+      title: l10n.settingsPurchaseRecords,
+      subtitle: l10n.settingsPurchaseRecordsSubtitle,
+      route: SettingsRoutes.purchases,
+    ),
+    SettingsEntry(
+      id: 'summaries',
+      section: SettingsSection.reading,
+      icon: Icons.insights_outlined,
+      title: l10n.settingsSummaries,
+      subtitle: l10n.settingsSummariesSubtitle,
+      route: SettingsRoutes.soon('summaries'),
+    ),
+    SettingsEntry(
+      id: 'kobo-sync',
+      section: SettingsSection.devices,
+      icon: Icons.tablet_outlined,
+      title: l10n.settingsKoboSync,
+      route: SettingsRoutes.soon('kobo-sync'),
+    ),
+    SettingsEntry(
+      id: 'tips',
+      section: SettingsSection.help,
+      icon: Icons.lightbulb_outline,
+      title: l10n.settingsTips,
+      subtitle: l10n.settingsTipsSubtitle,
+      route: SettingsRoutes.soon('tips'),
+    ),
+    SettingsEntry(
+      id: 'previous-updates',
+      section: SettingsSection.help,
+      icon: Icons.history_rounded,
+      title: l10n.settingsPreviousUpdates,
+      subtitle: l10n.settingsPreviousUpdatesSubtitle,
+      route: SettingsRoutes.soon('previous-updates'),
+    ),
+    SettingsEntry(
+      id: 'suggestions',
+      section: SettingsSection.help,
+      icon: Icons.chat_bubble_outline,
+      title: l10n.settingsSuggestions,
+      subtitle: l10n.settingsSuggestionsSubtitle,
+      route: SettingsRoutes.soon('suggestions'),
+    ),
+    SettingsEntry(
+      id: 'about',
+      section: SettingsSection.help,
+      icon: Icons.info_outline,
+      title: l10n.settingsAbout,
+      subtitle: l10n.settingsAboutSubtitle,
+      route: SettingsRoutes.soon('about'),
+    ),
+    SettingsEntry(
+      id: 'terms',
+      section: SettingsSection.help,
+      icon: Icons.description_outlined,
+      title: l10n.settingsTerms,
+      subtitle: l10n.settingsTermsSubtitle,
+      route: SettingsRoutes.soon('terms'),
+    ),
+    SettingsEntry(
+      id: 'privacy',
+      section: SettingsSection.help,
+      icon: Icons.privacy_tip_outlined,
+      title: l10n.settingsPrivacy,
+      subtitle: l10n.settingsPrivacySubtitle,
+      route: SettingsRoutes.soon('privacy'),
     ),
 
     // Ajustes que viven dentro de una subpantalla.
@@ -273,13 +439,12 @@ List<SettingsEntry> buildSettingsEntries(
       parentTitle: speedTitle,
       route: SettingsRoutes.readingSpeed,
     ),
-    if (settingsRemindersSupported)
-      SettingsEntry(
-        id: 'nested-reminder-time',
-        icon: Icons.notifications_outlined,
-        title: l10n.readingReminderTime,
-        parentTitle: remindersTitle,
-        route: SettingsRoutes.reminders,
-      ),
+    SettingsEntry(
+      id: 'nested-reminder-time',
+      icon: Icons.notifications_outlined,
+      title: l10n.readingReminderTime,
+      parentTitle: l10n.settingsNotifications,
+      route: SettingsRoutes.notifications,
+    ),
   ];
 }

@@ -7,7 +7,6 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../../data/repositories/readlog_repository.dart';
 import '../../../l10n/context_localizations.dart';
-import '../profile/profile_screen.dart' show ProfileEditorDialog;
 import 'settings_common.dart';
 import 'settings_search_index.dart';
 
@@ -47,16 +46,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
-  void _editProfile(BuildContext context) {
-    showDialog<void>(
-      context: context,
-      builder: (_) => ProfileEditorDialog(
-        repository: repository,
-        profile: repository.profile,
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -89,7 +78,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             else ...[
               _ProfileCard(
                 repository: repository,
-                onTap: () => _editProfile(context),
+                onTap: () => context.push(SettingsRoutes.account),
               ),
               const SizedBox(height: 24),
               for (final section in SettingsSection.values)

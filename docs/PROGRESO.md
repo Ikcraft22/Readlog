@@ -354,3 +354,10 @@ Plan rector: `docs/PLAN_PENDIENTE.md`
 - **Búsqueda:** un único índice (`settings_search_index.dart`) con filas, ajustes anidados y sinónimos desde ARB; ignora tildes y exige todas las palabras.
 - **Pruebas:** `settings_test.dart` (índice, cada fila abre su pantalla, búsqueda anidada, Fondo, Tema, Velocidad), `reminder_settings_test.dart` (ahora sobre `RemindersSettingsScreen`) y `test/unit/settings_search_index_test.dart`.
 - **Pendiente:** `flutter pub get` regenera `pubspec.lock` y los archivos de plugins de Windows (nuevo plugin `package_info_plus`); comprobar que `lib/l10n/generated/` queda sin diferencias tras generar.
+
+### J (botones del índice) — filas de J2 a J15
+
+- **Estado:** [!] Solo botones, sin lógica; falta `flutter analyze`, `flutter test` y revisar en Windows y celular.
+- **Cambio:** el índice de Configuración tiene ahora las seis secciones con una fila por tarea J. La tarjeta de perfil abre Cuenta (J2, `/settings/account`) y "Notificaciones" sustituye a la fila Recordatorios (J3, `/settings/notifications`). Series, Ordenar biblioteca (nueva ruta `/library/tidy`), Metas, Citas y notas y Registros de compra abren sus pantallas existentes. Idioma, Diseño del perfil, Visualización del calendario, Colores de portada, Estanterías, Géneros, Etiquetas, Resúmenes, Kobo Sync y las seis filas de Ayuda e información abren `SettingsPlaceholderScreen` ("Próximamente") hasta que se haga su tarea.
+- **Pendiente:** cada tarea sustituye su destino provisional (`SettingsRoutes.soon(id)`) por su pantalla real. `settings_index_screen.dart` (restos de un intento anterior) no se usa y puede borrarse.
+

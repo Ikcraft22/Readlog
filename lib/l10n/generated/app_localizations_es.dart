@@ -2154,4 +2154,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String settingsVersion(String version) {
     return 'Readlog v$version';
   }
+
+  @override
+  String get settingsComingSoon =>
+      'Próximamente: esta pantalla se construye en su tarea correspondiente.';
 }

@@ -2,11 +2,14 @@ import 'package:go_router/go_router.dart';
 
 import '../../../data/repositories/readlog_repository.dart';
 import '../../../data/services/reading_reminder_service.dart';
+import 'account_screen.dart';
 import 'background_settings_screen.dart';
 import 'catalog_keys_settings_screen.dart';
 import 'import_export_settings_screen.dart';
+import 'notifications_screen.dart';
 import 'reading_speed_settings_screen.dart';
 import 'reminders_settings_screen.dart';
+import 'settings_placeholder_screen.dart';
 import 'settings_screen.dart';
 import 'shelf_settings_screen.dart';
 import 'sync_settings_screen.dart';
@@ -52,6 +55,21 @@ List<GoRoute> settingsRoutes({
       GoRoute(
         path: 'reading-speed',
         builder: (_, _) => ReadingSpeedSettingsScreen(repository: repository),
+      ),
+      GoRoute(
+        path: 'account',
+        builder: (_, _) => AccountScreen(repository: repository),
+      ),
+      GoRoute(
+        path: 'notifications',
+        builder: (_, _) => NotificationsScreen(repository: repository),
+      ),
+      GoRoute(
+        path: 'soon/:id',
+        builder: (_, state) => SettingsPlaceholderScreen(
+          repository: repository,
+          entryId: state.pathParameters['id']!,
+        ),
       ),
       GoRoute(
         path: 'reminders',
