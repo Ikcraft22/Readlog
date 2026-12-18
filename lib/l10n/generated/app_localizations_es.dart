@@ -2149,4 +2149,29 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get settingsComingSoon =>
       'Próximamente: esta pantalla se construye en su tarea correspondiente.';
+
+  @override
+  String get koboSyncImportOnlyTitle => 'Importación desde Kobo';
+
+  @override
+  String get koboSyncImportOnlyDescription =>
+      'La sincronización continua bidireccional con Kobo no es viable sin modificar el dispositivo. Esta pantalla permite importar datos de lectura desde KoboReader.sqlite.';
+
+  @override
+  String get koboSyncStepsTitle => 'Pasos para importar desde Kobo';
+
+  @override
+  String get koboSyncStep1 => 'Conecta tu lector Kobo a tu PC mediante USB.';
+
+  @override
+  String get koboSyncStep2 =>
+      'Abre el dispositivo y copia el archivo KoboReader.sqlite (ubicado en .kobo/KoboReader.sqlite).';
+
+  @override
+  String get koboSyncStep3 =>
+      'Desconecta el lector y copia el archivo a tu PC.';
+
+  @override
+  String get koboSyncStep4 =>
+      'Usa el botón de abajo para seleccionar el archivo e importar tus datos.';
 }

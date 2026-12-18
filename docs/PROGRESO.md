@@ -47,6 +47,10 @@ Plan rector: `docs/PLAN_PENDIENTE.md`
 | E2 | [x] | Analyze y pruebas OK; APK release y Windows compilan.
 | E3 | [x] | Estado actualizado y `VALIDACION_MANUAL.md` creado; varias tareas funcionales siguen pendientes. |
 | I1 | [!] | Prompts para Gemini generados; pendiente integración en código tras generar imágenes. |
+|| J1 | [!] | Índice de Configuración; código y pruebas escritos, falta validación en dispositivo. |
+|| J2 | [!] | Cuenta; código escrito, falta validación en dispositivo. |
+|| J3 | [!] | Notificaciones; código escrito, falta validación en dispositivo. |
+|| J14 | [!] | Kobo Sync; código escrito, falta validación con archivo real (C13). |
 
 ### A2 — Auditoría
 
@@ -346,6 +350,16 @@ Plan rector: `docs/PLAN_PENDIENTE.md`
 - **Cambio:** generados prompts para 10 nuevos patrones de fondo (Madera, Ladrillo, Pergamino, Biblioteca, Galaxia, Seda, Hojas, Nubes, Tela tejida, Piedra) que encajen con el estilo de Readlog (procedurales, tileables, sin objetos definidos). Cada patrón debe tener versión clara y oscura. Los prompts están en la conversación.
 - **Pendiente:** generar las imágenes con Gemini, añadir las claves en `catalogs.dart` y las texturas en `assets/patterns/`, integrar como nuevas opciones en `backgroundPattern` y como texturas de pared del estante (`ShelfWallBackdrop`).
 - **Verificación:** documentación actualizada en `PLAN_PENDIENTE.md` y `PROGRESO.md`.
+
+### J14 — Dispositivos: Kobo Sync
+
+- **Estado:** [!] Hecho en código; pendiente validación con `KoboReader.sqlite` real (C13).
+- **Cambio:** nueva pantalla `kobo_sync_screen.dart` con guía de 4 pasos para importar desde Kobo, explicación de que es importación (no sincronización continua), y botón para seleccionar `KoboReader.sqlite`. Reutiliza la lógica existente de `KoboImportService.importFromFile`.
+- **Rutas:** añadida ruta `/settings/kobo-sync` en `settings_routes.dart` y ruta constante en `settings_search_index.dart`.
+- **ARB:** añadidas claves `koboSyncImportOnlyTitle`, `koboSyncImportOnlyDescription`, `koboSyncStepsTitle`, `koboSyncStep1-4` en `app_es.arb`.
+- **Pruebas:** `test/widget/settings_test.dart` actualizado para tratar `kobo-sync` como pantalla existente (no placeholder).
+- **Verificación:** `flutter gen-l10n`; `flutter analyze --no-fatal-infos` (134 infos/deprecaciones, sin errores); `flutter test` (103 pruebas pasan).
+- **Commit:** este registro se versiona en el commit `J14` de la tarea.
 
 ### J1 — Índice de Configuración
 

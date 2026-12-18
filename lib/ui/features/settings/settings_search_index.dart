@@ -17,6 +17,7 @@ abstract final class SettingsRoutes {
   static const reminders = '/settings/reminders';
   static const account = '/settings/account';
   static const notifications = '/settings/notifications';
+  static const koboSync = '/settings/kobo-sync';
 
   /// Pantalla provisional de una fila cuya tarea J aún no se construye.
   static String soon(String id) => '/settings/soon/$id';
@@ -305,7 +306,7 @@ List<SettingsEntry> buildSettingsEntries(
       section: SettingsSection.devices,
       icon: Icons.tablet_outlined,
       title: l10n.settingsKoboSync,
-      route: SettingsRoutes.soon('kobo-sync'),
+      route: SettingsRoutes.koboSync,
     ),
     SettingsEntry(
       id: 'tips',

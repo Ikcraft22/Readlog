@@ -6,6 +6,7 @@ import 'account_screen.dart';
 import 'background_settings_screen.dart';
 import 'catalog_keys_settings_screen.dart';
 import 'import_export_settings_screen.dart';
+import 'kobo_sync_screen.dart';
 import 'notifications_screen.dart';
 import 'reading_speed_settings_screen.dart';
 import 'reminders_settings_screen.dart';
@@ -77,6 +78,10 @@ List<GoRoute> settingsRoutes({
           repository: repository,
           reminderScheduler: reminderScheduler,
         ),
+      ),
+      GoRoute(
+        path: 'kobo-sync',
+        builder: (_, _) => KoboSyncScreen(repository: repository),
       ),
     ],
   ),

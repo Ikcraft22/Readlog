@@ -3828,6 +3828,48 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Próximamente: esta pantalla se construye en su tarea correspondiente.'**
   String get settingsComingSoon;
+
+  /// No description provided for @koboSyncImportOnlyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Importación desde Kobo'**
+  String get koboSyncImportOnlyTitle;
+
+  /// No description provided for @koboSyncImportOnlyDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'La sincronización continua bidireccional con Kobo no es viable sin modificar el dispositivo. Esta pantalla permite importar datos de lectura desde KoboReader.sqlite.'**
+  String get koboSyncImportOnlyDescription;
+
+  /// No description provided for @koboSyncStepsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Pasos para importar desde Kobo'**
+  String get koboSyncStepsTitle;
+
+  /// No description provided for @koboSyncStep1.
+  ///
+  /// In es, this message translates to:
+  /// **'Conecta tu lector Kobo a tu PC mediante USB.'**
+  String get koboSyncStep1;
+
+  /// No description provided for @koboSyncStep2.
+  ///
+  /// In es, this message translates to:
+  /// **'Abre el dispositivo y copia el archivo KoboReader.sqlite (ubicado en .kobo/KoboReader.sqlite).'**
+  String get koboSyncStep2;
+
+  /// No description provided for @koboSyncStep3.
+  ///
+  /// In es, this message translates to:
+  /// **'Desconecta el lector y copia el archivo a tu PC.'**
+  String get koboSyncStep3;
+
+  /// No description provided for @koboSyncStep4.
+  ///
+  /// In es, this message translates to:
+  /// **'Usa el botón de abajo para seleccionar el archivo e importar tus datos.'**
+  String get koboSyncStep4;
 }
 
 class _AppLocalizationsDelegate

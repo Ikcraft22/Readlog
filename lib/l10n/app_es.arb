@@ -1412,5 +1412,12 @@
       }
     }
   },
-  "settingsComingSoon": "Próximamente: esta pantalla se construye en su tarea correspondiente."
+  "settingsComingSoon": "Próximamente: esta pantalla se construye en su tarea correspondiente.",
+  "koboSyncImportOnlyTitle": "Importación desde Kobo",
+  "koboSyncImportOnlyDescription": "La sincronización continua bidireccional con Kobo no es viable sin modificar el dispositivo. Esta pantalla permite importar datos de lectura desde KoboReader.sqlite.",
+  "koboSyncStepsTitle": "Pasos para importar desde Kobo",
+  "koboSyncStep1": "Conecta tu lector Kobo a tu PC mediante USB.",
+  "koboSyncStep2": "Abre el dispositivo y copia el archivo KoboReader.sqlite (ubicado en .kobo/KoboReader.sqlite).",
+  "koboSyncStep3": "Desconecta el lector y copia el archivo a tu PC.",
+  "koboSyncStep4": "Usa el botón de abajo para seleccionar el archivo e importar tus datos."
 }
