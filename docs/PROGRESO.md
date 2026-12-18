@@ -51,6 +51,7 @@ Plan rector: `docs/PLAN_PENDIENTE.md`
 || J2 | [!] | Cuenta; código escrito, falta validación en dispositivo. |
 || J3 | [!] | Notificaciones; código escrito, falta validación en dispositivo. |
 || J14 | [!] | Kobo Sync; código escrito, falta validación con archivo real (C13). |
+|| J15 (parcial) | [!] | Pantalla "Acerca de" creada; resto de J15 bloqueado por textos legales y assets. |
 
 ### A2 — Auditoría
 
@@ -360,6 +361,16 @@ Plan rector: `docs/PLAN_PENDIENTE.md`
 - **Pruebas:** `test/widget/settings_test.dart` actualizado para tratar `kobo-sync` como pantalla existente (no placeholder).
 - **Verificación:** `flutter gen-l10n`; `flutter analyze --no-fatal-infos` (134 infos/deprecaciones, sin errores); `flutter test` (103 pruebas pasan).
 - **Commit:** este registro se versiona en el commit `J14` de la tarea.
+
+### J15 (parcial) — Ayuda e información: Acerca de
+
+- **Estado:** [!] Pantalla "Acerca de" creada; resto de J15 bloqueado por textos legales y assets.
+- **Cambio:** nueva pantalla `about_screen.dart` con versión, nombre de la app, descripción y botón para mostrar licencias (usando `showLicensePage`).
+- **Rutas:** añadida ruta `/settings/about` en `settings_routes.dart` y ruta constante en `settings_search_index.dart`.
+- **ARB:** añadidas claves `appName`, `appDescription`, `appVersion`, `licenses` en `app_es.arb`.
+- **Pruebas:** `test/widget/settings_test.dart` actualizado para tratar `about` como pantalla existente (no placeholder).
+- **Verificación:** `flutter gen-l10n`; `flutter analyze --no-fatal-infos` (135 infos/deprecaciones, sin errores); tests de settings pasan.
+- **Commit:** este registro se versiona en el commit `J15_parcial` de la tarea.
 
 ### J1 — Índice de Configuración
 

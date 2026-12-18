@@ -13,7 +13,6 @@ import 'package:readlog/ui/core/theme/readlog_theme.dart';
 import 'package:readlog/ui/features/settings/background_settings_screen.dart';
 import 'package:readlog/ui/features/settings/catalog_keys_settings_screen.dart';
 import 'package:readlog/ui/features/settings/import_export_settings_screen.dart';
-import 'package:readlog/ui/features/settings/kobo_sync_screen.dart';
 import 'package:readlog/ui/features/settings/reading_speed_settings_screen.dart';
 import 'package:readlog/ui/features/settings/settings_placeholder_screen.dart';
 import 'package:readlog/ui/features/settings/settings_routes.dart';
@@ -91,7 +90,6 @@ void main() {
       'tips',
       'previous-updates',
       'suggestions',
-      'about',
       'terms',
       'privacy',
     ]) {
@@ -108,6 +106,7 @@ void main() {
     for (final id in [
       'notifications',
       'kobo-sync',
+      'about',
       'series',
       'sort-library',
       'goals',

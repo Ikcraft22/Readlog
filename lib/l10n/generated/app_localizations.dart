@@ -3870,6 +3870,30 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Usa el botón de abajo para seleccionar el archivo e importar tus datos.'**
   String get koboSyncStep4;
+
+  /// No description provided for @appName.
+  ///
+  /// In es, this message translates to:
+  /// **'Readlog'**
+  String get appName;
+
+  /// No description provided for @appDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Biblioteca personal, seguimiento de lectura, metas y estadísticas.'**
+  String get appDescription;
+
+  /// No description provided for @appVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'1.0.0'**
+  String get appVersion;
+
+  /// No description provided for @licenses.
+  ///
+  /// In es, this message translates to:
+  /// **'Licencias'**
+  String get licenses;
 }
 
 class _AppLocalizationsDelegate

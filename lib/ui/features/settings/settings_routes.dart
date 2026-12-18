@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../data/repositories/readlog_repository.dart';
 import '../../../data/services/reading_reminder_service.dart';
+import 'about_screen.dart';
 import 'account_screen.dart';
 import 'background_settings_screen.dart';
 import 'catalog_keys_settings_screen.dart';
@@ -82,6 +83,10 @@ List<GoRoute> settingsRoutes({
       GoRoute(
         path: 'kobo-sync',
         builder: (_, _) => KoboSyncScreen(repository: repository),
+      ),
+      GoRoute(
+        path: 'about',
+        builder: (_, _) => const AboutScreen(),
       ),
     ],
   ),

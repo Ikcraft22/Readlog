@@ -18,6 +18,7 @@ abstract final class SettingsRoutes {
   static const account = '/settings/account';
   static const notifications = '/settings/notifications';
   static const koboSync = '/settings/kobo-sync';
+  static const about = '/settings/about';
 
   /// Pantalla provisional de una fila cuya tarea J aún no se construye.
   static String soon(String id) => '/settings/soon/$id';
@@ -338,7 +339,7 @@ List<SettingsEntry> buildSettingsEntries(
       icon: Icons.info_outline,
       title: l10n.settingsAbout,
       subtitle: l10n.settingsAboutSubtitle,
-      route: SettingsRoutes.soon('about'),
+      route: SettingsRoutes.about,
     ),
     SettingsEntry(
       id: 'terms',

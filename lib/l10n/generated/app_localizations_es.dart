@@ -2174,4 +2174,17 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get koboSyncStep4 =>
       'Usa el botón de abajo para seleccionar el archivo e importar tus datos.';
+
+  @override
+  String get appName => 'Readlog';
+
+  @override
+  String get appDescription =>
+      'Biblioteca personal, seguimiento de lectura, metas y estadísticas.';
+
+  @override
+  String get appVersion => '1.0.0';
+
+  @override
+  String get licenses => 'Licencias';
 }

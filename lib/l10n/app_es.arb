@@ -1419,5 +1419,9 @@
   "koboSyncStep1": "Conecta tu lector Kobo a tu PC mediante USB.",
   "koboSyncStep2": "Abre el dispositivo y copia el archivo KoboReader.sqlite (ubicado en .kobo/KoboReader.sqlite).",
   "koboSyncStep3": "Desconecta el lector y copia el archivo a tu PC.",
-  "koboSyncStep4": "Usa el botón de abajo para seleccionar el archivo e importar tus datos."
+  "koboSyncStep4": "Usa el botón de abajo para seleccionar el archivo e importar tus datos.",
+  "appName": "Readlog",
+  "appDescription": "Biblioteca personal, seguimiento de lectura, metas y estadísticas.",
+  "appVersion": "1.0.0",
+  "licenses": "Licencias"
 }
