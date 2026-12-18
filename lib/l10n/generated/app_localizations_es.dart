@@ -1595,16 +1595,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get backgroundPaper => 'Papel cuadriculado';
 
   @override
-  String get settingsSectionAccount => 'CUENTA';
+  String get settingsSectionAccount => 'Cuenta';
 
   @override
-  String get settingsSectionAppearance => 'APARIENCIA';
+  String get settingsSectionAppearance => 'Apariencia';
 
   @override
   String get settingsSectionLibrary => 'BIBLIOTECA';
 
   @override
-  String get settingsSectionReading => 'LECTURA';
+  String get settingsSectionReading => 'Lectura';
 
   @override
   String get settingsSectionDevices => 'DISPOSITIVOS';
@@ -2095,15 +2095,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get shelfWallClassic => 'Biblioteca clásica';
-
-  @override
-  String get settingsSectionAccount => 'Cuenta';
-
-  @override
-  String get settingsSectionAppearance => 'Apariencia';
-
-  @override
-  String get settingsSectionReading => 'Lectura';
 
   @override
   String get importExport => 'Importar y exportar';

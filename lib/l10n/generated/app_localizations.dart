@@ -2866,13 +2866,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSectionAccount.
   ///
   /// In es, this message translates to:
-  /// **'CUENTA'**
+  /// **'Cuenta'**
   String get settingsSectionAccount;
 
   /// No description provided for @settingsSectionAppearance.
   ///
   /// In es, this message translates to:
-  /// **'APARIENCIA'**
+  /// **'Apariencia'**
   String get settingsSectionAppearance;
 
   /// No description provided for @settingsSectionLibrary.
@@ -2884,7 +2884,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSectionReading.
   ///
   /// In es, this message translates to:
-  /// **'LECTURA'**
+  /// **'Lectura'**
   String get settingsSectionReading;
 
   /// No description provided for @settingsSectionDevices.
@@ -3744,24 +3744,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Biblioteca clásica'**
   String get shelfWallClassic;
-
-  /// No description provided for @settingsSectionAccount.
-  ///
-  /// In es, this message translates to:
-  /// **'Cuenta'**
-  String get settingsSectionAccount;
-
-  /// No description provided for @settingsSectionAppearance.
-  ///
-  /// In es, this message translates to:
-  /// **'Apariencia'**
-  String get settingsSectionAppearance;
-
-  /// No description provided for @settingsSectionReading.
-  ///
-  /// In es, this message translates to:
-  /// **'Lectura'**
-  String get settingsSectionReading;
 
   /// No description provided for @importExport.
   ///
