@@ -2863,29 +2863,11 @@ abstract class AppLocalizations {
   /// **'Papel cuadriculado'**
   String get backgroundPaper;
 
-  /// No description provided for @settingsSectionAccount.
-  ///
-  /// In es, this message translates to:
-  /// **'Cuenta'**
-  String get settingsSectionAccount;
-
-  /// No description provided for @settingsSectionAppearance.
-  ///
-  /// In es, this message translates to:
-  /// **'Apariencia'**
-  String get settingsSectionAppearance;
-
   /// No description provided for @settingsSectionLibrary.
   ///
   /// In es, this message translates to:
   /// **'BIBLIOTECA'**
   String get settingsSectionLibrary;
-
-  /// No description provided for @settingsSectionReading.
-  ///
-  /// In es, this message translates to:
-  /// **'Lectura'**
-  String get settingsSectionReading;
 
   /// No description provided for @settingsSectionDevices.
   ///
@@ -3745,6 +3727,24 @@ abstract class AppLocalizations {
   /// **'Biblioteca clásica'**
   String get shelfWallClassic;
 
+  /// No description provided for @settingsSectionAccount.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta'**
+  String get settingsSectionAccount;
+
+  /// No description provided for @settingsSectionAppearance.
+  ///
+  /// In es, this message translates to:
+  /// **'Apariencia'**
+  String get settingsSectionAppearance;
+
+  /// No description provided for @settingsSectionReading.
+  ///
+  /// In es, this message translates to:
+  /// **'Lectura'**
+  String get settingsSectionReading;
+
   /// No description provided for @importExport.
   ///
   /// In es, this message translates to:
@@ -3856,13 +3856,13 @@ abstract class AppLocalizations {
   /// No description provided for @koboSyncStep2.
   ///
   /// In es, this message translates to:
-  /// **'Abre el dispositivo y copia el archivo KoboReader.sqlite (ubicado en .kobo/KoboReader.sqlite).'**
+  /// **'Abre el lector en tu PC y copia el archivo KoboReader.sqlite (ubicado en .kobo/KoboReader.sqlite) a una carpeta de tu PC.'**
   String get koboSyncStep2;
 
   /// No description provided for @koboSyncStep3.
   ///
   /// In es, this message translates to:
-  /// **'Desconecta el lector y copia el archivo a tu PC.'**
+  /// **'Expulsa el lector de forma segura y desconéctalo del PC.'**
   String get koboSyncStep3;
 
   /// No description provided for @koboSyncStep4.
@@ -3882,12 +3882,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Biblioteca personal, seguimiento de lectura, metas y estadísticas.'**
   String get appDescription;
-
-  /// No description provided for @appVersion.
-  ///
-  /// In es, this message translates to:
-  /// **'1.0.0'**
-  String get appVersion;
 
   /// No description provided for @licenses.
   ///

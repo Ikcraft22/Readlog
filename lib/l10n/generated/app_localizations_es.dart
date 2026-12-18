@@ -1595,16 +1595,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get backgroundPaper => 'Papel cuadriculado';
 
   @override
-  String get settingsSectionAccount => 'Cuenta';
-
-  @override
-  String get settingsSectionAppearance => 'Apariencia';
-
-  @override
   String get settingsSectionLibrary => 'BIBLIOTECA';
-
-  @override
-  String get settingsSectionReading => 'Lectura';
 
   @override
   String get settingsSectionDevices => 'DISPOSITIVOS';
@@ -2097,6 +2088,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get shelfWallClassic => 'Biblioteca clásica';
 
   @override
+  String get settingsSectionAccount => 'Cuenta';
+
+  @override
+  String get settingsSectionAppearance => 'Apariencia';
+
+  @override
+  String get settingsSectionReading => 'Lectura';
+
+  @override
   String get importExport => 'Importar y exportar';
 
   @override
@@ -2165,11 +2165,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get koboSyncStep2 =>
-      'Abre el dispositivo y copia el archivo KoboReader.sqlite (ubicado en .kobo/KoboReader.sqlite).';
+      'Abre el lector en tu PC y copia el archivo KoboReader.sqlite (ubicado en .kobo/KoboReader.sqlite) a una carpeta de tu PC.';
 
   @override
   String get koboSyncStep3 =>
-      'Desconecta el lector y copia el archivo a tu PC.';
+      'Expulsa el lector de forma segura y desconéctalo del PC.';
 
   @override
   String get koboSyncStep4 =>
@@ -2181,9 +2181,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get appDescription =>
       'Biblioteca personal, seguimiento de lectura, metas y estadísticas.';
-
-  @override
-  String get appVersion => '1.0.0';
 
   @override
   String get licenses => 'Licencias';

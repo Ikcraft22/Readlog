@@ -10,6 +10,7 @@ import 'package:readlog/data/local/app_database.dart';
 import 'package:readlog/data/repositories/readlog_repository.dart';
 import 'package:readlog/l10n/generated/app_localizations.dart';
 import 'package:readlog/ui/core/theme/readlog_theme.dart';
+import 'package:readlog/ui/features/settings/about_screen.dart';
 import 'package:readlog/ui/features/settings/background_settings_screen.dart';
 import 'package:readlog/ui/features/settings/catalog_keys_settings_screen.dart';
 import 'package:readlog/ui/features/settings/import_export_settings_screen.dart';
@@ -22,6 +23,15 @@ import 'package:readlog/ui/features/settings/sync_settings_screen.dart';
 import 'package:readlog/ui/features/settings/theme_settings_screen.dart';
 
 void main() {
+  testWidgets('about shows the real app version', (tester) async {
+    await tester.pumpWidget(
+      _screenApp(AboutScreen(appVersionLoader: () async => '1.2.3')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Readlog v1.2.3'), findsOneWidget);
+    expect(find.text('1.0.0'), findsNothing);
+  });
+
   testWidgets('index shows profile, sections, rows and app version', (
     tester,
   ) async {

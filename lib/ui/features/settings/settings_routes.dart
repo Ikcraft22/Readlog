@@ -86,7 +86,7 @@ List<GoRoute> settingsRoutes({
       ),
       GoRoute(
         path: 'about',
-        builder: (_, _) => const AboutScreen(),
+        builder: (_, _) => AboutScreen(appVersionLoader: appVersionLoader),
       ),
     ],
   ),
