@@ -43,15 +43,20 @@ Plan rector: `docs/PLAN_PENDIENTE.md`
 | C14 | [!] | Validación de ISBN y campo con foco para lector USB; ISBN probado, falta lector físico.
 | D1 | [x] | Recordatorios semanales probados en celular (requiere batería «Sin restricciones»).
 | D2 | [ ] | No hay implementación de widgets Android con `home_widget`. |
-| E1 | [x] | Pruebas separadas en `test/unit/` y `test/widget/`; 61 pasan.
+| E1 | [x] | Pruebas separadas en `test/unit/` y `test/widget/`; 61 pasaban al cerrar E1 y 103 en el último registro (J14).
 | E2 | [x] | Analyze y pruebas OK; APK release y Windows compilan.
 | E3 | [x] | Estado actualizado y `VALIDACION_MANUAL.md` creado; varias tareas funcionales siguen pendientes. |
 | I1 | [!] | Prompts para Gemini generados; pendiente integración en código tras generar imágenes. |
-|| J1 | [!] | Índice de Configuración; código y pruebas escritos, falta validación en dispositivo. |
-|| J2 | [!] | Cuenta; código escrito, falta validación en dispositivo. |
-|| J3 | [!] | Notificaciones; código escrito, falta validación en dispositivo. |
-|| J14 | [!] | Kobo Sync; código escrito, falta validación con archivo real (C13). |
-|| J15 (parcial) | [!] | Pantalla "Acerca de" creada; resto de J15 bloqueado por textos legales y assets. |
+| F1–F5 | [x] | Repisa de madera, libros y decoraciones en fila, columna centrada (1200 px), modo edición y ajustes de madera, luz y pared. |
+| F6 | [!] | Barrido automatizado en verde; falta la revisión visual humana en dispositivo. |
+| G1–G3 | [x] | Aviso de batería, limpieza técnica y `.gitignore` completo. |
+| G4–G5 | [!] | Firma de release configurable y consentimiento OAuth documentado; faltan pasos del usuario (ver BLOQUEOS). |
+| J1 | [!] | Índice de Configuración; código y pruebas escritos, falta validación en dispositivo. |
+| J2 | [!] | Cuenta; borrado total corregido en parche (17 dic); faltan pruebas de widget (K3) y validación en dispositivo. |
+| J3 | [!] | Notificaciones; defectos abiertos: canal de batería y resumen mensual sin programar (K2). |
+| J14 | [!] | Kobo Sync; código escrito, falta validación con archivo real (C13). |
+| J15 (parcial) | [!] | Pantalla "Acerca de" creada (versión real); resto de J15 bloqueado por textos legales y assets. |
+| K1–K3 | [ ] | Correcciones de la revisión del 17 dic: archivo de build en el repo, J3 y pruebas de J2. |
 
 ### A2 — Auditoría
 
@@ -384,5 +389,35 @@ Plan rector: `docs/PLAN_PENDIENTE.md`
 
 - **Estado:** [!] Solo botones, sin lógica; falta `flutter analyze`, `flutter test` y revisar en Windows y celular.
 - **Cambio:** el índice de Configuración tiene ahora las seis secciones con una fila por tarea J. La tarjeta de perfil abre Cuenta (J2, `/settings/account`) y "Notificaciones" sustituye a la fila Recordatorios (J3, `/settings/notifications`). Series, Ordenar biblioteca (nueva ruta `/library/tidy`), Metas, Citas y notas y Registros de compra abren sus pantallas existentes. Idioma, Diseño del perfil, Visualización del calendario, Colores de portada, Estanterías, Géneros, Etiquetas, Resúmenes, Kobo Sync y las seis filas de Ayuda e información abren `SettingsPlaceholderScreen` ("Próximamente") hasta que se haga su tarea.
-- **Pendiente:** cada tarea sustituye su destino provisional (`SettingsRoutes.soon(id)`) por su pantalla real. `settings_index_screen.dart` (restos de un intento anterior) no se usa y puede borrarse.
+- **Pendiente:** cada tarea sustituye su destino provisional (`SettingsRoutes.soon(id)`) por su pantalla real. `settings_index_screen.dart` (restos de un intento anterior) se eliminó el 17 dic.
 
+### Revisión de los commits de Devin (17 dic)
+
+- **Estado:** [x] Revisión hecha; correcciones entregadas como parches sin compilar.
+- **Alcance:** 13 commits (F3, F5, F6, G1–G5, E2/E3, J1, J2, J3, J14, J15 parcial). Sin claves ni secretos en ningún commit. F3, F5, F6, G1–G5, J14 y J15 coinciden con el plan.
+- **Hallazgos:** archivo de build versionado (K1); J2 con "Exportar y eliminar" que no exportaba, borrado que no reiniciaba ajustes ni estantes y borrado de Drive que no usaba `appDataFolder`; J3 con canal de batería equivocado y resumen mensual sin programar (K2); claves ARB duplicadas, código muerto, versión fija y paso de Kobo contradictorio.
+- **Verificación:** lectura de diffs y del código actual; los parches se comprobaron con `git apply --check` en un clon limpio. No se compiló ni se ejecutó `flutter analyze` ni `flutter test`.
+
+### Correcciones menores (17 dic)
+
+- **Estado:** [!] Parche entregado y aplicado; falta `flutter analyze` y `flutter test` en tu equipo.
+- **Cambio:** `app_es.arb` sin claves duplicadas (con prueba `test/unit/arb_keys_test.dart`); borrado `settings_index_screen.dart`; "Acerca de" lee la versión real con `appVersionLoader` y se quitó la clave `appVersion`; pasos 2 y 3 de Kobo reordenados. Archivos generados de l10n editados a mano.
+- **Comandos pendientes:** `flutter gen-l10n` (no debe cambiar `lib/l10n/generated/`), `flutter analyze --no-fatal-infos`, `flutter test`.
+
+### J2 — Cuenta: corrección del borrado de datos (17 dic)
+
+- **Estado:** [!] Parche `J2` entregado sin compilar.
+- **Cambio:** `AppDatabase.wipeAllData()` borra todas las tablas (incluida `app_preferences`) en una transacción y vuelve a sembrar estantes y géneros; `deleteAllData` borra antes la copia de Drive si se pidió, restablece perfil y ajustes, borra las imágenes guardadas y cierra la sesión de Drive si su copia se conserva o falla; devuelve el error de Drive para avisar al usuario. `deleteAllUserFiles` usa `appDataFolder`, el token válido y paginación, y avisa si algún archivo no se borró. El botón "Exportar y eliminar" pasa a "Continuar" (el aviso de exportar antes se mantiene).
+- **Pruebas:** `test/unit/delete_all_data_test.dart` (4 casos). Faltan las de widget (K3).
+- **Comandos pendientes:** `flutter gen-l10n`, `flutter analyze --no-fatal-infos`, `flutter test`.
+
+### J3 — Notificaciones (estado al 17 dic)
+
+- **Estado:** [!] Pantalla hecha con defectos conocidos (K2).
+- **Cambio:** `notifications_screen.dart` con interruptor, días, hora, aviso de batería y resumen mensual; `ReadingReminderService.synchronizeMonthly` y `ReminderSchedulePlanner.planMonthly` añadidos.
+- **Pendiente:** el botón de batería usa el canal `com.readlog.readlog/battery` (no existe; el real es `readlog/app_settings`); nada llama a `synchronizeMonthly`; falta la prueba del planificador mensual.
+
+### Licencia y coautores (17 dic)
+
+- **Estado:** [x] Hecho.
+- **Cambio:** `LICENSE` (MIT) y sección "Licencia" en `README.md`; coautores (Claude y Antigravity) en "Autoría". Los commits nuevos llevan `Co-Authored-By`; el historial anterior no se reescribe.

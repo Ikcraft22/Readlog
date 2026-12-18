@@ -1,4 +1,4 @@
-# Readlog: plan de trabajo pendiente (v3, 15 dic 2026)
+# Readlog: plan de trabajo pendiente (v3, actualizado 17 dic 2026)
 
 Los documentos viven en `docs/`. Este archivo manda sobre `implementation_plan.md`. El historial detallado está en `docs/PROGRESO.md`.
 
@@ -25,6 +25,7 @@ Estados: `[ ]` pendiente, `[x]` hecho y verificado, `[!]` hecho en lo posible, f
 - C12 unificar duplicados ("Ordenar y limpiar biblioteca"): `[x]` (probado en celular).
 - D1 recordatorios: `[x]` (probado en celular; requiere batería "Sin restricciones").
 - E1 tests en `test/unit/` y `test/widget/`: `[x]`.
+- F1–F5, G1–G3, E2 y E3: `[x]`. Licencia MIT (`LICENSE`) y coautores en el README (17 dic).
 - Extras hechos: Google Drive en Android y Windows, ícono, splash y nombre, decoraciones ilustradas (`assets/decorations/`), almacenamiento seguro en Windows.
 
 ## Abiertas con validación humana
@@ -77,10 +78,12 @@ Si algún día hay servidor, se reabren como tareas nuevas.
 
 - [!] **J1. Índice de Configuración.** Pantalla raíz con buscador, tarjeta de perfil (foto, nombre, @usuario, toca para editar), las seis secciones con filas (icono, título, subtítulo, flecha) y la versión al pie (`package_info_plus`). El buscador filtra por título, subtítulo y sinónimos, incluidos los ajustes que viven dentro de subpantallas (un único índice de búsqueda). El contenido actual pasa tal cual a subpantallas: Sincronización, Importar y exportar, Claves de búsqueda, Tema, Fondo, Estantería, Velocidad y Recordatorios. Las tareas siguientes las sustituyen por las definitivas.
   Listo cuando: no se pierde ninguna función actual, cada fila abre su pantalla, la búsqueda encuentra ajustes anidados y la ruta `/settings` sigue funcionando desde Perfil.
-- [ ] **J2. Cuenta.** Pantalla "Editar cuenta": foto (cámara o galería), nombre, usuario, biografía opcional y correo de Google en solo lectura si Drive está conectado. Reutiliza la lógica de `_ProfileEditorDialog`, que se retira de Perfil. Filas: Sincronización con Drive (estado, sincronizar, conectar/desconectar), "Cerrar sesión" (desconecta Drive con confirmación; los datos locales quedan) y "Eliminar mis datos" (borra la base local tras avisar que exporte antes y confirmar escribiendo la palabra pedida; si Drive está conectado, pregunta si borrar también la copia de `appDataFolder`, porque si no la siguiente sincronización la restauraría).
+- [!] **J2. Cuenta.** Pantalla "Editar cuenta": foto (cámara o galería), nombre, usuario, biografía opcional y correo de Google en solo lectura si Drive está conectado. Reutiliza la lógica de `_ProfileEditorDialog`, que se retira de Perfil. Filas: Sincronización con Drive (estado, sincronizar, conectar/desconectar), "Cerrar sesión" (desconecta Drive con confirmación; los datos locales quedan) y "Eliminar mis datos" (borra la base local tras avisar que exporte antes y confirmar escribiendo la palabra pedida; si Drive está conectado, pregunta si borrar también la copia de `appDataFolder`, porque si no la siguiente sincronización la restauraría).
   Listo cuando: prueba de repositorio de borrado total (queda vacío y no se vuelve a sincronizar) y pruebas de widget de guardado y confirmaciones.
-- [ ] **J3. Notificaciones.** Pantalla dedicada: interruptor de recordatorios, días (círculos con inicial, empezando por el primer día de semana configurado), hora, aviso de batería (G1) y "Resumen mensual el día 1". Hoy `monthlySummaryNotification` existe en el modelo pero nada lo programa: añade la notificación mensual a `ReadingReminderService` y `ReminderSchedulePlanner`, programada al abrir la app solo si el mes en curso tiene lecturas. En Windows se muestra la pantalla con el aviso "disponible en Android".
+  Estado (17 dic): pantalla hecha. Tras la revisión, el borrado total se corrigió en el parche `J2` (restaura estantes, géneros y ajustes, borra imágenes, maneja Drive y tiene prueba de repositorio). Faltan las pruebas de widget (K3) y la validación en dispositivo.
+- [!] **J3. Notificaciones.** Pantalla dedicada: interruptor de recordatorios, días (círculos con inicial, empezando por el primer día de semana configurado), hora, aviso de batería (G1) y "Resumen mensual el día 1". Hoy `monthlySummaryNotification` existe en el modelo pero nada lo programa: añade la notificación mensual a `ReadingReminderService` y `ReminderSchedulePlanner`, programada al abrir la app solo si el mes en curso tiene lecturas. En Windows se muestra la pantalla con el aviso "disponible en Android".
   Listo cuando: pruebas del planificador (día 1, con y sin actividad), la notificación mensual llega en celular (si no, `[!]`) y los recordatorios actuales no cambian.
+  Estado (17 dic): pantalla hecha con defectos abiertos: el botón de batería usa un canal que no existe en `MainActivity` y `synchronizeMonthly` no se llama desde ningún sitio, así que el resumen mensual nunca se programa. Ver K2.
 - [ ] **J4. Tema y colores.** Pantalla con pestañas Temas y Fondo. Temas: cuadrícula con vista previa (fondo y cuatro puntos de color), etiqueta Claro/Oscuro y hasta 3 temas propios (editor de cuatro colores actual, con editar y borrar). El tema `custom` de hoy migra al primer tema propio. Fondo: cuadrícula con miniatura y nombre en español para Ninguno, Puntos, Líneas, Papel y los 26 PNG de `assets/fondos/` (hoy no están en `pubspec.yaml` ni se usan: regístralos), más "Tu foto" (galería, copia local). Los fondos toman el color del tema. Amplía `_ReadlogBackgroundPainter`.
   Listo cuando: cada fondo se aplica y persiste tras reiniciar, "Tu foto" sobrevive al reinicio y hay prueba de migración del tema `custom`. I1 añadirá luego sus patrones a este catálogo.
 - [ ] **J5. Idioma.** Fila con el idioma actual y hoja inferior con ✓. Idiomas: español e inglés (`app_en.arb` completo, mismas claves que `app_es.arb`). Cambio en caliente con `settings.localeCode`. Los textos fijos de `catalogs.dart` (géneros, velocidades, maderas) pasan a claves ARB; los géneros ya guardados no se renombran. Si el volumen es excesivo, divide en J5a (ARB y selector) y J5b (catálogos).
@@ -127,6 +130,15 @@ Si algún día hay servidor, se reabren como tareas nuevas.
 
 - [ ] **H1. Introducción en el primer inicio** (se puede omitir y repetir desde Configuración), en 7 pasos: bienvenida; nombre; ritmo y duración de sesión; hora del recordatorio con permiso; meta anual de libros; "qué estás leyendo ahora"; estilo de estantería. Guarda en perfil, metas y recordatorios existentes.
   Listo cuando: solo aparece la primera vez, sus datos persisten y hay pruebas de widget.
+
+## K. Correcciones de la revisión del 17 dic 2026
+
+- [ ] **K1. Archivo de build en el repositorio.** Quita `android/build/reports/problems/problems-report.html` del índice (`git rm --cached`) y añade `android/build/` al `.gitignore`.
+  Listo cuando: `git ls-files android/build` no devuelve nada.
+- [ ] **K2. Corregir J3.** El botón de batería debe usar el canal `readlog/app_settings` (método `openBatteryOptimization`) o reutilizar el aviso de `RemindersSettingsScreen`; llama a `synchronizeMonthly` al cambiar los ajustes (desde `main.dart`, como los recordatorios semanales); muestra el aviso de G1 al activar los recordatorios.
+  Listo cuando: el botón abre los ajustes de batería en celular, hay prueba del planificador mensual y la notificación mensual se programa (si no se puede ver en celular, `[!]`).
+- [ ] **K3. Pruebas de widget de J2.** Guardado de perfil y confirmaciones de cerrar sesión y eliminar datos (palabra de confirmación, pregunta por la copia de Drive).
+  Listo cuando: las pruebas pasan con `flutter test`.
 
 ## Definición de terminado
 

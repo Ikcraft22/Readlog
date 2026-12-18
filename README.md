@@ -24,6 +24,7 @@ Aplicación multiplataforma construida con **Flutter y Dart** (`SDK ^3.14.2`) ba
 * **Perfil, apariencia y recordatorios:**
   * Perfil editable con foto local persistente, datos personales y tarjetas configurables en visibilidad y orden.
   * Temas predefinidos (*Medianoche*, *Obsidiana cálida*, *Bosque nocturno*, *Ciruela profunda*, *Pergamino claro*, *Papel nórdico*) y tema personalizado, patrones de fondo, ajuste de velocidad de animaciones y recordatorios diarios de lectura (`flutter_local_notifications` + `timezone`).
+* **Configuración:** índice con buscador y subpantallas (Cuenta, Notificaciones, Sincronización, Importar y exportar, Tema, Fondo, Estantería, Velocidad de lectura, Kobo Sync y Acerca de); el resto de filas muestra "Próximamente" hasta completar la sección J del plan.
 * **Sincronización, respaldo e importación:**
   * Sincronización local-first con **Google Drive** (`appDataFolder`) mediante cola de cambios, *push* con *debounce*, *pull* al iniciar o volver a primer plano, resolución LWW con *tombstones* y desempate por `deviceId` (Google Sign-In en móvil y OAuth PKCE/loopback en escritorio).
   * Exportación e importación de copias de seguridad completas en **ZIP** (CSVs de libros, citas/notas, sesiones, estantes, géneros, etiquetas, metas y recursos locales de portadas/lomos) con deduplicación.
@@ -103,6 +104,7 @@ Aplicación multiplataforma construida con **Flutter y Dart** (`SDK ^3.14.2`) ba
 
 El repositorio mantiene el seguimiento técnico y las guías de verificación en los siguientes documentos:
 
+* `docs/PLAN_PENDIENTE.md` — Plan rector: tareas y estados.
 * `docs/IMPLEMENTATION_STATUS.md` — Estado detallado por fases y funcionalidades.
 * `docs/PROGRESO.md` — Bitácora de tareas y verificaciones en dispositivo.
 * `docs/BLOQUEOS.md` — Incidencias o bloqueos de entorno/compilación (por ejemplo, requisitos de herramientas nativas de Visual Studio/ATL en Windows).

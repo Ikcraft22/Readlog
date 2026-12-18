@@ -1,6 +1,6 @@
 # Estado de implementación de Readlog
 
-**Actualización:** Las fases F1–F6 (estantería tipo Bookshelf) y G1–G5 están cerradas o documentadas; solo quedan D2 (widgets), H1 (onboarding) y las validaciones humanas de `BLOQUEOS.md`. Windows ya compila (ATL instalado) y el APK release se genera con firma debug de respaldo o `key.properties`. OAuth/Drive funciona en Android y Windows. Ver `PROGRESO.md`, `BLOQUEOS.md` y `VALIDACION_MANUAL.md`.
+**Actualización (17 dic 2026):** F1–F6 y G1–G5 están cerradas o documentadas; la sección J (Configuración completa) está en curso (J1, J2, J3, J14 y J15 parcial hechas, con validación pendiente) y quedan D2 (widgets), H1 (onboarding) y las validaciones humanas de `BLOQUEOS.md`. Windows compila (ATL instalado) y el APK release se genera. El repositorio tiene licencia MIT.
 
 **Plan de referencia:** `implementation_plan.md` compartido desde Downloads. El plan original no se modificó.
 
@@ -19,8 +19,9 @@ La presencia de código no implica que se haya validado manualmente cada caso de
 |---|---|---|
 | 0. Entorno y scaffolding | **Completada** | Flutter/Android/iOS/Windows/Web configurados; APK debug y release compilan y `flutter build windows` funciona tras instalar ATL. |
 | 1. MVP Core | **Implementada en gran parte** | Persistencia local, navegación, biblioteca, alta de libros, detalle de lectura, búsqueda FTS5 y estadísticas están conectados. Faltan partes de la especificación y pruebas de flujos UI completos. |
-| 2. Drive, perfil, metas e importación | **Parcial** | Hay sincronización, edición de perfil, metas, calendario y herramientas de importación/exportación. OAuth real no se probó. |
+| 2. Drive, perfil, metas e importación | **Parcial** | Hay sincronización, edición de perfil, metas, calendario y herramientas de importación/exportación. OAuth y Drive funcionan en Android y Windows; falta rotar el secreto OAuth de escritorio y publicar el consentimiento en producción (G5). |
 | 3. Biblioteca avanzada, estadísticas y nativos | **Casi completa** | Estantería tipo Bookshelf (F1–F6): repisa `plank.png`, libros y decoraciones en fila, columna centrada de 1200 px, modo edición de rincones, ajustes de madera/luz/pared y 31 decoraciones. Recordatorios Android validados; faltan widgets (D2) y la revisión visual humana (F6 `[!]`). |
+| J. Configuración completa | **En curso** | Índice con buscador y subpantallas (Cuenta, Notificaciones, Kobo Sync, Acerca de y el contenido previo movido). Las demás filas muestran "Próximamente". J2 y J3 con correcciones pendientes (K1–K3 del plan); sin validar en dispositivo. |
 
 ## Fase 0 — Preparación del entorno y scaffolding
 
@@ -35,8 +36,7 @@ La presencia de código no implica que se haya validado manualmente cada caso de
 
 ### Parcial o pendiente
 
-- La lista de pruebas no está dividida en `test/unit/` y `test/widget/` como propone el plan.
-- Quedan pendientes C10, C12–C14, widgets Android (D2) y la reorganización/cobertura de pruebas (E1). D1 requiere validación manual en Android.
+- Pendientes: C13–C14 (validación humana) y D2 (widgets Android). C10, C12, D1 y E1 están hechas y probadas.
 
 ## Fase 1 — MVP Core
 
@@ -82,7 +82,7 @@ La presencia de código no implica que se haya validado manualmente cada caso de
 
 ### Parcial, pendiente o no verificado
 
-- La sincronización real con Google Drive requiere Client ID/OAuth correctamente registrado en Google Cloud. No se conectó una cuenta real ni se verificó sincronización bidireccional entre dispositivos.
+- OAuth y Drive están validados en Android y Windows. Pendientes: rotar el secreto OAuth de escritorio expuesto, publicar el consentimiento en producción (G5) y, si se quiere, verificar la sincronización bidireccional entre dos dispositivos reales.
 - Kobo no se probó con un `KoboReader.sqlite` real; el lector importa progreso y marcadores/anotaciones, pero no se verificó toda la compatibilidad de versiones ni la importación de valoraciones descrita en el plan.
 
 ## Fase 3 — Biblioteca avanzada, estadísticas, apariencia, Kobo y widgets
@@ -98,18 +98,17 @@ La presencia de código no implica que se haya validado manualmente cada caso de
 
 ### Parcial o pendiente
 
-- No se encontró la edición completa de lomo fotográfico con recorte, rotación y ajuste de color prevista en el plan.
-- Las decoraciones se posicionan con sliders; no se encontró el flujo completo de drag-and-drop/redimensionado directo con ratón o táctil.
+- El editor de lomo fotográfico (C9) y las decoraciones arrastrables y redimensionables (C10) están hechos y probados.
 - Configuración C11 completada: buscador, editor de cuatro colores, fondos seleccionables y velocidades predefinidas con ajuste fino; prueba de UI/persistencia aprobada.
-- El servicio de deduplicación existe, pero no se encontró un flujo UI completo para unificar datos con acción de deshacer.
-- Recordatorios D1 implementados: programación semanal por días y hora local, permiso de notificaciones, persistencia y reprogramación al iniciar/reiniciar. Falta validar en emulador o dispositivo Android.
-- No se encontró implementación de widgets Android con `home_widget`.
+- «Ordenar y limpiar biblioteca» (C12) unifica duplicados con vista previa, confirmación y deshacer; probado en celular.
+- Recordatorios D1 implementados: programación semanal por días y hora local, permiso de notificaciones, persistencia y reprogramación al iniciar/reiniciar. Validados en celular (requiere batería «Sin restricciones»).
+- Widgets Android con `home_widget` (D2): sin implementar.
 
 ## Verificación ejecutada
 
 - `dart format --output=none --set-exit-if-changed lib test`: **correcto**, 79 archivos sin cambios.
 - `flutter analyze --no-fatal-infos`: **correcto**, sin errores ni warnings; quedan ~78 diagnósticos informativos/deprecaciones (migración a `material_ui`).
-- `flutter test`: **93 pruebas pasan**, incluidas las suites de estantería F1–F6 (`shelf_plank_test`, `shelf_decorations_f2_test`, `shelf_style_f5_test`, `shelf_desktop_width_test`, `visual_review_f6_test`).
+- `flutter test`: **93 pruebas pasaban al cerrar E2** (103 en el último registro, J14; los parches del 17 dic no se han compilado), incluidas las suites de estantería F1–F6 (`shelf_plank_test`, `shelf_decorations_f2_test`, `shelf_style_f5_test`, `shelf_desktop_width_test`, `visual_review_f6_test`).
 - `flutter build apk --debug` y `flutter build apk --release`: **correctos**; el release usa `android/key.properties` si existe o la firma debug.
 - `flutter build windows`: **correcto** tras instalar ATL; `readlog.exe` generado.
 

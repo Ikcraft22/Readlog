@@ -1,11 +1,18 @@
 # Bloqueos de validación
 
+Actualizado: 17 dic 2026.
+
 ## Resueltos
 - **ATL en Windows (C9/E2):** instalado; `flutter build windows` compila y la app abre.
 - **D1 recordatorios:** validado en celular. Requiere desactivar la optimización de batería del fabricante (ver G1 del plan).
 - **OAuth y Drive:** funciona en Android y Windows.
+- **Revisión de los commits de Devin (17 dic):** corregidos en parches los menores (claves ARB duplicadas, código muerto `settings_index_screen.dart`, versión fija en "Acerca de", paso 3 de Kobo) y el borrado total de J2. Lo que sigue abierto está en K1–K3 del plan.
 
 ## Abiertos
+- **K1 Archivo de build subido:** `android/build/reports/problems/problems-report.html` está versionado (commit de J2) y `android/build/` no está en `.gitignore`. Quitarlo del índice y añadir la regla.
+- **K2 J3 Notificaciones:** el botón de batería usa el canal `com.readlog.readlog/battery`, que no existe (el real es `readlog/app_settings`); `synchronizeMonthly` no se llama desde ningún sitio, así que el resumen mensual no se programa aunque el interruptor esté activo; la pantalla no muestra el aviso de G1 al activar.
+- **K3 J2 Cuenta:** faltan pruebas de widget (guardado, cerrar sesión, eliminar datos). Validar en dispositivo la eliminación de datos con Drive desconectado, con Drive conectado conservando la copia y borrándola.
+- **J1, J2, J3, J14, J15 en dispositivo:** código escrito, sin validar en celular ni en Windows. Al correr `flutter pub get` comprobar que `package_info_plus` queda registrado en los archivos de plugins de Windows y que `lib/l10n/generated/` no cambia tras `flutter gen-l10n`.
 - **C13 Kobo:** falta un `KoboReader.sqlite` real (no hay dispositivo Kobo). Probar valoración, progreso y anotaciones.
 - **C14 lector USB:** falta un lector físico tipo teclado en Windows.
 - **D2 widgets:** sin implementar; validar en celular o emulador.
