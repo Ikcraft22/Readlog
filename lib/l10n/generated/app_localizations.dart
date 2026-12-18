@@ -3289,12 +3289,6 @@ abstract class AppLocalizations {
   /// **'Por seguridad, exporta primero tus datos antes de eliminar tu cuenta.'**
   String get deleteAccountExportWarning;
 
-  /// No description provided for @exportAndDelete.
-  ///
-  /// In es, this message translates to:
-  /// **'Exportar y eliminar'**
-  String get exportAndDelete;
-
   /// No description provided for @deleteAccountTypeToConfirm.
   ///
   /// In es, this message translates to:
@@ -3316,7 +3310,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAccountDriveWarning.
   ///
   /// In es, this message translates to:
-  /// **'¿Borrar también la copia de tu biblioteca en Google Drive? Si no, la próxima sincronización la restaurará.'**
+  /// **'¿Borrar también la copia de tu biblioteca en Google Drive? Si la conservas, se cerrará la sesión de Drive para que no se restaure sola.'**
   String get deleteAccountDriveWarning;
 
   /// No description provided for @accountDeleted.
@@ -3888,6 +3882,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Licencias'**
   String get licenses;
+
+  /// No description provided for @deleteAccountContinue.
+  ///
+  /// In es, this message translates to:
+  /// **'Continuar'**
+  String get deleteAccountContinue;
+
+  /// No description provided for @deleteAccountKeepDriveCopy.
+  ///
+  /// In es, this message translates to:
+  /// **'Conservar copia'**
+  String get deleteAccountKeepDriveCopy;
+
+  /// No description provided for @deleteAccountDriveError.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus datos locales se borraron, pero no se pudo borrar la copia de Drive.'**
+  String get deleteAccountDriveError;
 }
 
 class _AppLocalizationsDelegate

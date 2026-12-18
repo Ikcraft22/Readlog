@@ -737,37 +737,28 @@ class GoogleDriveSyncService {
     }
   }
 
+  /// Borra todos los archivos de Readlog en `appDataFolder`. Intenta borrar
+  /// todos y, si alguno falla, lanza un error al final.
   Future<void> deleteAllUserFiles() async {
-    final token = await _storage.read(key: _kTokenKey);
-    if (token == null || token.isEmpty) return;
-
-    // Listar todos los archivos en appDataFolder
-    final uri = Uri.https('www.googleapis.com', '/drive/v3/files', {
-      'q': "'appDataFolder' in parents",
-      'fields': 'files(id)',
-    });
-    final resp = await _client.get(
-      uri,
-      headers: {'Authorization': 'Bearer $token'},
-    );
-    if (resp.statusCode != 200) {
-      throw HttpException('Drive list error: ${resp.statusCode}');
+    final token = await _getValidAccessToken();
+    if (token == null || token.isEmpty) {
+      throw const HttpException('Drive: sin sesión válida para borrar la copia');
     }
-
-    final data = jsonDecode(resp.body) as Map<String, dynamic>;
-    final files = data['files'] as List<dynamic>? ?? [];
-
-    // Borrar cada archivo
+    final files = await _listRemoteFiles(token, query: 'trashed = false');
+    var failed = 0;
     for (final file in files) {
-      final fileId = file['id'] as String;
-      final deleteUri = Uri.https('www.googleapis.com', '/drive/v3/files/$fileId');
-      final deleteResp = await _client.delete(
-        deleteUri,
+      final resp = await _client.delete(
+        Uri.https('www.googleapis.com', '/drive/v3/files/${file['id']}'),
         headers: {'Authorization': 'Bearer $token'},
       );
-      if (deleteResp.statusCode != 204 && deleteResp.statusCode != 200) {
-        // Continuar borrando otros archivos si uno falla
+      if (resp.statusCode != 204 &&
+          resp.statusCode != 200 &&
+          resp.statusCode != 404) {
+        failed++;
       }
+    }
+    if (failed > 0) {
+      throw HttpException('Drive: no se pudieron borrar $failed archivos');
     }
   }
 

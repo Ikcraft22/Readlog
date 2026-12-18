@@ -1802,35 +1802,39 @@ class ReadlogRepository extends ChangeNotifier {
     await reloadAll();
   }
 
-  Future<void> deleteAllData({bool deleteDriveCopy = false}) async {
-    // Borrar todos los datos locales
-    await _db.delete(_db.booksTable).go();
-    await _db.delete(_db.bookReadsTable).go();
-    await _db.delete(_db.readingSessionsTable).go();
-    await _db.delete(_db.quoteNotesTable).go();
-    await _db.delete(_db.purchaseRecordsTable).go();
-    await _db.delete(_db.shelvesTable).go();
-    await _db.delete(_db.shelfDecorationsTable).go();
-    await _db.delete(_db.readingGoalsTable).go();
-    await _db.delete(_db.seriesTable).go();
-    await _db.delete(_db.genresTable).go();
-    await _db.delete(_db.tagsTable).go();
-    await _db.delete(_db.recentSearchesTable).go();
-    await _db.delete(_db.pendingSyncOpsTable).go();
-
-    // Resetear perfil y ajustes a valores por defecto
-    _profile = const UserProfile();
-    _settings = const AppSettings();
-    await reloadAll();
-
-    // Borrar copia de Drive si se solicita
+  /// Borra todos los datos locales y restaura estantes, géneros y ajustes por
+  /// defecto. Si [deleteDriveCopy] es verdadero, borra antes la copia de
+  /// `appDataFolder`. Si Drive sigue conectado y su copia no se borró, cierra la
+  /// sesión de Drive para que la próxima sincronización no restaure los datos.
+  /// Devuelve el error de Drive si no se pudo borrar la copia (los datos locales
+  /// se borran igualmente) o `null` si todo salió bien.
+  Future<Object?> deleteAllData({bool deleteDriveCopy = false}) async {
+    Object? driveError;
+    var driveCopyDeleted = false;
     if (deleteDriveCopy && _driveAccount != null) {
       try {
         await _drive.deleteAllUserFiles();
+        driveCopyDeleted = true;
       } catch (error) {
-        // No fallar si Drive falla, los datos locales ya están borrados
+        driveError = error;
       }
     }
+
+    await _db.wipeAllData();
+    try {
+      await _covers.deleteAllFiles();
+    } catch (_) {
+      // Las imágenes son un extra: no deben impedir el borrado de la base.
+    }
+    _profile = const UserProfile();
+    _settings = const AppSettings();
+    _lastSyncAt = null;
+
+    if (_driveAccount != null && !driveCopyDeleted) {
+      await disconnectGoogleDrive();
+    }
+    await reloadAll();
+    return driveError;
   }
 
   Future<void> _enqueueSync(

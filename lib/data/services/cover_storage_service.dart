@@ -34,6 +34,12 @@ class CoverStorageService {
     return dir;
   }
 
+  /// Borra todas las imágenes guardadas (portadas, lomos y foto de perfil).
+  Future<void> deleteAllFiles() async {
+    final dir = await _coversDir();
+    if (await dir.exists()) await dir.delete(recursive: true);
+  }
+
   /// Copia un archivo local (ej. portada elegida o lomo fotografiado) a almacenamiento persistente.
   Future<String?> persistLocalImage(
     String sourcePath,

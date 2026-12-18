@@ -416,6 +416,17 @@ class AppDatabase extends _$AppDatabase {
     return rows.map((row) => row.read<String>('book_id')).toSet();
   }
 
+  /// Borra todas las tablas y vuelve a crear los datos iniciales
+  /// (estantes y géneros por defecto). Los disparadores de FTS limpian el índice.
+  Future<void> wipeAllData() async {
+    await transaction(() async {
+      for (final table in allTables) {
+        await delete(table).go();
+      }
+    });
+    await _seedDefaults();
+  }
+
   Future<void> _seedDefaults() async {
     final now = DateTime.now().toUtc();
     const defaultShelves = [

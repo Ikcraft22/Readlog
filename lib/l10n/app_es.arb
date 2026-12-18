@@ -1241,11 +1241,10 @@
   "signedOut": "Sesión cerrada",
   "deleteAccount": "Eliminar cuenta",
   "deleteAccountExportWarning": "Por seguridad, exporta primero tus datos antes de eliminar tu cuenta.",
-  "exportAndDelete": "Exportar y eliminar",
   "deleteAccountTypeToConfirm": "Escribe 'eliminar' para confirmar.",
   "deleteAccountConfirmWord": "eliminar",
   "deleteAccountDrive": "Eliminar cuenta y datos de Drive",
-  "deleteAccountDriveWarning": "¿Borrar también la copia de tu biblioteca en Google Drive? Si no, la próxima sincronización la restaurará.",
+  "deleteAccountDriveWarning": "¿Borrar también la copia de tu biblioteca en Google Drive? Si la conservas, se cerrará la sesión de Drive para que no se restaure sola.",
   "accountDeleted": "Cuenta eliminada",
   "deleteAccountError": "Error al eliminar cuenta",
   "profileSaved": "Perfil guardado",
@@ -1416,5 +1415,8 @@
   "koboSyncStep4": "Usa el botón de abajo para seleccionar el archivo e importar tus datos.",
   "appName": "Readlog",
   "appDescription": "Biblioteca personal, seguimiento de lectura, metas y estadísticas.",
-  "licenses": "Licencias"
+  "licenses": "Licencias",
+  "deleteAccountContinue": "Continuar",
+  "deleteAccountKeepDriveCopy": "Conservar copia",
+  "deleteAccountDriveError": "Tus datos locales se borraron, pero no se pudo borrar la copia de Drive."
 }

@@ -1819,9 +1819,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Por seguridad, exporta primero tus datos antes de eliminar tu cuenta.';
 
   @override
-  String get exportAndDelete => 'Exportar y eliminar';
-
-  @override
   String get deleteAccountTypeToConfirm =>
       'Escribe \'eliminar\' para confirmar.';
 
@@ -1833,7 +1830,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get deleteAccountDriveWarning =>
-      '¿Borrar también la copia de tu biblioteca en Google Drive? Si no, la próxima sincronización la restaurará.';
+      '¿Borrar también la copia de tu biblioteca en Google Drive? Si la conservas, se cerrará la sesión de Drive para que no se restaure sola.';
 
   @override
   String get accountDeleted => 'Cuenta eliminada';
@@ -2184,4 +2181,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get licenses => 'Licencias';
+
+  @override
+  String get deleteAccountContinue => 'Continuar';
+
+  @override
+  String get deleteAccountKeepDriveCopy => 'Conservar copia';
+
+  @override
+  String get deleteAccountDriveError =>
+      'Tus datos locales se borraron, pero no se pudo borrar la copia de Drive.';
 }

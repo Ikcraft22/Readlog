@@ -176,14 +176,13 @@ class _AccountScreenState extends State<AccountScreen> {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(AppLocalizations.of(dialogContext)!.exportAndDelete),
+            child: Text(AppLocalizations.of(dialogContext)!.deleteAccountContinue),
           ),
         ],
       ),
     );
     if (exportConfirmed != true || !mounted) return;
 
-    // TODO: implementar exportar primero
     final wordConfirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
@@ -234,7 +233,7 @@ class _AccountScreenState extends State<AccountScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: Text(AppLocalizations.of(dialogContext)!.cancel),
+              child: Text(AppLocalizations.of(dialogContext)!.deleteAccountKeepDriveCopy),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(dialogContext, true),
@@ -246,10 +245,17 @@ class _AccountScreenState extends State<AccountScreen> {
     }
 
     try {
-      await repository.deleteAllData(deleteDriveCopy: deleteDriveCopy);
+      final driveError = await repository.deleteAllData(
+        deleteDriveCopy: deleteDriveCopy,
+      );
       if (mounted) {
+        final l10n = AppLocalizations.of(context)!;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context)!.accountDeleted)),
+          SnackBar(
+            content: Text(
+              driveError == null ? l10n.accountDeleted : l10n.deleteAccountDriveError,
+            ),
+          ),
         );
         context.go('/library');
       }
