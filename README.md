@@ -113,4 +113,9 @@ El repositorio mantiene el seguimiento técnico y las guías de verificación en
 ## Autoría
 
 * **Autor / Mantenedor:** [Ikcraft22](https://github.com/Ikcraft22)
-* **Contribuciones:** [Ikcraft22](https://github.com/Ikcraft22) y [GitHub Copilot](https://github.com/apps/github-copilot-cli)
+* **Coautores:** Claude (Anthropic) y Antigravity (Google), junto con [Ikcraft22](https://github.com/Ikcraft22)
+* **Contribuciones adicionales:** [GitHub Copilot](https://github.com/apps/github-copilot-cli)
+
+## Licencia
+
+Distribuido bajo la licencia MIT. Consulta el archivo [`LICENSE`](LICENSE).
