@@ -74,7 +74,21 @@ class ReadlogTheme {
     ),
   ];
 
+  static ThemePresetInfo infoForCustom(CustomTheme theme) => ThemePresetInfo(
+    id: theme.id,
+    isDark: theme.isDark,
+    background: Color(theme.colors[0]),
+    surface: Color(theme.colors[1]),
+    accent: Color(theme.colors[2]),
+    onSurface: Color(theme.colors[3]),
+  );
+
   static ThemePresetInfo _presetFor(AppSettings settings) {
+    for (final theme in settings.customThemes) {
+      if (theme.id == settings.themePreset && theme.colors.length >= 4) {
+        return infoForCustom(theme);
+      }
+    }
     if (settings.themePreset == 'custom' && settings.customColors.length >= 4) {
       return ThemePresetInfo(
         id: 'custom',

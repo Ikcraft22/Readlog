@@ -1,13 +1,13 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../data/repositories/readlog_repository.dart';
 import '../../../data/services/reading_reminder_service.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import 'reminders_settings_screen.dart';
 
 /// Pantalla de Notificaciones (J3).
 /// Interruptor de recordatorios, días, hora, aviso de batería y resumen mensual.
@@ -60,26 +60,23 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     }
   }
 
-  Future<void> _requestPermission() async {
+  Future<bool> _requestPermission() async {
     final granted = await ReadingReminderService.instance.requestPermission();
-    if (!mounted) return;
+    if (!mounted) return granted;
     if (!granted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(AppLocalizations.of(context)!.notificationsPermissionDenied)),
       );
     }
+    return granted;
   }
 
   Future<void> _openBatterySettings() async {
-    final methodChannel = const MethodChannel('com.readlog.readlog/battery');
-    try {
-      await methodChannel.invokeMethod('openBatteryOptimizationSettings');
-    } catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context)!.batterySettingsError)),
-        );
-      }
+    final abierto = await openBatteryOptimizationSettings();
+    if (!abierto && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context)!.batterySettingsError)),
+      );
     }
   }
 
@@ -129,11 +126,19 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             subtitle: Text(l10n.settingsRemindersEnabledSubtitle),
             value: _remindersEnabled,
             onChanged: (value) async {
-              setState(() => _remindersEnabled = value);
-              if (value) {
-                await _requestPermission();
+              if (!value) {
+                setState(() => _remindersEnabled = false);
+                await _save();
+                return;
               }
+              final granted = await _requestPermission();
+              if (!granted) {
+                setState(() => _remindersEnabled = false);
+                return;
+              }
+              setState(() => _remindersEnabled = true);
               await _save();
+              if (mounted) await showBatteryOptimizationNotice(context);
             },
           ),
           const Divider(height: 32),

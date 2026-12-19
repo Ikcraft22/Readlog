@@ -294,7 +294,56 @@ enum ShelfSpacing {
   );
 }
 
+/// Tema propio del usuario: cuatro colores (fondo, superficie, acento y texto).
+class CustomTheme {
+  const CustomTheme({
+    required this.id,
+    required this.colors,
+    required this.isDark,
+  });
+
+  /// `custom_1`, `custom_2` o `custom_3`.
+  final String id;
+  final List<int> colors;
+  final bool isDark;
+
+  int get number => int.tryParse(id.replaceFirst('custom_', '')) ?? 1;
+
+  CustomTheme copyWith({List<int>? colors, bool? isDark}) => CustomTheme(
+    id: id,
+    colors: colors ?? this.colors,
+    isDark: isDark ?? this.isDark,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'colors': colors,
+    'isDark': isDark,
+  };
+
+  factory CustomTheme.fromJson(Map<String, dynamic> json) {
+    final colors = (json['colors'] as List<dynamic>? ?? const [])
+        .map((e) => (e as num).toInt())
+        .toList();
+    return CustomTheme(
+      id: json['id'] as String? ?? 'custom_1',
+      colors: colors.length >= 4 ? colors : List.of(AppSettings.defaultCustomColors),
+      isDark: json['isDark'] as bool? ?? true,
+    );
+  }
+}
+
 class AppSettings {
+  /// Máximo de temas propios que se pueden guardar.
+  static const int maxCustomThemes = 3;
+
+  static const List<int> defaultCustomColors = [
+    0xFF0E1117,
+    0xFF171C26,
+    0xFF6C8EF5,
+    0xFFE6EAF2,
+  ];
+
   const AppSettings({
     this.themePreset = 'midnight',
     this.isDarkMode = true,
@@ -327,6 +376,8 @@ class AppSettings {
     this.reminderMinute = 30,
     this.reminderDays = const [1, 2, 3, 4, 5, 6, 7],
     this.monthlySummaryNotification = true,
+    this.customThemes = const [],
+    this.backgroundPhotoPath = '',
   });
 
   final String themePreset;
@@ -361,6 +412,22 @@ class AppSettings {
   final List<int> reminderDays;
   final bool monthlySummaryNotification;
 
+  /// Hasta [maxCustomThemes] temas propios. `themePreset` los referencia por id.
+  final List<CustomTheme> customThemes;
+
+  /// Ruta local de «Tu foto» (fondo `photo`); vacía si no hay foto.
+  final String backgroundPhotoPath;
+
+  /// Primer id libre entre `custom_1` y `custom_3`, o vacío si ya hay tres.
+  String nextCustomThemeId() {
+    for (var n = 1; n <= maxCustomThemes; n++) {
+      if (!customThemes.any((theme) => theme.id == 'custom_$n')) {
+        return 'custom_$n';
+      }
+    }
+    return '';
+  }
+
   AppSettings copyWith({
     String? themePreset,
     bool? isDarkMode,
@@ -393,6 +460,8 @@ class AppSettings {
     int? reminderMinute,
     List<int>? reminderDays,
     bool? monthlySummaryNotification,
+    List<CustomTheme>? customThemes,
+    String? backgroundPhotoPath,
   }) {
     return AppSettings(
       themePreset: themePreset ?? this.themePreset,
@@ -432,6 +501,8 @@ class AppSettings {
       reminderDays: reminderDays ?? this.reminderDays,
       monthlySummaryNotification:
           monthlySummaryNotification ?? this.monthlySummaryNotification,
+      customThemes: customThemes ?? this.customThemes,
+      backgroundPhotoPath: backgroundPhotoPath ?? this.backgroundPhotoPath,
     );
   }
 
@@ -467,9 +538,45 @@ class AppSettings {
     'reminderMinute': reminderMinute,
     'reminderDays': reminderDays,
     'monthlySummaryNotification': monthlySummaryNotification,
+    'customThemes': [for (final theme in customThemes) theme.toJson()],
+    'backgroundPhotoPath': backgroundPhotoPath,
   };
 
-  factory AppSettings.fromJson(Map<String, dynamic> json) => AppSettings(
+  /// Lee los ajustes. Si el JSON es anterior a los temas propios (no tiene
+  /// `customThemes`), el tema `custom` de entonces pasa a ser `custom_1`.
+  factory AppSettings.fromJson(Map<String, dynamic> json) {
+    final raw = AppSettings._fromJsonRaw(json);
+    final themesJson = json['customThemes'];
+    if (themesJson is List) {
+      return raw.copyWith(
+        customThemes: [
+          for (final item in themesJson)
+            CustomTheme.fromJson(item as Map<String, dynamic>),
+        ].take(maxCustomThemes).toList(),
+      );
+    }
+    final edited = !_sameColors(raw.customColors, defaultCustomColors);
+    if (raw.themePreset != 'custom' && !edited) return raw;
+    final colors = raw.customColors.length >= 4
+        ? raw.customColors
+        : List.of(defaultCustomColors);
+    return raw.copyWith(
+      themePreset: raw.themePreset == 'custom' ? 'custom_1' : raw.themePreset,
+      customThemes: [
+        CustomTheme(id: 'custom_1', colors: colors, isDark: raw.isDarkMode),
+      ],
+    );
+  }
+
+  static bool _sameColors(List<int> a, List<int> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
+
+  factory AppSettings._fromJsonRaw(Map<String, dynamic> json) => AppSettings(
     themePreset: json['themePreset'] as String? ?? 'midnight',
     isDarkMode: json['isDarkMode'] as bool? ?? true,
     customColors:
@@ -513,6 +620,7 @@ class AppSettings {
             .toList(),
     monthlySummaryNotification:
         json['monthlySummaryNotification'] as bool? ?? true,
+    backgroundPhotoPath: json['backgroundPhotoPath'] as String? ?? '',
   );
 }
 

@@ -7,6 +7,7 @@ import 'package:timezone/data/latest.dart' as timezone_data;
 import 'package:timezone/timezone.dart' as timezone;
 
 import '../../domain/models/goal_and_profile.dart';
+import '../../domain/models/reading_activity.dart';
 
 class ReminderOccurrence {
   const ReminderOccurrence({
@@ -76,6 +77,19 @@ class ReminderSchedulePlanner {
         scheduledDate: scheduledDate,
       );
     }).toList();
+  }
+
+  /// Hay al menos una sesión activa que empezó en el mes de [now].
+  static bool hasActivityInMonth(
+    Iterable<ReadingSession> sessions,
+    DateTime now,
+  ) {
+    return sessions.any(
+      (session) =>
+          session.deletedAt == null &&
+          session.startedAt.year == now.year &&
+          session.startedAt.month == now.month,
+    );
   }
 
   static ReminderOccurrence? planMonthly({

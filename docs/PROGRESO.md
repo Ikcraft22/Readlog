@@ -56,6 +56,7 @@ Plan rector: `docs/PLAN_PENDIENTE.md`
 | J3 | [!] | Notificaciones; defectos abiertos: canal de batería y resumen mensual sin programar (K2). |
 | J14 | [!] | Kobo Sync; código escrito, falta validación con archivo real (C13). |
 | J15 (parcial) | [!] | Pantalla "Acerca de" creada (versión real); resto de J15 bloqueado por textos legales y assets. |
+| J4 | [!] | Tema y colores: pestañas Temas/Fondo, hasta 3 temas propios (JSON), 27 fondos PNG y "Tu foto"; sin compilar. |
 | K1–K3 | [ ] | Correcciones de la revisión del 17 dic: archivo de build en el repo, J3 y pruebas de J2. |
 
 ### A2 — Auditoría
@@ -421,3 +422,13 @@ Plan rector: `docs/PLAN_PENDIENTE.md`
 
 - **Estado:** [x] Hecho.
 - **Cambio:** `LICENSE` (MIT) y sección "Licencia" en `README.md`; coautores (Claude y Antigravity) en "Autoría". Los commits nuevos llevan `Co-Authored-By`; el historial anterior no se reescribe.
+
+### J4 — Tema y colores
+
+- **Estado:** [!] Parche entregado sin compilar; falta `flutter analyze`, `flutter test` y revisión en dispositivo y Windows.
+- **Decisión:** los temas propios se guardan como JSON en `AppSettings.customThemes` (máximo 3, ids `custom_1`..`custom_3`); no hay cambio de esquema Drift. `backgroundPhotoPath` guarda la ruta de «Tu foto».
+- **Migración:** si el JSON de ajustes no tiene `customThemes`, el tema `custom` pasa a `custom_1`; si había colores editados con otro tema elegido, se conservan como `custom_1` sin seleccionarlo. Con `customThemes` presente no se migra.
+- **Cambio:** `ThemeSettingsScreen` pasa a ser «Tema y colores» con pestañas Temas y Fondo (`BackgroundSettingsScreen` abre la pestaña Fondo). Temas: tarjetas con vista previa, Claro/Oscuro, crear, editar y eliminar. Fondo: cuadrícula con Ninguno, Puntos, Líneas, Papel, los 27 PNG de `assets/fondos/` y «Tu foto» (galería, copia local que reemplaza a la anterior). Los PNG se pintan con `BackgroundImageLayer`, atenuados con el color del tema.
+- **Pruebas:** `test/unit/custom_theme_migration_test.dart` (migración, ida y vuelta JSON, ids, catálogo contra `assets/fondos/`, foto) y dos pruebas de widget nuevas en `settings_test.dart` (fondos y temas propios).
+- **Comandos pendientes:** `flutter gen-l10n`, `flutter analyze --no-fatal-infos`, `flutter test`.
+

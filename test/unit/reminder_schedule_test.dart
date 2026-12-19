@@ -4,6 +4,7 @@ import 'package:timezone/timezone.dart' as timezone;
 
 import 'package:readlog/data/services/reading_reminder_service.dart';
 import 'package:readlog/domain/models/goal_and_profile.dart';
+import 'package:readlog/domain/models/reading_activity.dart';
 
 void main() {
   setUpAll(timezone_data.initializeTimeZones);
@@ -65,5 +66,40 @@ void main() {
     expect(restored.reminderHour, 7);
     expect(restored.reminderMinute, 15);
     expect(restored.reminderDays, [1, 3, 5]);
+  });
+
+  test('detects activity only in the current month and ignores deleted sessions', () {
+    ReadingSession sesion(DateTime inicio, {DateTime? borrado}) => ReadingSession(
+          id: 's-${inicio.toIso8601String()}',
+          bookId: 'b1',
+          startedAt: inicio,
+          durationMinutes: 10,
+          pagesRead: 5,
+          updatedAt: inicio,
+          deletedAt: borrado,
+        );
+    final ahora = DateTime(2026, 12, 19, 9);
+
+    expect(
+      ReminderSchedulePlanner.hasActivityInMonth(
+        [sesion(DateTime(2026, 11, 30, 23))],
+        ahora,
+      ),
+      isFalse,
+    );
+    expect(
+      ReminderSchedulePlanner.hasActivityInMonth(
+        [sesion(DateTime(2026, 12, 1, 8))],
+        ahora,
+      ),
+      isTrue,
+    );
+    expect(
+      ReminderSchedulePlanner.hasActivityInMonth(
+        [sesion(DateTime(2026, 12, 3), borrado: DateTime(2026, 12, 4))],
+        ahora,
+      ),
+      isFalse,
+    );
   });
 }

@@ -94,6 +94,40 @@ class CoverStorageService {
     return dest.path;
   }
 
+  /// Guarda «Tu foto» (fondo de la app) y borra la anterior, si había.
+  Future<String> persistBackgroundPhoto(
+    Uint8List bytes, {
+    required String extension,
+  }) async {
+    if (kIsWeb) {
+      throw UnsupportedError(
+        'El fondo con foto no está disponible en Web.',
+      );
+    }
+    if (bytes.isEmpty) {
+      throw const FormatException('La foto está vacía.');
+    }
+    final safeExtension = RegExp(r'^\.[a-zA-Z0-9]{1,8}$').hasMatch(extension)
+        ? extension.toLowerCase()
+        : '.img';
+    final dir = await _coversDir();
+    final previous = dir
+        .listSync()
+        .whereType<File>()
+        .where((file) => p.basename(file.path).contains('_background.'))
+        .toList();
+    final dest = File(
+      p.join(dir.path, '${_uuid.v4()}_background$safeExtension'),
+    );
+    await dest.writeAsBytes(bytes, flush: true);
+    for (final file in previous) {
+      try {
+        await file.delete();
+      } catch (_) {}
+    }
+    return dest.path;
+  }
+
   Future<String> persistProfileAvatar(
     Uint8List bytes, {
     required String extension,

@@ -13,6 +13,48 @@ import 'settings_common.dart';
 bool get settingsRemindersSupported =>
     !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
+const MethodChannel _appSettingsChannel = MethodChannel('readlog/app_settings');
+
+/// Abre los ajustes de optimización de batería de Android.
+/// Devuelve false si no se pudo abrir (plataforma distinta o canal ausente).
+Future<bool> openBatteryOptimizationSettings() async {
+  if (kIsWeb || !Platform.isAndroid) return false;
+  try {
+    return await _appSettingsChannel.invokeMethod<bool>(
+          'openBatteryOptimization',
+        ) ??
+        false;
+  } catch (_) {
+    return false;
+  }
+}
+
+/// Aviso de optimización de batería (G1). Se muestra al activar recordatorios.
+Future<void> showBatteryOptimizationNotice(BuildContext context) async {
+  await showDialog<void>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: Text(dialogContext.l10n.reminderBatteryTitle),
+      content: Text(dialogContext.l10n.reminderBatteryMessage),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(),
+          child: Text(dialogContext.l10n.reminderBatteryDismiss),
+        ),
+        FilledButton(
+          onPressed: () async {
+            await openBatteryOptimizationSettings();
+            if (dialogContext.mounted) {
+              Navigator.of(dialogContext).pop();
+            }
+          },
+          child: Text(dialogContext.l10n.reminderBatteryOpenSettings),
+        ),
+      ],
+    ),
+  );
+}
+
 class RemindersSettingsScreen extends StatelessWidget {
   const RemindersSettingsScreen({
     super.key,
@@ -25,44 +67,6 @@ class RemindersSettingsScreen extends StatelessWidget {
 
   ReadingReminderScheduler get _scheduler =>
       reminderScheduler ?? ReadingReminderService.instance;
-
-  static const MethodChannel _appSettingsChannel = MethodChannel(
-    'readlog/app_settings',
-  );
-
-  Future<void> _openBatteryOptimizationSettings() async {
-    if (kIsWeb || !Platform.isAndroid) return;
-    try {
-      await _appSettingsChannel.invokeMethod<bool>('openBatteryOptimization');
-    } catch (_) {
-      // El canal nativo puede no existir en tests o en builds antiguos.
-    }
-  }
-
-  Future<void> _showBatteryOptimizationNotice(BuildContext context) async {
-    await showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(dialogContext.l10n.reminderBatteryTitle),
-        content: Text(dialogContext.l10n.reminderBatteryMessage),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(dialogContext.l10n.reminderBatteryDismiss),
-          ),
-          FilledButton(
-            onPressed: () async {
-              await _openBatteryOptimizationSettings();
-              if (dialogContext.mounted) {
-                Navigator.of(dialogContext).pop();
-              }
-            },
-            child: Text(dialogContext.l10n.reminderBatteryOpenSettings),
-          ),
-        ],
-      ),
-    );
-  }
 
   Future<void> _toggleReminders(BuildContext context, bool enabled) async {
     final settings = repository.settings;
@@ -78,7 +82,7 @@ class RemindersSettingsScreen extends StatelessWidget {
       settings.copyWith(remindersEnabled: enabled),
     );
     if (enabled && context.mounted) {
-      await _showBatteryOptimizationNotice(context);
+      await showBatteryOptimizationNotice(context);
     }
   }
 

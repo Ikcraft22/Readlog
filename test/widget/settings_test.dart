@@ -168,39 +168,111 @@ void main() {
     expect(find.text('Sin resultados para «zzzz»'), findsOneWidget);
   });
 
-  testWidgets('background pattern persists from its screen', (tester) async {
+  testWidgets('background tab selects patterns, images and the photo', (
+    tester,
+  ) async {
     final repository = await _repository(tester);
-    await tester.pumpWidget(_screenApp(BackgroundSettingsScreen(
-      repository: repository,
-    )));
+    final directory = Directory.systemTemp.createTempSync('readlog-bg-');
+    addTearDown(() => directory.deleteSync(recursive: true));
+    final photo = File('${directory.path}${Platform.pathSeparator}foto.png')
+      ..writeAsBytesSync(_tinyPng);
+    await repository.updateSettings(
+      repository.settings.copyWith(backgroundPhotoPath: photo.path),
+    );
+    await tester.pumpWidget(
+      _screenApp(BackgroundSettingsScreen(repository: repository)),
+    );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const ValueKey('background-pattern')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Puntos').last);
-    await tester.pumpAndSettle();
+    Future<void> choose(String id) async {
+      final tile = find.byKey(ValueKey('background-$id'));
+      await tester.ensureVisible(tile);
+      await tester.tap(tile);
+      await tester.pumpAndSettle();
+    }
+
+    expect(find.text('Ninguno'), findsOneWidget);
+    expect(find.text('Tu foto'), findsOneWidget);
+    await choose('dots');
     expect(repository.settings.backgroundPattern, 'dots');
+    await choose('img_arcos');
+    expect(repository.settings.backgroundPattern, 'img_arcos');
+    await choose('img_terrazo');
+    expect(repository.settings.backgroundPattern, 'img_terrazo');
+    await choose('photo');
+    expect(repository.settings.backgroundPattern, 'photo');
+    expect(
+      find.byKey(const ValueKey('background-change-photo')),
+      findsOneWidget,
+    );
   });
 
-  testWidgets('custom theme color persists from its screen', (tester) async {
+  testWidgets('custom themes can be created, edited and deleted', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1000, 1800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     final repository = await _repository(tester);
-    await tester.pumpWidget(_screenApp(ThemeSettingsScreen(
-      repository: repository,
-    )));
+    await tester.pumpWidget(
+      _screenApp(ThemeSettingsScreen(repository: repository)),
+    );
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.byKey(const ValueKey('theme-color-2')));
+    // Crear: el tema nuevo queda seleccionado.
+    await tester.tap(find.byKey(const ValueKey('theme-create')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('theme-color-2')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).last, '123456');
     await tester.tap(find.text('Aplicar'));
     await tester.pumpAndSettle();
-    expect(repository.settings.themePreset, 'custom');
-    expect(repository.settings.customColors[2], 0xFF123456);
+    await tester.tap(find.byKey(const ValueKey('theme-save')));
+    await tester.pumpAndSettle();
+    expect(repository.settings.themePreset, 'custom_1');
+    expect(repository.settings.customThemes.single.colors[2], 0xFF123456);
+    expect(find.text('Tema propio 1'), findsOneWidget);
+
+    // Editar: cambia el color de fondo a uno claro y pasa a ser tema claro.
+    await tester.tap(find.byKey(const ValueKey('theme-edit-custom_1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('theme-color-0')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'F8F4EC');
+    await tester.tap(find.text('Aplicar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('theme-save')));
+    await tester.pumpAndSettle();
+    expect(repository.settings.customThemes.single.colors[0], 0xFFF8F4EC);
+    expect(repository.settings.customThemes.single.isDark, isFalse);
+
+    // Máximo de tres.
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(find.byKey(const ValueKey('theme-create')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('theme-save')));
+      await tester.pumpAndSettle();
+    }
+    expect(repository.settings.customThemes.map((t) => t.id), [
+      'custom_1',
+      'custom_2',
+      'custom_3',
+    ]);
+    expect(find.byKey(const ValueKey('theme-create')), findsNothing);
+    expect(find.text('Máximo 3 temas propios.'), findsOneWidget);
+
+    // Eliminar el seleccionado vuelve a Medianoche.
+    await tester.tap(find.byKey(const ValueKey('theme-delete-custom_3')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('theme-delete-confirm')));
+    await tester.pumpAndSettle();
+    expect(repository.settings.customThemes.map((t) => t.id), [
+      'custom_1',
+      'custom_2',
+    ]);
+    expect(repository.settings.themePreset, 'midnight');
+    expect(find.byKey(const ValueKey('theme-create')), findsOneWidget);
   });
 
   testWidgets('reading speed presets and slider persist', (tester) async {
@@ -326,3 +398,13 @@ Widget _screenApp(Widget home) => MaterialApp(
   supportedLocales: AppLocalizations.supportedLocales,
   home: home,
 );
+
+/// PNG de 1×1 píxel para probar «Tu foto».
+const _tinyPng = <int>[
+  0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D, //
+  0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
+  0x08, 0x06, 0x00, 0x00, 0x00, 0x1F, 0x15, 0xC4, 0x89, 0x00, 0x00, 0x00,
+  0x0D, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9C, 0x63, 0xF8, 0xFF, 0xFF, 0x3F,
+  0x00, 0x05, 0xFE, 0x02, 0xFE, 0xA7, 0x35, 0x81, 0x84, 0x00, 0x00, 0x00,
+  0x00, 0x49, 0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82,
+];

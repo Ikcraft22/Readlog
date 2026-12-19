@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 
+import 'core/constants/background_catalog.dart';
 import 'data/repositories/readlog_repository.dart';
 import 'data/services/book_search_service.dart';
 import 'ui/core/theme/readlog_theme.dart';
+import 'ui/core/widgets/background_image_layer.dart';
 import 'ui/core/widgets/responsive_scaffold.dart';
 import 'ui/features/add_book/add_book_screens.dart';
 import 'ui/features/book_detail/book_detail_screen.dart';
@@ -189,6 +191,16 @@ class _ReadlogAppState extends State<ReadlogApp> with WidgetsBindingObserver {
                   foreground: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
+              if (BackgroundCatalog.usesImageLayer(
+                widget.repository.settings.backgroundPattern,
+              ))
+                BackgroundImageLayer(
+                  pattern: widget.repository.settings.backgroundPattern,
+                  photoPath: widget.repository.settings.backgroundPhotoPath,
+                  background: ReadlogTheme.backgroundColorFor(
+                    widget.repository.settings,
+                  ),
+                ),
               child ?? const SizedBox.shrink(),
             ],
           ),

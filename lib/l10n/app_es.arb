@@ -1166,7 +1166,7 @@
   "invalidHexColor": "Introduce 6 u 8 dígitos hexadecimales.",
   "backgrounds": "Fondos",
   "backgroundPattern": "Estilo de fondo",
-  "backgroundNone": "Sin patrón",
+  "backgroundNone": "Ninguno",
   "backgroundDots": "Puntos",
   "backgroundLines": "Líneas",
   "backgroundPaper": "Papel cuadriculado",
@@ -1220,6 +1220,8 @@
   "settingsBatteryOptimizationSubtitle": "Permite que las notificaciones funcionen en segundo plano",
   "settingsMonthlySummary": "Resumen mensual",
   "settingsMonthlySummarySubtitle": "El día 1 de cada mes, si hubo actividad",
+  "monthlySummaryNotificationTitle": "Tu resumen del mes",
+  "monthlySummaryNotificationBody": "Mira cómo fue tu lectura el mes pasado.",
   "notificationsNotAvailable": "Notificaciones no disponibles",
   "notificationsAndroidOnly": "Esta función solo está disponible en Android",
   "notificationsPermissionDenied": "Permiso de notificaciones denegado",
@@ -1418,5 +1420,61 @@
   "licenses": "Licencias",
   "deleteAccountContinue": "Continuar",
   "deleteAccountKeepDriveCopy": "Conservar copia",
-  "deleteAccountDriveError": "Tus datos locales se borraron, pero no se pudo borrar la copia de Drive."
+  "deleteAccountDriveError": "Tus datos locales se borraron, pero no se pudo borrar la copia de Drive.",
+  "themeAndColors": "Tema y colores",
+  "themesTab": "Temas",
+  "backgroundTab": "Fondo",
+  "themeLight": "Claro",
+  "themeDark": "Oscuro",
+  "customThemeName": "Tema propio {n}",
+  "@customThemeName": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "createCustomTheme": "Crear tema propio",
+  "editCustomTheme": "Editar tema",
+  "deleteCustomTheme": "Eliminar tema",
+  "deleteCustomThemeConfirm": "¿Eliminar este tema propio? Si está en uso, se volverá al tema Medianoche.",
+  "customThemeLimit": "Máximo 3 temas propios.",
+  "backgroundYourPhoto": "Tu foto",
+  "backgroundPickPhoto": "Elegir foto",
+  "backgroundChangePhoto": "Cambiar foto",
+  "backgroundPhotoError": "No se pudo usar la foto: {error}",
+  "@backgroundPhotoError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "backgroundImageArcos": "Arcos",
+  "backgroundImageAurora": "Aurora",
+  "backgroundImageBauhaus": "Bauhaus",
+  "backgroundImageBibliotecaNogal": "Biblioteca de nogal",
+  "backgroundImageBokeh": "Bokeh",
+  "backgroundImageBotanico": "Botánico",
+  "backgroundImageConfeti": "Confeti",
+  "backgroundImageCosmos": "Cosmos",
+  "backgroundImageCuadricula": "Cuadrícula",
+  "backgroundImageCurvasNivel": "Curvas de nivel",
+  "backgroundImageDamero": "Damero",
+  "backgroundImageEspectro": "Espectro",
+  "backgroundImageEspiga": "Espiga",
+  "backgroundImageEstanteriaRoble": "Estantería de roble",
+  "backgroundImageFlujo": "Flujo",
+  "backgroundImageIsometrico": "Isométrico",
+  "backgroundImageMarmoleado": "Marmoleado",
+  "backgroundImagePapel": "Papel (textura)",
+  "backgroundImageParedLadrillo": "Pared de ladrillo",
+  "backgroundImageParedYeso": "Pared de yeso",
+  "backgroundImagePergamino": "Pergamino",
+  "backgroundImagePuntos": "Puntos (textura)",
+  "backgroundImageResplandor": "Resplandor",
+  "backgroundImageSemitono": "Semitono",
+  "backgroundImageSemitono2": "Semitono 2",
+  "backgroundImageTejido": "Tejido",
+  "backgroundImageTerrazo": "Terrazo"
 }

@@ -1583,7 +1583,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get backgroundPattern => 'Estilo de fondo';
 
   @override
-  String get backgroundNone => 'Sin patrón';
+  String get backgroundNone => 'Ninguno';
 
   @override
   String get backgroundDots => 'Puntos';
@@ -1749,6 +1749,13 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get settingsMonthlySummarySubtitle =>
       'El día 1 de cada mes, si hubo actividad';
+
+  @override
+  String get monthlySummaryNotificationTitle => 'Tu resumen del mes';
+
+  @override
+  String get monthlySummaryNotificationBody =>
+      'Mira cómo fue tu lectura el mes pasado.';
 
   @override
   String get notificationsNotAvailable => 'Notificaciones no disponibles';
@@ -2191,4 +2198,135 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get deleteAccountDriveError =>
       'Tus datos locales se borraron, pero no se pudo borrar la copia de Drive.';
+
+  @override
+  String get themeAndColors => 'Tema y colores';
+
+  @override
+  String get themesTab => 'Temas';
+
+  @override
+  String get backgroundTab => 'Fondo';
+
+  @override
+  String get themeLight => 'Claro';
+
+  @override
+  String get themeDark => 'Oscuro';
+
+  @override
+  String customThemeName(int n) {
+    return 'Tema propio $n';
+  }
+
+  @override
+  String get createCustomTheme => 'Crear tema propio';
+
+  @override
+  String get editCustomTheme => 'Editar tema';
+
+  @override
+  String get deleteCustomTheme => 'Eliminar tema';
+
+  @override
+  String get deleteCustomThemeConfirm =>
+      '¿Eliminar este tema propio? Si está en uso, se volverá al tema Medianoche.';
+
+  @override
+  String get customThemeLimit => 'Máximo 3 temas propios.';
+
+  @override
+  String get backgroundYourPhoto => 'Tu foto';
+
+  @override
+  String get backgroundPickPhoto => 'Elegir foto';
+
+  @override
+  String get backgroundChangePhoto => 'Cambiar foto';
+
+  @override
+  String backgroundPhotoError(String error) {
+    return 'No se pudo usar la foto: $error';
+  }
+
+  @override
+  String get backgroundImageArcos => 'Arcos';
+
+  @override
+  String get backgroundImageAurora => 'Aurora';
+
+  @override
+  String get backgroundImageBauhaus => 'Bauhaus';
+
+  @override
+  String get backgroundImageBibliotecaNogal => 'Biblioteca de nogal';
+
+  @override
+  String get backgroundImageBokeh => 'Bokeh';
+
+  @override
+  String get backgroundImageBotanico => 'Botánico';
+
+  @override
+  String get backgroundImageConfeti => 'Confeti';
+
+  @override
+  String get backgroundImageCosmos => 'Cosmos';
+
+  @override
+  String get backgroundImageCuadricula => 'Cuadrícula';
+
+  @override
+  String get backgroundImageCurvasNivel => 'Curvas de nivel';
+
+  @override
+  String get backgroundImageDamero => 'Damero';
+
+  @override
+  String get backgroundImageEspectro => 'Espectro';
+
+  @override
+  String get backgroundImageEspiga => 'Espiga';
+
+  @override
+  String get backgroundImageEstanteriaRoble => 'Estantería de roble';
+
+  @override
+  String get backgroundImageFlujo => 'Flujo';
+
+  @override
+  String get backgroundImageIsometrico => 'Isométrico';
+
+  @override
+  String get backgroundImageMarmoleado => 'Marmoleado';
+
+  @override
+  String get backgroundImagePapel => 'Papel (textura)';
+
+  @override
+  String get backgroundImageParedLadrillo => 'Pared de ladrillo';
+
+  @override
+  String get backgroundImageParedYeso => 'Pared de yeso';
+
+  @override
+  String get backgroundImagePergamino => 'Pergamino';
+
+  @override
+  String get backgroundImagePuntos => 'Puntos (textura)';
+
+  @override
+  String get backgroundImageResplandor => 'Resplandor';
+
+  @override
+  String get backgroundImageSemitono => 'Semitono';
+
+  @override
+  String get backgroundImageSemitono2 => 'Semitono 2';
+
+  @override
+  String get backgroundImageTejido => 'Tejido';
+
+  @override
+  String get backgroundImageTerrazo => 'Terrazo';
 }

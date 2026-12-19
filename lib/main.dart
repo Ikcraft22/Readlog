@@ -31,17 +31,50 @@ Future<void> main() async {
       );
     }
 
+    Future<void> synchronizeMonthlySummary() async {
+      final settings = repository.settings;
+      final localizations = await AppLocalizations.delegate.load(
+        Locale(settings.localeCode),
+      );
+      await reminderService.synchronizeMonthly(
+        enabled: settings.monthlySummaryNotification,
+        title: localizations.monthlySummaryNotificationTitle,
+        body: localizations.monthlySummaryNotificationBody,
+        hasActivityThisMonth: ReminderSchedulePlanner.hasActivityInMonth(
+          repository.sessions,
+          DateTime.now(),
+        ),
+      );
+    }
+
+    String monthlyConfiguration() {
+      final now = DateTime.now();
+      final activo = ReminderSchedulePlanner.hasActivityInMonth(
+        repository.sessions,
+        now,
+      );
+      return '${repository.settings.monthlySummaryNotification}|$activo|${now.year}-${now.month}';
+    }
+
     await synchronizeReminders();
     var reminderConfiguration = ReminderSchedulePlanner.configurationKey(
       repository.settings,
     );
+    var monthlyKey = monthlyConfiguration();
+    await synchronizeMonthlySummary();
     repository.addListener(() {
       final nextConfiguration = ReminderSchedulePlanner.configurationKey(
         repository.settings,
       );
-      if (nextConfiguration == reminderConfiguration) return;
-      reminderConfiguration = nextConfiguration;
-      unawaited(synchronizeReminders());
+      if (nextConfiguration != reminderConfiguration) {
+        reminderConfiguration = nextConfiguration;
+        unawaited(synchronizeReminders());
+      }
+      final nextMonthly = monthlyConfiguration();
+      if (nextMonthly != monthlyKey) {
+        monthlyKey = nextMonthly;
+        unawaited(synchronizeMonthlySummary());
+      }
     });
   }
 

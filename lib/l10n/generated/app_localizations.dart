@@ -2842,7 +2842,7 @@ abstract class AppLocalizations {
   /// No description provided for @backgroundNone.
   ///
   /// In es, this message translates to:
-  /// **'Sin patrón'**
+  /// **'Ninguno'**
   String get backgroundNone;
 
   /// No description provided for @backgroundDots.
@@ -3162,6 +3162,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'El día 1 de cada mes, si hubo actividad'**
   String get settingsMonthlySummarySubtitle;
+
+  /// No description provided for @monthlySummaryNotificationTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu resumen del mes'**
+  String get monthlySummaryNotificationTitle;
+
+  /// No description provided for @monthlySummaryNotificationBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Mira cómo fue tu lectura el mes pasado.'**
+  String get monthlySummaryNotificationBody;
 
   /// No description provided for @notificationsNotAvailable.
   ///
@@ -3900,6 +3912,258 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Tus datos locales se borraron, pero no se pudo borrar la copia de Drive.'**
   String get deleteAccountDriveError;
+
+  /// No description provided for @themeAndColors.
+  ///
+  /// In es, this message translates to:
+  /// **'Tema y colores'**
+  String get themeAndColors;
+
+  /// No description provided for @themesTab.
+  ///
+  /// In es, this message translates to:
+  /// **'Temas'**
+  String get themesTab;
+
+  /// No description provided for @backgroundTab.
+  ///
+  /// In es, this message translates to:
+  /// **'Fondo'**
+  String get backgroundTab;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In es, this message translates to:
+  /// **'Claro'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In es, this message translates to:
+  /// **'Oscuro'**
+  String get themeDark;
+
+  /// No description provided for @customThemeName.
+  ///
+  /// In es, this message translates to:
+  /// **'Tema propio {n}'**
+  String customThemeName(int n);
+
+  /// No description provided for @createCustomTheme.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear tema propio'**
+  String get createCustomTheme;
+
+  /// No description provided for @editCustomTheme.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar tema'**
+  String get editCustomTheme;
+
+  /// No description provided for @deleteCustomTheme.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar tema'**
+  String get deleteCustomTheme;
+
+  /// No description provided for @deleteCustomThemeConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar este tema propio? Si está en uso, se volverá al tema Medianoche.'**
+  String get deleteCustomThemeConfirm;
+
+  /// No description provided for @customThemeLimit.
+  ///
+  /// In es, this message translates to:
+  /// **'Máximo 3 temas propios.'**
+  String get customThemeLimit;
+
+  /// No description provided for @backgroundYourPhoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu foto'**
+  String get backgroundYourPhoto;
+
+  /// No description provided for @backgroundPickPhoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir foto'**
+  String get backgroundPickPhoto;
+
+  /// No description provided for @backgroundChangePhoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar foto'**
+  String get backgroundChangePhoto;
+
+  /// No description provided for @backgroundPhotoError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo usar la foto: {error}'**
+  String backgroundPhotoError(String error);
+
+  /// No description provided for @backgroundImageArcos.
+  ///
+  /// In es, this message translates to:
+  /// **'Arcos'**
+  String get backgroundImageArcos;
+
+  /// No description provided for @backgroundImageAurora.
+  ///
+  /// In es, this message translates to:
+  /// **'Aurora'**
+  String get backgroundImageAurora;
+
+  /// No description provided for @backgroundImageBauhaus.
+  ///
+  /// In es, this message translates to:
+  /// **'Bauhaus'**
+  String get backgroundImageBauhaus;
+
+  /// No description provided for @backgroundImageBibliotecaNogal.
+  ///
+  /// In es, this message translates to:
+  /// **'Biblioteca de nogal'**
+  String get backgroundImageBibliotecaNogal;
+
+  /// No description provided for @backgroundImageBokeh.
+  ///
+  /// In es, this message translates to:
+  /// **'Bokeh'**
+  String get backgroundImageBokeh;
+
+  /// No description provided for @backgroundImageBotanico.
+  ///
+  /// In es, this message translates to:
+  /// **'Botánico'**
+  String get backgroundImageBotanico;
+
+  /// No description provided for @backgroundImageConfeti.
+  ///
+  /// In es, this message translates to:
+  /// **'Confeti'**
+  String get backgroundImageConfeti;
+
+  /// No description provided for @backgroundImageCosmos.
+  ///
+  /// In es, this message translates to:
+  /// **'Cosmos'**
+  String get backgroundImageCosmos;
+
+  /// No description provided for @backgroundImageCuadricula.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuadrícula'**
+  String get backgroundImageCuadricula;
+
+  /// No description provided for @backgroundImageCurvasNivel.
+  ///
+  /// In es, this message translates to:
+  /// **'Curvas de nivel'**
+  String get backgroundImageCurvasNivel;
+
+  /// No description provided for @backgroundImageDamero.
+  ///
+  /// In es, this message translates to:
+  /// **'Damero'**
+  String get backgroundImageDamero;
+
+  /// No description provided for @backgroundImageEspectro.
+  ///
+  /// In es, this message translates to:
+  /// **'Espectro'**
+  String get backgroundImageEspectro;
+
+  /// No description provided for @backgroundImageEspiga.
+  ///
+  /// In es, this message translates to:
+  /// **'Espiga'**
+  String get backgroundImageEspiga;
+
+  /// No description provided for @backgroundImageEstanteriaRoble.
+  ///
+  /// In es, this message translates to:
+  /// **'Estantería de roble'**
+  String get backgroundImageEstanteriaRoble;
+
+  /// No description provided for @backgroundImageFlujo.
+  ///
+  /// In es, this message translates to:
+  /// **'Flujo'**
+  String get backgroundImageFlujo;
+
+  /// No description provided for @backgroundImageIsometrico.
+  ///
+  /// In es, this message translates to:
+  /// **'Isométrico'**
+  String get backgroundImageIsometrico;
+
+  /// No description provided for @backgroundImageMarmoleado.
+  ///
+  /// In es, this message translates to:
+  /// **'Marmoleado'**
+  String get backgroundImageMarmoleado;
+
+  /// No description provided for @backgroundImagePapel.
+  ///
+  /// In es, this message translates to:
+  /// **'Papel (textura)'**
+  String get backgroundImagePapel;
+
+  /// No description provided for @backgroundImageParedLadrillo.
+  ///
+  /// In es, this message translates to:
+  /// **'Pared de ladrillo'**
+  String get backgroundImageParedLadrillo;
+
+  /// No description provided for @backgroundImageParedYeso.
+  ///
+  /// In es, this message translates to:
+  /// **'Pared de yeso'**
+  String get backgroundImageParedYeso;
+
+  /// No description provided for @backgroundImagePergamino.
+  ///
+  /// In es, this message translates to:
+  /// **'Pergamino'**
+  String get backgroundImagePergamino;
+
+  /// No description provided for @backgroundImagePuntos.
+  ///
+  /// In es, this message translates to:
+  /// **'Puntos (textura)'**
+  String get backgroundImagePuntos;
+
+  /// No description provided for @backgroundImageResplandor.
+  ///
+  /// In es, this message translates to:
+  /// **'Resplandor'**
+  String get backgroundImageResplandor;
+
+  /// No description provided for @backgroundImageSemitono.
+  ///
+  /// In es, this message translates to:
+  /// **'Semitono'**
+  String get backgroundImageSemitono;
+
+  /// No description provided for @backgroundImageSemitono2.
+  ///
+  /// In es, this message translates to:
+  /// **'Semitono 2'**
+  String get backgroundImageSemitono2;
+
+  /// No description provided for @backgroundImageTejido.
+  ///
+  /// In es, this message translates to:
+  /// **'Tejido'**
+  String get backgroundImageTejido;
+
+  /// No description provided for @backgroundImageTerrazo.
+  ///
+  /// In es, this message translates to:
+  /// **'Terrazo'**
+  String get backgroundImageTerrazo;
 }
 
 class _AppLocalizationsDelegate

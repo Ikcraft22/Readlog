@@ -102,12 +102,7 @@ String settingsSectionLabel(BuildContext context, SettingsSection section) =>
     };
 
 String _backgroundLabel(BuildContext context, String pattern) =>
-    switch (pattern) {
-      'dots' => context.l10n.backgroundDots,
-      'lines' => context.l10n.backgroundLines,
-      'paper' => context.l10n.backgroundPaper,
-      _ => context.l10n.backgroundNone,
-    };
+    context.localizedBackgroundName(pattern);
 
 /// Filas del índice, en orden, seguidas de los ajustes anidados.
 /// Solo incluye destinos que existen: nunca una fila muerta.
