@@ -2401,6 +2401,36 @@ abstract class AppLocalizations {
   /// **'Mostrar líneas de cronología'**
   String get calendarTimelineLines;
 
+  /// No description provided for @calendarTimelineSection.
+  ///
+  /// In es, this message translates to:
+  /// **'Líneas de cronología de libros'**
+  String get calendarTimelineSection;
+
+  /// No description provided for @calendarTimelineAlways.
+  ///
+  /// In es, this message translates to:
+  /// **'Siempre'**
+  String get calendarTimelineAlways;
+
+  /// No description provided for @calendarTimelineEmptyBooksOnly.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo para libros sin entradas'**
+  String get calendarTimelineEmptyBooksOnly;
+
+  /// No description provided for @calendarTimelineNever.
+  ///
+  /// In es, this message translates to:
+  /// **'Nunca'**
+  String get calendarTimelineNever;
+
+  /// No description provided for @calendarPreview.
+  ///
+  /// In es, this message translates to:
+  /// **'Vista previa'**
+  String get calendarPreview;
+
   /// No description provided for @monday.
   ///
   /// In es, this message translates to:

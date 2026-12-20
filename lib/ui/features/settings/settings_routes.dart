@@ -5,6 +5,7 @@ import '../../../data/services/reading_reminder_service.dart';
 import 'about_screen.dart';
 import 'account_screen.dart';
 import 'background_settings_screen.dart';
+import 'calendar_settings_screen.dart';
 import 'catalog_keys_settings_screen.dart';
 import 'import_export_settings_screen.dart';
 import 'kobo_sync_screen.dart';
@@ -53,6 +54,10 @@ List<GoRoute> settingsRoutes({
       GoRoute(
         path: 'shelf',
         builder: (_, _) => ShelfSettingsScreen(repository: repository),
+      ),
+      GoRoute(
+        path: 'calendar',
+        builder: (_, _) => CalendarSettingsScreen(repository: repository),
       ),
       GoRoute(
         path: 'reading-speed',

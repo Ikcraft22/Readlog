@@ -1328,6 +1328,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String get calendarTimelineLines => 'Mostrar líneas de cronología';
 
   @override
+  String get calendarTimelineSection => 'Líneas de cronología de libros';
+
+  @override
+  String get calendarTimelineAlways => 'Siempre';
+
+  @override
+  String get calendarTimelineEmptyBooksOnly => 'Solo para libros sin entradas';
+
+  @override
+  String get calendarTimelineNever => 'Nunca';
+
+  @override
+  String get calendarPreview => 'Vista previa';
+
+  @override
   String get monday => 'Lunes';
 
   @override

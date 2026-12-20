@@ -91,7 +91,6 @@ void main() {
     for (final id in [
       'language',
       'profile-design',
-      'calendar-display',
       'cover-colors',
       'shelves',
       'genres',

@@ -78,11 +78,6 @@ void main() {
     expect(timelineLine, findsOneWidget);
 
     expect(tester.widget<IconButton>(optionsButton).onPressed, isNotNull);
-    await tester.tap(optionsButton);
-    await tester.pumpAndSettle();
-    expect(find.text('Primer día de la semana'), findsOneWidget);
-    expect(find.text('Mostrar días de meses adyacentes'), findsOneWidget);
-    expect(find.text('Mostrar líneas de cronología'), findsOneWidget);
   });
 
   test('calendar settings persist after reopening the database', () async {

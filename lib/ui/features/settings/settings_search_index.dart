@@ -14,6 +14,7 @@ abstract final class SettingsRoutes {
   static const background = '/settings/background';
   static const shelf = '/settings/shelf';
   static const readingSpeed = '/settings/reading-speed';
+  static const calendar = '/settings/calendar';
   static const reminders = '/settings/reminders';
   static const account = '/settings/account';
   static const notifications = '/settings/notifications';
@@ -192,7 +193,7 @@ List<SettingsEntry> buildSettingsEntries(
       icon: Icons.calendar_month_outlined,
       title: l10n.settingsCalendarDisplay,
       subtitle: l10n.settingsCalendarDisplaySubtitle,
-      route: SettingsRoutes.soon('calendar-display'),
+      route: SettingsRoutes.calendar,
     ),
     SettingsEntry(
       id: 'cover-colors',
