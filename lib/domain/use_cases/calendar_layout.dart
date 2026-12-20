@@ -1,5 +1,19 @@
+import '../models/goal_and_profile.dart';
+
 class CalendarMonthLayout {
   const CalendarMonthLayout._();
+
+  /// Decide si una celda muestra la línea de cronología.
+  /// `emptyBooksOnly` dibuja solo si el día tiene libro y ese libro no tiene sesiones.
+  static bool drawsTimeline({
+    required CalendarTimelineLines mode,
+    required bool hasBook,
+    required bool bookHasSessions,
+  }) => switch (mode) {
+    CalendarTimelineLines.always => true,
+    CalendarTimelineLines.never => false,
+    CalendarTimelineLines.emptyBooksOnly => hasBook && !bookHasSessions,
+  };
 
   static int normalizedWeekday(int firstDayOfWeek) =>
       firstDayOfWeek >= DateTime.monday && firstDayOfWeek <= DateTime.sunday

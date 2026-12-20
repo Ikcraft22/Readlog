@@ -333,6 +333,9 @@ class CustomTheme {
   }
 }
 
+/// Cuándo dibujar la línea de cronología en cada día del calendario.
+enum CalendarTimelineLines { always, emptyBooksOnly, never }
+
 class AppSettings {
   /// Máximo de temas propios que se pueden guardar.
   static const int maxCustomThemes = 3;
@@ -366,7 +369,7 @@ class AppSettings {
     this.shelfLighting = 'none',
     this.shelfWallStyle = 'none',
     this.extractCoverColors = true,
-    this.calendarShowTimelineLines = true,
+    this.calendarTimelineLines = CalendarTimelineLines.always,
     this.calendarShowAdjacentDays = false,
     this.calendarFirstDayOfWeek = DateTime.monday,
     this.readingSpeedPagesPerHour = 35,
@@ -401,7 +404,7 @@ class AppSettings {
   final String shelfLighting;
   final String shelfWallStyle;
   final bool extractCoverColors;
-  final bool calendarShowTimelineLines;
+  final CalendarTimelineLines calendarTimelineLines;
   final bool calendarShowAdjacentDays;
   final int calendarFirstDayOfWeek;
   final int readingSpeedPagesPerHour;
@@ -450,7 +453,7 @@ class AppSettings {
     String? shelfLighting,
     String? shelfWallStyle,
     bool? extractCoverColors,
-    bool? calendarShowTimelineLines,
+    CalendarTimelineLines? calendarTimelineLines,
     bool? calendarShowAdjacentDays,
     int? calendarFirstDayOfWeek,
     int? readingSpeedPagesPerHour,
@@ -486,8 +489,8 @@ class AppSettings {
       shelfLighting: shelfLighting ?? this.shelfLighting,
       shelfWallStyle: shelfWallStyle ?? this.shelfWallStyle,
       extractCoverColors: extractCoverColors ?? this.extractCoverColors,
-      calendarShowTimelineLines:
-          calendarShowTimelineLines ?? this.calendarShowTimelineLines,
+      calendarTimelineLines:
+          calendarTimelineLines ?? this.calendarTimelineLines,
       calendarShowAdjacentDays:
           calendarShowAdjacentDays ?? this.calendarShowAdjacentDays,
       calendarFirstDayOfWeek:
@@ -528,7 +531,7 @@ class AppSettings {
     'shelfLighting': shelfLighting,
     'shelfWallStyle': shelfWallStyle,
     'extractCoverColors': extractCoverColors,
-    'calendarShowTimelineLines': calendarShowTimelineLines,
+    'calendarTimelineLines': calendarTimelineLines.name,
     'calendarShowAdjacentDays': calendarShowAdjacentDays,
     'calendarFirstDayOfWeek': calendarFirstDayOfWeek,
     'readingSpeedPagesPerHour': readingSpeedPagesPerHour,
@@ -576,6 +579,23 @@ class AppSettings {
     return true;
   }
 
+  /// Lee el modo nuevo; si falta, migra el booleano antiguo
+  /// `calendarShowTimelineLines` (true → siempre, false → nunca).
+  static CalendarTimelineLines _timelineLinesFromJson(
+    Map<String, dynamic> json,
+  ) {
+    final name = json['calendarTimelineLines'] as String?;
+    if (name != null) {
+      return CalendarTimelineLines.values.firstWhere(
+        (value) => value.name == name,
+        orElse: () => CalendarTimelineLines.always,
+      );
+    }
+    final legacy = json['calendarShowTimelineLines'] as bool?;
+    if (legacy == null) return CalendarTimelineLines.always;
+    return legacy ? CalendarTimelineLines.always : CalendarTimelineLines.never;
+  }
+
   factory AppSettings._fromJsonRaw(Map<String, dynamic> json) => AppSettings(
     themePreset: json['themePreset'] as String? ?? 'midnight',
     isDarkMode: json['isDarkMode'] as bool? ?? true,
@@ -602,8 +622,7 @@ class AppSettings {
     shelfLighting: json['shelfLighting'] as String? ?? 'none',
     shelfWallStyle: json['shelfWallStyle'] as String? ?? 'none',
     extractCoverColors: json['extractCoverColors'] as bool? ?? true,
-    calendarShowTimelineLines:
-        json['calendarShowTimelineLines'] as bool? ?? true,
+    calendarTimelineLines: _timelineLinesFromJson(json),
     calendarShowAdjacentDays:
         json['calendarShowAdjacentDays'] as bool? ?? false,
     calendarFirstDayOfWeek:

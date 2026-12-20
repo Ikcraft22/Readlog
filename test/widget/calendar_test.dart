@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:readlog/data/local/app_database.dart';
 import 'package:readlog/data/repositories/readlog_repository.dart';
+import 'package:readlog/domain/models/goal_and_profile.dart';
 import 'package:readlog/domain/use_cases/calendar_layout.dart';
 import 'package:readlog/l10n/generated/app_localizations.dart';
 import 'package:readlog/ui/features/profile/profile_screen.dart';
@@ -99,7 +100,7 @@ void main() {
         repository.settings.copyWith(
           calendarFirstDayOfWeek: DateTime.sunday,
           calendarShowAdjacentDays: true,
-          calendarShowTimelineLines: false,
+          calendarTimelineLines: CalendarTimelineLines.never,
         ),
       );
     } finally {
@@ -116,7 +117,10 @@ void main() {
         DateTime.sunday,
       );
       expect(reopenedRepository.settings.calendarShowAdjacentDays, isTrue);
-      expect(reopenedRepository.settings.calendarShowTimelineLines, isFalse);
+      expect(
+        reopenedRepository.settings.calendarTimelineLines,
+        CalendarTimelineLines.never,
+      );
     } finally {
       reopenedRepository.dispose();
       await reopenedDatabase.close();

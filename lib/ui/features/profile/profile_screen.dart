@@ -792,6 +792,8 @@ class _MonthlyReadingCalendar extends StatelessWidget {
       }
     }
 
+    final booksWithSessions = {for (final s in repo.sessions) s.bookId};
+
     final weekdayHeaders =
         CalendarMonthLayout.weekdays(settings.calendarFirstDayOfWeek).map(
           (weekday) =>
@@ -916,7 +918,13 @@ class _MonthlyReadingCalendar extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (settings.calendarShowTimelineLines)
+                  if (CalendarMonthLayout.drawsTimeline(
+                    mode: settings.calendarTimelineLines,
+                    hasBook: activeBook != null,
+                    bookHasSessions:
+                        activeBook != null &&
+                        booksWithSessions.contains(activeBook.id),
+                  ))
                     Positioned(
                       left: 4,
                       right: 4,
@@ -954,7 +962,7 @@ class _CalendarSettingsDialog extends StatefulWidget {
 class _CalendarSettingsDialogState extends State<_CalendarSettingsDialog> {
   late int _firstDayOfWeek;
   late bool _showAdjacentDays;
-  late bool _showTimelineLines;
+  late CalendarTimelineLines _timelineLines;
   bool _isSaving = false;
 
   @override
@@ -965,7 +973,7 @@ class _CalendarSettingsDialogState extends State<_CalendarSettingsDialog> {
       settings.calendarFirstDayOfWeek,
     );
     _showAdjacentDays = settings.calendarShowAdjacentDays;
-    _showTimelineLines = settings.calendarShowTimelineLines;
+    _timelineLines = settings.calendarTimelineLines;
   }
 
   Future<void> _save() async {
@@ -975,7 +983,7 @@ class _CalendarSettingsDialogState extends State<_CalendarSettingsDialog> {
         widget.repository.settings.copyWith(
           calendarFirstDayOfWeek: _firstDayOfWeek,
           calendarShowAdjacentDays: _showAdjacentDays,
-          calendarShowTimelineLines: _showTimelineLines,
+          calendarTimelineLines: _timelineLines,
         ),
       );
       if (mounted) Navigator.of(context).pop();
@@ -1043,10 +1051,14 @@ class _CalendarSettingsDialogState extends State<_CalendarSettingsDialog> {
           SwitchListTile.adaptive(
             contentPadding: EdgeInsets.zero,
             title: Text(context.l10n.calendarTimelineLines),
-            value: _showTimelineLines,
+            value: _timelineLines != CalendarTimelineLines.never,
             onChanged: _isSaving
                 ? null
-                : (value) => setState(() => _showTimelineLines = value),
+                : (value) => setState(
+                    () => _timelineLines = value
+                        ? CalendarTimelineLines.always
+                        : CalendarTimelineLines.never,
+                  ),
           ),
         ],
       ),
