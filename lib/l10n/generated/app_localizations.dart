@@ -3391,6 +3391,42 @@ abstract class AppLocalizations {
   /// **'Ajuste fino (10–120 pág./h)'**
   String get readingSpeedAdjustment;
 
+  /// No description provided for @pastSummaries.
+  ///
+  /// In es, this message translates to:
+  /// **'Resúmenes anteriores'**
+  String get pastSummaries;
+
+  /// No description provided for @pastSummariesMonths.
+  ///
+  /// In es, this message translates to:
+  /// **'Meses'**
+  String get pastSummariesMonths;
+
+  /// No description provided for @pastSummariesYears.
+  ///
+  /// In es, this message translates to:
+  /// **'Años'**
+  String get pastSummariesYears;
+
+  /// No description provided for @pastSummariesEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay meses ni años anteriores con actividad'**
+  String get pastSummariesEmpty;
+
+  /// No description provided for @pastMonthDetail.
+  ///
+  /// In es, this message translates to:
+  /// **'{sessions} sesiones · {books} libros terminados'**
+  String pastMonthDetail(String sessions, String books);
+
+  /// No description provided for @readingSpeedSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'{pages} páginas/h · {minutes} min/página'**
+  String readingSpeedSubtitle(String pages, String minutes);
+
   /// No description provided for @manageLibraryData.
   ///
   /// In es, this message translates to:

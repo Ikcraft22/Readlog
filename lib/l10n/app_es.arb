@@ -1258,6 +1258,24 @@
   "driveDisconnected": "Drive desconectado",
   "driveDisconnectConfirm": "¿Desconectar Google Drive? Tus datos locales quedarán intactos.",
   "readingSpeedAdjustment": "Ajuste fino (10–120 pág./h)",
+  "pastSummaries": "Resúmenes anteriores",
+  "pastSummariesMonths": "Meses",
+  "pastSummariesYears": "Años",
+  "pastSummariesEmpty": "Todavía no hay meses ni años anteriores con actividad",
+  "pastMonthDetail": "{sessions} sesiones · {books} libros terminados",
+  "@pastMonthDetail": {
+    "placeholders": {
+      "sessions": {"type": "String"},
+      "books": {"type": "String"}
+    }
+  },
+  "readingSpeedSubtitle": "{pages} páginas/h · {minutes} min/página",
+  "@readingSpeedSubtitle": {
+    "placeholders": {
+      "pages": {"type": "String"},
+      "minutes": {"type": "String"}
+    }
+  },
   "manageLibraryData": "Gestionar estantes y catálogos",
   "libraryCatalogsTitle": "Estantes y catálogos",
   "shelvesTab": "Estantes",

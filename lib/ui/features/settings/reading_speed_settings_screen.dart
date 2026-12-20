@@ -41,28 +41,38 @@ class _ReadingSpeedSettingsScreenState
                       context.l10n.pagesPerHour('$speed'),
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
-                    Wrap(
-                      spacing: 8,
+                    Column(
                       children: [
                         for (final preset
                             in ReadlogCatalogs.readingSpeedPresets)
-                          ChoiceChip(
-                            key: ValueKey(
-                              'reading-speed-${preset.pagesPerHour}',
-                            ),
-                            label: Text('${preset.pagesPerHour}'),
-                            selected: speed == preset.pagesPerHour,
-                            onSelected: (_) async {
-                              await repository.updateSettings(
-                                settings.copyWith(
-                                  readingSpeedPagesPerHour:
-                                      preset.pagesPerHour,
+                          Card(
+                            margin: const EdgeInsets.symmetric(vertical: 4),
+                            child: ListTile(
+                              key: ValueKey(
+                                'reading-speed-${preset.pagesPerHour}',
+                              ),
+                              selected: speed == preset.pagesPerHour,
+                              title: Text(preset.label),
+                              subtitle: Text(
+                                context.l10n.pagesPerHour(
+                                  '${preset.pagesPerHour}',
                                 ),
-                              );
-                              if (mounted) {
-                                setState(() => _readingSpeedDraft = null);
-                              }
-                            },
+                              ),
+                              trailing: speed == preset.pagesPerHour
+                                  ? const Icon(Icons.check_circle_rounded)
+                                  : null,
+                              onTap: () async {
+                                await repository.updateSettings(
+                                  settings.copyWith(
+                                    readingSpeedPagesPerHour:
+                                        preset.pagesPerHour,
+                                  ),
+                                );
+                                if (mounted) {
+                                  setState(() => _readingSpeedDraft = null);
+                                }
+                              },
+                            ),
                           ),
                       ],
                     ),

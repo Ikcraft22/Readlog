@@ -1874,6 +1874,29 @@ class AppLocalizationsEs extends AppLocalizations {
   String get readingSpeedAdjustment => 'Ajuste fino (10–120 pág./h)';
 
   @override
+  String get pastSummaries => 'Resúmenes anteriores';
+
+  @override
+  String get pastSummariesMonths => 'Meses';
+
+  @override
+  String get pastSummariesYears => 'Años';
+
+  @override
+  String get pastSummariesEmpty =>
+      'Todavía no hay meses ni años anteriores con actividad';
+
+  @override
+  String pastMonthDetail(String sessions, String books) {
+    return '$sessions sesiones · $books libros terminados';
+  }
+
+  @override
+  String readingSpeedSubtitle(String pages, String minutes) {
+    return '$pages páginas/h · $minutes min/página';
+  }
+
+  @override
   String get manageLibraryData => 'Gestionar estantes y catálogos';
 
   @override

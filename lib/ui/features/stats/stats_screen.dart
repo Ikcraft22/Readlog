@@ -10,6 +10,7 @@ import '../../../data/repositories/readlog_repository.dart';
 import '../../../domain/models/book.dart';
 import '../../../domain/use_cases/stats_calculator.dart';
 import '../../../l10n/context_localizations.dart';
+import 'past_summaries_screen.dart';
 import 'summary_image.dart';
 
 class StatsScreen extends StatefulWidget {
@@ -237,6 +238,19 @@ class _StatsScreenState extends State<StatsScreen> {
                   );
                 },
               ),
+            ),
+            TextButton.icon(
+              onPressed: () {
+                Navigator.of(ctx).pop();
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) =>
+                        PastSummariesScreen(repository: widget.repository),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.history_rounded),
+              label: Text(context.l10n.pastSummaries),
             ),
           ],
         ),

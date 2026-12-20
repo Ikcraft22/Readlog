@@ -263,7 +263,12 @@ List<SettingsEntry> buildSettingsEntries(
       section: SettingsSection.reading,
       icon: Icons.speed_rounded,
       title: speedTitle,
-      subtitle: l10n.pagesPerHour('${settings.readingSpeedPagesPerHour}'),
+      subtitle: l10n.readingSpeedSubtitle(
+        '${settings.readingSpeedPagesPerHour}',
+        (60 / settings.readingSpeedPagesPerHour)
+            .toStringAsFixed(1)
+            .replaceAll('.', ','),
+      ),
       keywords: l10n.settingsKeywordsReadingSpeed,
       route: SettingsRoutes.readingSpeed,
     ),
