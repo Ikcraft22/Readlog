@@ -57,7 +57,9 @@ Plan rector: `docs/PLAN_PENDIENTE.md`
 | J14 | [!] | Kobo Sync; código escrito, falta validación con archivo real (C13). |
 | J15 (parcial) | [!] | Pantalla "Acerca de" creada (versión real); resto de J15 bloqueado por textos legales y assets. |
 | J4 | [!] | Tema y colores: pestañas Temas/Fondo, hasta 3 temas propios (JSON), 27 fondos PNG y "Tu foto"; sin compilar. |
-| K1–K3 | [ ] | Correcciones de la revisión del 17 dic: archivo de build en el repo, J3 y pruebas de J2. |
+| K1, K3 | [x] | Cerrados el 20 dic: sin archivo de build en el repo (K1) y pruebas de J2 (K3). |
+| K2 | [ ] | Defectos de J3: canal de batería y resumen mensual sin programar; pendiente validar en dispositivo. |
+| G4–G5 | [x] | Firma de release, cliente OAuth Android y consentimiento OAuth en producción (20 dic). |
 
 ### A2 — Auditoría
 
@@ -339,7 +341,7 @@ Plan rector: `docs/PLAN_PENDIENTE.md`
 
 ### G5 — Consentimiento OAuth en producción
 
-- **Estado:** [!] Fuera del código: requiere publicar la pantalla de consentimiento en Google Cloud Console cuando se quiera uso con más cuentas. Anotado en `BLOQUEOS.md`.
+- **Estado:** [x] Hecho el 20 dic: pantalla de consentimiento publicada en producción desde Google Cloud Console. Condiciones de servicio omitidas por ahora.
 
 ### E2 — Verificación final
 
@@ -435,7 +437,7 @@ Plan rector: `docs/PLAN_PENDIENTE.md`
 
 ### G4 — Build release, firma e icono de notificación (19 dic)
 
-- **Estado:** [!] Release compilado e instalado; permiso de notificaciones validado en release.
+- **Estado:** [x] Release compilado e instalado; permiso de notificaciones validado en release; cliente OAuth Android creado y login con Drive confirmado en release (20 dic).
 - **Build release:** `flutter build apk --release` falló una vez porque el paquete `sqlite3` no pudo descargar su binario desde `github.com` (tiempo de espera de red). Al reintentar compiló (106,3 MB; antes 91,1 MB en E2, revisar el tamaño por los 27 fondos PNG de J4).
 - **Firma:** `android/key.properties` y el keystore `readlog-upload-keystore.jks` (alias `upload`) creados y guardados fuera del repositorio. El build release ya firma con ellos.
 - **Instalación:** la firma debug y la release no coinciden (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`); hubo que desinstalar la app para instalar la release (se pierden los datos locales; se restauran desde Google Drive o desde una copia de seguridad).
@@ -443,3 +445,11 @@ Plan rector: `docs/PLAN_PENDIENTE.md`
 - **Solución:** `android/app/src/main/res/raw/keep.xml` con `tools:keep="@drawable/ic_readlog_notification"`.
 - **Verificación:** confirmado con `aapt2 dump resources` que el icono faltaba en el APK release antes del cambio; en debug el permiso ya aparecía y el interruptor se quedaba activado; en release, tras el cambio, el permiso aparece correctamente (confirmado por el usuario).
 - **Pendiente:** comprobar en release que la notificación llega a la hora programada y que el diálogo de optimización de batería (G1) se muestra; revisar el tamaño del APK.
+
+### Cierre K1, K3 y OAuth (20 dic)
+
+- **Estado:** [x] Hecho.
+- **K1:** `git ls-files android/build` vacío; no hay archivo de build versionado.
+- **K3:** pruebas de widget de la cuenta (J2) en verde (4 casos en `account_screen_test`).
+- **G4–G5:** cliente OAuth Android con la huella SHA-1 del keystore de subida; inicio de sesión con Drive confirmado en release; consentimiento OAuth publicado en producción.
+- **Pendiente:** K2 (J3) y validación en dispositivo de J1–J3, J14 y J15.
