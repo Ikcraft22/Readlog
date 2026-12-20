@@ -527,6 +527,13 @@ class GoogleDriveSyncService {
         );
         if (authz != null) {
           await _storage.write(key: _kTokenKey, value: authz.accessToken);
+          await _storage.write(
+            key: _kExpiryKey,
+            value: DateTime.now()
+                .toUtc()
+                .add(const Duration(minutes: 50))
+                .toIso8601String(),
+          );
           return authz.accessToken;
         }
       }

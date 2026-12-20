@@ -12,6 +12,10 @@
 .swiftpm/
 migrate_working_dir/
 
+# Windows
+Thumbs.db
+desktop.ini
+
 # IntelliJ related
 *.iml
 *.ipr
@@ -27,12 +31,14 @@ migrate_working_dir/
 **/doc/api/
 **/ios/Flutter/.last_build_id
 .dart_tool/
+.flutter-plugins
 .flutter-plugins-dependencies
 .pub-cache/
 .pub/
 /build/
 android/build/
 /coverage/
+windows/flutter/ephemeral/
 
 # Symbolication related
 app.*.symbols
@@ -44,6 +50,12 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+android/local.properties
+android/.gradle/
+
+# Build artifacts (release)
+*.apk
+*.aab
 
 # Widget Preview related
 .widget_preview/
@@ -51,6 +63,8 @@ app.*.map.json
 # Secretos y firma
 *.jks
 *.keystore
+*.p12
+*.pfx
 key.properties
 **/android/key.properties
 google-services.json
@@ -65,3 +79,8 @@ google-services.json
 *.db
 .claude/
 client_secret*.json
+log_windows.txt
+
+# Excepción opcional para archivo de prueba Kobo (C13)
+# Descomenta la línea siguiente si necesitas versionar KoboReader.sqlite:
+# !test/**/KoboReader.sqlite

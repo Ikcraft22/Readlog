@@ -17,7 +17,10 @@ Future<void> main() async {
 
   if (Platform.isAndroid) {
     final reminderService = ReadingReminderService.instance;
-    await reminderService.initialize();
+    // Un fallo de notificaciones no debe impedir abrir la app.
+    await reminderService.initialize().catchError(
+      (Object error) => debugPrint('Recordatorios: $error'),
+    );
 
     Future<void> synchronizeReminders() async {
       final settings = repository.settings;
@@ -56,12 +59,20 @@ Future<void> main() async {
       return '${repository.settings.monthlySummaryNotification}|$activo|${now.year}-${now.month}';
     }
 
-    await synchronizeReminders();
+    unawaited(
+      synchronizeReminders().catchError(
+        (Object error) => debugPrint('Recordatorios: $error'),
+      ),
+    );
     var reminderConfiguration = ReminderSchedulePlanner.configurationKey(
       repository.settings,
     );
     var monthlyKey = monthlyConfiguration();
-    await synchronizeMonthlySummary();
+    unawaited(
+      synchronizeMonthlySummary().catchError(
+        (Object error) => debugPrint('Resumen mensual: $error'),
+      ),
+    );
     repository.addListener(() {
       final nextConfiguration = ReminderSchedulePlanner.configurationKey(
         repository.settings,

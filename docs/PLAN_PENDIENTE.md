@@ -23,7 +23,7 @@ Estados: `[ ]` pendiente, `[x]` hecho y verificado, `[!]` hecho en lo posible, f
 - A1–A4, B1–B4, C1–C9, C11: completadas.
 - C10 decoraciones arrastrables y redimensionables: `[x]` (probado en celular).
 - C12 unificar duplicados ("Ordenar y limpiar biblioteca"): `[x]` (probado en celular).
-- D1 recordatorios: `[x]` (probado en celular; requiere batería "Sin restricciones").
+- D1 recordatorios: `[x]` (probado en celular; requiere batería "Sin restricciones"). Validado de nuevo en build release (19 dic) tras `keep.xml`.
 - E1 tests en `test/unit/` y `test/widget/`: `[x]`.
 - F1–F5, G1–G3, E2 y E3: `[x]`. Licencia MIT (`LICENSE`) y coautores en el README (17 dic).
 - Extras hechos: Google Drive en Android y Windows, ícono, splash y nombre, decoraciones ilustradas (`assets/decorations/`), almacenamiento seguro en Windows.
@@ -51,7 +51,7 @@ Los activos ya están: `assets/decorations/*.png` (25) y `assets/shelf/plank.png
 - [x] **G1.** Al activar recordatorios, avisa en la app: "Para que lleguen, desactiva la optimización de batería" y ofrece abrir los ajustes.
 - [x] **G2.** Limpieza técnica: `dispose()` → `close()` en `kobo_import_service.dart` y su test, import sin usar en `test/widget/settings_test.dart`, `RadioListTile` → `RadioGroup`, `BuildContext` tras `await` en `app.dart`.
 - [x] **G3.** Actualiza `.gitignore`: `*.jks`, `*.keystore`, `key.properties`, `google-services.json`, `.env*`, `*.pem`, `*.patch`, `*.zip`, `client_secret*.json`, `.claude/`.
-- [!] **G4.** Firma de release propia (hoy usa la clave de debug) y verificar el cliente OAuth de Android con su huella.
+- [!] **G4.** Firma release configurada y keystore creado (19 dic); falta cliente OAuth Android con la huella del keystore de subida.
 - [!] **G5.** Publicar la pantalla de consentimiento de Google en producción cuando se quiera usar con más cuentas.
 
 ## J. Configuración completa (referencia: capturas de Bookshelf v2.11.3, 15 dic 2026)
@@ -136,8 +136,8 @@ Si algún día hay servidor, se reabren como tareas nuevas.
 
 - [ ] **K1. Archivo de build en el repositorio.** Quita `android/build/reports/problems/problems-report.html` del índice (`git rm --cached`) y añade `android/build/` al `.gitignore`.
   Listo cuando: `git ls-files android/build` no devuelve nada.
-- [ ] **K2. Corregir J3.** El botón de batería debe usar el canal `readlog/app_settings` (método `openBatteryOptimization`) o reutilizar el aviso de `RemindersSettingsScreen`; llama a `synchronizeMonthly` al cambiar los ajustes (desde `main.dart`, como los recordatorios semanales); muestra el aviso de G1 al activar los recordatorios.
-  Listo cuando: el botón abre los ajustes de batería en celular, hay prueba del planificador mensual y la notificación mensual se programa (si no se puede ver en celular, `[!]`).
+- [!] **K2. Corregir J3.** El botón de batería debe usar el canal `readlog/app_settings` (método `openBatteryOptimization`) o reutilizar el aviso de `RemindersSettingsScreen`; llama a `synchronizeMonthly` al cambiar los ajustes (desde `main.dart`, como los recordatorios semanales); muestra el aviso de G1 al activar los recordatorios.
+  Listo cuando: el botón abre los ajustes de batería en celular, hay prueba del planificador mensual y la notificación mensual se programa (si no se puede ver en celular, `[!]`). Permiso de notificaciones validado en release (19 dic). Pendiente: botón de batería y resumen mensual en dispositivo.
 - [ ] **K3. Pruebas de widget de J2.** Guardado de perfil y confirmaciones de cerrar sesión y eliminar datos (palabra de confirmación, pregunta por la copia de Drive).
   Listo cuando: las pruebas pasan con `flutter test`.
 

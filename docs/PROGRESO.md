@@ -432,3 +432,14 @@ Plan rector: `docs/PLAN_PENDIENTE.md`
 - **Pruebas:** `test/unit/custom_theme_migration_test.dart` (migración, ida y vuelta JSON, ids, catálogo contra `assets/fondos/`, foto) y dos pruebas de widget nuevas en `settings_test.dart` (fondos y temas propios).
 - **Comandos pendientes:** `flutter gen-l10n`, `flutter analyze --no-fatal-infos`, `flutter test`.
 
+
+### G4 — Build release, firma e icono de notificación (19 dic)
+
+- **Estado:** [!] Release compilado e instalado; permiso de notificaciones validado en release.
+- **Build release:** `flutter build apk --release` falló una vez porque el paquete `sqlite3` no pudo descargar su binario desde `github.com` (tiempo de espera de red). Al reintentar compiló (106,3 MB; antes 91,1 MB en E2, revisar el tamaño por los 27 fondos PNG de J4).
+- **Firma:** `android/key.properties` y el keystore `readlog-upload-keystore.jks` (alias `upload`) creados y guardados fuera del repositorio. El build release ya firma con ellos.
+- **Instalación:** la firma debug y la release no coinciden (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`); hubo que desinstalar la app para instalar la release (se pierden los datos locales; se restauran desde Google Drive o desde una copia de seguridad).
+- **Causa del icono:** en el build release, el reductor de recursos de Android (R8/resource shrinking, activo por defecto en Flutter release) eliminaba `ic_readlog_notification` porque solo se referencia por nombre desde Dart (`AndroidInitializationSettings('ic_readlog_notification')`). El build debug no lo elimina. Síntoma: `PlatformException(invalid_icon)` en `ReadingReminderService.initialize`, llamado desde `requestPermission()`, que impedía que se pidiera el permiso de notificaciones (el interruptor se quedaba apagado sin diálogo).
+- **Solución:** `android/app/src/main/res/raw/keep.xml` con `tools:keep="@drawable/ic_readlog_notification"`.
+- **Verificación:** confirmado con `aapt2 dump resources` que el icono faltaba en el APK release antes del cambio; en debug el permiso ya aparecía y el interruptor se quedaba activado; en release, tras el cambio, el permiso aparece correctamente (confirmado por el usuario).
+- **Pendiente:** comprobar en release que la notificación llega a la hora programada y que el diálogo de optimización de batería (G1) se muestra; revisar el tamaño del APK.
