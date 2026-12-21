@@ -1,4 +1,4 @@
-# Bookshelf: funciones de la sección Estadísticas
+# funciones de la sección Estadísticas
 
 Basado en un video de la app. **(*)** = deducido, sin verlo funcionar.
 

@@ -1,4 +1,4 @@
-# Bookshelf: funciones de la sección Biblioteca
+# funciones de la sección Biblioteca
 
 Basado en tres videos y cuatro capturas de la app, más tu descripción de la última opción de filtros.
 **(*)** = deducido por un icono o nombre, sin verlo funcionar.

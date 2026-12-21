@@ -1,4 +1,4 @@
-# Bookshelf: funciones de la sección Perfil
+# funciones de la sección Perfil
 
 Basado en dos videos de la app. **(*)** = deducido, sin verlo funcionar.
 

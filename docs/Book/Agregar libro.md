@@ -1,4 +1,4 @@
-# Bookshelf: funciones del botón + (Agregar Libro)
+# funciones del botón + (Agregar Libro)
 
 Basado en un video de la app. **(*)** = deducido, sin verlo funcionar.
 

@@ -2,7 +2,7 @@
 
 Rama de trabajo: `feature/plan-pendiente`
 
-Plan rector: `docs/PLAN_PENDIENTE.md`
+> **Historial por tarea.** Lo actualiza automáticamente el agente de IA que trabaja por CLI al terminar cada tarea (regla 9 de `ESTADO_Y_PLAN_READLOG.md`). Es el único lugar con comandos, causas y resultados detallados. El estado y el plan vigentes viven en `ESTADO_Y_PLAN_READLOG.md`; si algo aquí lo contradice, prevalece ese documento. `PLAN_PENDIENTE.md`, `BLOQUEOS.md`, `VALIDACION_MANUAL.md` e `IMPLEMENTATION_STATUS.md` fueron eliminados; las menciones a ellos son históricas.
 
 ## Registro de tareas
 
@@ -35,31 +35,31 @@ Plan rector: `docs/PLAN_PENDIENTE.md`
 | C6 | [x] | Modo lista presenta título, autor, calificación, estado, todos los géneros y páginas; prueba widget y persistencia. |
 | C7 | [x] | Pantalla de gestión permite CRUD de géneros/etiquetas y estantes, ocultar/reordenar; borrado confirmado y traslado de libros; prueba de persistencia. |
 | C8 | [x] | Reseñas por libro y capítulos totales/por sesión persistentes; estadística y pruebas de migración, persistencia e interfaz. |
-| C9 | [x] | Editor de lomo verificado; Windows ya compila y abre (ATL instalado).
-| C10 | [x] | Decoraciones arrastrables y redimensionables con pellizco; probado en celular y Windows. Ilustraciones PNG en `assets/decorations/`.
+| C9 | [x] | Editor de lomo validado en celular y Windows (ATL instalado); la cámara solo se probó en celular. La entrada de detalle de C9 refleja el estado del 17 dic. |
+| C10 | [x] | Decoraciones arrastrables y redimensionables con pellizco (versión original; F4 la sustituye por tocar para redimensionar y mantener pulsado para arrastrar); probado en celular y Windows. Ilustraciones PNG en `assets/decorations/`. |
 | C11 | [x] | Buscador, editor de colores, fondos y velocidad; prueba de UI aprobada.
 | C12 | [x] | «Ordenar y limpiar biblioteca» con vista previa, confirmación y deshacer; probado en celular.
 | C13 | [!] | Importador Kobo tolerante con valoración; falta probar con un `KoboReader.sqlite` real.
 | C14 | [!] | Validación de ISBN y campo con foco para lector USB; ISBN probado, falta lector físico.
-| D1 | [x] | Recordatorios semanales probados en celular (requiere batería «Sin restricciones»).
+| D1 | [x] | Recordatorios semanales probados en celular (requiere batería «Sin restricciones»); en release solo se validó el permiso de notificaciones, falta confirmar que llega a la hora. |
 | D2 | [ ] | No hay implementación de widgets Android con `home_widget`. |
-| E1 | [x] | Pruebas separadas en `test/unit/` y `test/widget/`; 61 pasaban al cerrar E1 y 103 en el último registro (J14).
+| E1 | [x] | Pruebas separadas en `test/unit/` y `test/widget/`; 61 pasaban al cerrar E1, 103 en J14 y 146 en el último registro (20 dic).
 | E2 | [x] | Analyze y pruebas OK; APK release y Windows compilan.
 | E3 | [x] | Estado actualizado y `VALIDACION_MANUAL.md` creado; varias tareas funcionales siguen pendientes. |
 | I1 | [!] | Prompts para Gemini generados; pendiente integración en código tras generar imágenes. |
 | F1–F5 | [x] | Repisa de madera, libros y decoraciones en fila, columna centrada (1200 px), modo edición y ajustes de madera, luz y pared. |
-| F6 | [!] | Barrido automatizado en verde; falta la revisión visual humana en dispositivo. |
-| G1–G3 | [x] | Aviso de batería, limpieza técnica y `.gitignore` completo. |
-| G4–G5 | [!] | Firma de release configurable y consentimiento OAuth documentado; faltan pasos del usuario (ver BLOQUEOS). |
-| J1 | [!] | Índice de Configuración; código y pruebas escritos, falta validación en dispositivo. |
+| F6 | [x] | Barrido automatizado en verde y revisión visual validada por Iker en dispositivo (20 dic). |
+| G1–G3 | [x] | Aviso de batería (validado en dispositivo), limpieza técnica y `.gitignore` completo. |
+| J1 | [!] | Índice de Configuración; pruebas en verde (146), falta validación en dispositivo. |
 | J2 | [!] | Cuenta; borrado total corregido en parche (17 dic); faltan pruebas de widget (K3) y validación en dispositivo. |
-| J3 | [!] | Notificaciones; defectos abiertos: canal de batería y resumen mensual sin programar (K2). |
+| J3 | [!] | Notificaciones; defectos corregidos en K2; falta validar en dispositivo. |
 | J14 | [!] | Kobo Sync; código escrito, falta validación con archivo real (C13). |
 | J15 (parcial) | [!] | Pantalla "Acerca de" creada (versión real); resto de J15 bloqueado por textos legales y assets. |
-| J4 | [!] | Tema y colores: pestañas Temas/Fondo, hasta 3 temas propios (JSON), 27 fondos PNG y "Tu foto"; sin compilar. |
+| J4 | [!] | Tema y colores: pestañas Temas/Fondo, hasta 3 temas propios (JSON), 27 fondos PNG y "Tu foto"; pruebas en verde, falta revisión en dispositivo. |
+| J8 | [x] | Tarjetas de perfil nuevas; hecho y revisado por Iker (20 dic). |
 | K1, K3 | [x] | Cerrados el 20 dic: sin archivo de build en el repo (K1) y pruebas de J2 (K3). |
-| K2 | [ ] | Defectos de J3: canal de batería y resumen mensual sin programar; pendiente validar en dispositivo. |
-| G4–G5 | [x] | Firma de release, cliente OAuth Android y consentimiento OAuth en producción (20 dic). |
+| K2 | [!] | Defectos de J3 corregidos en código; pendiente validar en dispositivo. |
+| G4–G5 | [x] | (20 dic) Firma de release, cliente OAuth Android y consentimiento OAuth en producción (20 dic). |
 
 ### A2 — Auditoría
 
@@ -227,7 +227,7 @@ Plan rector: `docs/PLAN_PENDIENTE.md`
 
 ### C9 — Lomo fotográfico
 
-- **Estado:** [!] Implementado y probado; pendiente validar compilación Windows por componente ATL ausente.
+- **Estado:** [x] (actualizado 20 dic: validado en celular y Windows; ATL instalado; la cámara solo se probó en celular). El texto de abajo es el registro del 17 dic.
 - **Cambio:** se puede elegir una imagen en Android/Windows y tomar una foto desde Android. El editor permite girar 90°, recortar desde el centro y ajustar brillo/saturación; el resultado JPEG y el color medio se guardan en la ficha del libro.
 - **Persistencia y pruebas:** `test/spine_image_editor_test.dart` comprueba el procesamiento de píxeles, errores de formato, controles de giro del editor y persistencia del archivo/ruta al reabrir Drift.
 - **Verificación:** `flutter gen-l10n`; `dart format` sobre archivos modificados; `flutter test test/spine_image_editor_test.dart --reporter expanded`; `flutter analyze --no-fatal-infos`; `flutter test --reporter expanded`; `flutter build apk --debug`; `flutter build windows`.
@@ -235,14 +235,14 @@ Plan rector: `docs/PLAN_PENDIENTE.md`
 - **Acción pendiente:** instalar como administrador el componente **C++ ATL for v143 build tools** de Visual Studio Build Tools 2022 y repetir `flutter build windows`. Ver `BLOQUEOS.md`.
 - **Commit:** este registro se versiona en el commit `C9` de la tarea.
 
-### E2 — Verificación final (parcial)
+### E2 — Verificación final (parcial; reemplazada por la entrada E2 posterior)
 
-- **Estado:** [!] Verificado excepto el build Windows, bloqueado por ATL.
+- **Estado:** [!] Histórico: build Windows bloqueado entonces por ATL, ya resuelto.
 - **Comandos:** `dart format lib test`; `flutter analyze --no-fatal-infos`; `flutter test --reporter expanded`; `flutter build apk --debug`; `flutter build windows` (intentado previamente).
 - **Resultado:** formato sin cambios; análisis exit 0, sin errores ni warnings y con 53 diagnósticos informativos/deprecaciones; 42 pruebas pasan; APK Android debug compila. Windows no compila por falta de `atlstr.h`; requiere el componente ATL para VS Build Tools 2022 con permisos de administrador.
 - **Bloqueo:** registrado en `BLOQUEOS.md`; no se repitió el build Windows sin haber instalado el componente.
 
-### E3 — Informe y validación manual
+### E3 — Informe y validación manual (reemplazada por la entrada E3 posterior)
 
 - **Estado:** [x] Hecho.
 - **Cambio:** `IMPLEMENTATION_STATUS.md` refleja el estado actual y sus brechas; `VALIDACION_MANUAL.md` contiene pasos breves para OAuth/sync, cámara, notificaciones, widgets, lector USB e importaciones con archivos reales.
@@ -259,9 +259,9 @@ Plan rector: `docs/PLAN_PENDIENTE.md`
 - **Verificación:** `dart format` sobre los archivos modificados; `flutter analyze --no-fatal-infos`; `flutter test --reporter expanded`; `flutter build apk --debug`.
 - **Resultado:** análisis exit 0, sin errores ni warnings (55 infos/deprecaciones); 43 pruebas pasan; APK debug Android compila. El build Windows permanece bloqueado por ATL (BLOQUEOS.md).
 
-### F3 (parcial) — Decoraciones apoyadas en la tabla y margen uniforme
+### F3 (parcial) — Decoraciones apoyadas en la tabla y margen uniforme (reemplazada por la entrada F3 posterior)
 
-- **Estado:** en curso; falta el ancho máximo del estante en escritorio.
+- **Estado:** [x] Histórico: el ancho máximo en escritorio se resolvió en la entrada F3 siguiente.
 - **Causa:** los 25 PNG de `assets/decorations` tenían entre 12 % y 31 % de borde transparente por lado. El estante medía y colocaba la caja cuadrada, no el dibujo: los objetos flotaban (croissant 25 %, tetera 22 % de borde inferior) y el margen entre ellos variaba.
 - **Cambio:** PNG recortados al dibujo (2 px de margen arriba y a los lados, 0 abajo). `DecorationCatalogItem.aspect` guarda la proporción de cada uno; el hueco, el fantasma de arrastre y el tamaño usan esa proporción. Margen fijo de 10 px entre objetos y tamaño base 56 (antes 46 sobre una caja con borde vacío).
 - **Pruebas:** `test/decoration_assets_test.dart` comprueba que `aspect` coincide con cada PNG.
@@ -269,7 +269,7 @@ Plan rector: `docs/PLAN_PENDIENTE.md`
 
 ### F4 — Tablas con salto de línea, "+" por hueco y modo edición
 
-- **Estado:** [x] Hecho y verificado en suite automatizada (pendiente revisión visual en dispositivo). Se apoya en el parche F3 (parcial).
+- **Estado:** [x] Hecho y verificado en suite automatizada y validado por Iker en dispositivo (20 dic). Sustituye al pellizco libre de C10. Se apoya en el parche F3 (parcial).
 - **Cambio:** `ShelfRows` (`lib/ui/core/widgets/shelf_rows.dart`) reparte libros y decoraciones en una o varias tablas: si un objeto pasa del final de la tabla empieza otra. Solo se dibujan tablas con objetos; un estante sin libros no deja tabla ni botones. La lógica pura está en `shelf_layout.dart`.
 - **"+" por hueco:** en modo edición hay uno entre objetos contiguos (dos libros juntos comparten uno), otro al principio de cada fila y otro al final. Al tocarlo se abre el selector y la decoración queda en ese hueco.
 - **Modo edición:** se activa desde el menú del estante ("Editar rincones"). Aviso superior con "¡Listo!". Cada decoración tiene una ✕ roja para quitarla, se mantiene pulsada para arrastrarla a otro "+", y se toca para cambiar su tamaño. Se quitó el deslizador de posición horizontal de la hoja de edición y el pellizco libre del estante.
@@ -299,18 +299,18 @@ Plan rector: `docs/PLAN_PENDIENTE.md`
 - **Pruebas:** `test/widget/shelf_style_f5_test.dart` cubre `resolveBoardColorHex`, los controles, `ShelfWallBackdrop` y la aplicación integrada en `LibraryScreen`. `test/decoration_assets_test.dart` ya verifica la proporción de los PNG nuevos.
 - **Verificación:** `dart format lib test`; `flutter analyze --no-fatal-infos` sin errores ni warnings (82 infos/deprecaciones); `flutter test` completo: 90 pruebas pasan.
 
-### F3 — Proporciones: columna centrada con ancho máximo en escritorio
+### F3 — Proporciones: columna centrada con ancho máximo en escritorio (versión final)
 
 - **Estado:** [x] Hecho y verificado.
 - **Cambio:** la lista de estantes se envuelve en `Center` + `ConstrainedBox(maxWidth: kShelfColumnMaxWidth = 1200)` dentro de `ShelfWallBackdrop`, así en pantallas anchas el estante queda como columna centrada y en móvil sigue a todo lo ancho. Se aprovechó para corregir un desborde real de la cabecera de `_ShelfSection`: el nombre del estante ahora es `Flexible` con elipsis dentro de un `Expanded`, por lo que nombres largos ya no rompen la fila en pantallas estrechas.
 - **Pruebas:** `test/widget/shelf_desktop_width_test.dart` verifica que a 1600 px la tabla no supera la columna centrada y queda centrada, y que a 400 px ocupa todo el ancho sin desbordes (el caso móvil destapó el desborde de la cabecera, ya corregido).
 - **Verificación:** `dart format`; `flutter analyze --no-fatal-infos` sin errores ni warnings; `flutter test` completo: 92 pruebas pasan.
 
-### F6 — Revisión visual (parcial, falta validación humana)
+### F6 — Revisión visual
 
-- **Estado:** [!] Hecho en automatizado; pendiente revisión en dispositivo.
+- **Estado:** [x] Hecho en automatizado y validado visualmente por Iker en dispositivo (20 dic).
 - **Cambio:** `test/widget/visual_review_f6_test.dart` monta `LibraryScreen` con textos extremos (estante de nombre largo, título/autor largos, decoración) en 360x640, 768x1024 y 1280x800, con tema oscuro (`midnight`) y claro (`parchment`), y exige `takeException() == null` en cada combinación. La pasada destapó y verificó la corrección del desborde de cabecera de estante.
-- **Pendiente:** confirmación visual en Android/Windows reales; anotado en `BLOQUEOS.md`.
+- **Validación:** revisión visual en Android/Windows reales validada por Iker (20 dic).
 - **Verificación:** `flutter test test/widget/visual_review_f6_test.dart` y suite completa.
 
 ### G2 — Limpieza técnica
@@ -327,28 +327,28 @@ Plan rector: `docs/PLAN_PENDIENTE.md`
 
 ### G1 — Aviso de optimización de batería al activar recordatorios
 
-- **Estado:** [x] Implementado; pendiente comprobación en dispositivo (el diálogo y el canal están cubiertos por tests de widget).
+- **Estado:** [x] Implementado y validado en dispositivo por Iker (20 dic); el diálogo y el canal también están cubiertos por tests de widget.
 - **Cambio:** al activar los recordatorios con permiso concedido, `SettingsScreen` muestra un diálogo "Optimización de batería" con el mensaje de desactivar la optimización y dos acciones: "Ahora no" y "Abrir ajustes". El botón invoca el MethodChannel nativo `readlog/app_settings` → `openBatteryOptimization`, que en `MainActivity.kt` abre `ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` (con `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` en el manifiesto) y, si falla, la pantalla `ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS`.
 - **Pruebas:** `reminder_settings_test.dart` verifica el diálogo y su cierre; los textos nuevos están en ARB (`reminderBattery*`).
 - **Verificación:** `flutter analyze` sin warnings nuevos; tests de recordatorios y ajustes en verde; `flutter build apk --debug` para validar Kotlin/manifiesto.
 
-### G4 — Firma de release (parcial)
+### G4 — Firma de release (parcial; reemplazada por la entrada G4 del 19 dic)
 
-- **Estado:** [!] Configuración lista; falta el keystore del usuario y la verificación OAuth.
+- **Estado:** [x] Histórico: keystore y OAuth resueltos el 19–20 dic.
 - **Cambio:** `android/app/build.gradle.kts` lee `android/key.properties` (ignorado por git) y crea `signingConfigs.release` cuando existe; sin él se mantiene la firma debug para que `flutter run --release` siga funcionando. Para generar el keystore: `keytool -genkey -v -keystore %USERPROFILE%\readlog-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias readlog` y crear `android/key.properties` con `storePassword`, `keyPassword`, `keyAlias`, `storeFile`.
 - **Pendiente:** generar el keystore, registrar su huella SHA-1 en el cliente OAuth Android de Google Cloud y construir `flutter build apk --release`.
 - **Verificación:** `flutter build apk --release` compila con la firma debug de respaldo.
 
 ### G5 — Consentimiento OAuth en producción
 
-- **Estado:** [x] Hecho el 20 dic: pantalla de consentimiento publicada en producción desde Google Cloud Console. Condiciones de servicio omitidas por ahora.
+- **Estado:** [x] Hecho el 20 dic: pantalla de consentimiento publicada en producción desde Google Cloud Console. Condiciones de servicio omitidas en ese momento; los textos legales (términos y política de privacidad) ya están publicados.
 
-### E2 — Verificación final
+### E2 — Verificación final (versión final)
 
 - **Estado:** [x] Todo en verde.
 - **Comandos:** `dart format --output=none --set-exit-if-changed lib test` (79 archivos, 0 cambios); `flutter analyze --no-fatal-infos` (sin errores ni warnings, ~78 infos/deprecaciones de `material_ui`); `flutter test` (93 pruebas); `flutter build apk --release` (91,1 MB); `flutter build windows` (`readlog.exe`, ATL ya instalado).
 
-### E3 — Informe actualizado
+### E3 — Informe actualizado (versión final)
 
 - **Estado:** [x] Hecho.
 - **Cambio:** `IMPLEMENTATION_STATUS.md` refleja F1–F6, G1–G5, OAuth/Drive funcionando y Windows compilando; `VALIDACION_MANUAL.md` marca OAuth, notificaciones y Windows como verificados y añade el punto 8 para la revisión visual de la estantería.
@@ -356,9 +356,9 @@ Plan rector: `docs/PLAN_PENDIENTE.md`
 ### I1 — Prompts para Gemini (fondos y patrones)
 
 - **Estado:** [!] Prompts generados; pendiente integración en código.
-- **Cambio:** generados prompts para 10 nuevos patrones de fondo (Madera, Ladrillo, Pergamino, Biblioteca, Galaxia, Seda, Hojas, Nubes, Tela tejida, Piedra) que encajen con el estilo de Readlog (procedurales, tileables, sin objetos definidos). Cada patrón debe tener versión clara y oscura. Los prompts están en la conversación.
+- **Cambio:** generados prompts para 10 nuevos patrones de fondo (Madera, Ladrillo, Pergamino, Biblioteca, Galaxia, Seda, Hojas, Nubes, Tela tejida, Piedra) que encajen con el estilo de Readlog (procedurales, tileables, sin objetos definidos). Cada patrón debe tener versión clara y oscura. Los prompts solo existían en la conversación: guardarlos en `docs/PROMPTS_GEMINI.md`.
 - **Pendiente:** generar las imágenes con Gemini, añadir las claves en `catalogs.dart` y las texturas en `assets/patterns/`, integrar como nuevas opciones en `backgroundPattern` y como texturas de pared del estante (`ShelfWallBackdrop`).
-- **Verificación:** documentación actualizada en `PLAN_PENDIENTE.md` y `PROGRESO.md`.
+- **Verificación:** registrado aquí; el plan vigente está en `ESTADO_Y_PLAN_READLOG.md`.
 
 ### J14 — Dispositivos: Kobo Sync
 
@@ -382,7 +382,7 @@ Plan rector: `docs/PLAN_PENDIENTE.md`
 
 ### J1 — Índice de Configuración
 
-- **Estado:** [!] Código y pruebas escritos; falta ejecutar `flutter analyze`, `flutter test` y revisar en Windows y celular (se entregó como parche sin compilar).
+- **Estado:** [!] Pruebas en verde (146 el 20 dic); falta revisar en Windows y celular. Se entregó el 17 dic como parche sin compilar y luego se aplicó y probó.
 - **Cambio:** `SettingsScreen` sale de `lib/app.dart` y pasa a `lib/ui/features/settings/`: índice con buscador, tarjeta de perfil (abre el editor actual, ahora público como `ProfileEditorDialog`), secciones CUENTA, APARIENCIA, BIBLIOTECA y LECTURA (solo con filas cuyo destino existe) y versión al pie con `package_info_plus`. Subpantallas con el código movido tal cual: Sincronización, Importar y exportar, Claves de búsqueda, Tema, Fondo, Estantería, Velocidad y Recordatorios (solo Android). Rutas `/settings/...` en `settings_routes.dart`; `app.dart` solo las registra.
 - **Búsqueda:** un único índice (`settings_search_index.dart`) con filas, ajustes anidados y sinónimos desde ARB; ignora tildes y exige todas las palabras.
 - **Pruebas:** `settings_test.dart` (índice, cada fila abre su pantalla, búsqueda anidada, Fondo, Tema, Velocidad), `reminder_settings_test.dart` (ahora sobre `RemindersSettingsScreen`) y `test/unit/settings_search_index_test.dart`.
@@ -390,33 +390,33 @@ Plan rector: `docs/PLAN_PENDIENTE.md`
 
 ### J (botones del índice) — filas de J2 a J15
 
-- **Estado:** [!] Solo botones, sin lógica; falta `flutter analyze`, `flutter test` y revisar en Windows y celular.
+- **Estado:** [!] Solo botones, sin lógica; las filas sin pantalla siguen en "Próximamente". Pruebas en verde; falta revisar en celular y Windows.
 - **Cambio:** el índice de Configuración tiene ahora las seis secciones con una fila por tarea J. La tarjeta de perfil abre Cuenta (J2, `/settings/account`) y "Notificaciones" sustituye a la fila Recordatorios (J3, `/settings/notifications`). Series, Ordenar biblioteca (nueva ruta `/library/tidy`), Metas, Citas y notas y Registros de compra abren sus pantallas existentes. Idioma, Diseño del perfil, Visualización del calendario, Colores de portada, Estanterías, Géneros, Etiquetas, Resúmenes, Kobo Sync y las seis filas de Ayuda e información abren `SettingsPlaceholderScreen` ("Próximamente") hasta que se haga su tarea.
 - **Pendiente:** cada tarea sustituye su destino provisional (`SettingsRoutes.soon(id)`) por su pantalla real. `settings_index_screen.dart` (restos de un intento anterior) se eliminó el 17 dic.
 
 ### Revisión de los commits de Devin (17 dic)
 
-- **Estado:** [x] Revisión hecha; correcciones entregadas como parches sin compilar.
+- **Estado:** [x] Revisión hecha; las correcciones se aplicaron después y las pruebas pasan.
 - **Alcance:** 13 commits (F3, F5, F6, G1–G5, E2/E3, J1, J2, J3, J14, J15 parcial). Sin claves ni secretos en ningún commit. F3, F5, F6, G1–G5, J14 y J15 coinciden con el plan.
 - **Hallazgos:** archivo de build versionado (K1); J2 con "Exportar y eliminar" que no exportaba, borrado que no reiniciaba ajustes ni estantes y borrado de Drive que no usaba `appDataFolder`; J3 con canal de batería equivocado y resumen mensual sin programar (K2); claves ARB duplicadas, código muerto, versión fija y paso de Kobo contradictorio.
 - **Verificación:** lectura de diffs y del código actual; los parches se comprobaron con `git apply --check` en un clon limpio. No se compiló ni se ejecutó `flutter analyze` ni `flutter test`.
 
 ### Correcciones menores (17 dic)
 
-- **Estado:** [!] Parche entregado y aplicado; falta `flutter analyze` y `flutter test` en tu equipo.
+- **Estado:** [x] Parche aplicado; las pruebas pasan (146 el 20 dic).
 - **Cambio:** `app_es.arb` sin claves duplicadas (con prueba `test/unit/arb_keys_test.dart`); borrado `settings_index_screen.dart`; "Acerca de" lee la versión real con `appVersionLoader` y se quitó la clave `appVersion`; pasos 2 y 3 de Kobo reordenados. Archivos generados de l10n editados a mano.
 - **Comandos pendientes:** `flutter gen-l10n` (no debe cambiar `lib/l10n/generated/`), `flutter analyze --no-fatal-infos`, `flutter test`.
 
 ### J2 — Cuenta: corrección del borrado de datos (17 dic)
 
-- **Estado:** [!] Parche `J2` entregado sin compilar.
+- **Estado:** [!] Parche del 17 dic aplicado y probado (K3 cerrada el 20 dic); falta validación en dispositivo.
 - **Cambio:** `AppDatabase.wipeAllData()` borra todas las tablas (incluida `app_preferences`) en una transacción y vuelve a sembrar estantes y géneros; `deleteAllData` borra antes la copia de Drive si se pidió, restablece perfil y ajustes, borra las imágenes guardadas y cierra la sesión de Drive si su copia se conserva o falla; devuelve el error de Drive para avisar al usuario. `deleteAllUserFiles` usa `appDataFolder`, el token válido y paginación, y avisa si algún archivo no se borró. El botón "Exportar y eliminar" pasa a "Continuar" (el aviso de exportar antes se mantiene).
 - **Pruebas:** `test/unit/delete_all_data_test.dart` (4 casos). Faltan las de widget (K3).
 - **Comandos pendientes:** `flutter gen-l10n`, `flutter analyze --no-fatal-infos`, `flutter test`.
 
 ### J3 — Notificaciones (estado al 17 dic)
 
-- **Estado:** [!] Pantalla hecha con defectos conocidos (K2).
+- **Estado:** [!] Registro del 17 dic. Los defectos se corrigieron en K2 (20 dic); falta validar en dispositivo.
 - **Cambio:** `notifications_screen.dart` con interruptor, días, hora, aviso de batería y resumen mensual; `ReadingReminderService.synchronizeMonthly` y `ReminderSchedulePlanner.planMonthly` añadidos.
 - **Pendiente:** el botón de batería usa el canal `com.readlog.readlog/battery` (no existe; el real es `readlog/app_settings`); nada llama a `synchronizeMonthly`; falta la prueba del planificador mensual.
 
@@ -427,7 +427,7 @@ Plan rector: `docs/PLAN_PENDIENTE.md`
 
 ### J4 — Tema y colores
 
-- **Estado:** [!] Parche entregado sin compilar; falta `flutter analyze`, `flutter test` y revisión en dispositivo y Windows.
+- **Estado:** [!] Parche aplicado y probado (146 pruebas el 20 dic); falta revisión en dispositivo y Windows.
 - **Decisión:** los temas propios se guardan como JSON en `AppSettings.customThemes` (máximo 3, ids `custom_1`..`custom_3`); no hay cambio de esquema Drift. `backgroundPhotoPath` guarda la ruta de «Tu foto».
 - **Migración:** si el JSON de ajustes no tiene `customThemes`, el tema `custom` pasa a `custom_1`; si había colores editados con otro tema elegido, se conservan como `custom_1` sin seleccionarlo. Con `customThemes` presente no se migra.
 - **Cambio:** `ThemeSettingsScreen` pasa a ser «Tema y colores» con pestañas Temas y Fondo (`BackgroundSettingsScreen` abre la pestaña Fondo). Temas: tarjetas con vista previa, Claro/Oscuro, crear, editar y eliminar. Fondo: cuadrícula con Ninguno, Puntos, Líneas, Papel, los 27 PNG de `assets/fondos/` y «Tu foto» (galería, copia local que reemplaza a la anterior). Los PNG se pintan con `BackgroundImageLayer`, atenuados con el color del tema.
@@ -435,16 +435,16 @@ Plan rector: `docs/PLAN_PENDIENTE.md`
 - **Comandos pendientes:** `flutter gen-l10n`, `flutter analyze --no-fatal-infos`, `flutter test`.
 
 
-### G4 — Build release, firma e icono de notificación (19 dic)
+### G4 — Build release, firma e icono de notificación (19 dic; versión final)
 
 - **Estado:** [x] Release compilado e instalado; permiso de notificaciones validado en release; cliente OAuth Android creado y login con Drive confirmado en release (20 dic).
-- **Build release:** `flutter build apk --release` falló una vez porque el paquete `sqlite3` no pudo descargar su binario desde `github.com` (tiempo de espera de red). Al reintentar compiló (106,3 MB; antes 91,1 MB en E2, revisar el tamaño por los 27 fondos PNG de J4).
+- **Build release:** `flutter build apk --release` falló una vez porque el paquete `sqlite3` no pudo descargar su binario desde `github.com` (tiempo de espera de red). Al reintentar compiló (106,3 MB; antes 91,1 MB en E2, el aumento se debe a los 27 fondos PNG de J4, confirmado por Iker).
 - **Firma:** `android/key.properties` y el keystore `readlog-upload-keystore.jks` (alias `upload`) creados y guardados fuera del repositorio. El build release ya firma con ellos.
 - **Instalación:** la firma debug y la release no coinciden (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`); hubo que desinstalar la app para instalar la release (se pierden los datos locales; se restauran desde Google Drive o desde una copia de seguridad).
 - **Causa del icono:** en el build release, el reductor de recursos de Android (R8/resource shrinking, activo por defecto en Flutter release) eliminaba `ic_readlog_notification` porque solo se referencia por nombre desde Dart (`AndroidInitializationSettings('ic_readlog_notification')`). El build debug no lo elimina. Síntoma: `PlatformException(invalid_icon)` en `ReadingReminderService.initialize`, llamado desde `requestPermission()`, que impedía que se pidiera el permiso de notificaciones (el interruptor se quedaba apagado sin diálogo).
 - **Solución:** `android/app/src/main/res/raw/keep.xml` con `tools:keep="@drawable/ic_readlog_notification"`.
-- **Verificación:** confirmado con `aapt2 dump resources` que el icono faltaba en el APK release antes del cambio; en debug el permiso ya aparecía y el interruptor se quedaba activado; en release, tras el cambio, el permiso aparece correctamente (confirmado por el usuario).
-- **Pendiente:** comprobar en release que la notificación llega a la hora programada y que el diálogo de optimización de batería (G1) se muestra; revisar el tamaño del APK.
+- **Verificación:** confirmado con `aapt2 dump resources` que el icono faltaba en el APK release antes del cambio; en debug el permiso ya aparecía y el interruptor se quedaba activado; en release, tras el cambio, el permiso aparece correctamente (confirmado por Iker).
+- **Pendiente:** comprobar en release que la notificación llega a la hora programada. El diálogo de optimización de batería (G1) ya está validado. El tamaño del APK (106,3 MB) se debe a los 27 fondos PNG, confirmado por Iker.
 
 ### Cierre K1, K3 y OAuth (20 dic)
 
@@ -462,10 +462,15 @@ Plan rector: `docs/PLAN_PENDIENTE.md`
 - **Verificación:** `flutter analyze --no-fatal-infos` sin errores ni warnings; `flutter test` (todas las pruebas pasan).
 - **Commit:** este registro se versiona en el commit `K2` de la tarea (parte del commit 5fe5b5f).
 
+### J8 — Tarjetas de perfil
+
+- **Estado:** [x] Hecho y revisado por Iker (20 dic).
+- **Nota:** no se registró el detalle (comandos y cambios) cuando se hizo.
+
 ### J9 — Visualización del calendario
 
 - **Estado:** [!] Hecho en código; pendiente validar en dispositivo.
-- **Cambio (parte A, commit 75d0265):** `calendarTimelineMode` en `UserProfile` con tres valores: always, withoutEntries, never. Migración desde el booleano `calendarShowTimelineLines` del JSON de ajustes (true → always, false → never). `CalendarLayout` respeta el modo al dibujar líneas.
+- **Cambio (parte A, commit 75d0265):** `calendarTimelineLines` en `AppSettings` (`lib/domain/models/goal_and_profile.dart`) con tres valores: always, withoutEntries, never. Migración desde el booleano `calendarShowTimelineLines` del JSON de ajustes (true → always, false → never). `CalendarLayout` respeta el modo al dibujar líneas.
 - **Cambio (parte B, commit 4d2ada2):** nueva pantalla `calendar_settings_screen.dart` con selector de modo de líneas, "Mostrar días fuera del mes", "La semana comienza el" y vista previa viva del calendario. Ruta `/settings/calendar`. El diálogo `_CalendarSettingsDialog` de Perfil se reemplaza por un enlace a esta pantalla.
 - **Esquema:** sin cambio de esquema Drift; la migración es del JSON de ajustes, no de la base.
 - **Pruebas:** `test/unit/calendar_timeline_mode_test.dart` (migración y cálculo de líneas); `test/widget/calendar_settings_screen_test.dart` (cambio de ajustes y persistencia).
@@ -476,7 +481,7 @@ Plan rector: `docs/PLAN_PENDIENTE.md`
 
 - **Estado:** [!] Hecho en código; pruebas pasaron en Windows; pendiente validación en dispositivo.
 - **Cambio (parte A, commit eab68bb):** `ReadingSpeedSettingsScreen` muestra los cinco niveles como tarjetas con nombre (Tranquilo 20, Relajado 30, Constante 40, Ágil 50, Veloz 65 páginas/h), ajuste fino y subtítulo "N páginas/h · X min/página". La fila del índice muestra el subtítulo calculado.
-- **Cambio (parte B, parche j13b2_resumenes_anteriores_sin_generados.patch):** nueva pantalla `past_summaries_screen.dart` con lista de resúmenes mensuales y anuales anteriores. `PastSummariesUseCase` obtiene los meses/años con lecturas. Al tocar un resumen, navega a la pantalla existente de resumen. No se generan nuevos resúmenes para el pasado, solo se listan los que ya existen.
+- **Cambio (parte B, parche j13b2_resumenes_anteriores_sin_generados.patch):** nueva pantalla `past_summaries_screen.dart` con lista de resúmenes mensuales y anuales anteriores. `PastSummariesUseCase` obtiene los meses/años con lecturas. Al tocar un resumen, navega a la pantalla existente de resumen. Se listan los meses y años con lecturas; los resúmenes no se guardan, se generan al vuelo al abrirlos.
 - **Pruebas:** `test/widget/reading_speed_screen_test.dart` (tarjetas, cambio de velocidad, subtítulo); `test/unit/past_summaries_test.dart` (obtención de meses/años con lecturas).
 - **Verificación:** `flutter gen-l10n`; `flutter analyze --no-fatal-infos` sin errores ni warnings; `flutter test` (todas las pruebas pasan).
 - **Resultados:** análisis OK; pruebas OK en Windows.

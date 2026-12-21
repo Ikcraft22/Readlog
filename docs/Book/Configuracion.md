@@ -1,4 +1,4 @@
-# Bookshelf: funciones de Configuración
+# funciones de Configuración
 
 Basado en tres videos de la app (versión 2.11.2). Se accede desde el engranaje del Perfil.
 
@@ -71,7 +71,7 @@ Basado en tres videos de la app (versión 2.11.2). Se accede desde el engranaje 
 - **Etiquetas:** crear etiquetas libres y filtrar por ellas
 - **Series:** ver y crear series
 - **Ordenar biblioteca:** sugiere unificar autores, géneros y títulos, con opción de deshacer
-- **Importar:** Goodreads, StoryGraph, Bookmory o Bookshelf; omite duplicados y permite una vez al día por plataforma
+- **Importar:** Goodreads, StoryGraph, Bookmory o exportaciones de la propia app; omite duplicados y permite una vez al día por plataforma
 - **Exportar:** zip con archivos CSV, para compartir o guardar
 
 La exportación incluye libros, citas, notas, sesiones, etiquetas, géneros, estantes y metas.
