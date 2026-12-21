@@ -452,4 +452,31 @@ Plan rector: `docs/PLAN_PENDIENTE.md`
 - **K1:** `git ls-files android/build` vacío; no hay archivo de build versionado.
 - **K3:** pruebas de widget de la cuenta (J2) en verde (4 casos en `account_screen_test`).
 - **G4–G5:** cliente OAuth Android con la huella SHA-1 del keystore de subida; inicio de sesión con Drive confirmado en release; consentimiento OAuth publicado en producción.
-- **Pendiente:** K2 (J3) y validación en dispositivo de J1–J3, J14 y J15.
+- **Pendiente:** validación en dispositivo de J1–J3, J9, J13, J14 y J15.
+
+### K2 — Corrección de J3: canal de batería y programación mensual
+
+- **Estado:** [!] Hecho en código; pendiente validar en dispositivo que la notificación llega el día 1 a las 9:00.
+- **Cambio:** el botón de batería ahora usa el canal `readlog/app_settings` correcto (desde commit 390d315). El resumen mensual se programa en `main.dart` al abrir la app, llamando a `ReadingReminderService.synchronizeMonthly` con los ajustes cargados. Se añadió la prueba del planificador en `test/unit/reminder_monthly_test.dart`.
+- **Pruebas:** `test/unit/reminder_monthly_test.dart` verifica la planificación del día 1 con y sin actividad en el mes.
+- **Verificación:** `flutter analyze --no-fatal-infos` sin errores ni warnings; `flutter test` (todas las pruebas pasan).
+- **Commit:** este registro se versiona en el commit `K2` de la tarea (parte del commit 5fe5b5f).
+
+### J9 — Visualización del calendario
+
+- **Estado:** [!] Hecho en código; pendiente validar en dispositivo.
+- **Cambio (parte A, commit 75d0265):** `calendarTimelineMode` en `UserProfile` con tres valores: always, withoutEntries, never. Migración desde el booleano `calendarShowTimelineLines` del JSON de ajustes (true → always, false → never). `CalendarLayout` respeta el modo al dibujar líneas.
+- **Cambio (parte B, commit 4d2ada2):** nueva pantalla `calendar_settings_screen.dart` con selector de modo de líneas, "Mostrar días fuera del mes", "La semana comienza el" y vista previa viva del calendario. Ruta `/settings/calendar`. El diálogo `_CalendarSettingsDialog` de Perfil se reemplaza por un enlace a esta pantalla.
+- **Esquema:** sin cambio de esquema Drift; la migración es del JSON de ajustes, no de la base.
+- **Pruebas:** `test/unit/calendar_timeline_mode_test.dart` (migración y cálculo de líneas); `test/widget/calendar_settings_screen_test.dart` (cambio de ajustes y persistencia).
+- **Verificación:** `flutter gen-l10n`; `flutter analyze --no-fatal-infos` sin errores ni warnings; `flutter test` (todas las pruebas pasan).
+- **Resultados:** análisis OK; pruebas OK.
+
+### J13 — Lectura: velocidad con tarjetas y resúmenes anteriores
+
+- **Estado:** [!] Hecho en código; pruebas pasaron en Windows; pendiente validación en dispositivo.
+- **Cambio (parte A, commit eab68bb):** `ReadingSpeedSettingsScreen` muestra los cinco niveles como tarjetas con nombre (Tranquilo 20, Relajado 30, Constante 40, Ágil 50, Veloz 65 páginas/h), ajuste fino y subtítulo "N páginas/h · X min/página". La fila del índice muestra el subtítulo calculado.
+- **Cambio (parte B, parche j13b2_resumenes_anteriores_sin_generados.patch):** nueva pantalla `past_summaries_screen.dart` con lista de resúmenes mensuales y anuales anteriores. `PastSummariesUseCase` obtiene los meses/años con lecturas. Al tocar un resumen, navega a la pantalla existente de resumen. No se generan nuevos resúmenes para el pasado, solo se listan los que ya existen.
+- **Pruebas:** `test/widget/reading_speed_screen_test.dart` (tarjetas, cambio de velocidad, subtítulo); `test/unit/past_summaries_test.dart` (obtención de meses/años con lecturas).
+- **Verificación:** `flutter gen-l10n`; `flutter analyze --no-fatal-infos` sin errores ni warnings; `flutter test` (todas las pruebas pasan).
+- **Resultados:** análisis OK; pruebas OK en Windows.

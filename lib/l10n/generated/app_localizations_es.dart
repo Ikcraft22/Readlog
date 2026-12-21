@@ -1256,6 +1256,81 @@ class AppLocalizationsEs extends AppLocalizations {
   String get profileCardReadingNow => 'Leyendo ahora';
 
   @override
+  String get profileCardLibrarySummary => 'Resumen de lectura';
+
+  @override
+  String get profileCardReadingIdentity => 'Información rápida';
+
+  @override
+  String get profileCardCustomShelf => 'Estantería personalizada';
+
+  @override
+  String get profileCardQuoteOfDay => 'Cita del día';
+
+  @override
+  String get profileCardFavoriteBooks => 'Libros favoritos';
+
+  @override
+  String get librarySummaryTitle => 'Resumen de lectura';
+
+  @override
+  String get summaryTotalBooks => 'Total de libros';
+
+  @override
+  String get summaryFinishedBooks => 'Terminados';
+
+  @override
+  String get summaryTotalPages => 'Páginas';
+
+  @override
+  String get summaryDaysRead => 'Días leídos';
+
+  @override
+  String get summaryCurrentStreak => 'Racha actual';
+
+  @override
+  String get summaryBestStreak => 'Mejor racha';
+
+  @override
+  String get readingIdentityTitle => 'Información rápida';
+
+  @override
+  String get insufficientData => 'Datos insuficientes';
+
+  @override
+  String get bestReadingDay => 'Mejor día de lectura';
+
+  @override
+  String get averageSessionDuration => 'Sesión promedio';
+
+  @override
+  String get notApplicable => 'N/A';
+
+  @override
+  String pagesPerDay(int pages) {
+    return '$pages pág./día';
+  }
+
+  @override
+  String hoursMinutes(int hours, int mins) {
+    return '${hours}h ${mins}min';
+  }
+
+  @override
+  String minutesOnly(int mins) {
+    return '${mins}min';
+  }
+
+  @override
+  String get customShelfTitle => 'Estantería personalizada';
+
+  @override
+  String get quoteOfTheDayTitle => 'Cita del día';
+
+  @override
+  String get favoriteBooksTitle => 'Libros favoritos';
+
+  @override
   String get moveCardUp => 'Mover tarjeta arriba';
 
   @override

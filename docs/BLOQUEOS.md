@@ -16,7 +16,8 @@ Actualizado: 20 dic 2026.
 
 ## Abiertos
 - **J2 Cuenta en dispositivo:** validar la eliminación de datos con Drive desconectado, y con Drive conectado conservando la copia y borrándola.
-- **J1, J2, J3, J14, J15 en dispositivo:** código escrito, sin validar en celular ni en Windows. Al correr `flutter pub get` comprobar que `package_info_plus` queda registrado en los archivos de plugins de Windows y que `lib/l10n/generated/` no cambia tras `flutter gen-l10n`.
+- **J1, J2, J3, J9, J13, J14, J15 en dispositivo:** código escrito, sin validar en celular ni en Windows. Al correr `flutter pub get` comprobar que `package_info_plus` queda registrado en los archivos de plugins de Windows y que `lib/l10n/generated/` no cambia tras `flutter gen-l10n`.
+- **K2 (J3) Notificaciones en dispositivo:** el canal de batería ya usa `readlog/app_settings` y el resumen mensual se programa desde main.dart. Falta validar en Android que la notificación llega el día 1 a las 9:00.
 - **C13 Kobo:** falta un `KoboReader.sqlite` real (no hay dispositivo Kobo). Probar valoración, progreso y anotaciones.
 - **C14 lector USB:** falta un lector físico tipo teclado en Windows.
 - **D2 widgets:** sin implementar; validar en celular o emulador.
@@ -27,9 +28,9 @@ Actualizado: 20 dic 2026.
 - **J6 Estanterías y visualización:** tarea grande que requiere vista previa viva de la biblioteca con controles de modo, apariencia, indicadores, elementos visuales, madera/luz/pared.
 - **J7 Diseño del perfil:** tarea grande que requiere vista previa real de tarjetas, vista de estantes del perfil, widgets y orden de tarjetas, nuevos campos en UserProfile (`profileShelfStyle`, `customShelfBookIds`).
 - **J8 Tarjetas de perfil que faltan:** tarea grande que requiere añadir 5 tarjetas nuevas a Perfil con cálculos de datos reales.
-- **J9 Visualización del calendario:** requiere cambios de esquema (migrar booleano `calendarShowTimelineLines` a nuevo campo), migración, y vista previa viva del calendario.
+- **J9 Visualización del calendario:** implementado (20 dic) con modos de línea de cronología (siempre, solo libros sin entradas, nunca) en AppSettings con migración desde el booleano `calendarShowTimelineLines` en el JSON de ajustes. No hay cambio de esquema Drift. Falta validar en dispositivo.
 - **J10 Colores de portada:** tarea grande que requiere cambio de algoritmo de extracción de color (decodificar píxeles con `image` en lugar de bytes comprimidos), generación por lote, y gráfico de anillo interactivo.
 - **J11 Biblioteca: Estanterías, Géneros y Etiquetas:** tarea grande que requiere tres pantallas propias separando `LibraryCatalogManager`, con arrastre, selección múltiple, reordenamiento, etc.
 - **J12 Biblioteca: Series, Ordenar, Importar y Exportar:** tarea grande que requiere separar `ImportExportSettingsScreen` en pantallas por plataforma con instrucciones, y mover lógica de importación/exportar fuera de `app.dart`.
-- **J13 Lectura:** tarea grande que requiere reescribir la pantalla de velocidad de lectura con tarjetas nombradas, añadir subtítulo "N páginas/h · X min/página" en la fila del índice, y crear pantalla de lista de resúmenes mensuales y anuales pasados con navegación a cada resumen.
+- **J13 Lectura:** implementado (20 dic) con velocidad con tarjetas y subtítulo "N páginas/h · X min/página", y lista de resúmenes mensuales y anuales anteriores. Falta validar en dispositivo.
 - **J15 Ayuda e información:** parcial completado (pantalla "Acerca de" creada). Resto bloqueado por crear assets/changelog.md, assets/legal/terms.md, assets/legal/privacy.md con textos legales, y varias pantallas (Consejos, Actualizaciones anteriores, Sugerencias, Términos, Política de privacidad). Requiere revisión de textos legales por el usuario.

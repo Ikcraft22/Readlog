@@ -903,6 +903,53 @@
   "profileCardCalendar": "Calendario",
   "profileCardShelves": "Estantes",
   "profileCardReadingNow": "Leyendo ahora",
+  "profileCardLibrarySummary": "Resumen de lectura",
+  "profileCardReadingIdentity": "Información rápida",
+  "profileCardCustomShelf": "Estantería personalizada",
+  "profileCardQuoteOfDay": "Cita del día",
+  "profileCardFavoriteBooks": "Libros favoritos",
+  "librarySummaryTitle": "Resumen de lectura",
+  "summaryTotalBooks": "Total de libros",
+  "summaryFinishedBooks": "Terminados",
+  "summaryTotalPages": "Páginas",
+  "summaryDaysRead": "Días leídos",
+  "summaryCurrentStreak": "Racha actual",
+  "summaryBestStreak": "Mejor racha",
+  "readingIdentityTitle": "Información rápida",
+  "insufficientData": "Datos insuficientes",
+  "bestReadingDay": "Mejor día de lectura",
+  "averageSessionDuration": "Sesión promedio",
+  "notApplicable": "N/A",
+  "pagesPerDay": "{pages} pág./día",
+  "@pagesPerDay": {
+    "placeholders": {
+      "pages": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursMinutes": "{hours}h {mins}min",
+  "@hoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "mins": {
+        "type": "int"
+      }
+    }
+  },
+  "minutesOnly": "{mins}min",
+  "@minutesOnly": {
+    "placeholders": {
+      "mins": {
+        "type": "int"
+      }
+    }
+  },
+  "customShelfTitle": "Estantería personalizada",
+  "quoteOfTheDayTitle": "Cita del día",
+  "favoriteBooksTitle": "Libros favoritos",
   "moveCardUp": "Mover tarjeta arriba",
   "moveCardDown": "Mover tarjeta abajo",
   "profilePhotoError": "No se pudo seleccionar la foto: {error}",

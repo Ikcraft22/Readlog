@@ -162,6 +162,7 @@ class UserProfile {
     this.bio = 'Organizando mi biblioteca personal y metas de lectura.',
     this.avatarPath,
     this.quoteOfTheDay,
+    this.customShelfBookIds = const [],
     this.profileCardsOrder = const [
       'quick_stats',
       'goal',
@@ -170,6 +171,9 @@ class UserProfile {
       'reading_now',
       'library_summary',
       'reading_identity',
+      'custom_shelf',
+      'quote_of_day',
+      'favorite_books',
     ],
     this.hiddenProfileCards = const [],
   });
@@ -179,6 +183,7 @@ class UserProfile {
   final String bio;
   final String? avatarPath;
   final String? quoteOfTheDay;
+  final List<String> customShelfBookIds;
   final List<String> profileCardsOrder;
   final List<String> hiddenProfileCards;
 
@@ -188,6 +193,7 @@ class UserProfile {
     String? bio,
     String? avatarPath,
     String? quoteOfTheDay,
+    List<String>? customShelfBookIds,
     List<String>? profileCardsOrder,
     List<String>? hiddenProfileCards,
   }) {
@@ -197,6 +203,7 @@ class UserProfile {
       bio: bio ?? this.bio,
       avatarPath: avatarPath ?? this.avatarPath,
       quoteOfTheDay: quoteOfTheDay ?? this.quoteOfTheDay,
+      customShelfBookIds: customShelfBookIds ?? this.customShelfBookIds,
       profileCardsOrder: profileCardsOrder ?? this.profileCardsOrder,
       hiddenProfileCards: hiddenProfileCards ?? this.hiddenProfileCards,
     );
@@ -208,9 +215,32 @@ class UserProfile {
     'bio': bio,
     'avatarPath': avatarPath,
     'quoteOfTheDay': quoteOfTheDay,
+    'customShelfBookIds': customShelfBookIds,
     'profileCardsOrder': profileCardsOrder,
     'hiddenProfileCards': hiddenProfileCards,
   };
+
+  /// Todas las tarjetas conocidas, en el orden por defecto.
+  static const _allCardIds = [
+    'quick_stats',
+    'goal',
+    'calendar',
+    'shelves',
+    'reading_now',
+    'library_summary',
+    'reading_identity',
+    'custom_shelf',
+    'quote_of_day',
+    'favorite_books',
+  ];
+
+  /// Añade al final las tarjetas nuevas que un orden guardado no conoce,
+  /// para que los usuarios existentes también las vean.
+  static List<String> _withNewCards(List<String> saved) => [
+    ...saved,
+    for (final id in _allCardIds)
+      if (!saved.contains(id)) id,
+  ];
 
   factory UserProfile.fromJson(Map<String, dynamic> json) => UserProfile(
     displayName: json['displayName'] as String? ?? 'Lector de Readlog',
@@ -218,7 +248,11 @@ class UserProfile {
     bio: json['bio'] as String? ?? '',
     avatarPath: json['avatarPath'] as String?,
     quoteOfTheDay: json['quoteOfTheDay'] as String?,
-    profileCardsOrder:
+    customShelfBookIds:
+        (json['customShelfBookIds'] as List<dynamic>? ?? const [])
+            .map((e) => e.toString())
+            .toList(),
+    profileCardsOrder: _withNewCards(
         (json['profileCardsOrder'] as List<dynamic>? ??
                 const [
                   'quick_stats',
@@ -228,9 +262,12 @@ class UserProfile {
                   'reading_now',
                   'library_summary',
                   'reading_identity',
+                  'custom_shelf',
+                  'quote_of_day',
+                  'favorite_books',
                 ])
             .map((e) => e.toString())
-            .toList(),
+            .toList()),
     hiddenProfileCards:
         (json['hiddenProfileCards'] as List<dynamic>? ?? const [])
             .map((e) => e.toString())

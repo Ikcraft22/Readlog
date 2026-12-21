@@ -2287,6 +2287,144 @@ abstract class AppLocalizations {
   /// **'Leyendo ahora'**
   String get profileCardReadingNow;
 
+  /// No description provided for @profileCardLibrarySummary.
+  ///
+  /// In es, this message translates to:
+  /// **'Resumen de lectura'**
+  String get profileCardLibrarySummary;
+
+  /// No description provided for @profileCardReadingIdentity.
+  ///
+  /// In es, this message translates to:
+  /// **'Información rápida'**
+  String get profileCardReadingIdentity;
+
+  /// No description provided for @profileCardCustomShelf.
+  ///
+  /// In es, this message translates to:
+  /// **'Estantería personalizada'**
+  String get profileCardCustomShelf;
+
+  /// No description provided for @profileCardQuoteOfDay.
+  ///
+  /// In es, this message translates to:
+  /// **'Cita del día'**
+  String get profileCardQuoteOfDay;
+
+  /// No description provided for @profileCardFavoriteBooks.
+  ///
+  /// In es, this message translates to:
+  /// **'Libros favoritos'**
+  String get profileCardFavoriteBooks;
+
+  /// No description provided for @librarySummaryTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Resumen de lectura'**
+  String get librarySummaryTitle;
+
+  /// No description provided for @summaryTotalBooks.
+  ///
+  /// In es, this message translates to:
+  /// **'Total de libros'**
+  String get summaryTotalBooks;
+
+  /// No description provided for @summaryFinishedBooks.
+  ///
+  /// In es, this message translates to:
+  /// **'Terminados'**
+  String get summaryFinishedBooks;
+
+  /// No description provided for @summaryTotalPages.
+  ///
+  /// In es, this message translates to:
+  /// **'Páginas'**
+  String get summaryTotalPages;
+
+  /// No description provided for @summaryDaysRead.
+  ///
+  /// In es, this message translates to:
+  /// **'Días leídos'**
+  String get summaryDaysRead;
+
+  /// No description provided for @summaryCurrentStreak.
+  ///
+  /// In es, this message translates to:
+  /// **'Racha actual'**
+  String get summaryCurrentStreak;
+
+  /// No description provided for @summaryBestStreak.
+  ///
+  /// In es, this message translates to:
+  /// **'Mejor racha'**
+  String get summaryBestStreak;
+
+  /// No description provided for @readingIdentityTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Información rápida'**
+  String get readingIdentityTitle;
+
+  /// No description provided for @insufficientData.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos insuficientes'**
+  String get insufficientData;
+
+  /// No description provided for @bestReadingDay.
+  ///
+  /// In es, this message translates to:
+  /// **'Mejor día de lectura'**
+  String get bestReadingDay;
+
+  /// No description provided for @averageSessionDuration.
+  ///
+  /// In es, this message translates to:
+  /// **'Sesión promedio'**
+  String get averageSessionDuration;
+
+  /// No description provided for @notApplicable.
+  ///
+  /// In es, this message translates to:
+  /// **'N/A'**
+  String get notApplicable;
+
+  /// No description provided for @pagesPerDay.
+  ///
+  /// In es, this message translates to:
+  /// **'{pages} pág./día'**
+  String pagesPerDay(int pages);
+
+  /// No description provided for @hoursMinutes.
+  ///
+  /// In es, this message translates to:
+  /// **'{hours}h {mins}min'**
+  String hoursMinutes(int hours, int mins);
+
+  /// No description provided for @minutesOnly.
+  ///
+  /// In es, this message translates to:
+  /// **'{mins}min'**
+  String minutesOnly(int mins);
+
+  /// No description provided for @customShelfTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Estantería personalizada'**
+  String get customShelfTitle;
+
+  /// No description provided for @quoteOfTheDayTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cita del día'**
+  String get quoteOfTheDayTitle;
+
+  /// No description provided for @favoriteBooksTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Libros favoritos'**
+  String get favoriteBooksTitle;
+
   /// No description provided for @moveCardUp.
   ///
   /// In es, this message translates to:

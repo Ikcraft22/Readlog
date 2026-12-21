@@ -333,9 +333,191 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         );
 
+      case 'library_summary':
+        return Card(
+          margin: const EdgeInsets.only(bottom: 12),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  context.l10n.librarySummaryTitle,
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 16,
+                  runSpacing: 12,
+                  children: [
+                    _SummaryStat(
+                      context.l10n.summaryTotalBooks,
+                      '${stats.totalBooksFiltered}',
+                    ),
+                    _SummaryStat(
+                      context.l10n.summaryFinishedBooks,
+                      '${stats.finishedBooksCount}',
+                    ),
+                    _SummaryStat(
+                      context.l10n.summaryTotalPages,
+                      '${stats.totalPagesRead}',
+                    ),
+                    _SummaryStat(
+                      context.l10n.summaryDaysRead,
+                      '${stats.daysReadCount}',
+                    ),
+                    _SummaryStat(
+                      context.l10n.summaryCurrentStreak,
+                      '${stats.currentStreakDays}',
+                    ),
+                    _SummaryStat(
+                      context.l10n.summaryBestStreak,
+                      '${stats.bestStreakDays}',
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+
+      case 'reading_identity':
+        final hasData = stats.totalSessions > 0;
+        return Card(
+          margin: const EdgeInsets.only(bottom: 12),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  context.l10n.readingIdentityTitle,
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 12),
+                if (!hasData)
+                  Text(
+                    context.l10n.insufficientData,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  )
+                else ...[
+                  _IdentityStat(
+                    context.l10n.bestReadingDay,
+                    _formatBestDay(stats.mostPagesInADay),
+                  ),
+                  const SizedBox(height: 8),
+                  _IdentityStat(
+                    context.l10n.averageSessionDuration,
+                    _formatDuration(stats.totalMinutesRead / stats.totalSessions),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        );
+
+      case 'custom_shelf':
+        final customBooks = [
+          for (final id in repo.profile.customShelfBookIds)
+            for (final b in repo.books)
+              if (b.id == id && b.deletedAt == null) b,
+        ];
+        if (customBooks.isEmpty) return const SizedBox.shrink();
+        return Card(
+          margin: const EdgeInsets.only(bottom: 12),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  context.l10n.customShelfTitle,
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 8),
+                for (final b in customBooks.take(3))
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: BookCoverThumbnail(book: b, width: 38, height: 56),
+                    title: Text(b.title),
+                    onTap: () => context.push('/book/${b.id}'),
+                  ),
+              ],
+            ),
+          ),
+        );
+
+      case 'quote_of_day':
+        final quote = repo.profile.quoteOfTheDay;
+        if (quote == null || quote.isEmpty) return const SizedBox.shrink();
+        return Card(
+          margin: const EdgeInsets.only(bottom: 12),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  context.l10n.quoteOfTheDayTitle,
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  quote,
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        fontStyle: FontStyle.italic,
+                      ),
+                ),
+              ],
+            ),
+          ),
+        );
+
+      case 'favorite_books':
+        final favorites = repo.books.where((b) => b.isFavorite).toList();
+        if (favorites.isEmpty) return const SizedBox.shrink();
+        return Card(
+          margin: const EdgeInsets.only(bottom: 12),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  context.l10n.favoriteBooksTitle,
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 8),
+                for (final b in favorites.take(3))
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: BookCoverThumbnail(book: b, width: 38, height: 56),
+                    title: Text(b.title),
+                    onTap: () => context.push('/book/${b.id}'),
+                  ),
+              ],
+            ),
+          ),
+        );
+
       default:
         return const SizedBox.shrink();
     }
+  }
+
+  String _formatBestDay(int pages) {
+    if (pages == 0) return context.l10n.notApplicable;
+    return context.l10n.pagesPerDay(pages);
+  }
+
+  String _formatDuration(double minutes) {
+    if (minutes <= 0) return context.l10n.notApplicable;
+    final hours = (minutes / 60).floor();
+    final mins = (minutes % 60).floor();
+    if (hours > 0) {
+      return context.l10n.hoursMinutes(hours, mins);
+    }
+    return context.l10n.minutesOnly(mins);
   }
 }
 
@@ -345,6 +527,11 @@ const _profileCardIds = [
   'calendar',
   'shelves',
   'reading_now',
+  'library_summary',
+  'reading_identity',
+  'custom_shelf',
+  'quote_of_day',
+  'favorite_books',
 ];
 
 class ProfileEditorDialog extends StatefulWidget {
@@ -404,6 +591,11 @@ class _ProfileEditorDialogState extends State<ProfileEditorDialog> {
     'calendar': context.l10n.profileCardCalendar,
     'shelves': context.l10n.profileCardShelves,
     'reading_now': context.l10n.profileCardReadingNow,
+    'library_summary': context.l10n.profileCardLibrarySummary,
+    'reading_identity': context.l10n.profileCardReadingIdentity,
+    'custom_shelf': context.l10n.profileCardCustomShelf,
+    'quote_of_day': context.l10n.profileCardQuoteOfDay,
+    'favorite_books': context.l10n.profileCardFavoriteBooks,
   };
 
   Future<void> _selectAvatar() async {
@@ -940,6 +1132,59 @@ class _MonthlyReadingCalendar extends StatelessWidget {
               ),
             );
           },
+        ),
+      ],
+    );
+  }
+}
+
+class _SummaryStat extends StatelessWidget {
+  const _SummaryStat(this.label, this.value);
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Text(
+          value,
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          label,
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ],
+    );
+  }
+}
+
+class _IdentityStat extends StatelessWidget {
+  const _IdentityStat(this.label, this.value);
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          label,
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
+        Text(
+          value,
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
         ),
       ],
     );
