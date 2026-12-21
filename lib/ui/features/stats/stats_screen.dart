@@ -58,6 +58,24 @@ class _StatsScreenState extends State<StatsScreen> {
           (s, m) => s + m.maxLevel,
         );
 
+        // Botón "Metas": avance de la meta fijada en el perfil (o la primera).
+        final goals = repo.goals;
+        final pinnedGoals = goals.where((g) => g.isPinnedToProfile).toList();
+        final chipGoal = pinnedGoals.isNotEmpty
+            ? pinnedGoals.first
+            : (goals.isNotEmpty ? goals.first : null);
+        final goalsChipLabel = chipGoal == null
+            ? context.l10n.goalsChip
+            : context.l10n.goalsChipProgress(
+                StatsCalculator.computeGoalProgress(
+                  goal: chipGoal,
+                  books: repo.books,
+                  shelves: repo.shelves,
+                  sessions: repo.sessions,
+                ).round(),
+                chipGoal.targetAmount.round(),
+              );
+
         return DefaultTabController(
           length: 5,
           child: Scaffold(
@@ -66,12 +84,7 @@ class _StatsScreenState extends State<StatsScreen> {
               actions: [
                 ActionChip(
                   avatar: const Icon(Icons.flag_rounded, size: 16),
-                  label: Text(
-                    context.l10n.milestonesCount(
-                      unlockedMilestones,
-                      totalMilestones,
-                    ),
-                  ),
+                  label: Text(goalsChipLabel),
                   onPressed: () => context.push('/profile/goals'),
                 ),
                 const SizedBox(width: 6),
@@ -107,7 +120,11 @@ class _StatsScreenState extends State<StatsScreen> {
                   selectedYear: _selectedYear,
                   onYearChanged: (y) => setState(() => _selectedYear = y),
                 ),
-                _MilestonesTab(milestones: stats.milestones),
+                _MilestonesTab(
+                  milestones: stats.milestones,
+                  unlocked: unlockedMilestones,
+                  total: totalMilestones,
+                ),
                 _BooksBreakdownTab(stats: stats),
                 _HistoryTab(stats: stats, repo: repo),
                 _InsightsTab(stats: stats, repo: repo),
@@ -606,9 +623,15 @@ class _ActivityTab extends StatelessWidget {
 }
 
 class _MilestonesTab extends StatelessWidget {
-  const _MilestonesTab({required this.milestones});
+  const _MilestonesTab({
+    required this.milestones,
+    required this.unlocked,
+    required this.total,
+  });
 
   final List<MilestoneProgress> milestones;
+  final int unlocked;
+  final int total;
 
   @override
   Widget build(BuildContext context) {
@@ -618,6 +641,12 @@ class _MilestonesTab extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        Text(
+          context.l10n.milestonesCount(unlocked, total),
+          style: Theme.of(context).textTheme.titleMedium
+              ?.copyWith(fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 12),
         if (next.isNotEmpty) ...[
           Card(
             color: Theme.of(context).colorScheme.primaryContainer

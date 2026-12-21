@@ -133,273 +133,299 @@ class GoalsScreen extends StatelessWidget {
     ReadlogRepository repo,
     ReadingGoal? existing,
   ) async {
-    final now = DateTime.now();
-    var metric = existing?.metric ?? GoalMetric.books;
-    var activity = existing?.activityFilter ?? GoalActivityFilter.both;
-    var period = existing?.periodType ?? GoalPeriodType.yearly;
-    var startDate = existing?.startDate ?? DateTime(now.year, 1, 1);
-    var endDate = existing?.endDate ?? DateTime(now.year, 12, 31, 23, 59);
-    var target = existing?.targetAmount ?? 12;
-    var ringColor = existing?.ringColorHex ?? 0xFF6C8EF5;
-    var pinned = existing?.isPinnedToProfile ?? true;
-    final selectedBookIds = {
-      ...(existing?.selectedBookIds ?? const <String>[]),
-    };
-
-    final titleCtrl = TextEditingController(text: existing?.title ?? '');
-    final amountCtrl = TextEditingController(text: '$target');
-    final noteCtrl = TextEditingController(text: existing?.personalNote ?? '');
-
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setModalState) {
-          final daysLeft = (endDate.difference(DateTime.now()).inDays).clamp(
-            1,
-            3650,
-          );
-          final parsedTarget = int.tryParse(amountCtrl.text.trim()) ?? target;
-          final pacePerMonth = (parsedTarget / (daysLeft / 30.0))
-              .toStringAsFixed(1);
-
-          return DraggableScrollableSheet(
-            expand: false,
-            initialChildSize: 0.88,
-            builder: (ctx, scrollCtrl) => ListView(
-              controller: scrollCtrl,
-              padding: const EdgeInsets.all(16),
-              children: [
-                Text(
-                  existing == null ? ctx.l10n.newGoal : ctx.l10n.editGoal,
-                  style: Theme.of(ctx).textTheme.titleLarge,
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  ctx.l10n.whatToCount,
-                  style: TextStyle(fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 6),
-                SegmentedButton<GoalMetric>(
-                  segments: [
-                    for (final m in GoalMetric.values)
-                      ButtonSegment(value: m, label: Text(m.label)),
-                  ],
-                  selected: {metric},
-                  onSelectionChanged: (s) =>
-                      setModalState(() => metric = s.first),
-                ),
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    for (final f in GoalActivityFilter.values)
-                      ChoiceChip(
-                        label: Text(f.label),
-                        selected: activity == f,
-                        onSelected: (_) => setModalState(() => activity = f),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                Text(
-                  ctx.l10n.period,
-                  style: TextStyle(fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 6),
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    for (final p in GoalPeriodType.values)
-                      ChoiceChip(
-                        label: Text(p.label),
-                        selected: period == p,
-                        onSelected: (_) => setModalState(() => period = p),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    ActionChip(
-                      label: Text(ctx.l10n.thisMonth),
-                      onPressed: () => setModalState(() {
-                        period = GoalPeriodType.monthly;
-                        startDate = DateTime(now.year, now.month, 1);
-                        endDate = DateTime(now.year, now.month + 1, 0, 23, 59);
-                      }),
-                    ),
-                    ActionChip(
-                      label: Text(ctx.l10n.next30Days),
-                      onPressed: () => setModalState(() {
-                        period = GoalPeriodType.custom;
-                        startDate = now;
-                        endDate = now.add(const Duration(days: 30));
-                      }),
-                    ),
-                    ActionChip(
-                      label: Text(ctx.l10n.restOfYear),
-                      onPressed: () => setModalState(() {
-                        period = GoalPeriodType.yearly;
-                        startDate = now;
-                        endDate = DateTime(now.year, 12, 31, 23, 59);
-                      }),
-                    ),
-                    ActionChip(
-                      label: Text('${now.year + 1}'),
-                      onPressed: () => setModalState(() {
-                        period = GoalPeriodType.yearly;
-                        startDate = DateTime(2027, 1, 1);
-                        endDate = DateTime(2027, 12, 31, 23, 59);
-                      }),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  ctx.l10n.targetAndName,
-                  style: TextStyle(fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: amountCtrl,
-                        keyboardType: TextInputType.number,
-                        decoration: InputDecoration(
-                          labelText: ctx.l10n.targetAmount,
-                        ),
-                        onChanged: (_) => setModalState(() {}),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    for (final shortcut in [3, 5, 10])
-                      Padding(
-                        padding: const EdgeInsets.only(left: 4),
-                        child: ActionChip(
-                          label: Text('$shortcut'),
-                          onPressed: () => setModalState(() {
-                            amountCtrl.text = '$shortcut';
-                            target = shortcut;
-                          }),
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  ctx.l10n.estimatedPace(
-                    pacePerMonth,
-                    metric.label.toLowerCase(),
-                  ),
-                  style: Theme.of(ctx).textTheme.bodySmall,
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: titleCtrl,
-                  decoration: InputDecoration(labelText: ctx.l10n.optionalName),
-                ),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(ctx.l10n.pinToProfile),
-                  value: pinned,
-                  onChanged: (v) => setModalState(() => pinned = v),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  ctx.l10n.ringColor,
-                  style: TextStyle(fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    for (final hex in ReadlogCatalogs.accentPalette)
-                      GestureDetector(
-                        onTap: () => setModalState(() => ringColor = hex),
-                        child: CircleAvatar(
-                          radius: 15,
-                          backgroundColor: Color(hex),
-                          child: ringColor == hex
-                              ? const Icon(
-                                  Icons.check,
-                                  size: 14,
-                                  color: Colors.white,
-                                )
-                              : null,
-                        ),
-                      ),
-                  ],
-                ),
-                if (repo.books.isNotEmpty) ...[
-                  const SizedBox(height: 12),
-                  Text(
-                    ctx.l10n.chooseSpecificBooks,
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  Wrap(
-                    spacing: 6,
-                    children: [
-                      for (final b in repo.books.take(15))
-                        FilterChip(
-                          label: Text(b.title),
-                          selected: selectedBookIds.contains(b.id),
-                          onSelected: (sel) => setModalState(() {
-                            sel
-                                ? selectedBookIds.add(b.id)
-                                : selectedBookIds.remove(b.id);
-                          }),
-                        ),
-                    ],
-                  ),
-                ],
-                const SizedBox(height: 10),
-                TextField(
-                  controller: noteCtrl,
-                  maxLines: 2,
-                  decoration: InputDecoration(labelText: ctx.l10n.personalNote),
-                ),
-                const SizedBox(height: 18),
-                FilledButton(
-                  onPressed: () async {
-                    final amount = int.tryParse(amountCtrl.text.trim()) ?? 1;
-                    final nowUtc = DateTime.now().toUtc();
-                    await repo.upsertGoal(
-                      ReadingGoal(
-                        id: existing?.id ?? const Uuid().v4(),
-                        title: titleCtrl.text.trim().isEmpty
-                            ? null
-                            : titleCtrl.text.trim(),
-                        metric: metric,
-                        activityFilter: activity,
-                        periodType: period,
-                        startDate: startDate,
-                        endDate: endDate,
-                        targetAmount: amount.clamp(1, 1000000),
-                        ringColorHex: ringColor,
-                        isPinnedToProfile: pinned,
-                        selectedBookIds: selectedBookIds.toList(),
-                        personalNote: noteCtrl.text.trim().isEmpty
-                            ? null
-                            : noteCtrl.text.trim(),
-                        createdAt: existing?.createdAt ?? nowUtc,
-                        updatedAt: nowUtc,
-                      ),
-                    );
-                    if (ctx.mounted) Navigator.pop(ctx);
-                  },
-                  child: Text(ctx.l10n.saveGoal),
-                ),
-              ],
-            ),
-          );
-        },
-      ),
+      builder: (ctx) => _GoalEditorSheet(repo: repo, existing: existing),
     );
+  }
+}
+
+/// Hoja del editor de metas. Es un `StatefulWidget` propio para que los
+/// controladores de texto se liberen en su `dispose`, es decir, cuando la
+/// animación de cierre de la hoja ya terminó. Liberarlos justo después del
+/// `await showModalBottomSheet` (como antes) los dejaba liberados
+/// mientras la hoja aún se reconstruía.
+class _GoalEditorSheet extends StatefulWidget {
+  const _GoalEditorSheet({required this.repo, required this.existing});
+
+  final ReadlogRepository repo;
+  final ReadingGoal? existing;
+
+  @override
+  State<_GoalEditorSheet> createState() => _GoalEditorSheetState();
+}
+
+class _GoalEditorSheetState extends State<_GoalEditorSheet> {
+  ReadlogRepository get repo => widget.repo;
+  ReadingGoal? get existing => widget.existing;
+
+  final now = DateTime.now();
+  late GoalMetric metric;
+  late GoalActivityFilter activity;
+  late GoalPeriodType period;
+  late DateTime startDate;
+  late DateTime endDate;
+  late int target;
+  late int ringColor;
+  late bool pinned;
+  late final Set<String> selectedBookIds;
+  late final TextEditingController titleCtrl;
+  late final TextEditingController amountCtrl;
+  late final TextEditingController noteCtrl;
+
+  @override
+  void initState() {
+    super.initState();
+    final e = existing;
+    metric = e?.metric ?? GoalMetric.books;
+    activity = e?.activityFilter ?? GoalActivityFilter.both;
+    period = e?.periodType ?? GoalPeriodType.yearly;
+    startDate = e?.startDate ?? DateTime(now.year, 1, 1);
+    endDate = e?.endDate ?? DateTime(now.year, 12, 31, 23, 59);
+    target = e?.targetAmount ?? 12;
+    ringColor = e?.ringColorHex ?? 0xFF6C8EF5;
+    pinned = e?.isPinnedToProfile ?? true;
+    selectedBookIds = {...(e?.selectedBookIds ?? const <String>[])};
+    titleCtrl = TextEditingController(text: e?.title ?? '');
+    amountCtrl = TextEditingController(text: '$target');
+    noteCtrl = TextEditingController(text: e?.personalNote ?? '');
+  }
+
+  @override
+  void dispose() {
     titleCtrl.dispose();
     amountCtrl.dispose();
     noteCtrl.dispose();
+    super.dispose();
+  }
+
+  void setModalState(VoidCallback fn) => setState(fn);
+
+  @override
+  Widget build(BuildContext context) {
+    final daysLeft = (endDate.difference(DateTime.now()).inDays).clamp(1, 3650);
+    final parsedTarget = int.tryParse(amountCtrl.text.trim()) ?? target;
+    final pacePerMonth = (parsedTarget / (daysLeft / 30.0)).toStringAsFixed(1);
+
+    return DraggableScrollableSheet(
+      expand: false,
+      initialChildSize: 0.88,
+      builder: (ctx, scrollCtrl) => ListView(
+        controller: scrollCtrl,
+        padding: const EdgeInsets.all(16),
+        children: [
+          Text(
+            existing == null ? ctx.l10n.newGoal : ctx.l10n.editGoal,
+            style: Theme.of(ctx).textTheme.titleLarge,
+          ),
+          const SizedBox(height: 12),
+          Text(
+            ctx.l10n.whatToCount,
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 6),
+          SegmentedButton<GoalMetric>(
+            segments: [
+              for (final m in GoalMetric.values)
+                ButtonSegment(value: m, label: Text(m.label)),
+            ],
+            selected: {metric},
+            onSelectionChanged: (s) => setModalState(() => metric = s.first),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final f in GoalActivityFilter.values)
+                ChoiceChip(
+                  label: Text(f.label),
+                  selected: activity == f,
+                  onSelected: (_) => setModalState(() => activity = f),
+                ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Text(ctx.l10n.period, style: TextStyle(fontWeight: FontWeight.bold)),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final p in GoalPeriodType.values)
+                ChoiceChip(
+                  label: Text(p.label),
+                  selected: period == p,
+                  onSelected: (_) => setModalState(() => period = p),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            children: [
+              ActionChip(
+                label: Text(ctx.l10n.thisMonth),
+                onPressed: () => setModalState(() {
+                  period = GoalPeriodType.monthly;
+                  startDate = DateTime(now.year, now.month, 1);
+                  endDate = DateTime(now.year, now.month + 1, 0, 23, 59);
+                }),
+              ),
+              ActionChip(
+                label: Text(ctx.l10n.next30Days),
+                onPressed: () => setModalState(() {
+                  period = GoalPeriodType.custom;
+                  startDate = now;
+                  endDate = now.add(const Duration(days: 30));
+                }),
+              ),
+              ActionChip(
+                label: Text(ctx.l10n.restOfYear),
+                onPressed: () => setModalState(() {
+                  period = GoalPeriodType.yearly;
+                  startDate = now;
+                  endDate = DateTime(now.year, 12, 31, 23, 59);
+                }),
+              ),
+              ActionChip(
+                label: Text('${now.year + 1}'),
+                onPressed: () => setModalState(() {
+                  period = GoalPeriodType.yearly;
+                  startDate = DateTime(2027, 1, 1);
+                  endDate = DateTime(2027, 12, 31, 23, 59);
+                }),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            ctx.l10n.targetAndName,
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: amountCtrl,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(labelText: ctx.l10n.targetAmount),
+                  onChanged: (_) => setModalState(() {}),
+                ),
+              ),
+              const SizedBox(width: 8),
+              for (final shortcut in [3, 5, 10])
+                Padding(
+                  padding: const EdgeInsets.only(left: 4),
+                  child: ActionChip(
+                    label: Text('$shortcut'),
+                    onPressed: () => setModalState(() {
+                      amountCtrl.text = '$shortcut';
+                      target = shortcut;
+                    }),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            ctx.l10n.estimatedPace(pacePerMonth, metric.label.toLowerCase()),
+            style: Theme.of(ctx).textTheme.bodySmall,
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: titleCtrl,
+            decoration: InputDecoration(labelText: ctx.l10n.optionalName),
+          ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(ctx.l10n.pinToProfile),
+            value: pinned,
+            onChanged: (v) => setModalState(() => pinned = v),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            ctx.l10n.ringColor,
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final hex in ReadlogCatalogs.accentPalette)
+                GestureDetector(
+                  onTap: () => setModalState(() => ringColor = hex),
+                  child: CircleAvatar(
+                    radius: 15,
+                    backgroundColor: Color(hex),
+                    child: ringColor == hex
+                        ? const Icon(Icons.check, size: 14, color: Colors.white)
+                        : null,
+                  ),
+                ),
+            ],
+          ),
+          if (repo.books.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Text(
+              ctx.l10n.chooseSpecificBooks,
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+            Wrap(
+              spacing: 6,
+              children: [
+                for (final b in repo.books.take(15))
+                  FilterChip(
+                    label: Text(b.title),
+                    selected: selectedBookIds.contains(b.id),
+                    onSelected: (sel) => setModalState(() {
+                      sel
+                          ? selectedBookIds.add(b.id)
+                          : selectedBookIds.remove(b.id);
+                    }),
+                  ),
+              ],
+            ),
+          ],
+          const SizedBox(height: 10),
+          TextField(
+            controller: noteCtrl,
+            maxLines: 2,
+            decoration: InputDecoration(labelText: ctx.l10n.personalNote),
+          ),
+          const SizedBox(height: 18),
+          FilledButton(
+            onPressed: () async {
+              final amount = int.tryParse(amountCtrl.text.trim()) ?? 1;
+              final nowUtc = DateTime.now().toUtc();
+              await repo.upsertGoal(
+                ReadingGoal(
+                  id: existing?.id ?? const Uuid().v4(),
+                  title: titleCtrl.text.trim().isEmpty
+                      ? null
+                      : titleCtrl.text.trim(),
+                  metric: metric,
+                  activityFilter: activity,
+                  periodType: period,
+                  startDate: startDate,
+                  endDate: endDate,
+                  targetAmount: amount.clamp(1, 1000000),
+                  ringColorHex: ringColor,
+                  isPinnedToProfile: pinned,
+                  selectedBookIds: selectedBookIds.toList(),
+                  personalNote: noteCtrl.text.trim().isEmpty
+                      ? null
+                      : noteCtrl.text.trim(),
+                  createdAt: existing?.createdAt ?? nowUtc,
+                  updatedAt: nowUtc,
+                ),
+              );
+              if (ctx.mounted) Navigator.pop(ctx);
+            },
+            child: Text(ctx.l10n.saveGoal),
+          ),
+        ],
+      ),
+    );
   }
 }

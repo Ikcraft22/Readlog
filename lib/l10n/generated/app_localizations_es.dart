@@ -865,6 +865,14 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get goalsChip => 'Metas';
+
+  @override
+  String goalsChipProgress(int current, int target) {
+    return 'Metas $current/$target';
+  }
+
+  @override
   String get readingSummaries => 'Resúmenes de lectura';
 
   @override

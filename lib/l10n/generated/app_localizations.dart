@@ -1627,6 +1627,18 @@ abstract class AppLocalizations {
   /// **'Hitos {unlocked}/{total}'**
   String milestonesCount(int unlocked, int total);
 
+  /// No description provided for @goalsChip.
+  ///
+  /// In es, this message translates to:
+  /// **'Metas'**
+  String get goalsChip;
+
+  /// No description provided for @goalsChipProgress.
+  ///
+  /// In es, this message translates to:
+  /// **'Metas {current}/{target}'**
+  String goalsChipProgress(int current, int target);
+
   /// No description provided for @readingSummaries.
   ///
   /// In es, this message translates to:

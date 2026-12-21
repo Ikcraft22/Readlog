@@ -568,6 +568,18 @@
       }
     }
   },
+  "goalsChip": "Metas",
+  "goalsChipProgress": "Metas {current}/{target}",
+  "@goalsChipProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
   "readingSummaries": "Resúmenes de lectura",
   "statisticsFilters": "Filtros de estadísticas",
   "monthlySummaryTitle": "Resumen de {month} {year}",
