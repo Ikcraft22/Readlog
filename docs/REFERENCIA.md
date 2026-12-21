@@ -85,7 +85,7 @@ Base: los archivos de referencia de la app (`Agregar libro.md`, `Configuracion.m
 | Calendario de lectura con portadas | Hecho, sin validar | C4 validado; los modos de línea de J9 faltan por validar en celular. |
 | Accesos a estantes con su número de libros | Hecho | Revisar. |
 | Editar meta: qué contar, periodo, cantidad, nombre, fijar en perfil, libros de la meta, color, nota | Parcial | Revisar cada opción en el editor. |
-| Mostrar, ocultar y reordenar tarjetas del perfil | Hecho | C3 validado. J7 lo rediseña. |
+| Mostrar, ocultar y reordenar tarjetas del perfil | Hecho | C3 validado. J7 lo rediseña (escrito, sin validar). |
 
 ## 5. Configuración
 
@@ -104,7 +104,7 @@ Base: los archivos de referencia de la app (`Agregar libro.md`, `Configuracion.m
 | Fondos con patrones y foto propia | Hecho, sin validar | J4: 27 PNG y "Tu foto". I1 añadirá 10 patrones más. |
 | Idioma (diez idiomas) | Pendiente | J5. Hoy la app es solo español; el plan cubre español e inglés. |
 | Estantes y visualización | Pendiente | J6. |
-| Diseño del perfil (tarjetas, vista de estantes, orden) | Pendiente | J7. J8 ya añadió las tarjetas nuevas (hecho y revisado). |
+| Diseño del perfil (tarjetas, vista de estantes, orden) | Hecho, sin validar | J7: escrito sin compilar; falta `gen-l10n`, pruebas y revisión en dispositivo. J8 ya añadió las tarjetas nuevas. |
 | Calendario: líneas, días fuera del mes, primer día | Hecho, sin validar | J9. |
 | Colores de portada (extracción por portada y gráfico) | Pendiente | J10. Hoy el color se calcula con bytes comprimidos, no con píxeles. |
 | Biblioteca: estantes, géneros y etiquetas | Parcial | C7 y J11. |

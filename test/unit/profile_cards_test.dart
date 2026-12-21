@@ -47,6 +47,34 @@ void main() {
       expect(profile.profileCardsOrder, contains('library_summary'));
     });
 
+    test('profileShelfStyle defaults to standard and round-trips', () {
+      expect(const UserProfile().profileShelfStyle, ProfileShelfStyle.standard);
+      expect(UserProfile.fromJson({}).profileShelfStyle,
+          ProfileShelfStyle.standard);
+
+      for (final style in ProfileShelfStyle.values) {
+        final restored = UserProfile.fromJson(
+          const UserProfile().copyWith(profileShelfStyle: style).toJson(),
+        );
+        expect(restored.profileShelfStyle, style);
+      }
+    });
+
+    test('unknown profileShelfStyle code falls back to standard', () {
+      final profile = UserProfile.fromJson({'profileShelfStyle': 'nope'});
+
+      expect(profile.profileShelfStyle, ProfileShelfStyle.standard);
+    });
+
+    test('profileShelfStyle persists through copyWith', () {
+      final profile = const UserProfile().copyWith(
+        profileShelfStyle: ProfileShelfStyle.mini,
+      );
+
+      expect(profile.copyWith(displayName: 'Otro').profileShelfStyle,
+          ProfileShelfStyle.mini);
+    });
+
     test('profileCardsOrder includes new cards by default', () {
       final profile = UserProfile();
 

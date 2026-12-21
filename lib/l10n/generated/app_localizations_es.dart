@@ -1242,13 +1242,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get changeProfilePhoto => 'Cambiar foto';
 
   @override
-  String get profileCardsTitle => 'Tarjetas del perfil';
-
-  @override
-  String get profileCardsDescription =>
-      'Activa, oculta y ordena las tarjetas del perfil.';
-
-  @override
   String get profileCardStats => 'Estadísticas';
 
   @override
@@ -1337,12 +1330,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get favoriteBooksTitle => 'Libros favoritos';
-
-  @override
-  String get moveCardUp => 'Mover tarjeta arriba';
-
-  @override
-  String get moveCardDown => 'Mover tarjeta abajo';
 
   @override
   String profilePhotoError(String error) {
@@ -1715,6 +1702,58 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsProfileDesignSubtitle => 'Tarjetas y estanterías';
+
+  @override
+  String get profileDesignChooseCards => 'Elige tus tarjetas';
+
+  @override
+  String get profileDesignChooseCardsDescription =>
+      'Activa las tarjetas que quieres ver en tu perfil. Así se verán.';
+
+  @override
+  String get profileDesignShelfStyleTitle => 'Vista de estantes del perfil';
+
+  @override
+  String get profileDesignShelfStyleDescription =>
+      'Cómo se muestran tus estantes en el widget Estanterías.';
+
+  @override
+  String get profileShelfStyleStandard => 'Predeterminada';
+
+  @override
+  String get profileShelfStyleMini => 'Miniestantería';
+
+  @override
+  String get profileShelfStyleSpine => 'Lomo';
+
+  @override
+  String get profileDesignWidgetsTitle => 'Widgets y orden';
+
+  @override
+  String get profileDesignWidgetsDescription =>
+      'Muestra u oculta cada widget y arrastra para cambiar el orden.';
+
+  @override
+  String get profileDesignWidgetProfileCards => 'Tarjetas de perfil';
+
+  @override
+  String get profileDesignWidgetGoal => 'Meta anual';
+
+  @override
+  String get profileDesignWidgetShelves => 'Estanterías';
+
+  @override
+  String get profileDesignDragHandle => 'Arrastrar para reordenar';
+
+  @override
+  String get profileDesignReset => 'Restablecer valores predeterminados';
+
+  @override
+  String get profileDesignResetDone =>
+      'Se restablecieron los valores predeterminados del perfil.';
+
+  @override
+  String get profileDesignPreviewEmpty => 'Aún no hay datos para mostrar aquí.';
 
   @override
   String get settingsCalendarDisplay => 'Visualización del calendario';

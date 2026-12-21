@@ -10,6 +10,7 @@ import 'catalog_keys_settings_screen.dart';
 import 'import_export_settings_screen.dart';
 import 'kobo_sync_screen.dart';
 import 'notifications_screen.dart';
+import 'profile_design_screen.dart';
 import 'reading_speed_settings_screen.dart';
 import 'reminders_settings_screen.dart';
 import 'settings_placeholder_screen.dart';
@@ -58,6 +59,10 @@ List<GoRoute> settingsRoutes({
       GoRoute(
         path: 'calendar',
         builder: (_, _) => CalendarSettingsScreen(repository: repository),
+      ),
+      GoRoute(
+        path: 'profile-design',
+        builder: (_, _) => ProfileDesignScreen(repository: repository),
       ),
       GoRoute(
         path: 'reading-speed',

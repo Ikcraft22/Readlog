@@ -56,6 +56,7 @@ Rama de trabajo: `feature/plan-pendiente`
 | J14 | [!] | Kobo Sync; código escrito, falta validación con archivo real (C13). |
 | J15 (parcial) | [!] | Pantalla "Acerca de" creada (versión real); resto de J15 bloqueado por textos legales y assets. |
 | J4 | [!] | Tema y colores: pestañas Temas/Fondo, hasta 3 temas propios (JSON), 27 fondos PNG y "Tu foto"; pruebas en verde, falta revisión en dispositivo. |
+| J7 | [!] | Diseño del perfil: pantalla nueva en Configuración; escrito sin compilar (no había Flutter), falta `gen-l10n`, análisis y pruebas. |
 | J8 | [x] | Tarjetas de perfil nuevas; hecho y revisado por Iker (20 dic). |
 | K1, K3 | [x] | Cerrados el 20 dic: sin archivo de build en el repo (K1) y pruebas de J2 (K3). |
 | K2 | [!] | Defectos de J3 corregidos en código; pendiente validar en dispositivo. |
@@ -466,6 +467,15 @@ Rama de trabajo: `feature/plan-pendiente`
 
 - **Estado:** [x] Hecho y revisado por Iker (20 dic).
 - **Nota:** no se registró el detalle (comandos y cambios) cuando se hizo.
+
+### J7 — Diseño del perfil
+
+- **Estado:** [!] Escrito en código; **no se compiló ni se ejecutó nada** (el entorno no tenía Flutter ni Dart). Pendiente: `flutter gen-l10n`, `flutter analyze --no-fatal-infos`, `flutter test` y validación en dispositivo.
+- **Cambio:** `ProfileShelfStyle` (predeterminada, miniestantería, lomo) y `profileShelfStyle` en `UserProfile` (JSON y `copyWith`; sin cambio de esquema Drift). `ProfileLayout` (`lib/domain/use_cases/profile_layout.dart`) traduce `profileCardsOrder` y `hiddenProfileCards` a los seis widgets (Tarjetas de perfil, Meta anual, Calendario, Cita del día, Estanterías, Libros favoritos); el grupo se oculta con la clave `profile_cards` en `hiddenProfileCards`, que los clientes antiguos ignoran. Nueva pantalla `profile_design_screen.dart` en `/settings/profile-design` con "Elige tus tarjetas" (vista previa real), "Vista de estantes del perfil", "Widgets y orden" (interruptor y arrastre) y "Restablecer valores predeterminados". Las tarjetas salieron de `_buildProfileCard` a `ProfileCardView`, compartido por Perfil y la vista previa. `ProfileEditorDialog` ya no edita tarjetas; enlaza a Diseño del perfil. `BookSpineThumbnail` es nuevo en `book_cover_widget.dart`.
+- **Claves:** `profileCardsOrder` tiene diez claves (no siete); la prueba comprueba que las diez se pintan.
+- **Cambio visible:** Perfil pinta juntas las cinco tarjetas del grupo, en el sitio de la primera. Antes `goal`, `calendar` y `shelves` quedaban entre ellas.
+- **ARB:** nuevas claves `profileDesign*` y `profileShelfStyle*`; se quitaron `profileCardsTitle`, `profileCardsDescription`, `moveCardUp` y `moveCardDown`, que quedaron sin uso.
+- **Pruebas:** `test/unit/profile_layout_test.dart`, `test/unit/profile_cards_test.dart` (estilo y JSON), `test/widget/profile_design_screen_test.dart`; ajustadas `profile_test.dart`, `profile_cards_widget_test.dart` y `settings_test.dart`.
 
 ### J9 — Visualización del calendario
 

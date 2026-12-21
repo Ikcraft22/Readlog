@@ -15,6 +15,7 @@ abstract final class SettingsRoutes {
   static const shelf = '/settings/shelf';
   static const readingSpeed = '/settings/reading-speed';
   static const calendar = '/settings/calendar';
+  static const profileDesign = '/settings/profile-design';
   static const reminders = '/settings/reminders';
   static const account = '/settings/account';
   static const notifications = '/settings/notifications';
@@ -185,7 +186,7 @@ List<SettingsEntry> buildSettingsEntries(
       icon: Icons.dashboard_customize_outlined,
       title: l10n.settingsProfileDesign,
       subtitle: l10n.settingsProfileDesignSubtitle,
-      route: SettingsRoutes.soon('profile-design'),
+      route: SettingsRoutes.profileDesign,
     ),
     SettingsEntry(
       id: 'calendar-display',

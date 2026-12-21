@@ -2257,18 +2257,6 @@ abstract class AppLocalizations {
   /// **'Cambiar foto'**
   String get changeProfilePhoto;
 
-  /// No description provided for @profileCardsTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Tarjetas del perfil'**
-  String get profileCardsTitle;
-
-  /// No description provided for @profileCardsDescription.
-  ///
-  /// In es, this message translates to:
-  /// **'Activa, oculta y ordena las tarjetas del perfil.'**
-  String get profileCardsDescription;
-
   /// No description provided for @profileCardStats.
   ///
   /// In es, this message translates to:
@@ -2436,18 +2424,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Libros favoritos'**
   String get favoriteBooksTitle;
-
-  /// No description provided for @moveCardUp.
-  ///
-  /// In es, this message translates to:
-  /// **'Mover tarjeta arriba'**
-  String get moveCardUp;
-
-  /// No description provided for @moveCardDown.
-  ///
-  /// In es, this message translates to:
-  /// **'Mover tarjeta abajo'**
-  String get moveCardDown;
 
   /// No description provided for @profilePhotoError.
   ///
@@ -3090,6 +3066,102 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Tarjetas y estanterías'**
   String get settingsProfileDesignSubtitle;
+
+  /// No description provided for @profileDesignChooseCards.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige tus tarjetas'**
+  String get profileDesignChooseCards;
+
+  /// No description provided for @profileDesignChooseCardsDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Activa las tarjetas que quieres ver en tu perfil. Así se verán.'**
+  String get profileDesignChooseCardsDescription;
+
+  /// No description provided for @profileDesignShelfStyleTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Vista de estantes del perfil'**
+  String get profileDesignShelfStyleTitle;
+
+  /// No description provided for @profileDesignShelfStyleDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo se muestran tus estantes en el widget Estanterías.'**
+  String get profileDesignShelfStyleDescription;
+
+  /// No description provided for @profileShelfStyleStandard.
+  ///
+  /// In es, this message translates to:
+  /// **'Predeterminada'**
+  String get profileShelfStyleStandard;
+
+  /// No description provided for @profileShelfStyleMini.
+  ///
+  /// In es, this message translates to:
+  /// **'Miniestantería'**
+  String get profileShelfStyleMini;
+
+  /// No description provided for @profileShelfStyleSpine.
+  ///
+  /// In es, this message translates to:
+  /// **'Lomo'**
+  String get profileShelfStyleSpine;
+
+  /// No description provided for @profileDesignWidgetsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Widgets y orden'**
+  String get profileDesignWidgetsTitle;
+
+  /// No description provided for @profileDesignWidgetsDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Muestra u oculta cada widget y arrastra para cambiar el orden.'**
+  String get profileDesignWidgetsDescription;
+
+  /// No description provided for @profileDesignWidgetProfileCards.
+  ///
+  /// In es, this message translates to:
+  /// **'Tarjetas de perfil'**
+  String get profileDesignWidgetProfileCards;
+
+  /// No description provided for @profileDesignWidgetGoal.
+  ///
+  /// In es, this message translates to:
+  /// **'Meta anual'**
+  String get profileDesignWidgetGoal;
+
+  /// No description provided for @profileDesignWidgetShelves.
+  ///
+  /// In es, this message translates to:
+  /// **'Estanterías'**
+  String get profileDesignWidgetShelves;
+
+  /// No description provided for @profileDesignDragHandle.
+  ///
+  /// In es, this message translates to:
+  /// **'Arrastrar para reordenar'**
+  String get profileDesignDragHandle;
+
+  /// No description provided for @profileDesignReset.
+  ///
+  /// In es, this message translates to:
+  /// **'Restablecer valores predeterminados'**
+  String get profileDesignReset;
+
+  /// No description provided for @profileDesignResetDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Se restablecieron los valores predeterminados del perfil.'**
+  String get profileDesignResetDone;
+
+  /// No description provided for @profileDesignPreviewEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay datos para mostrar aquí.'**
+  String get profileDesignPreviewEmpty;
 
   /// No description provided for @settingsCalendarDisplay.
   ///

@@ -14,6 +14,7 @@ import 'package:readlog/ui/features/settings/about_screen.dart';
 import 'package:readlog/ui/features/settings/background_settings_screen.dart';
 import 'package:readlog/ui/features/settings/catalog_keys_settings_screen.dart';
 import 'package:readlog/ui/features/settings/import_export_settings_screen.dart';
+import 'package:readlog/ui/features/settings/profile_design_screen.dart';
 import 'package:readlog/ui/features/settings/reading_speed_settings_screen.dart';
 import 'package:readlog/ui/features/settings/settings_placeholder_screen.dart';
 import 'package:readlog/ui/features/settings/settings_routes.dart';
@@ -64,6 +65,7 @@ void main() {
       'import-export': ImportExportSettingsScreen,
       'catalog-keys': CatalogKeysSettingsScreen,
       'reading-speed': ReadingSpeedSettingsScreen,
+      'profile-design': ProfileDesignScreen,
     };
     for (final entry in screens.entries) {
       final row = find.byKey(ValueKey('settings-row-${entry.key}'));
@@ -90,7 +92,6 @@ void main() {
 
     for (final id in [
       'language',
-      'profile-design',
       'cover-colors',
       'shelves',
       'genres',

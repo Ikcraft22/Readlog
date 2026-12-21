@@ -255,6 +255,29 @@ class BookCoverThumbnail extends StatelessWidget {
   }
 }
 
+/// Lomo pequeño de un libro (imagen propia o color con el título), para
+/// tarjetas compactas como la miniestantería del Perfil.
+class BookSpineThumbnail extends StatelessWidget {
+  const BookSpineThumbnail({
+    super.key,
+    required this.book,
+    this.width = 22,
+    this.height = 64,
+  });
+
+  final Book book;
+  final double width;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(3),
+      child: _SpineView(book: book, width: width, height: height),
+    );
+  }
+}
+
 class _CoverView extends StatelessWidget {
   const _CoverView({
     required this.book,

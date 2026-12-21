@@ -11,7 +11,9 @@ import '../../../core/constants/catalogs.dart';
 import '../../../data/repositories/readlog_repository.dart';
 import '../../../domain/models/book.dart';
 import '../../../domain/models/goal_and_profile.dart';
+import '../../../domain/models/shelf.dart';
 import '../../../domain/use_cases/calendar_layout.dart';
+import '../../../domain/use_cases/profile_layout.dart';
 import '../../../l10n/context_localizations.dart';
 import '../../../domain/use_cases/stats_calculator.dart';
 import '../../core/widgets/book_cover_widget.dart';
@@ -26,8 +28,6 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  DateTime _calendarMonth = DateTime(DateTime.now().year, DateTime.now().month);
-
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -35,22 +35,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
       builder: (context, _) {
         final repo = widget.repository;
         final profile = repo.profile;
-        final stats = StatsCalculator.compute(
-          allBooks: repo.books,
-          shelves: repo.shelves,
-          sessions: repo.sessions,
-          quotes: repo.quotes,
-        );
-        final pinnedGoals = repo.goals
-            .where((g) => g.isPinnedToProfile)
-            .toList();
-        final primaryGoal = pinnedGoals.isNotEmpty
-            ? pinnedGoals.first
-            : (repo.goals.isNotEmpty ? repo.goals.first : null);
-
-        final visibleCardIds = profile.profileCardsOrder
-            .where((c) => !profile.hiddenProfileCards.contains(c))
-            .toList();
+        final inputs = profileCardInputs(repo);
+        final stats = inputs.stats;
+        final visibleCardIds = ProfileLayout.visibleCardIds(profile);
 
         return Scaffold(
           appBar: AppBar(
@@ -153,12 +140,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               const SizedBox(height: 12),
               for (final cardId in visibleCardIds)
-                _buildProfileCard(
-                  context,
+                ProfileCardView(
+                  key: ValueKey('profile-card-view-$cardId'),
                   cardId: cardId,
-                  repo: repo,
+                  repository: repo,
                   stats: stats,
-                  primaryGoal: primaryGoal,
+                  primaryGoal: inputs.primaryGoal,
                 ),
             ],
           ),
@@ -166,14 +153,86 @@ class _ProfileScreenState extends State<ProfileScreen> {
       },
     );
   }
+}
 
-  Widget _buildProfileCard(
-    BuildContext context, {
-    required String cardId,
-    required ReadlogRepository repo,
-    required ReadlogStatsSnapshot stats,
-    required ReadingGoal? primaryGoal,
-  }) {
+/// Datos que comparten todas las tarjetas de Perfil: estadísticas y meta
+/// principal. Se calculan una vez y se reparten a cada [ProfileCardView].
+({ReadlogStatsSnapshot stats, ReadingGoal? primaryGoal}) profileCardInputs(
+  ReadlogRepository repo,
+) {
+  final stats = StatsCalculator.compute(
+    allBooks: repo.books,
+    shelves: repo.shelves,
+    sessions: repo.sessions,
+    quotes: repo.quotes,
+  );
+  final pinnedGoals = repo.goals.where((g) => g.isPinnedToProfile).toList();
+  final primaryGoal = pinnedGoals.isNotEmpty
+      ? pinnedGoals.first
+      : (repo.goals.isNotEmpty ? repo.goals.first : null);
+  return (stats: stats, primaryGoal: primaryGoal);
+}
+
+/// Una tarjeta de Perfil ya construida. La usan Perfil y la vista previa de
+/// "Diseño del perfil", así ambas pintan exactamente lo mismo.
+class ProfileCardView extends StatefulWidget {
+  const ProfileCardView({
+    super.key,
+    required this.cardId,
+    required this.repository,
+    required this.stats,
+    required this.primaryGoal,
+    this.shelfStyle,
+    this.showEmptyPlaceholder = false,
+  });
+
+  final String cardId;
+  final ReadlogRepository repository;
+  final ReadlogStatsSnapshot stats;
+  final ReadingGoal? primaryGoal;
+
+  /// Estilo de estantes a usar en lugar del guardado en el perfil (para
+  /// previsualizar una opción antes de elegirla).
+  final ProfileShelfStyle? shelfStyle;
+
+  /// En la vista previa, una tarjeta sin datos muestra un aviso en lugar de
+  /// desaparecer, como hace en Perfil.
+  final bool showEmptyPlaceholder;
+
+  @override
+  State<ProfileCardView> createState() => _ProfileCardViewState();
+}
+
+class _ProfileCardViewState extends State<ProfileCardView> {
+  DateTime _calendarMonth = DateTime(DateTime.now().year, DateTime.now().month);
+
+  Widget _emptyPreview(String title) {
+    if (!widget.showEmptyPlaceholder) return const SizedBox.shrink();
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
+            const SizedBox(height: 8),
+            Text(
+              context.l10n.profileDesignPreviewEmpty,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cardId = widget.cardId;
+    final repo = widget.repository;
+    final stats = widget.stats;
+    final primaryGoal = widget.primaryGoal;
     switch (cardId) {
       case 'quick_stats':
         return Card(
@@ -270,6 +329,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         );
 
       case 'shelves':
+        final shelfStyle = widget.shelfStyle ?? repo.profile.profileShelfStyle;
         return Card(
           margin: const EdgeInsets.only(bottom: 12),
           child: Padding(
@@ -282,19 +342,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8),
-                for (final s in repo.shelves)
-                  ListTile(
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(
-                      ReadlogCatalogs.shelfIcons[s.iconKey] ??
-                          Icons.auto_stories,
-                      color: Color(s.colorHex),
+                if (shelfStyle == ProfileShelfStyle.standard)
+                  for (final s in repo.shelves)
+                    ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(
+                        ReadlogCatalogs.shelfIcons[s.iconKey] ??
+                            Icons.auto_stories,
+                        color: Color(s.colorHex),
+                      ),
+                      title: Text(s.name),
+                      trailing: Text('${repo.booksForShelf(s.id).length}'),
+                      onTap: () => context.push('/library/shelf/${s.id}'),
+                    )
+                else
+                  for (final s in repo.shelves)
+                    _ProfileShelfRow(
+                      shelf: s,
+                      books: repo.booksForShelf(s.id),
+                      style: shelfStyle,
+                      onTap: () => context.push('/library/shelf/${s.id}'),
                     ),
-                    title: Text(s.name),
-                    trailing: Text('${repo.booksForShelf(s.id).length}'),
-                    onTap: () => context.push('/library/shelf/${s.id}'),
-                  ),
               ],
             ),
           ),
@@ -305,7 +374,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
         final readingBooks = readingShelf == null
             ? const <Book>[]
             : repo.booksForShelf(readingShelf.id);
-        if (readingBooks.isEmpty) return const SizedBox.shrink();
+        if (readingBooks.isEmpty) {
+          return _emptyPreview(context.l10n.readingNow);
+        }
         return Card(
           margin: const EdgeInsets.only(bottom: 12),
           child: Padding(
@@ -422,7 +493,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             for (final b in repo.books)
               if (b.id == id && b.deletedAt == null) b,
         ];
-        if (customBooks.isEmpty) return const SizedBox.shrink();
+        if (customBooks.isEmpty) {
+          return _emptyPreview(context.l10n.customShelfTitle);
+        }
         return Card(
           margin: const EdgeInsets.only(bottom: 12),
           child: Padding(
@@ -449,7 +522,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
       case 'quote_of_day':
         final quote = repo.profile.quoteOfTheDay;
-        if (quote == null || quote.isEmpty) return const SizedBox.shrink();
+        if (quote == null || quote.isEmpty) {
+          return _emptyPreview(context.l10n.quoteOfTheDayTitle);
+        }
         return Card(
           margin: const EdgeInsets.only(bottom: 12),
           child: Padding(
@@ -475,7 +550,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
       case 'favorite_books':
         final favorites = repo.books.where((b) => b.isFavorite).toList();
-        if (favorites.isEmpty) return const SizedBox.shrink();
+        if (favorites.isEmpty) {
+          return _emptyPreview(context.l10n.favoriteBooksTitle);
+        }
         return Card(
           margin: const EdgeInsets.only(bottom: 12),
           child: Padding(
@@ -521,18 +598,98 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 }
 
-const _profileCardIds = [
-  'quick_stats',
-  'goal',
-  'calendar',
-  'shelves',
-  'reading_now',
-  'library_summary',
-  'reading_identity',
-  'custom_shelf',
-  'quote_of_day',
-  'favorite_books',
-];
+/// Un estante de Perfil en estilo miniestantería (portadas) o lomo.
+class _ProfileShelfRow extends StatelessWidget {
+  const _ProfileShelfRow({
+    required this.shelf,
+    required this.books,
+    required this.style,
+    required this.onTap,
+  });
+
+  final Shelf shelf;
+  final List<Book> books;
+  final ProfileShelfStyle style;
+  final VoidCallback onTap;
+
+  static const double _gap = 4;
+  static const double _sidePadding = 8;
+
+  @override
+  Widget build(BuildContext context) {
+    final isSpine = style == ProfileShelfStyle.spine;
+    final itemWidth = isSpine ? 20.0 : 36.0;
+    final itemHeight = isSpine ? 60.0 : 54.0;
+    return InkWell(
+      key: ValueKey('profile-shelf-${shelf.id}'),
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  ReadlogCatalogs.shelfIcons[shelf.iconKey] ??
+                      Icons.auto_stories,
+                  size: 18,
+                  color: Color(shelf.colorHex),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    shelf.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                Text('${books.length}'),
+              ],
+            ),
+            const SizedBox(height: 6),
+            ShelfLedgeBar(
+              boardColorHex: shelf.shelfBoardColorHex,
+              rowHeight: itemHeight + 4,
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final room = constraints.maxWidth - _sidePadding * 2;
+                  final fit = ((room + _gap) / (itemWidth + _gap)).floor();
+                  final shown = books.take(fit.clamp(1, 12)).toList();
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: _sidePadding,
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        for (final book in shown)
+                          Padding(
+                            padding: const EdgeInsets.only(right: _gap),
+                            child: isSpine
+                                ? BookSpineThumbnail(
+                                    book: book,
+                                    width: itemWidth,
+                                    height: itemHeight,
+                                  )
+                                : BookCoverThumbnail(
+                                    book: book,
+                                    width: itemWidth,
+                                    height: itemHeight,
+                                  ),
+                          ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 class ProfileEditorDialog extends StatefulWidget {
   const ProfileEditorDialog({
@@ -552,8 +709,6 @@ class _ProfileEditorDialogState extends State<ProfileEditorDialog> {
   late final TextEditingController _nameController;
   late final TextEditingController _usernameController;
   late final TextEditingController _bioController;
-  late final List<String> _cardOrder;
-  late final Set<String> _hiddenCards;
   Uint8List? _avatarBytes;
   String? _avatarExtension;
   bool _isSaving = false;
@@ -565,16 +720,6 @@ class _ProfileEditorDialogState extends State<ProfileEditorDialog> {
     _nameController = TextEditingController(text: widget.profile.displayName);
     _usernameController = TextEditingController(text: widget.profile.username);
     _bioController = TextEditingController(text: widget.profile.bio);
-    _cardOrder = widget.profile.profileCardsOrder
-        .where(_profileCardIds.contains)
-        .toSet()
-        .toList();
-    for (final id in _profileCardIds) {
-      if (!_cardOrder.contains(id)) _cardOrder.add(id);
-    }
-    _hiddenCards = widget.profile.hiddenProfileCards
-        .where(_profileCardIds.contains)
-        .toSet();
   }
 
   @override
@@ -584,19 +729,6 @@ class _ProfileEditorDialogState extends State<ProfileEditorDialog> {
     _bioController.dispose();
     super.dispose();
   }
-
-  Map<String, String> _cardLabels(BuildContext context) => {
-    'quick_stats': context.l10n.profileCardStats,
-    'goal': context.l10n.profileCardGoal,
-    'calendar': context.l10n.profileCardCalendar,
-    'shelves': context.l10n.profileCardShelves,
-    'reading_now': context.l10n.profileCardReadingNow,
-    'library_summary': context.l10n.profileCardLibrarySummary,
-    'reading_identity': context.l10n.profileCardReadingIdentity,
-    'custom_shelf': context.l10n.profileCardCustomShelf,
-    'quote_of_day': context.l10n.profileCardQuoteOfDay,
-    'favorite_books': context.l10n.profileCardFavoriteBooks,
-  };
 
   Future<void> _selectAvatar() async {
     setState(() => _isPickingAvatar = true);
@@ -650,8 +782,6 @@ class _ProfileEditorDialogState extends State<ProfileEditorDialog> {
           username: _usernameController.text.trim(),
           bio: _bioController.text.trim(),
           avatarPath: avatarPath,
-          profileCardsOrder: _cardOrder,
-          hiddenProfileCards: _hiddenCards.toList(),
         ),
       );
       if (mounted) Navigator.of(context).pop();
@@ -676,7 +806,6 @@ class _ProfileEditorDialogState extends State<ProfileEditorDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final labels = _cardLabels(context);
     final avatarPath = widget.profile.avatarPath;
     ImageProvider? avatarImage;
     if (_avatarBytes case final bytes?) {
@@ -741,63 +870,17 @@ class _ProfileEditorDialogState extends State<ProfileEditorDialog> {
                 maxLines: 4,
                 decoration: InputDecoration(labelText: context.l10n.profileBio),
               ),
-              const SizedBox(height: 20),
-              Text(
-                context.l10n.profileCardsTitle,
-                style: Theme.of(context).textTheme.titleMedium,
+              const SizedBox(height: 16),
+              OutlinedButton.icon(
+                key: const ValueKey('profile-editor-open-design'),
+                onPressed: () {
+                  final router = GoRouter.of(context);
+                  Navigator.of(context).pop();
+                  router.push('/settings/profile-design');
+                },
+                icon: const Icon(Icons.dashboard_customize_outlined),
+                label: Text(context.l10n.settingsProfileDesign),
               ),
-              Text(
-                context.l10n.profileCardsDescription,
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-              for (var index = 0; index < _cardOrder.length; index++)
-                ListTile(
-                  key: ValueKey('profile-card-${_cardOrder[index]}'),
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(labels[_cardOrder[index]]!),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      IconButton(
-                        key: ValueKey('profile-card-up-${_cardOrder[index]}'),
-                        tooltip: context.l10n.moveCardUp,
-                        visualDensity: VisualDensity.compact,
-                        onPressed: index == 0
-                            ? null
-                            : () => setState(() {
-                                final id = _cardOrder.removeAt(index);
-                                _cardOrder.insert(index - 1, id);
-                              }),
-                        icon: const Icon(Icons.arrow_upward, size: 18),
-                      ),
-                      IconButton(
-                        key: ValueKey('profile-card-down-${_cardOrder[index]}'),
-                        tooltip: context.l10n.moveCardDown,
-                        visualDensity: VisualDensity.compact,
-                        onPressed: index == _cardOrder.length - 1
-                            ? null
-                            : () => setState(() {
-                                final id = _cardOrder.removeAt(index);
-                                _cardOrder.insert(index + 1, id);
-                              }),
-                        icon: const Icon(Icons.arrow_downward, size: 18),
-                      ),
-                      Switch(
-                        key: ValueKey(
-                          'profile-card-visible-${_cardOrder[index]}',
-                        ),
-                        value: !_hiddenCards.contains(_cardOrder[index]),
-                        onChanged: (visible) => setState(() {
-                          if (visible) {
-                            _hiddenCards.remove(_cardOrder[index]);
-                          } else {
-                            _hiddenCards.add(_cardOrder[index]);
-                          }
-                        }),
-                      ),
-                    ],
-                  ),
-                ),
             ],
           ),
         ),

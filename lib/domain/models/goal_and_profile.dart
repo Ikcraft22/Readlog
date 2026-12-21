@@ -155,6 +155,27 @@ class ReadingGoal {
   );
 }
 
+/// Cómo se pintan los estantes en la tarjeta Estantes del Perfil.
+enum ProfileShelfStyle {
+  /// Lista de estantes con icono, nombre y número de libros.
+  standard('standard'),
+
+  /// Miniestantería: portadas pequeñas apoyadas sobre una tabla.
+  mini('mini'),
+
+  /// Lomos de los libros apoyados sobre una tabla.
+  spine('spine');
+
+  const ProfileShelfStyle(this.code);
+  final String code;
+
+  static ProfileShelfStyle fromCode(String? code) => ProfileShelfStyle.values
+      .firstWhere(
+        (style) => style.code == code,
+        orElse: () => ProfileShelfStyle.standard,
+      );
+}
+
 class UserProfile {
   const UserProfile({
     this.displayName = 'Lector de Readlog',
@@ -176,6 +197,7 @@ class UserProfile {
       'favorite_books',
     ],
     this.hiddenProfileCards = const [],
+    this.profileShelfStyle = ProfileShelfStyle.standard,
   });
 
   final String displayName;
@@ -186,6 +208,7 @@ class UserProfile {
   final List<String> customShelfBookIds;
   final List<String> profileCardsOrder;
   final List<String> hiddenProfileCards;
+  final ProfileShelfStyle profileShelfStyle;
 
   UserProfile copyWith({
     String? displayName,
@@ -196,6 +219,7 @@ class UserProfile {
     List<String>? customShelfBookIds,
     List<String>? profileCardsOrder,
     List<String>? hiddenProfileCards,
+    ProfileShelfStyle? profileShelfStyle,
   }) {
     return UserProfile(
       displayName: displayName ?? this.displayName,
@@ -206,6 +230,7 @@ class UserProfile {
       customShelfBookIds: customShelfBookIds ?? this.customShelfBookIds,
       profileCardsOrder: profileCardsOrder ?? this.profileCardsOrder,
       hiddenProfileCards: hiddenProfileCards ?? this.hiddenProfileCards,
+      profileShelfStyle: profileShelfStyle ?? this.profileShelfStyle,
     );
   }
 
@@ -218,6 +243,7 @@ class UserProfile {
     'customShelfBookIds': customShelfBookIds,
     'profileCardsOrder': profileCardsOrder,
     'hiddenProfileCards': hiddenProfileCards,
+    'profileShelfStyle': profileShelfStyle.code,
   };
 
   /// Todas las tarjetas conocidas, en el orden por defecto.
@@ -272,6 +298,9 @@ class UserProfile {
         (json['hiddenProfileCards'] as List<dynamic>? ?? const [])
             .map((e) => e.toString())
             .toList(),
+    profileShelfStyle: ProfileShelfStyle.fromCode(
+      json['profileShelfStyle'] as String?,
+    ),
   );
 }
 

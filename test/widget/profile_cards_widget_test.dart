@@ -6,16 +6,21 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:readlog/data/local/app_database.dart';
 import 'package:readlog/data/repositories/readlog_repository.dart';
 import 'package:readlog/l10n/generated/app_localizations.dart';
-import 'package:readlog/ui/features/profile/profile_screen.dart';
+import 'package:readlog/ui/features/settings/profile_design_screen.dart';
 
 void main() {
-  testWidgets('new profile cards appear in card editor', (tester) async {
+  testWidgets('new profile cards appear in the profile design', (tester) async {
     final database = AppDatabase(NativeDatabase.memory());
     final repository = ReadlogRepository(database: database);
     addTearDown(() async {
       repository.dispose();
       await tester.runAsync(database.close);
     });
+
+    tester.view.physicalSize = const Size(800, 9000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(
       MaterialApp(
@@ -26,18 +31,16 @@ void main() {
           GlobalCupertinoLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: ProfileScreen(repository: repository),
+        home: ProfileDesignScreen(repository: repository),
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Editar perfil'));
-    await tester.pumpAndSettle();
 
-    expect(find.text('Resumen de lectura'), findsOneWidget);
-    expect(find.text('Información rápida'), findsOneWidget);
-    expect(find.text('Estantería personalizada'), findsOneWidget);
-    expect(find.text('Cita del día'), findsOneWidget);
-    expect(find.text('Libros favoritos'), findsOneWidget);
+    expect(find.text('Resumen de lectura'), findsWidgets);
+    expect(find.text('Información rápida'), findsWidgets);
+    expect(find.text('Estantería personalizada'), findsWidgets);
+    expect(find.text('Cita del día'), findsWidgets);
+    expect(find.text('Libros favoritos'), findsWidgets);
   });
 
   testWidgets('custom shelf ids persist in profile', (tester) async {

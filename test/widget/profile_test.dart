@@ -13,7 +13,7 @@ import 'package:readlog/l10n/generated/app_localizations.dart';
 import 'package:readlog/ui/features/profile/profile_screen.dart';
 
 void main() {
-  testWidgets('profile editor exposes details and card controls', (
+  testWidgets('profile editor exposes details and a link to the design', (
     tester,
   ) async {
     final database = AppDatabase(NativeDatabase.memory());
@@ -40,35 +40,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(TextField), findsNWidgets(3));
-    expect(find.byType(Switch), findsNWidgets(10));
-
-    final goalVisibility = find.byKey(
-      const ValueKey('profile-card-visible-goal'),
-    );
-    await tester.ensureVisible(goalVisibility);
-    await tester.tap(goalVisibility);
-    await tester.pump();
-    expect(tester.widget<Switch>(goalVisibility).value, isFalse);
-
-    final moveStatsDown = find.byKey(
-      const ValueKey('profile-card-down-quick_stats'),
-    );
-    await tester.ensureVisible(moveStatsDown);
-    await tester.tap(moveStatsDown);
-    await tester.pump();
-    expect(find.byKey(const ValueKey('profile-card-goal')), findsOneWidget);
+    // Las tarjetas ya no se editan aquí: viven en Diseño del perfil.
+    expect(find.byType(Switch), findsNothing);
     expect(
-      find.byKey(const ValueKey('profile-card-quick_stats')),
+      find.byKey(const ValueKey('profile-editor-open-design')),
       findsOneWidget,
-    );
-
-    expect(
-      tester
-          .widget<IconButton>(
-            find.byKey(const ValueKey('profile-card-up-quick_stats')),
-          )
-          .onPressed,
-      isNotNull,
     );
   });
 
