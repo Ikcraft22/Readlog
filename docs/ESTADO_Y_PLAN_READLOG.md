@@ -58,6 +58,13 @@ Estados: `[ ]` pendiente, `[x]` hecho y verificado, `[!]` hecho en lo posible, f
 - G1–G3: aviso de batería (validado), limpieza técnica, `.gitignore`.
 - G4–G5: firma de release, cliente OAuth Android y consentimiento OAuth en producción (20 dic). Permiso de notificaciones validado en release. Los textos legales (términos y política de privacidad) ya están publicados.
 - J8 tarjetas de perfil: hecho y revisado.
+- J2 Cuenta: validado en dispositivo. Borrar datos funciona con Drive desconectado, con Drive conservando la copia y con Drive borrándola; tras borrar quedan los 5 estantes por defecto, perfil y ajustes de fábrica.
+- J3 y K2 Notificaciones: validado en Android. La notificación mensual llega el día 1 a las 9:00 y el botón de batería abre los ajustes.
+- J4 Tema y colores: validado en celular y Windows. Pestañas Temas/Fondo, hasta 3 temas propios, 27 fondos PNG y "Tu foto" tras reiniciar; legible sobre fondos claros (`pared_yeso`, `pergamino`).
+- J7 Diseño del perfil: validado en celular y Windows tras `flutter gen-l10n`, `analyze` y `test`. Pantalla `/settings/profile-design` con "Elige tus tarjetas", "Vista de estantes del perfil" (`profileShelfStyle`) y "Widgets y orden" para los seis widgets (Tarjetas de perfil, Meta anual, Calendario, Cita del día, Estanterías, Libros favoritos); `ProfileEditorDialog` ya no edita tarjetas. `profileCardsOrder` conserva sus diez claves.
+- J13 Lectura: validado en celular. Tarjetas de velocidad y la lista de resúmenes anteriores (meses y años con lecturas).
+- J15 Acerca de (parcial): validado. Muestra la versión real y abre las licencias; el resto de J15 (Consejos, Actualizaciones anteriores, Sugerencias, Términos y Política de privacidad) sigue pendiente de construir (sección 5).
+- D1 en release: validado. El recordatorio semanal llega a la hora programada.
 - Estadísticas: los filtros y los hitos existen y están verificados. La interfaz tiene cinco pestañas; el detalle de cada gráfico no está verificado.
 - K1 y K3: sin archivos de build en el repositorio; pruebas de widget de la cuenta (4 casos).
 - Google Drive funciona en Android y Windows.
@@ -68,15 +75,8 @@ Estados: `[ ]` pendiente, `[x]` hecho y verificado, `[!]` hecho en lo posible, f
 | Tarea | Qué falta |
 |---|---|
 | J1 Índice de Configuración | Validar en celular y Windows. Tras `flutter pub get`, comprobar que `package_info_plus` queda registrado en los plugins de Windows y que `flutter gen-l10n` no cambia `lib/l10n/generated/`. |
-| J2 Cuenta | Validar en dispositivo: borrar datos con Drive desconectado, con Drive conservando la copia y con Drive borrándola. Tras borrar deben quedar los 5 estantes por defecto, perfil y ajustes de fábrica. |
-| J3 y K2 Notificaciones | Validar en Android que la notificación mensual llega el día 1 a las 9:00 y que el botón de batería abre los ajustes. |
-| J4 Tema y colores | Revisar en dispositivo y Windows: cuadrícula de temas, fondos PNG, "Tu foto" tras reiniciar y legibilidad sobre fondos claros (`pared_yeso`, `pergamino`). |
-| J7 Diseño del perfil | Falta compilar y probar: en este entorno no había Flutter. Ejecutar `flutter gen-l10n`, `flutter analyze --no-fatal-infos` y `flutter test`. Después validar en celular y Windows: "Elige tus tarjetas" con vista previa, vista de estantes (predeterminada, miniestantería, lomo), interruptor y arrastre de los seis widgets, y "Restablecer valores predeterminados". Nota: Perfil ahora pinta juntas las cinco tarjetas del grupo "Tarjetas de perfil", en el sitio de la primera. |
 | J9 Calendario | Validar en celular los tres modos de línea y la vista previa. |
-| J13 Lectura | Validar tarjetas de velocidad y la lista de resúmenes anteriores (meses y años con lecturas). |
 | J14 Kobo Sync | Falta un `KoboReader.sqlite` real (C13). |
-| J15 (parcial) Acerca de | Validar que muestra la versión real y abre las licencias. |
-| D1 en release | Confirmar que el recordatorio semanal llega a la hora programada. El permiso ya está validado en release. |
 
 ## 5. Pendiente
 
@@ -191,4 +191,4 @@ Readlog es local-first: sin servidor propio ni pagos. Si algún día hay servido
 1. Validar en celular J9, J13 y K2.
 2. Guardar los prompts de Gemini en `docs/PROMPTS_GEMINI.md`.
 3. Decidir qué tareas de la sección 7 entran y el alcance de L1 y J5.
-4. Compilar y probar J7; continuar con J11 y J12 en ese orden.
+4. Continuar con J11 y J12 en ese orden.

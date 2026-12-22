@@ -41,7 +41,7 @@ Rama de trabajo: `feature/plan-pendiente`
 | C12 | [x] | «Ordenar y limpiar biblioteca» con vista previa, confirmación y deshacer; probado en celular.
 | C13 | [!] | Importador Kobo tolerante con valoración; falta probar con un `KoboReader.sqlite` real.
 | C14 | [!] | Validación de ISBN y campo con foco para lector USB; ISBN probado, falta lector físico.
-| D1 | [x] | Recordatorios semanales probados en celular (requiere batería «Sin restricciones»); en release solo se validó el permiso de notificaciones, falta confirmar que llega a la hora. |
+| D1 | [x] | Recordatorios semanales probados en celular (requiere batería «Sin restricciones»); en release, el recordatorio llega a la hora programada (confirmado 22 dic). |
 | D2 | [ ] | No hay implementación de widgets Android con `home_widget`. |
 | E1 | [x] | Pruebas separadas en `test/unit/` y `test/widget/`; 61 pasaban al cerrar E1, 103 en J14 y 146 en el último registro (20 dic).
 | E2 | [x] | Analyze y pruebas OK; APK release y Windows compilan.
@@ -51,15 +51,16 @@ Rama de trabajo: `feature/plan-pendiente`
 | F6 | [x] | Barrido automatizado en verde y revisión visual validada por Iker en dispositivo (20 dic). |
 | G1–G3 | [x] | Aviso de batería (validado en dispositivo), limpieza técnica y `.gitignore` completo. |
 | J1 | [!] | Índice de Configuración; pruebas en verde (146), falta validación en dispositivo. |
-| J2 | [!] | Cuenta; borrado total corregido en parche (17 dic); faltan pruebas de widget (K3) y validación en dispositivo. |
-| J3 | [!] | Notificaciones; defectos corregidos en K2; falta validar en dispositivo. |
+| J2 | [x] | Cuenta; validado en dispositivo (22 dic): borrar datos con Drive desconectado, conservando la copia y borrándola deja los 5 estantes por defecto, perfil y ajustes de fábrica. |
+| J3 | [x] | Notificaciones; validado en Android (22 dic): la notificación mensual llega el día 1 a las 9:00 y el botón de batería abre los ajustes. |
 | J14 | [!] | Kobo Sync; código escrito, falta validación con archivo real (C13). |
-| J15 (parcial) | [!] | Pantalla "Acerca de" creada (versión real); resto de J15 bloqueado por textos legales y assets. |
-| J4 | [!] | Tema y colores: pestañas Temas/Fondo, hasta 3 temas propios (JSON), 27 fondos PNG y "Tu foto"; pruebas en verde, falta revisión en dispositivo. |
-| J7 | [!] | Diseño del perfil: pantalla nueva en Configuración; escrito sin compilar (no había Flutter), falta `gen-l10n`, análisis y pruebas. |
+| J15 (parcial) | [x] | Pantalla "Acerca de" validada (22 dic): muestra la versión real y abre las licencias; resto de J15 sin construir. |
+| J4 | [x] | Tema y colores; validado en celular y Windows (22 dic): pestañas Temas/Fondo, hasta 3 temas propios (JSON), 27 fondos PNG y "Tu foto" tras reiniciar, legible sobre fondos claros. |
+| J7 | [x] | Diseño del perfil; validado en celular y Windows (22 dic) tras `gen-l10n`, análisis y pruebas. |
 | J8 | [x] | Tarjetas de perfil nuevas; hecho y revisado por Iker (20 dic). |
+| J13 | [x] | Lectura; validado en celular (22 dic): tarjetas de velocidad y lista de resúmenes anteriores. |
 | K1, K3 | [x] | Cerrados el 20 dic: sin archivo de build en el repo (K1) y pruebas de J2 (K3). |
-| K2 | [!] | Defectos de J3 corregidos en código; pendiente validar en dispositivo. |
+| K2 | [x] | Defectos de J3 corregidos; validado en Android junto con J3 (22 dic). |
 | G4–G5 | [x] | (20 dic) Firma de release, cliente OAuth Android y consentimiento OAuth en producción (20 dic). |
 
 ### A2 — Auditoría
@@ -373,6 +374,8 @@ Rama de trabajo: `feature/plan-pendiente`
 
 ### J15 (parcial) — Ayuda e información: Acerca de
 
+- **Validación (22 dic):** Iker confirmó que muestra la versión real y abre las licencias; el resto de J15 sigue sin construir.
+
 - **Estado:** [!] Pantalla "Acerca de" creada; resto de J15 bloqueado por textos legales y assets.
 - **Cambio:** nueva pantalla `about_screen.dart` con versión, nombre de la app, descripción y botón para mostrar licencias (usando `showLicensePage`).
 - **Rutas:** añadida ruta `/settings/about` en `settings_routes.dart` y ruta constante en `settings_search_index.dart`.
@@ -410,12 +413,16 @@ Rama de trabajo: `feature/plan-pendiente`
 
 ### J2 — Cuenta: corrección del borrado de datos (17 dic)
 
+- **Validación (22 dic):** Iker confirmó en dispositivo los tres escenarios de borrado (Drive desconectado, conservando la copia, borrándola); quedan los 5 estantes por defecto, perfil y ajustes de fábrica.
+
 - **Estado:** [!] Parche del 17 dic aplicado y probado (K3 cerrada el 20 dic); falta validación en dispositivo.
 - **Cambio:** `AppDatabase.wipeAllData()` borra todas las tablas (incluida `app_preferences`) en una transacción y vuelve a sembrar estantes y géneros; `deleteAllData` borra antes la copia de Drive si se pidió, restablece perfil y ajustes, borra las imágenes guardadas y cierra la sesión de Drive si su copia se conserva o falla; devuelve el error de Drive para avisar al usuario. `deleteAllUserFiles` usa `appDataFolder`, el token válido y paginación, y avisa si algún archivo no se borró. El botón "Exportar y eliminar" pasa a "Continuar" (el aviso de exportar antes se mantiene).
 - **Pruebas:** `test/unit/delete_all_data_test.dart` (4 casos). Faltan las de widget (K3).
 - **Comandos pendientes:** `flutter gen-l10n`, `flutter analyze --no-fatal-infos`, `flutter test`.
 
 ### J3 — Notificaciones (estado al 17 dic)
+
+- **Validación (22 dic):** Iker confirmó en Android que la notificación mensual llega el día 1 a las 9:00 y que el botón de batería abre los ajustes.
 
 - **Estado:** [!] Registro del 17 dic. Los defectos se corrigieron en K2 (20 dic); falta validar en dispositivo.
 - **Cambio:** `notifications_screen.dart` con interruptor, días, hora, aviso de batería y resumen mensual; `ReadingReminderService.synchronizeMonthly` y `ReminderSchedulePlanner.planMonthly` añadidos.
@@ -427,6 +434,8 @@ Rama de trabajo: `feature/plan-pendiente`
 - **Cambio:** `LICENSE` (MIT) y sección "Licencia" en `README.md`; coautores (Claude y Antigravity) en "Autoría". Los commits nuevos llevan `Co-Authored-By`; el historial anterior no se reescribe.
 
 ### J4 — Tema y colores
+
+- **Validación (22 dic):** Iker confirmó en celular y Windows.
 
 - **Estado:** [!] Parche aplicado y probado (146 pruebas el 20 dic); falta revisión en dispositivo y Windows.
 - **Decisión:** los temas propios se guardan como JSON en `AppSettings.customThemes` (máximo 3, ids `custom_1`..`custom_3`); no hay cambio de esquema Drift. `backgroundPhotoPath` guarda la ruta de «Tu foto».
@@ -457,6 +466,8 @@ Rama de trabajo: `feature/plan-pendiente`
 
 ### K2 — Corrección de J3: canal de batería y programación mensual
 
+- **Validación (22 dic):** confirmada junto con J3, ver arriba.
+
 - **Estado:** [!] Hecho en código; pendiente validar en dispositivo que la notificación llega el día 1 a las 9:00.
 - **Cambio:** el botón de batería ahora usa el canal `readlog/app_settings` correcto (desde commit 390d315). El resumen mensual se programa en `main.dart` al abrir la app, llamando a `ReadingReminderService.synchronizeMonthly` con los ajustes cargados. Se añadió la prueba del planificador en `test/unit/reminder_monthly_test.dart`.
 - **Pruebas:** `test/unit/reminder_monthly_test.dart` verifica la planificación del día 1 con y sin actividad en el mes.
@@ -470,7 +481,7 @@ Rama de trabajo: `feature/plan-pendiente`
 
 ### J7 — Diseño del perfil
 
-- **Estado:** [!] Escrito en código; **no se compiló ni se ejecutó nada** (el entorno no tenía Flutter ni Dart). Pendiente: `flutter gen-l10n`, `flutter analyze --no-fatal-infos`, `flutter test` y validación en dispositivo.
+- **Estado:** [x] Validado en celular y Windows por Iker (22 dic), tras `flutter gen-l10n`, `flutter analyze --no-fatal-infos` y `flutter test`.
 - **Cambio:** `ProfileShelfStyle` (predeterminada, miniestantería, lomo) y `profileShelfStyle` en `UserProfile` (JSON y `copyWith`; sin cambio de esquema Drift). `ProfileLayout` (`lib/domain/use_cases/profile_layout.dart`) traduce `profileCardsOrder` y `hiddenProfileCards` a los seis widgets (Tarjetas de perfil, Meta anual, Calendario, Cita del día, Estanterías, Libros favoritos); el grupo se oculta con la clave `profile_cards` en `hiddenProfileCards`, que los clientes antiguos ignoran. Nueva pantalla `profile_design_screen.dart` en `/settings/profile-design` con "Elige tus tarjetas" (vista previa real), "Vista de estantes del perfil", "Widgets y orden" (interruptor y arrastre) y "Restablecer valores predeterminados". Las tarjetas salieron de `_buildProfileCard` a `ProfileCardView`, compartido por Perfil y la vista previa. `ProfileEditorDialog` ya no edita tarjetas; enlaza a Diseño del perfil. `BookSpineThumbnail` es nuevo en `book_cover_widget.dart`.
 - **Claves:** `profileCardsOrder` tiene diez claves (no siete); la prueba comprueba que las diez se pintan.
 - **Cambio visible:** Perfil pinta juntas las cinco tarjetas del grupo, en el sitio de la primera. Antes `goal`, `calendar` y `shelves` quedaban entre ellas.
@@ -489,7 +500,7 @@ Rama de trabajo: `feature/plan-pendiente`
 
 ### J13 — Lectura: velocidad con tarjetas y resúmenes anteriores
 
-- **Estado:** [!] Hecho en código; pruebas pasaron en Windows; pendiente validación en dispositivo.
+- **Estado:** [x] Validado en celular por Iker (22 dic): tarjetas de velocidad y lista de resúmenes anteriores.
 - **Cambio (parte A, commit eab68bb):** `ReadingSpeedSettingsScreen` muestra los cinco niveles como tarjetas con nombre (Tranquilo 20, Relajado 30, Constante 40, Ágil 50, Veloz 65 páginas/h), ajuste fino y subtítulo "N páginas/h · X min/página". La fila del índice muestra el subtítulo calculado.
 - **Cambio (parte B, parche j13b2_resumenes_anteriores_sin_generados.patch):** nueva pantalla `past_summaries_screen.dart` con lista de resúmenes mensuales y anuales anteriores. `PastSummariesUseCase` obtiene los meses/años con lecturas. Al tocar un resumen, navega a la pantalla existente de resumen. Se listan los meses y años con lecturas; los resúmenes no se guardan, se generan al vuelo al abrirlos.
 - **Pruebas:** `test/widget/reading_speed_screen_test.dart` (tarjetas, cambio de velocidad, subtítulo); `test/unit/past_summaries_test.dart` (obtención de meses/años con lecturas).
