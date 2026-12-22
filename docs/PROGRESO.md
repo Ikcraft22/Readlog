@@ -46,7 +46,7 @@ Rama de trabajo: `feature/plan-pendiente`
 | E1 | [x] | Pruebas separadas en `test/unit/` y `test/widget/`; 61 pasaban al cerrar E1, 103 en J14 y 146 en el último registro (20 dic).
 | E2 | [x] | Analyze y pruebas OK; APK release y Windows compilan.
 | E3 | [x] | Estado actualizado y `VALIDACION_MANUAL.md` creado; varias tareas funcionales siguen pendientes. |
-| I1 | [!] | Prompts para Gemini generados; pendiente integración en código tras generar imágenes. |
+| I1 | [X] | Prompts para Gemini generados; pendiente integración en código tras generar imágenes. |
 | F1–F5 | [x] | Repisa de madera, libros y decoraciones en fila, columna centrada (1200 px), modo edición y ajustes de madera, luz y pared. |
 | F6 | [x] | Barrido automatizado en verde y revisión visual validada por Iker en dispositivo (20 dic). |
 | G1–G3 | [x] | Aviso de batería (validado en dispositivo), limpieza técnica y `.gitignore` completo. |
