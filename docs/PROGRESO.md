@@ -39,8 +39,8 @@ Rama de trabajo: `feature/plan-pendiente`
 | C10 | [x] | Decoraciones arrastrables y redimensionables con pellizco (versión original; F4 la sustituye por tocar para redimensionar y mantener pulsado para arrastrar); probado en celular y Windows. Ilustraciones PNG en `assets/decorations/`. |
 | C11 | [x] | Buscador, editor de colores, fondos y velocidad; prueba de UI aprobada.
 | C12 | [x] | «Ordenar y limpiar biblioteca» con vista previa, confirmación y deshacer; probado en celular.
-| C13 | [X] | Importador Kobo tolerante con valoración; Probado con .sqlite
-| C14 | [X] | Validación de ISBN y campo con foco para lector USB; ISBN probado, lector físico funcional.
+| C13 | [!] | Importador Kobo tolerante con valoración; falta probar con un `KoboReader.sqlite` real.
+| C14 | [!] | Validación de ISBN y campo con foco para lector USB; ISBN probado, falta lector físico.
 | D1 | [x] | Recordatorios semanales probados en celular (requiere batería «Sin restricciones»); en release, el recordatorio llega a la hora programada (confirmado 22 dic). |
 | D2 | [ ] | No hay implementación de widgets Android con `home_widget`. |
 | E1 | [x] | Pruebas separadas en `test/unit/` y `test/widget/`; 61 pasaban al cerrar E1, 103 en J14 y 146 en el último registro (20 dic).
