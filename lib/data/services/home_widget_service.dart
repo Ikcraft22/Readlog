@@ -122,6 +122,7 @@ class HomeWidgetService {
       'cornerRadius': 20,
       'discreet': false,
       'compact': false,
+      'shelfStyle': 'covers',
     };
     if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
       return defaults;

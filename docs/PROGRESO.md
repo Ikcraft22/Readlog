@@ -42,15 +42,15 @@ Rama de trabajo: `feature/plan-pendiente`
 | C13 | [X] | Importador Kobo tolerante con valoración; Probado con .sqlite
 | C14 | [X] | Validación de ISBN y campo con foco para lector USB; ISBN probado, lector físico funcional.
 | D1 | [x] | Recordatorios semanales probados en celular (requiere batería «Sin restricciones»); en release, el recordatorio llega a la hora programada (confirmado 22 dic). |
-| D2 | [ ] | No hay implementación de widgets Android con `home_widget`. |
+| D2 | [x] | Widgets Android validados en celular (7 widgets, modo claro/oscuro, opacidad, radio, modo discreto y densidad compacta). |
 | E1 | [x] | Pruebas separadas en `test/unit/` y `test/widget/`; 61 pasaban al cerrar E1, 103 en J14 y 146 en el último registro (20 dic).
 | E2 | [x] | Analyze y pruebas OK; APK release y Windows compilan.
 | E3 | [x] | Estado actualizado y `VALIDACION_MANUAL.md` creado; varias tareas funcionales siguen pendientes. |
-| I1 | [X] | Prompts para Gemini generados; pendiente integración en código tras generar imágenes. |
+| I1 | [x] | Fondos con IA validados por Iker el 23 dic; comandos no registrados en esta bitácora. |
 | F1–F5 | [x] | Repisa de madera, libros y decoraciones en fila, columna centrada (1200 px), modo edición y ajustes de madera, luz y pared. |
 | F6 | [x] | Barrido automatizado en verde y revisión visual validada por Iker en dispositivo (20 dic). |
 | G1–G3 | [x] | Aviso de batería (validado en dispositivo), limpieza técnica y `.gitignore` completo. |
-| J1 | [!] | Índice de Configuración; pruebas en verde (146), falta validación en dispositivo. |
+| J1 | [x] | Índice de Configuración validado en celular y Windows (23 dic). |
 | J2 | [x] | Cuenta; validado en dispositivo (22 dic): borrar datos con Drive desconectado, conservando la copia y borrándola deja los 5 estantes por defecto, perfil y ajustes de fábrica. |
 | J3 | [x] | Notificaciones; validado en Android (22 dic): la notificación mensual llega el día 1 a las 9:00 y el botón de batería abre los ajustes. |
 | J14 | [!] | Kobo Sync; código escrito, falta validación con archivo real (C13). |
@@ -357,10 +357,9 @@ Rama de trabajo: `feature/plan-pendiente`
 
 ### I1 — Prompts para Gemini (fondos y patrones)
 
-- **Estado:** [!] Prompts generados; pendiente integración en código.
+- **Estado:** [x] Validado por Iker el 23 dic (implementación e integración). Comandos no registrados.
 - **Cambio:** generados prompts para 10 nuevos patrones de fondo (Madera, Ladrillo, Pergamino, Biblioteca, Galaxia, Seda, Hojas, Nubes, Tela tejida, Piedra) que encajen con el estilo de Readlog (procedurales, tileables, sin objetos definidos). Cada patrón debe tener versión clara y oscura. Los prompts solo existían en la conversación: guardarlos en `docs/PROMPTS_GEMINI.md`.
-- **Pendiente:** generar las imágenes con Gemini, añadir las claves en `catalogs.dart` y las texturas en `assets/patterns/`, integrar como nuevas opciones en `backgroundPattern` y como texturas de pared del estante (`ShelfWallBackdrop`).
-- **Verificación:** registrado aquí; el plan vigente está en `ESTADO_Y_PLAN_READLOG.md`.
+- **Verificación:** validación de Iker del 23 dic, sin comandos registrados; el plan vigente está en `ESTADO_Y_PLAN_READLOG.md`.
 
 ### J14 — Dispositivos: Kobo Sync
 
@@ -386,15 +385,15 @@ Rama de trabajo: `feature/plan-pendiente`
 
 ### J1 — Índice de Configuración
 
-- **Estado:** [!] Pruebas en verde (146 el 20 dic); falta revisar en Windows y celular. Se entregó el 17 dic como parche sin compilar y luego se aplicó y probó.
+- **Estado:** [x] Validado el 23 dic en celular y Windows. Antes: pruebas en verde (146 el 20 dic); se entregó el 17 dic como parche sin compilar y luego se aplicó y probó.
 - **Cambio:** `SettingsScreen` sale de `lib/app.dart` y pasa a `lib/ui/features/settings/`: índice con buscador, tarjeta de perfil (abre el editor actual, ahora público como `ProfileEditorDialog`), secciones CUENTA, APARIENCIA, BIBLIOTECA y LECTURA (solo con filas cuyo destino existe) y versión al pie con `package_info_plus`. Subpantallas con el código movido tal cual: Sincronización, Importar y exportar, Claves de búsqueda, Tema, Fondo, Estantería, Velocidad y Recordatorios (solo Android). Rutas `/settings/...` en `settings_routes.dart`; `app.dart` solo las registra.
 - **Búsqueda:** un único índice (`settings_search_index.dart`) con filas, ajustes anidados y sinónimos desde ARB; ignora tildes y exige todas las palabras.
 - **Pruebas:** `settings_test.dart` (índice, cada fila abre su pantalla, búsqueda anidada, Fondo, Tema, Velocidad), `reminder_settings_test.dart` (ahora sobre `RemindersSettingsScreen`) y `test/unit/settings_search_index_test.dart`.
-- **Pendiente:** `flutter pub get` regenera `pubspec.lock` y los archivos de plugins de Windows (nuevo plugin `package_info_plus`); comprobar que `lib/l10n/generated/` queda sin diferencias tras generar.
+- **Validación (23 dic):** `flutter pub get`; `package_info_plus` registrado en el plugin de Windows (`.dart_tool\flutter_build\dart_plugin_registrant.dart`, línea 336; el paquete es solo Dart); `flutter gen-l10n` sin cambios en `lib/l10n/generated/`; `flutter run -d windows` abre Configuración con «Readlog v1.0.0»; en celular también aparece la versión.
 
 ### J (botones del índice) — filas de J2 a J15
 
-- **Estado:** [!] Solo botones, sin lógica; las filas sin pantalla siguen en "Próximamente". Pruebas en verde; falta revisar en celular y Windows.
+- **Estado:** [!] Solo botones, sin lógica; las filas sin pantalla siguen en "Próximamente". Pruebas en verde; el índice (J1) está validado el 23 dic, pero las filas sin pantalla no se han revisado a mano.
 - **Cambio:** el índice de Configuración tiene ahora las seis secciones con una fila por tarea J. La tarjeta de perfil abre Cuenta (J2, `/settings/account`) y "Notificaciones" sustituye a la fila Recordatorios (J3, `/settings/notifications`). Series, Ordenar biblioteca (nueva ruta `/library/tidy`), Metas, Citas y notas y Registros de compra abren sus pantallas existentes. Idioma, Diseño del perfil, Visualización del calendario, Colores de portada, Estanterías, Géneros, Etiquetas, Resúmenes, Kobo Sync y las seis filas de Ayuda e información abren `SettingsPlaceholderScreen` ("Próximamente") hasta que se haga su tarea.
 - **Pendiente:** cada tarea sustituye su destino provisional (`SettingsRoutes.soon(id)`) por su pantalla real. `settings_index_screen.dart` (restos de un intento anterior) se eliminó el 17 dic.
 

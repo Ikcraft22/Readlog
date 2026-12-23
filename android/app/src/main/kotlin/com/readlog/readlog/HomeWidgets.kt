@@ -28,6 +28,14 @@ private val ACCENT_PROGRESS = 0xFF4FC3F7.toInt()
 private val ACCENT_GOAL = 0xFF66BB6A.toInt()
 private val ACCENT_DAY_READ = 0xFFFF9600.toInt()
 
+// Colores de los lomos en el modo "Lomos" de la estantería.
+private val SPINE_COLORS = intArrayOf(
+    0xFF5C6BC0.toInt(),
+    0xFF26A69A.toInt(),
+    0xFFEF6C00.toInt(),
+    0xFF8E24AA.toInt(),
+)
+
 /** Base común: lee los datos guardados por la app y redibuja el widget. */
 abstract class ReadlogWidget : AppWidgetProvider() {
     /** Clave de este widget dentro de los datos. */
@@ -308,6 +316,7 @@ class ShelfWidget : ReadlogWidget() {
     override fun render(context: Context, data: JSONObject): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_shelf)
         val books = data.getJSONArray("books")
+        val spines = HomeWidgets.loadPrefs(context).optString("shelfStyle", "covers") == "spines"
         val slots = listOf(
             Triple(R.id.slot_1, R.id.cover_1, R.id.name_1),
             Triple(R.id.slot_2, R.id.cover_2, R.id.name_2),
@@ -325,12 +334,16 @@ class ShelfWidget : ReadlogWidget() {
                 return@forEachIndexed
             }
             val book = books.getJSONObject(index)
-            val bitmap = if (book.isNull("cover")) null else HomeWidgets.thumbnail(book.getString("cover"))
+            val bitmap = if (spines || book.isNull("cover")) null else HomeWidgets.thumbnail(book.getString("cover"))?.let { boxed(it, 120, 180) }
             views.setViewVisibility(slot, View.VISIBLE)
             views.setViewVisibility(cover, if (bitmap == null) View.GONE else View.VISIBLE)
             views.setViewVisibility(name, if (bitmap == null) View.VISIBLE else View.GONE)
             if (bitmap == null) {
                 views.setTextViewText(name, book.getString("title"))
+                if (spines) {
+                    views.setInt(name, "setBackgroundColor", SPINE_COLORS[index % SPINE_COLORS.size])
+                    views.setTextColor(name, 0xFFFFFFFF.toInt())
+                }
             } else {
                 views.setImageViewBitmap(cover, bitmap)
                 views.setContentDescription(cover, book.getString("title"))
@@ -338,6 +351,23 @@ class ShelfWidget : ReadlogWidget() {
             open(context, views, slot, book.getString("route"))
         }
         return views
+    }
+
+    /** Centra la portada dentro de una caja fija (2:3) para que todas midan igual. */
+    private fun boxed(src: Bitmap, width: Int, height: Int): Bitmap {
+        val out = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val scale = minOf(width.toFloat() / src.width, height.toFloat() / src.height)
+        val w = src.width * scale
+        val h = src.height * scale
+        val left = (width - w) / 2f
+        val top = (height - h) / 2f
+        Canvas(out).drawBitmap(
+            src,
+            null,
+            RectF(left, top, left + w, top + h),
+            Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG),
+        )
+        return out
     }
 }
 

@@ -19,6 +19,7 @@ class _HomeWidgetsSettingsScreenState extends State<HomeWidgetsSettingsScreen> {
   int _cornerRadius = 20;
   bool _discreet = false;
   bool _compact = false;
+  String _shelfStyle = 'covers';
   bool _loaded = false;
 
   @override
@@ -36,6 +37,7 @@ class _HomeWidgetsSettingsScreenState extends State<HomeWidgetsSettingsScreen> {
       _cornerRadius = (prefs['cornerRadius'] as num?)?.toInt().clamp(8, 32) ?? 20;
       _discreet = prefs['discreet'] == true;
       _compact = prefs['compact'] == true;
+      _shelfStyle = (prefs['shelfStyle'] as String?) ?? 'covers';
       _loaded = true;
     });
   }
@@ -47,6 +49,7 @@ class _HomeWidgetsSettingsScreenState extends State<HomeWidgetsSettingsScreen> {
       'cornerRadius': _cornerRadius,
       'discreet': _discreet,
       'compact': _compact,
+      'shelfStyle': _shelfStyle,
     });
   }
 
@@ -124,6 +127,23 @@ class _HomeWidgetsSettingsScreenState extends State<HomeWidgetsSettingsScreen> {
                     selected: {_theme},
                     onSelectionChanged: (sel) {
                       setState(() => _theme = sel.first);
+                      _save();
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    'Estantería',
+                    style: Theme.of(context).textTheme.labelLarge,
+                  ),
+                  const SizedBox(height: 4),
+                  SegmentedButton<String>(
+                    segments: const [
+                      ButtonSegment(value: 'covers', label: Text('Portadas')),
+                      ButtonSegment(value: 'spines', label: Text('Lomos')),
+                    ],
+                    selected: {_shelfStyle},
+                    onSelectionChanged: (sel) {
+                      setState(() => _shelfStyle = sel.first);
                       _save();
                     },
                   ),

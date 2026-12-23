@@ -289,10 +289,10 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:background="@color/widget_accent"
+            android:background="#FF5C6BC0"
             android:gravity="center"
             android:text="22"
-            android:textColor="#FF161A24"
+            android:textColor="#FFFFFFFF"
             android:textSize="11sp"
             android:textStyle="bold" />
         <TextView
