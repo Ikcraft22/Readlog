@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Textos de ejemplo para la vista previa del selector de widgets. -->
+    <string name="widget_preview_streak_title">Racha</string>
+    <string name="widget_preview_streak_value">🔥 7 días</string>
+    <string name="widget_preview_timer_title">Temporizador</string>
+    <string name="widget_preview_timer_value">▶ Iniciar</string>
+    <string name="widget_preview_timer_detail">El Principito</string>
+    <string name="widget_preview_progress_title">El Principito</string>
+    <string name="widget_preview_progress_value">42 % · 84/200</string>
+    <string name="widget_preview_progress_detail">Antoine de Saint-Exupéry</string>
+    <string name="widget_preview_goal_title">Meta de lectura</string>
+    <string name="widget_preview_goal_value">2 de 4 libros</string>
+    <string name="widget_preview_quote_title">Cita del día</string>
+    <string name="widget_preview_quote_value">La lectura es a la mente lo que el ejercicio al cuerpo.</string>
+    <string name="widget_preview_quote_detail">Joseph Addison</string>
+    <string name="widget_preview_shelf_title">Leyendo</string>
+    <string name="widget_preview_book_1">El Principito</string>
+    <string name="widget_preview_book_2">Atomic Habits</string>
+    <string name="widget_preview_book_3">Dune</string>
+    <string name="widget_preview_book_4">Walden</string>
+    <string name="widget_preview_calendar_title">Diciembre 2026</string>
+</resources>

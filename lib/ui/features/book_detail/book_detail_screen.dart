@@ -25,7 +25,11 @@ class BookDetailScreen extends StatefulWidget {
     super.key,
     required this.repository,
     required this.bookId,
+    this.autoStartTimer = false,
   });
+
+  /// Inicia el temporizador al abrir (widget de temporizador).
+  final bool autoStartTimer;
 
   final ReadlogRepository repository;
   final String bookId;
@@ -38,13 +42,38 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
   bool _showSpinePreview = false;
 
   // Temporizador de lectura en vivo
+  final _timerSectionKey = GlobalKey();
   Timer? _timer;
+  Timer? _highlightTimerReset;
   bool _timerRunning = false;
+  bool _highlightTimer = false;
   int _elapsedSeconds = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.autoStartTimer) {
+      _highlightTimer = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final ctx = _timerSectionKey.currentContext;
+        if (ctx != null) {
+          Scrollable.ensureVisible(
+            ctx,
+            duration: const Duration(milliseconds: 350),
+            alignment: 0.4,
+          );
+        }
+      });
+      _highlightTimerReset = Timer(const Duration(milliseconds: 2500), () {
+        if (mounted) setState(() => _highlightTimer = false);
+      });
+    }
+  }
 
   @override
   void dispose() {
     _timer?.cancel();
+    _highlightTimerReset?.cancel();
     super.dispose();
   }
 
@@ -364,7 +393,37 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                                   ),
                                 ],
                                 const Divider(height: 20),
-                                Row(
+                                AnimatedContainer(
+                                  key: _timerSectionKey,
+                                  duration: const Duration(milliseconds: 350),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 6,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
+                                      color: _highlightTimer
+                                          ? Theme.of(
+                                              context,
+                                            ).colorScheme.primary
+                                          : Colors.transparent,
+                                      width: 1.5,
+                                    ),
+                                    boxShadow: _highlightTimer
+                                        ? [
+                                            BoxShadow(
+                                              color: Theme.of(context)
+                                                  .colorScheme
+                                                  .primary
+                                                  .withValues(alpha: 0.35),
+                                              blurRadius: 12,
+                                              spreadRadius: 1,
+                                            ),
+                                          ]
+                                        : const [],
+                                  ),
+                                  child: Row(
                                   children: [
                                     const Icon(Icons.timer_outlined, size: 20),
                                     const SizedBox(width: 8),
@@ -412,6 +471,7 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                                       ),
                                     ],
                                   ],
+                                ),
                                 ),
                               ],
                             ),
@@ -658,153 +718,17 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
   }
 
   Future<void> _openAddQuoteDialog(BuildContext context, Book book) async {
-    final textCtrl = TextEditingController();
-    final pageCtrl = TextEditingController();
-    var kind = QuoteNoteKind.quote;
-
     await showDialog<void>(
       context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setModalState) => AlertDialog(
-          title: Text(ctx.l10n.addQuoteOrNote),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SegmentedButton<QuoteNoteKind>(
-                segments: [
-                  ButtonSegment(
-                    value: QuoteNoteKind.quote,
-                    label: Text(ctx.l10n.quote),
-                  ),
-                  ButtonSegment(
-                    value: QuoteNoteKind.note,
-                    label: Text(ctx.l10n.note),
-                  ),
-                ],
-                selected: {kind},
-                onSelectionChanged: (s) => setModalState(() => kind = s.first),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: textCtrl,
-                maxLines: 3,
-                decoration: InputDecoration(labelText: ctx.l10n.text),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: pageCtrl,
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(labelText: ctx.l10n.optionalPage),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: Text(ctx.l10n.cancel),
-            ),
-            FilledButton(
-              onPressed: () async {
-                if (textCtrl.text.trim().isEmpty) return;
-                final now = DateTime.now().toUtc();
-                await widget.repository.upsertQuoteNote(
-                  QuoteNote(
-                    id: const Uuid().v4(),
-                    bookId: book.id,
-                    content: textCtrl.text.trim(),
-                    pageNumber: int.tryParse(pageCtrl.text.trim()),
-                    kind: kind,
-                    createdAt: now,
-                    updatedAt: now,
-                  ),
-                );
-                if (ctx.mounted) Navigator.pop(ctx);
-              },
-              child: Text(ctx.l10n.save),
-            ),
-          ],
-        ),
-      ),
+      builder: (_) => _AddQuoteDialog(repository: widget.repository, book: book),
     );
-    textCtrl.dispose();
-    pageCtrl.dispose();
   }
 
   Future<void> _openAddPurchaseDialog(BuildContext context, Book book) async {
-    var kind = PurchaseKind.purchase;
-    final priceCtrl = TextEditingController();
-    final storeCtrl = TextEditingController();
-
     await showDialog<void>(
       context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setModalState) => AlertDialog(
-          title: Text(ctx.l10n.purchaseLoanGiftTitle),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SegmentedButton<PurchaseKind>(
-                segments: [
-                  ButtonSegment(
-                    value: PurchaseKind.purchase,
-                    label: Text(ctx.l10n.purchase),
-                  ),
-                  ButtonSegment(
-                    value: PurchaseKind.loan,
-                    label: Text(ctx.l10n.loan),
-                  ),
-                  ButtonSegment(
-                    value: PurchaseKind.gift,
-                    label: Text(ctx.l10n.gift),
-                  ),
-                ],
-                selected: {kind},
-                onSelectionChanged: (s) => setModalState(() => kind = s.first),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: priceCtrl,
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(labelText: ctx.l10n.priceOptional),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: storeCtrl,
-                decoration: InputDecoration(labelText: ctx.l10n.storeOrPerson),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: Text(ctx.l10n.cancel),
-            ),
-            FilledButton(
-              onPressed: () async {
-                final now = DateTime.now().toUtc();
-                await widget.repository.upsertPurchase(
-                  PurchaseRecord(
-                    id: const Uuid().v4(),
-                    bookId: book.id,
-                    kind: kind,
-                    price: double.tryParse(priceCtrl.text.trim()),
-                    storeOrPerson: storeCtrl.text.trim().isEmpty
-                        ? null
-                        : storeCtrl.text.trim(),
-                    date: now,
-                    updatedAt: now,
-                  ),
-                );
-                if (ctx.mounted) Navigator.pop(ctx);
-              },
-              child: Text(ctx.l10n.save),
-            ),
-          ],
-        ),
-      ),
+      builder: (_) => _AddPurchaseDialog(repository: widget.repository, book: book),
     );
-    priceCtrl.dispose();
-    storeCtrl.dispose();
   }
 
   Future<void> _openEditBookDialog(BuildContext context, Book book) async {
@@ -997,6 +921,180 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _AddQuoteDialog extends StatefulWidget {
+  const _AddQuoteDialog({required this.repository, required this.book});
+
+  final ReadlogRepository repository;
+  final Book book;
+
+  @override
+  State<_AddQuoteDialog> createState() => _AddQuoteDialogState();
+}
+
+class _AddQuoteDialogState extends State<_AddQuoteDialog> {
+  final _textCtrl = TextEditingController();
+  final _pageCtrl = TextEditingController();
+  QuoteNoteKind _kind = QuoteNoteKind.quote;
+
+  @override
+  void dispose() {
+    _textCtrl.dispose();
+    _pageCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (_textCtrl.text.trim().isEmpty) return;
+    final now = DateTime.now().toUtc();
+    await widget.repository.upsertQuoteNote(
+      QuoteNote(
+        id: const Uuid().v4(),
+        bookId: widget.book.id,
+        content: _textCtrl.text.trim(),
+        pageNumber: int.tryParse(_pageCtrl.text.trim()),
+        kind: _kind,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    if (mounted) Navigator.pop(context);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(context.l10n.addQuoteOrNote),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SegmentedButton<QuoteNoteKind>(
+            segments: [
+              ButtonSegment(
+                value: QuoteNoteKind.quote,
+                label: Text(context.l10n.quote),
+              ),
+              ButtonSegment(
+                value: QuoteNoteKind.note,
+                label: Text(context.l10n.note),
+              ),
+            ],
+            selected: {_kind},
+            onSelectionChanged: (s) => setState(() => _kind = s.first),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: _textCtrl,
+            maxLines: 3,
+            decoration: InputDecoration(labelText: context.l10n.text),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: _pageCtrl,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(labelText: context.l10n.optionalPage),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(context.l10n.cancel),
+        ),
+        FilledButton(onPressed: _save, child: Text(context.l10n.save)),
+      ],
+    );
+  }
+}
+
+class _AddPurchaseDialog extends StatefulWidget {
+  const _AddPurchaseDialog({required this.repository, required this.book});
+
+  final ReadlogRepository repository;
+  final Book book;
+
+  @override
+  State<_AddPurchaseDialog> createState() => _AddPurchaseDialogState();
+}
+
+class _AddPurchaseDialogState extends State<_AddPurchaseDialog> {
+  final _priceCtrl = TextEditingController();
+  final _storeCtrl = TextEditingController();
+  PurchaseKind _kind = PurchaseKind.purchase;
+
+  @override
+  void dispose() {
+    _priceCtrl.dispose();
+    _storeCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final now = DateTime.now().toUtc();
+    await widget.repository.upsertPurchase(
+      PurchaseRecord(
+        id: const Uuid().v4(),
+        bookId: widget.book.id,
+        kind: _kind,
+        price: double.tryParse(_priceCtrl.text.trim()),
+        storeOrPerson: _storeCtrl.text.trim().isEmpty
+            ? null
+            : _storeCtrl.text.trim(),
+        date: now,
+        updatedAt: now,
+      ),
+    );
+    if (mounted) Navigator.pop(context);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(context.l10n.purchaseLoanGiftTitle),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SegmentedButton<PurchaseKind>(
+            segments: [
+              ButtonSegment(
+                value: PurchaseKind.purchase,
+                label: Text(context.l10n.purchase),
+              ),
+              ButtonSegment(
+                value: PurchaseKind.loan,
+                label: Text(context.l10n.loan),
+              ),
+              ButtonSegment(
+                value: PurchaseKind.gift,
+                label: Text(context.l10n.gift),
+              ),
+            ],
+            selected: {_kind},
+            onSelectionChanged: (s) => setState(() => _kind = s.first),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: _priceCtrl,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(labelText: context.l10n.priceOptional),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: _storeCtrl,
+            decoration: InputDecoration(labelText: context.l10n.storeOrPerson),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(context.l10n.cancel),
+        ),
+        FilledButton(onPressed: _save, child: Text(context.l10n.save)),
+      ],
     );
   }
 }

@@ -114,29 +114,10 @@ class SeriesListScreen extends StatelessWidget {
   }
 
   Future<void> _createSeriesDialog(BuildContext context) async {
-    final ctrl = TextEditingController();
     final name = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(context.l10n.newSeries),
-        content: TextField(
-          controller: ctrl,
-          autofocus: true,
-          decoration: InputDecoration(labelText: context.l10n.seriesName),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(context.l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
-            child: Text(context.l10n.create),
-          ),
-        ],
-      ),
+      builder: (_) => const _SeriesNameDialog(),
     );
-    ctrl.dispose();
     if (name != null && name.isNotEmpty) {
       await repository.upsertSeries(
         BookSeries(
@@ -146,6 +127,45 @@ class SeriesListScreen extends StatelessWidget {
         ),
       );
     }
+  }
+}
+
+class _SeriesNameDialog extends StatefulWidget {
+  const _SeriesNameDialog();
+
+  @override
+  State<_SeriesNameDialog> createState() => _SeriesNameDialogState();
+}
+
+class _SeriesNameDialogState extends State<_SeriesNameDialog> {
+  final _ctrl = TextEditingController();
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(context.l10n.newSeries),
+      content: TextField(
+        controller: _ctrl,
+        autofocus: true,
+        decoration: InputDecoration(labelText: context.l10n.seriesName),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(context.l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, _ctrl.text.trim()),
+          child: Text(context.l10n.create),
+        ),
+      ],
+    );
   }
 }
 
@@ -275,94 +295,117 @@ class _QuotesAndNotesScreenState extends State<QuotesAndNotesScreen> {
   }
 
   Future<void> _addQuoteDialog(BuildContext context) async {
-    final books = widget.repository.books;
-    var selectedBookId = books.first.id;
-    var kind = QuoteNoteKind.quote;
-    final textCtrl = TextEditingController();
-    final pageCtrl = TextEditingController();
-
     await showDialog<void>(
       context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setModalState) => AlertDialog(
-          title: Text(ctx.l10n.newQuoteOrNote),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                DropdownButtonFormField<String>(
-                  initialValue: selectedBookId,
-                  isExpanded: true,
-                  decoration: InputDecoration(labelText: ctx.l10n.book),
-                  items: [
-                    for (final b in books)
-                      DropdownMenuItem(value: b.id, child: Text(b.title)),
-                  ],
-                  onChanged: (v) {
-                    if (v != null) setModalState(() => selectedBookId = v);
-                  },
+      builder: (_) => _NewQuoteDialog(
+        repository: widget.repository,
+        books: widget.repository.books,
+      ),
+    );
+  }
+}
+
+class _NewQuoteDialog extends StatefulWidget {
+  const _NewQuoteDialog({required this.repository, required this.books});
+
+  final ReadlogRepository repository;
+  final List<Book> books;
+
+  @override
+  State<_NewQuoteDialog> createState() => _NewQuoteDialogState();
+}
+
+class _NewQuoteDialogState extends State<_NewQuoteDialog> {
+  late String _selectedBookId = widget.books.first.id;
+  QuoteNoteKind _kind = QuoteNoteKind.quote;
+  final _textCtrl = TextEditingController();
+  final _pageCtrl = TextEditingController();
+
+  @override
+  void dispose() {
+    _textCtrl.dispose();
+    _pageCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (_textCtrl.text.trim().isEmpty) return;
+    final now = DateTime.now().toUtc();
+    await widget.repository.upsertQuoteNote(
+      QuoteNote(
+        id: const Uuid().v4(),
+        bookId: _selectedBookId,
+        content: _textCtrl.text.trim(),
+        pageNumber: int.tryParse(_pageCtrl.text.trim()),
+        kind: _kind,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    if (mounted) Navigator.pop(context);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(context.l10n.newQuoteOrNote),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            DropdownButtonFormField<String>(
+              initialValue: _selectedBookId,
+              isExpanded: true,
+              decoration: InputDecoration(labelText: context.l10n.book),
+              items: [
+                for (final b in widget.books)
+                  DropdownMenuItem(value: b.id, child: Text(b.title)),
+              ],
+              onChanged: (v) {
+                if (v != null) setState(() => _selectedBookId = v);
+              },
+            ),
+            const SizedBox(height: 10),
+            SegmentedButton<QuoteNoteKind>(
+              segments: [
+                ButtonSegment(
+                  value: QuoteNoteKind.quote,
+                  label: Text(context.l10n.quote),
                 ),
-                const SizedBox(height: 10),
-                SegmentedButton<QuoteNoteKind>(
-                  segments: [
-                    ButtonSegment(
-                      value: QuoteNoteKind.quote,
-                      label: Text(ctx.l10n.quote),
-                    ),
-                    ButtonSegment(
-                      value: QuoteNoteKind.note,
-                      label: Text(ctx.l10n.notes),
-                    ),
-                  ],
-                  selected: {kind},
-                  onSelectionChanged: (s) =>
-                      setModalState(() => kind = s.first),
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: textCtrl,
-                  maxLines: 3,
-                  decoration: InputDecoration(labelText: ctx.l10n.content),
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: pageCtrl,
-                  keyboardType: TextInputType.number,
-                  decoration: InputDecoration(labelText: ctx.l10n.optionalPage),
+                ButtonSegment(
+                  value: QuoteNoteKind.note,
+                  label: Text(context.l10n.notes),
                 ),
               ],
+              selected: {_kind},
+              onSelectionChanged: (s) => setState(() => _kind = s.first),
             ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: Text(ctx.l10n.cancel),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _textCtrl,
+              maxLines: 3,
+              decoration: InputDecoration(labelText: context.l10n.content),
             ),
-            FilledButton(
-              onPressed: () async {
-                if (textCtrl.text.trim().isEmpty) return;
-                final now = DateTime.now().toUtc();
-                await widget.repository.upsertQuoteNote(
-                  QuoteNote(
-                    id: const Uuid().v4(),
-                    bookId: selectedBookId,
-                    content: textCtrl.text.trim(),
-                    pageNumber: int.tryParse(pageCtrl.text.trim()),
-                    kind: kind,
-                    createdAt: now,
-                    updatedAt: now,
-                  ),
-                );
-                if (ctx.mounted) Navigator.pop(ctx);
-              },
-              child: Text(ctx.l10n.save),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _pageCtrl,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(labelText: context.l10n.optionalPage),
             ),
           ],
         ),
       ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(context.l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: _save,
+          child: Text(context.l10n.save),
+        ),
+      ],
     );
-    textCtrl.dispose();
-    pageCtrl.dispose();
   }
 }
 

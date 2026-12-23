@@ -158,7 +158,7 @@ void main() {
     final list = tester.widget<ReorderableListView>(
       find.byKey(const ValueKey('profile-design-widget-list')),
     );
-    list.onReorder(0, 3);
+    list.onReorder!(0, 3);
     await tester.pump();
 
     expect(ProfileLayout.widgetOrder(repository.profile.profileCardsOrder), [

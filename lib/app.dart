@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'core/constants/background_catalog.dart';
 import 'data/repositories/readlog_repository.dart';
 import 'data/services/book_search_service.dart';
+import 'data/services/home_widget_service.dart';
 import 'ui/core/theme/readlog_theme.dart';
 import 'ui/core/widgets/background_image_layer.dart';
 import 'ui/core/widgets/responsive_scaffold.dart';
@@ -111,8 +112,10 @@ class ReadlogApp extends StatefulWidget {
         GoRoute(
           path: '/book/:bookId',
           builder: (context, state) => BookDetailScreen(
+            key: ValueKey(state.uri.toString()),
             repository: repository,
             bookId: state.pathParameters['bookId']!,
+            autoStartTimer: state.uri.queryParameters['timer'] == '1',
           ),
         ),
         GoRoute(
@@ -146,6 +149,16 @@ class _ReadlogAppState extends State<ReadlogApp> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    HomeWidgetService.listenForRoutes(_openFromWidget);
+  }
+
+  void _openFromWidget(String route) {
+    if (!mounted) return;
+    if (route == '/library' || route == '/stats') {
+      widget._router.go(route);
+    } else {
+      widget._router.push(route);
+    }
   }
 
   @override
