@@ -176,10 +176,3 @@ Readlog es local-first: sin servidor propio ni pagos. Si algún día hay servido
 ## 12. Archivos clave
 
 `lib/main.dart` (arranque y programación de recordatorios), `lib/app.dart` (rutas), `lib/data/local/app_database.dart` y `lib/data/repositories/readlog_repository.dart` (datos), `lib/data/services/google_drive_sync_service.dart` y `lib/domain/use_cases/sync_merger.dart` (sincronización), `lib/ui/core/widgets/shelf_rows.dart` y `shelf_layout.dart` (estantería), `lib/ui/features/settings/` (Configuración), `lib/l10n/app_es.arb` (textos), `assets/decorations/`, `assets/fondos/`, `assets/shelf/plank.png`.
-
-## 13. Siguientes pasos
-
-1. Validar en celular J9, J13 y K2.
-2. Guardar los prompts de Gemini en `docs/PROMPTS_GEMINI.md`.
-3. Decidir qué tareas de la sección 7 entran y el alcance de L1 y J5.
-4. Continuar con J11 y J12 en ese orden.
