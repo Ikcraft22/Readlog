@@ -100,13 +100,8 @@ Estados: `[ ]` pendiente, `[x]` hecho y verificado, `[!]` hecho en lo posible, f
 
 ## 6. Bloqueos y validaciones humanas abiertas
 
-- **C13 Kobo:** no hay dispositivo Kobo ni `KoboReader.sqlite` real. Tampoco está verificado que el importador lea las valoraciones.
-- **C14 lector USB:** falta un lector físico en Windows. También sin validar la cámara de PC en Windows para el escaneo y la cámara del editor de lomo (C9), que solo se probó en celular.
 - **Importaciones reales:** importar CSV de Goodreads, StoryGraph y Bookmory comprobando valoración, progreso, notas y columnas opcionales ausentes. Exportar una copia de seguridad antes.
-- **Sincronización entre dos dispositivos reales:** solo hay pruebas con Drive simulado. Verificar cambios simultáneos, borrados y trabajo sin conexión en dos dispositivos.
 - **Dispositivo:** J1 (ver sección 4).
-- **I1:** Iker debe generar las imágenes en Gemini a partir de los prompts guardados en `docs/PROMPTS_GEMINI.md`.
-- **J15 textos legales:** ya están publicados; falta que Iker los aporte para copiarlos a `assets/legal/` y comprobar que coinciden.
 
 ## 7. Posibles tareas nuevas (de la app de referencia, sin plan)
 
@@ -163,8 +158,6 @@ Readlog es local-first: sin servidor propio ni pagos. Si algún día hay servido
 9. **Cambio de idioma en caliente.** J5 necesita `localeCode` y todos los textos en ARB; los géneros guardados no se renombran.
 10. **Lector de ebooks.** Alcance decidido en L1. Las dependencias pueden aumentar el APK y Gutendex es un servicio de terceros sin límites documentados.
 11. **Textos legales.** Ya están publicados; los de `assets/legal/` (J15) deben coincidir con ellos.
-12. **Historial contradictorio en `PROGRESO.md`.** Algunas filas del resumen pueden contradecir las entradas de detalle. Las entradas de detalle y este documento prevalecen.
-13. **Errores corregidos de la revisión de commits de Devin (17 dic):** archivo de build versionado (K1), borrado total de J2, canal de batería equivocado y resumen mensual sin programar (K2), claves ARB duplicadas, código muerto y versión fija en "Acerca de". Sirve de lista de comprobación para futuros commits externos.
 
 ## 11. Validación manual (guía breve)
 
