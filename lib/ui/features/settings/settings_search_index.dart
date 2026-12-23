@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../data/repositories/readlog_repository.dart';
@@ -21,6 +22,7 @@ abstract final class SettingsRoutes {
   static const notifications = '/settings/notifications';
   static const koboSync = '/settings/kobo-sync';
   static const about = '/settings/about';
+  static const homeWidgets = '/settings/home-widgets';
 
   /// Pantalla provisional de una fila cuya tarea J aún no se construye.
   static String soon(String id) => '/settings/soon/$id';
@@ -311,6 +313,15 @@ List<SettingsEntry> buildSettingsEntries(
       title: l10n.settingsKoboSync,
       route: SettingsRoutes.koboSync,
     ),
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android)
+      SettingsEntry(
+        id: 'home-widgets',
+        section: SettingsSection.devices,
+        icon: Icons.widgets_outlined,
+        title: l10n.settingsHomeWidgets,
+        subtitle: l10n.settingsHomeWidgetsSubtitle,
+        route: SettingsRoutes.homeWidgets,
+      ),
     SettingsEntry(
       id: 'tips',
       section: SettingsSection.help,

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_widget_name">Readlog</string>
+    <string name="widget_open_app">Abre Readlog para cargar los datos</string>
+    <string name="widget_shelf_label">Estantería</string>
+    <string name="widget_shelf_description">Portadas de tus lecturas</string>
+    <string name="widget_quote_label">Cita del día</string>
+    <string name="widget_quote_description">Una cita cada día</string>
+    <string name="widget_timer_label">Temporizador</string>
+    <string name="widget_timer_description">Empieza a leer tu libro actual</string>
+    <string name="widget_progress_label">Progreso</string>
+    <string name="widget_progress_description">Avance del libro actual</string>
+    <string name="widget_goal_label">Meta de lectura</string>
+    <string name="widget_goal_description">Tu meta activa</string>
+    <string name="widget_streak_label">Racha</string>
+    <string name="widget_streak_description">Días seguidos leyendo</string>
+    <string name="widget_calendar_label">Calendario</string>
+    <string name="widget_calendar_description">Días leídos este mes</string>
+</resources>

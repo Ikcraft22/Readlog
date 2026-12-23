@@ -59,6 +59,7 @@ class ReadlogRepository extends ChangeNotifier {
   Timer? _pushDebounce;
   bool _initialized = false;
   bool _syncInProgress = false;
+  bool _restoringCovers = false;
 
   List<Shelf> get shelves => _shelves;
   List<Book> get books => _books;
@@ -87,6 +88,7 @@ class ReadlogRepository extends ChangeNotifier {
 
   Future<void> initialize() async {
     await reloadAll();
+    unawaited(restoreMissingCovers());
     _driveAccount = await _drive.getSavedAccount();
     if (_driveAccount != null) {
       _syncState = SyncConnectionState.idle;
@@ -96,6 +98,36 @@ class ReadlogRepository extends ChangeNotifier {
     }
     _initialized = true;
     notifyListeners();
+  }
+
+  /// Vuelve a descargar las portadas cuyo archivo local ya no existe (por
+  /// ejemplo tras reinstalar la app o restaurar desde Drive, que traen la ruta
+  /// pero no la imagen). Solo actualiza la ruta local: no cambia `updatedAt` ni
+  /// encola sincronización, porque la ruta es propia de cada dispositivo.
+  Future<void> restoreMissingCovers() async {
+    if (kIsWeb || _restoringCovers) return;
+    _restoringCovers = true;
+    try {
+      var changed = false;
+      for (final book in List<Book>.of(_books)) {
+        final url = book.coverUrl;
+        if (url == null || url.trim().isEmpty) continue;
+        final path = book.localCoverPath;
+        if (path != null && path.isNotEmpty && File(path).existsSync()) {
+          continue;
+        }
+        final cached = await _covers.cacheNetworkCover(url, book.id);
+        if (cached == null) continue;
+        await (_db.update(_db.booksTable)..where((t) => t.id.equals(book.id)))
+            .write(BooksTableCompanion(localCoverPath: Value(cached)));
+        changed = true;
+      }
+      if (changed) await reloadAll();
+    } catch (_) {
+      // Las portadas son un extra: un fallo de red no debe afectar a la app.
+    } finally {
+      _restoringCovers = false;
+    }
   }
 
   Future<void> reloadAll() async {
@@ -1173,6 +1205,7 @@ class ReadlogRepository extends ChangeNotifier {
           );
       _syncState = SyncConnectionState.idle;
       await reloadAll();
+      unawaited(restoreMissingCovers());
       final remainingOps = await _db.select(_db.pendingSyncOpsTable).get();
       if (remainingOps.isNotEmpty) _scheduleSync();
     } catch (e) {

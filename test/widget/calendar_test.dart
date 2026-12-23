@@ -47,6 +47,11 @@ void main() {
   });
 
   testWidgets('calendar exposes options and timeline lines', (tester) async {
+    // Ventana alta: el día de hoy no debe quedar fuera de pantalla.
+    tester.view.physicalSize = const Size(800, 3000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     final database = AppDatabase(NativeDatabase.memory());
     final repository = ReadlogRepository(database: database);
     addTearDown(() async {

@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'app.dart';
 import 'data/local/app_database.dart';
 import 'data/repositories/readlog_repository.dart';
+import 'data/services/home_widget_service.dart';
 import 'data/services/reading_reminder_service.dart';
 import 'l10n/generated/app_localizations.dart';
 
@@ -16,6 +17,7 @@ Future<void> main() async {
   await repository.initialize();
 
   if (Platform.isAndroid) {
+    HomeWidgetService.start(repository);
     final reminderService = ReadingReminderService.instance;
     // Un fallo de notificaciones no debe impedir abrir la app.
     await reminderService.initialize().catchError(

@@ -31,7 +31,7 @@ Estados: `[ ]` pendiente, `[x]` hecho y verificado, `[!]` hecho en lo posible, f
 | 0. Entorno y scaffolding | **Completada** | Flutter con Android, iOS, Windows y Web. APK debug y release compilan; `flutter build windows` funciona (ATL instalado). |
 | 1. MVP Core | **Parcial** | Persistencia local, navegación, biblioteca, alta de libros, ficha de lectura, FTS5 y estadísticas están conectados. Falta: el flujo de escáner USB y cámara de PC en Windows no está validado; faltan pruebas de algunos flujos de UI completos. Nota: el analizador de Flutter reporta ~135 avisos informativos y deprecaciones (migración a `material_ui`); no son una función faltante, no bloquean los builds y no tienen tarea. |
 | 2. Drive, perfil, metas e importación | **Parcial** | Sincronización, perfil, metas, calendario, importación y exportación funcionan. Falta: Kobo no se probó con un `KoboReader.sqlite` real y no está verificado que el importador lea las valoraciones; tampoco se verificó toda la compatibilidad de versiones del importador Kobo (progreso y marcadores/anotaciones). También: verificar la sincronización entre dos dispositivos reales. |
-| 3. Biblioteca avanzada, estadísticas y apariencia | **Casi completa** | Repisa de madera, decoraciones, modo edición, ajustes de madera/luz/pared (F1–F6 validados). Falta D2 (widgets). |
+| 3. Biblioteca avanzada, estadísticas y apariencia | **Completa** | Repisa de madera, decoraciones, modo edición, ajustes de madera/luz/pared (F1–F6 validados) y D2 (7 widgets Android) validados en celular. |
 | J. Configuración completa | **En curso** | Índice con buscador y varias subpantallas con código listo y validación pendiente. Las filas sin pantalla muestran "Próximamente". |
 
 ## 2. Verificación
@@ -65,6 +65,9 @@ Estados: `[ ]` pendiente, `[x]` hecho y verificado, `[!]` hecho en lo posible, f
 - J13 Lectura: validado en celular. Tarjetas de velocidad y la lista de resúmenes anteriores (meses y años con lecturas).
 - J15 Acerca de (parcial): validado. Muestra la versión real y abre las licencias; el resto de J15 (Consejos, Actualizaciones anteriores, Sugerencias, Términos y Política de privacidad) sigue pendiente de construir (sección 5).
 - D1 en release: validado. El recordatorio semanal llega a la hora programada.
+- D2 Widgets Android: validado en celular. 7 widgets (racha con semana, estantería uniforme, libro actual con portada, meta con anillo segmentado/3 cifras, calendario con portadas, citas y temporizador con selector), modo claro/oscuro, opacidad, radio, modo discreto, densidad compacta, `timer=1` con glow sin autoarrancar y fix del diálogo de citas. El recordatorio de racha se gestiona desde Notificaciones.
+- J9 Calendario: validado en celular. Los tres modos de línea y la vista previa funcionan.
+- J14 Kobo Sync: validado en celular.
 - Estadísticas: los filtros y los hitos existen y están verificados. La interfaz tiene cinco pestañas; el detalle de cada gráfico no está verificado.
 - K1 y K3: sin archivos de build en el repositorio; pruebas de widget de la cuenta (4 casos).
 - Google Drive funciona en Android y Windows.
@@ -75,8 +78,6 @@ Estados: `[ ]` pendiente, `[x]` hecho y verificado, `[!]` hecho en lo posible, f
 | Tarea | Qué falta |
 |---|---|
 | J1 Índice de Configuración | Validar en celular y Windows. Tras `flutter pub get`, comprobar que `package_info_plus` queda registrado en los plugins de Windows y que `flutter gen-l10n` no cambia `lib/l10n/generated/`. |
-| J9 Calendario | Validar en celular los tres modos de línea y la vista previa. |
-| J14 Kobo Sync | Falta un `KoboReader.sqlite` real (C13). |
 
 ## 5. Pendiente
 
@@ -86,7 +87,6 @@ Estados: `[ ]` pendiente, `[x]` hecho y verificado, `[!]` hecho en lo posible, f
 | 2 | **J12 Series, ordenar, importar y exportar** | Filas a Series y "Ordenar biblioteca". Importar: pantalla con Goodreads, StoryGraph, Bookmory, Readlog (ZIP) y Kobo, con instrucciones por plataforma y la lógica actual de `_importCsv` e `_importKobo`. Exportar: la pantalla lista lo que incluye (libros, estanterías, sesiones, citas y notas, metas, perfil, ajustes e imágenes de portadas y lomos, además de géneros, etiquetas, series, compras y decoraciones del snapshot de B1) y aclara que no hay nada excluido salvo lo social, que no existe en Readlog. | Importar y exportar siguen pasando sus pruebas desde las nuevas pantallas y no queda código duplicado en `app.dart`. | Devin o Claude |
 | 3 | **J6 Estanterías y visualización** | Pantalla con vista previa viva (libros reales o de muestra): modo (portada o lomo; estante o lista), apariencia (altura S/M/L, espaciado ajustado/pequeño/mediano/grande), indicadores de progreso (Leyendo, Por leer, Terminado, Abandonado), elementos visuales (conteo, insignias de objetivo y favoritos, colores de estantería) y madera/luz/pared (F5). La hoja de Biblioteca reutiliza los mismos widgets. | Cada control cambia la vista previa y la Biblioteca, persiste y hay prueba de widget. | Decisión de diseño de Iker |
 | 4 | **J10 Colores de portada** | Interruptor `extractCoverColors`, estado "Todos tus libros ya tienen colores" o botón "Generar colores (N libros)", y anillo "Tu biblioteca en color" (una porción por libro, tamaño según páginas, color `spineColorHex`; centro con el total). Hoy `extractApproximateColor` promedia bytes comprimidos: decodificar píxeles con el paquete `image` para un color dominante real. | Pruebas del color dominante con imágenes de colores conocidos, de la generación por lote y de la geometría del anillo. | Pruebas con imágenes conocidas |
-| 5 | **D2 Widgets Android** | Siete widgets con `home_widget`: estantería, cita del día, temporizador, progreso, objetivo, racha y calendario. Fila "Widgets de la pantalla de inicio" en Configuración (solo Android) con explicación de cómo añadir cada uno. | El APK compila, hay pruebas de la lógica y se probó en emulador o celular; si no, `[!]`. | Celular |
 | 6 | **J5 Idioma** | Español e inglés: `app_en.arb` completo con las mismas claves, cambio en caliente con `settings.localeCode`, textos fijos de `catalogs.dart` (géneros, velocidades, maderas) a ARB sin renombrar géneros ya guardados. Si es excesivo, dividir en J5a (ARB y selector) y J5b (catálogos). | Prueba de que ambos ARB tienen las mismas claves, cambio de idioma sin reiniciar y ningún texto en un idioma distinto al elegido (por ejemplo, español con el idioma en inglés). Otros idiomas quedan fuera salvo que se pidan. | Decisión de Iker: solo inglés o más idiomas |
 | 7 | **J15 Ayuda e información** | Consejos (guías cortas con botón "Ir a"), Actualizaciones anteriores (`assets/changelog.md` por versión), Sugerencias (abre las incidencias del repositorio con `url_launcher`), Términos y Política de privacidad (`assets/legal/terms.md` y `privacy.md`, con el contenido ya publicado). La política debe describir los datos locales, la copia en `appDataFolder` de Drive y las consultas a Google Books y Open Library. "Repetir introducción" la activa H1. | Cada fila abre su contenido, hay prueba de widget y los textos de `assets/legal/` coinciden con los ya publicados. | Los textos legales publicados (Iker los aporta) |
 | 8 | **J16 Cierre de Configuración** | Buscador con todas las filas y subpantallas, prueba de ruta por fila, barrido de desbordes a 360, 768 y 1280 px con tema claro y oscuro (ampliar `visual_review_f6_test.dart`), sin claves ARB huérfanas ni textos en un idioma distinto al elegido. Actualizar este documento. | `flutter analyze --no-fatal-infos` y `flutter test` pasan; si falta revisión humana, `[!]` con entrada en sección 6. | Después de J5–J15 |
@@ -104,9 +104,7 @@ Estados: `[ ]` pendiente, `[x]` hecho y verificado, `[!]` hecho en lo posible, f
 - **C14 lector USB:** falta un lector físico en Windows. También sin validar la cámara de PC en Windows para el escaneo y la cámara del editor de lomo (C9), que solo se probó en celular.
 - **Importaciones reales:** importar CSV de Goodreads, StoryGraph y Bookmory comprobando valoración, progreso, notas y columnas opcionales ausentes. Exportar una copia de seguridad antes.
 - **Sincronización entre dos dispositivos reales:** solo hay pruebas con Drive simulado. Verificar cambios simultáneos, borrados y trabajo sin conexión en dos dispositivos.
-- **Dispositivo:** J1, J2, J3/K2, J4, J9, J13, J14 y J15 (Acerca de). Ver sección 4.
-- **D1 en release:** confirmar que el recordatorio semanal llega a la hora programada.
-- **D2:** cuando exista, probar los widgets en celular o emulador.
+- **Dispositivo:** J1 (ver sección 4).
 - **I1:** Iker debe generar las imágenes en Gemini a partir de los prompts guardados en `docs/PROMPTS_GEMINI.md`.
 - **J15 textos legales:** ya están publicados; falta que Iker los aporte para copiarlos a `assets/legal/` y comprobar que coinciden.
 
@@ -173,7 +171,7 @@ Readlog es local-first: sin servidor propio ni pagos. Si algún día hay servido
 1. **OAuth y Drive:** funcionan en Android y Windows.
 2. **Lomo fotográfico (C9):** validado en celular y Windows. La cámara solo se probó en celular.
 3. **Notificaciones:** activar recordatorios, elegir días y hora y comprobar que llegan; probar botón de batería y resumen mensual.
-4. **Widgets (D2):** cuando exista, añadir cada widget y verificar datos y enlaces.
+4. **Widgets (D2):** añadir cada widget y verificar datos y enlaces.
 5. **Lector USB (C14):** conectar, escanear ISBN, desconectar y probar entrada manual.
 6. **Importaciones reales:** CSV de Goodreads, StoryGraph y Bookmory y `KoboReader.sqlite`, con copia de seguridad previa.
 7. **Windows:** compila y abre; verificar navegación con ratón.

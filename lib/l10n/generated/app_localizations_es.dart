@@ -2489,4 +2489,117 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get backgroundImageTerrazo => 'Terrazo';
+
+  @override
+  String get settingsHomeWidgets => 'Widgets de la pantalla de inicio';
+
+  @override
+  String get settingsHomeWidgetsSubtitle =>
+      'Estantería, cita, temporizador y más';
+
+  @override
+  String get widgetAddInstructions =>
+      'Mantén pulsado un hueco de la pantalla de inicio, toca «Widgets», busca Readlog y arrastra el que quieras. Se actualizan al usar la app.';
+
+  @override
+  String get widgetShelfName => 'Estantería';
+
+  @override
+  String get widgetShelfHelp =>
+      'Portadas de tus lecturas actuales o recientes.';
+
+  @override
+  String get widgetQuoteHelp =>
+      'Tu cita del perfil o, si no hay, una de tus citas guardadas cada día.';
+
+  @override
+  String get widgetTimerName => 'Temporizador';
+
+  @override
+  String get widgetTimerHelp =>
+      'Abre tu libro actual con el temporizador en marcha.';
+
+  @override
+  String get widgetProgressName => 'Progreso';
+
+  @override
+  String get widgetProgressHelp => 'Avance del libro que estás leyendo.';
+
+  @override
+  String get widgetGoalName => 'Meta de lectura';
+
+  @override
+  String get widgetGoalHelp =>
+      'Tu meta activa, con prioridad para la fijada en el perfil.';
+
+  @override
+  String get widgetStreakName => 'Racha';
+
+  @override
+  String get widgetStreakHelp => 'Días seguidos leyendo.';
+
+  @override
+  String get widgetCalendarName => 'Calendario';
+
+  @override
+  String get widgetCalendarHelp => 'Días del mes con lectura registrada.';
+
+  @override
+  String get widgetReading => 'Leyendo';
+
+  @override
+  String get widgetShelfRecent => 'Recientes';
+
+  @override
+  String get widgetNoBooks => 'Aún no hay libros';
+
+  @override
+  String get widgetNoQuotes => 'Guarda una cita para verla aquí';
+
+  @override
+  String get widgetNoCurrentBook => 'No estás leyendo ningún libro';
+
+  @override
+  String get widgetOpenLibrary => 'Abrir biblioteca';
+
+  @override
+  String get widgetNoGoal => 'No hay metas activas';
+
+  @override
+  String get widgetWeekdays => 'L M X J V S D';
+
+  @override
+  String get widgetMonths =>
+      'Enero Febrero Marzo Abril Mayo Junio Julio Agosto Septiembre Octubre Noviembre Diciembre';
+
+  @override
+  String widgetProgressValue(int percent, int current, int total) {
+    return '$percent % · página $current de $total';
+  }
+
+  @override
+  String widgetGoalBooks(int done, int target) {
+    return '$done de $target libros';
+  }
+
+  @override
+  String widgetGoalPages(int done, int target) {
+    return '$done de $target páginas';
+  }
+
+  @override
+  String widgetGoalMinutes(int done, int target) {
+    return '$done de $target minutos';
+  }
+
+  @override
+  String widgetStreakDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days días',
+      one: '1 día',
+    );
+    return '$_temp0';
+  }
 }

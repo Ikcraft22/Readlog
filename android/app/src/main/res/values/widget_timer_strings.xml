@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_timer_pick_title">Elige un libro</string>
+    <string name="widget_timer_pick_hint">Toca para elegir el libro del cronómetro</string>
+    <string name="widget_timer_start">Iniciar cronómetro</string>
+    <string name="widget_timer_no_books">Abre Readlog una vez para cargar tus libros y vuelve a intentarlo.</string>
+    <style name="WidgetPickerTheme" parent="@android:style/Theme.DeviceDefault.Dialog" />
+</resources>

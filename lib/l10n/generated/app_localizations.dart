@@ -4452,6 +4452,186 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Terrazo'**
   String get backgroundImageTerrazo;
+
+  /// No description provided for @settingsHomeWidgets.
+  ///
+  /// In es, this message translates to:
+  /// **'Widgets de la pantalla de inicio'**
+  String get settingsHomeWidgets;
+
+  /// No description provided for @settingsHomeWidgetsSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Estantería, cita, temporizador y más'**
+  String get settingsHomeWidgetsSubtitle;
+
+  /// No description provided for @widgetAddInstructions.
+  ///
+  /// In es, this message translates to:
+  /// **'Mantén pulsado un hueco de la pantalla de inicio, toca «Widgets», busca Readlog y arrastra el que quieras. Se actualizan al usar la app.'**
+  String get widgetAddInstructions;
+
+  /// No description provided for @widgetShelfName.
+  ///
+  /// In es, this message translates to:
+  /// **'Estantería'**
+  String get widgetShelfName;
+
+  /// No description provided for @widgetShelfHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Portadas de tus lecturas actuales o recientes.'**
+  String get widgetShelfHelp;
+
+  /// No description provided for @widgetQuoteHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cita del perfil o, si no hay, una de tus citas guardadas cada día.'**
+  String get widgetQuoteHelp;
+
+  /// No description provided for @widgetTimerName.
+  ///
+  /// In es, this message translates to:
+  /// **'Temporizador'**
+  String get widgetTimerName;
+
+  /// No description provided for @widgetTimerHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Abre tu libro actual con el temporizador en marcha.'**
+  String get widgetTimerHelp;
+
+  /// No description provided for @widgetProgressName.
+  ///
+  /// In es, this message translates to:
+  /// **'Progreso'**
+  String get widgetProgressName;
+
+  /// No description provided for @widgetProgressHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Avance del libro que estás leyendo.'**
+  String get widgetProgressHelp;
+
+  /// No description provided for @widgetGoalName.
+  ///
+  /// In es, this message translates to:
+  /// **'Meta de lectura'**
+  String get widgetGoalName;
+
+  /// No description provided for @widgetGoalHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu meta activa, con prioridad para la fijada en el perfil.'**
+  String get widgetGoalHelp;
+
+  /// No description provided for @widgetStreakName.
+  ///
+  /// In es, this message translates to:
+  /// **'Racha'**
+  String get widgetStreakName;
+
+  /// No description provided for @widgetStreakHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Días seguidos leyendo.'**
+  String get widgetStreakHelp;
+
+  /// No description provided for @widgetCalendarName.
+  ///
+  /// In es, this message translates to:
+  /// **'Calendario'**
+  String get widgetCalendarName;
+
+  /// No description provided for @widgetCalendarHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Días del mes con lectura registrada.'**
+  String get widgetCalendarHelp;
+
+  /// No description provided for @widgetReading.
+  ///
+  /// In es, this message translates to:
+  /// **'Leyendo'**
+  String get widgetReading;
+
+  /// No description provided for @widgetShelfRecent.
+  ///
+  /// In es, this message translates to:
+  /// **'Recientes'**
+  String get widgetShelfRecent;
+
+  /// No description provided for @widgetNoBooks.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay libros'**
+  String get widgetNoBooks;
+
+  /// No description provided for @widgetNoQuotes.
+  ///
+  /// In es, this message translates to:
+  /// **'Guarda una cita para verla aquí'**
+  String get widgetNoQuotes;
+
+  /// No description provided for @widgetNoCurrentBook.
+  ///
+  /// In es, this message translates to:
+  /// **'No estás leyendo ningún libro'**
+  String get widgetNoCurrentBook;
+
+  /// No description provided for @widgetOpenLibrary.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir biblioteca'**
+  String get widgetOpenLibrary;
+
+  /// No description provided for @widgetNoGoal.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay metas activas'**
+  String get widgetNoGoal;
+
+  /// No description provided for @widgetWeekdays.
+  ///
+  /// In es, this message translates to:
+  /// **'L M X J V S D'**
+  String get widgetWeekdays;
+
+  /// No description provided for @widgetMonths.
+  ///
+  /// In es, this message translates to:
+  /// **'Enero Febrero Marzo Abril Mayo Junio Julio Agosto Septiembre Octubre Noviembre Diciembre'**
+  String get widgetMonths;
+
+  /// No description provided for @widgetProgressValue.
+  ///
+  /// In es, this message translates to:
+  /// **'{percent} % · página {current} de {total}'**
+  String widgetProgressValue(int percent, int current, int total);
+
+  /// No description provided for @widgetGoalBooks.
+  ///
+  /// In es, this message translates to:
+  /// **'{done} de {target} libros'**
+  String widgetGoalBooks(int done, int target);
+
+  /// No description provided for @widgetGoalPages.
+  ///
+  /// In es, this message translates to:
+  /// **'{done} de {target} páginas'**
+  String widgetGoalPages(int done, int target);
+
+  /// No description provided for @widgetGoalMinutes.
+  ///
+  /// In es, this message translates to:
+  /// **'{done} de {target} minutos'**
+  String widgetGoalMinutes(int done, int target);
+
+  /// No description provided for @widgetStreakDays.
+  ///
+  /// In es, this message translates to:
+  /// **'{days, plural, =1{1 día} other{{days} días}}'**
+  String widgetStreakDays(int days);
 }
 
 class _AppLocalizationsDelegate
