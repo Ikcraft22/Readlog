@@ -98,6 +98,10 @@ class BooksTable extends Table {
   DateTimeColumn get startedAt => dateTime().nullable()();
   DateTimeColumn get finishedAt => dateTime().nullable()();
   DateTimeColumn get lastReadAt => dateTime().nullable()();
+  TextColumn get ebookPath => text().nullable()();
+  IntColumn get ebookChapterIndex => integer().nullable()();
+  TextColumn get ebookPositionCfi => text().nullable()();
+  TextColumn get ebookReaderPrefsJson => text().nullable()();
   TextColumn get genresJson => text().withDefault(const Constant('[]'))();
   TextColumn get tagsJson => text().withDefault(const Constant('[]'))();
   DateTimeColumn get createdAt => dateTime()();
@@ -320,7 +324,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -339,6 +343,12 @@ class AppDatabase extends _$AppDatabase {
           readingSessionsTable,
           readingSessionsTable.chaptersRead,
         );
+      }
+      if (from < 5) {
+        await m.addColumn(booksTable, booksTable.ebookPath);
+        await m.addColumn(booksTable, booksTable.ebookChapterIndex);
+        await m.addColumn(booksTable, booksTable.ebookPositionCfi);
+        await m.addColumn(booksTable, booksTable.ebookReaderPrefsJson);
       }
     },
   );
@@ -690,6 +700,10 @@ class AppDatabase extends _$AppDatabase {
     startedAt: r.startedAt,
     finishedAt: r.finishedAt,
     lastReadAt: r.lastReadAt,
+    ebookPath: r.ebookPath,
+    ebookChapterIndex: r.ebookChapterIndex,
+    ebookPositionCfi: r.ebookPositionCfi,
+    ebookReaderPrefsJson: r.ebookReaderPrefsJson,
     genres: (jsonDecode(r.genresJson) as List<dynamic>)
         .map((e) => e.toString())
         .toList(),

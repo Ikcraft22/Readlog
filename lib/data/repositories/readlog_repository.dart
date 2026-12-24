@@ -237,7 +237,8 @@ class ReadlogRepository extends ChangeNotifier {
       _db.appPreferencesTable,
     )..where((t) => t.key.equals('series_total_counts'))).getSingleOrNull();
     if (seriesCountsPref != null) {
-      final raw = jsonDecode(seriesCountsPref.valueJson) as Map<String, dynamic>;
+      final raw =
+          jsonDecode(seriesCountsPref.valueJson) as Map<String, dynamic>;
       _seriesTotalCounts = {
         for (final entry in raw.entries)
           if (entry.value is num) entry.key: (entry.value as num).toInt(),
@@ -401,6 +402,10 @@ class ReadlogRepository extends ChangeNotifier {
             startedAt: Value(finalBook.startedAt),
             finishedAt: Value(finalBook.finishedAt),
             lastReadAt: Value(finalBook.lastReadAt),
+            ebookPath: Value(finalBook.ebookPath),
+            ebookChapterIndex: Value(finalBook.ebookChapterIndex),
+            ebookPositionCfi: Value(finalBook.ebookPositionCfi),
+            ebookReaderPrefsJson: Value(finalBook.ebookReaderPrefsJson),
             genresJson: Value(jsonEncode(finalBook.genres)),
             tagsJson: Value(jsonEncode(finalBook.tags)),
             createdAt: finalBook.createdAt,
@@ -871,7 +876,9 @@ class ReadlogRepository extends ChangeNotifier {
     if (cleanNew.isEmpty || cleanNew == oldName) return;
     final now = DateTime.now().toUtc();
     final existing = _series
-        .where((s) => s.name.trim().toLowerCase() == oldName.trim().toLowerCase())
+        .where(
+          (s) => s.name.trim().toLowerCase() == oldName.trim().toLowerCase(),
+        )
         .firstOrNull;
     if (existing != null) {
       await upsertSeries(
@@ -885,7 +892,8 @@ class ReadlogRepository extends ChangeNotifier {
     }
     final matchingBooks = _books
         .where(
-          (b) => (b.seriesName ?? '').trim().toLowerCase() ==
+          (b) =>
+              (b.seriesName ?? '').trim().toLowerCase() ==
               oldName.trim().toLowerCase(),
         )
         .toList();

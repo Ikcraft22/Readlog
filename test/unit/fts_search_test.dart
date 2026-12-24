@@ -126,6 +126,18 @@ void main() {
           'ALTER TABLE books DROP COLUMN chapters_total',
         );
         await legacyDatabase.customStatement(
+          'ALTER TABLE books DROP COLUMN ebook_path',
+        );
+        await legacyDatabase.customStatement(
+          'ALTER TABLE books DROP COLUMN ebook_chapter_index',
+        );
+        await legacyDatabase.customStatement(
+          'ALTER TABLE books DROP COLUMN ebook_position_cfi',
+        );
+        await legacyDatabase.customStatement(
+          'ALTER TABLE books DROP COLUMN ebook_reader_prefs_json',
+        );
+        await legacyDatabase.customStatement(
           'ALTER TABLE reading_sessions DROP COLUMN chapters_read',
         );
         await legacyDatabase.customStatement('PRAGMA user_version = 2');

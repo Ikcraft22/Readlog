@@ -76,6 +76,10 @@ class Book {
     this.startedAt,
     this.finishedAt,
     this.lastReadAt,
+    this.ebookPath,
+    this.ebookChapterIndex,
+    this.ebookPositionCfi,
+    this.ebookReaderPrefsJson,
     this.genres = const [],
     this.tags = const [],
     required this.createdAt,
@@ -116,6 +120,10 @@ class Book {
   final DateTime? startedAt;
   final DateTime? finishedAt;
   final DateTime? lastReadAt;
+  final String? ebookPath;
+  final int? ebookChapterIndex;
+  final String? ebookPositionCfi;
+  final String? ebookReaderPrefsJson;
   final List<String> genres;
   final List<String> tags;
   final DateTime createdAt;
@@ -180,6 +188,14 @@ class Book {
     DateTime? finishedAt,
     bool clearFinishedAt = false,
     DateTime? lastReadAt,
+    String? ebookPath,
+    bool clearEbookPath = false,
+    int? ebookChapterIndex,
+    bool clearEbookChapterIndex = false,
+    String? ebookPositionCfi,
+    bool clearEbookPositionCfi = false,
+    String? ebookReaderPrefsJson,
+    bool clearEbookReaderPrefsJson = false,
     List<String>? genres,
     List<String>? tags,
     DateTime? createdAt,
@@ -231,6 +247,16 @@ class Book {
       startedAt: clearStartedAt ? null : (startedAt ?? this.startedAt),
       finishedAt: clearFinishedAt ? null : (finishedAt ?? this.finishedAt),
       lastReadAt: lastReadAt ?? this.lastReadAt,
+      ebookPath: clearEbookPath ? null : (ebookPath ?? this.ebookPath),
+      ebookChapterIndex: clearEbookChapterIndex
+          ? null
+          : (ebookChapterIndex ?? this.ebookChapterIndex),
+      ebookPositionCfi: clearEbookPositionCfi
+          ? null
+          : (ebookPositionCfi ?? this.ebookPositionCfi),
+      ebookReaderPrefsJson: clearEbookReaderPrefsJson
+          ? null
+          : (ebookReaderPrefsJson ?? this.ebookReaderPrefsJson),
       genres: genres ?? this.genres,
       tags: tags ?? this.tags,
       createdAt: createdAt ?? this.createdAt,
@@ -273,6 +299,10 @@ class Book {
     'startedAt': startedAt?.toUtc().toIso8601String(),
     'finishedAt': finishedAt?.toUtc().toIso8601String(),
     'lastReadAt': lastReadAt?.toUtc().toIso8601String(),
+    'ebookPath': ebookPath,
+    'ebookChapterIndex': ebookChapterIndex,
+    'ebookPositionCfi': ebookPositionCfi,
+    'ebookReaderPrefsJson': ebookReaderPrefsJson,
     'genres': genres,
     'tags': tags,
     'createdAt': createdAt.toUtc().toIso8601String(),
@@ -323,6 +353,10 @@ class Book {
     lastReadAt: json['lastReadAt'] != null
         ? DateTime.parse(json['lastReadAt'] as String)
         : null,
+    ebookPath: json['ebookPath'] as String?,
+    ebookChapterIndex: (json['ebookChapterIndex'] as num?)?.toInt(),
+    ebookPositionCfi: json['ebookPositionCfi'] as String?,
+    ebookReaderPrefsJson: json['ebookReaderPrefsJson'] as String?,
     genres: (json['genres'] as List<dynamic>? ?? const [])
         .map((e) => e.toString())
         .toList(),

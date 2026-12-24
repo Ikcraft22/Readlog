@@ -529,3 +529,16 @@ Rama de trabajo: `feature/plan-pendiente`
 - **Medición:** APK release android-arm64: 62.842.063 bytes sin la dependencia y 62.842.679 con ella (+616 bytes); hoy ningún código la usa y el tree-shaking la elimina casi por completo. El costo real se medirá en L2.
 - **Nota:** `xml` resuelve a 6.6.1 (antes 7.2.0) por la restricción de `epub_pro`; es transitiva y el código no la usa directamente.
 - **Verificación:** `flutter pub get`; `flutter analyze` sin errores; `flutter test` 203 pruebas en verde; dos builds release comparadas.
+
+### L2 — Buscar en Gutenberg y lector básico (entrevista 24 dic)
+
+- **Estado:** [ ] En curso — decisiones tomadas; esquema v5 implementado.
+- **Esquema v5 (24 dic):** `books` gana `ebook_path`, `ebook_chapter_index`, `ebook_position_cfi` y `ebook_reader_prefs_json` (todas nullable); `Book` las expone en constructor, `copyWith`, `toJson`/`fromJson`; migración `from < 5` con `addColumn` ×4. Los tests de migración que simulan bases antiguas ahora borran también estas columnas. Pendiente: servicio Gutendex, pantalla de búsqueda/descarga, «Agregar Ebook», lector y sesiones.
+- **Decisiones de la entrevista:**
+  - Nueva opción «Libros gratuitos (Gutenberg)» en la hoja del botón +. La pantalla de resultados no se cierra al añadir: el libro se descarga, queda en «Por leer» y el botón «Descargar» del resultado pasa a «Leer».
+  - El lector solo existe para ebooks. Los libros normales tienen la opción «Agregar Ebook», que permite **ambas** vías: elegir un archivo `.epub` del dispositivo o buscar el título en Gutenberg.
+  - Controles del lector (L2b): capítulo anterior/siguiente, barra de progreso, lista de capítulos, tamaño de letra, interlineado y tema claro/sepia/oscuro.
+  - Los ajustes del lector se guardan **globales y por libro** (el libro puede sobreescribir los globales).
+  - El tiempo en el lector genera `ReadingSession` igual que la lectura física; el avance por capítulos actualiza el progreso del libro.
+  - El progreso del ebook se muestra como **porcentaje por capítulos** (`cap. N de M` ≈ N/M usando `chaptersTotal`).
+  - Alcance técnico: fuente Gutendex (API pública de Gutenberg), EPUB con `epub_pro`, archivo guardado en almacenamiento privado como las portadas, progreso = capítulo + posición (CFI). Cambia la base a `schemaVersion` 5 con migración (regla 6).

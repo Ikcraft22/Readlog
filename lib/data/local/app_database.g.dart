@@ -1505,6 +1505,50 @@ class $BooksTableTable extends BooksTable
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _ebookPathMeta = const VerificationMeta(
+    'ebookPath',
+  );
+  @override
+  late final GeneratedColumn<String> ebookPath = GeneratedColumn<String>(
+    'ebook_path',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _ebookChapterIndexMeta = const VerificationMeta(
+    'ebookChapterIndex',
+  );
+  @override
+  late final GeneratedColumn<int> ebookChapterIndex = GeneratedColumn<int>(
+    'ebook_chapter_index',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _ebookPositionCfiMeta = const VerificationMeta(
+    'ebookPositionCfi',
+  );
+  @override
+  late final GeneratedColumn<String> ebookPositionCfi = GeneratedColumn<String>(
+    'ebook_position_cfi',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _ebookReaderPrefsJsonMeta =
+      const VerificationMeta('ebookReaderPrefsJson');
+  @override
+  late final GeneratedColumn<String> ebookReaderPrefsJson =
+      GeneratedColumn<String>(
+        'ebook_reader_prefs_json',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _genresJsonMeta = const VerificationMeta(
     'genresJson',
   );
@@ -1597,6 +1641,10 @@ class $BooksTableTable extends BooksTable
     startedAt,
     finishedAt,
     lastReadAt,
+    ebookPath,
+    ebookChapterIndex,
+    ebookPositionCfi,
+    ebookReaderPrefsJson,
     genresJson,
     tagsJson,
     createdAt,
@@ -1861,6 +1909,39 @@ class $BooksTableTable extends BooksTable
         ),
       );
     }
+    if (data.containsKey('ebook_path')) {
+      context.handle(
+        _ebookPathMeta,
+        ebookPath.isAcceptableOrUnknown(data['ebook_path']!, _ebookPathMeta),
+      );
+    }
+    if (data.containsKey('ebook_chapter_index')) {
+      context.handle(
+        _ebookChapterIndexMeta,
+        ebookChapterIndex.isAcceptableOrUnknown(
+          data['ebook_chapter_index']!,
+          _ebookChapterIndexMeta,
+        ),
+      );
+    }
+    if (data.containsKey('ebook_position_cfi')) {
+      context.handle(
+        _ebookPositionCfiMeta,
+        ebookPositionCfi.isAcceptableOrUnknown(
+          data['ebook_position_cfi']!,
+          _ebookPositionCfiMeta,
+        ),
+      );
+    }
+    if (data.containsKey('ebook_reader_prefs_json')) {
+      context.handle(
+        _ebookReaderPrefsJsonMeta,
+        ebookReaderPrefsJson.isAcceptableOrUnknown(
+          data['ebook_reader_prefs_json']!,
+          _ebookReaderPrefsJsonMeta,
+        ),
+      );
+    }
     if (data.containsKey('genres_json')) {
       context.handle(
         _genresJsonMeta,
@@ -2036,6 +2117,22 @@ class $BooksTableTable extends BooksTable
         DriftSqlType.dateTime,
         data['${effectivePrefix}last_read_at'],
       ),
+      ebookPath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ebook_path'],
+      ),
+      ebookChapterIndex: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}ebook_chapter_index'],
+      ),
+      ebookPositionCfi: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ebook_position_cfi'],
+      ),
+      ebookReaderPrefsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ebook_reader_prefs_json'],
+      ),
       genresJson: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}genres_json'],
@@ -2099,6 +2196,10 @@ class BooksTableData extends DataClass implements Insertable<BooksTableData> {
   final DateTime? startedAt;
   final DateTime? finishedAt;
   final DateTime? lastReadAt;
+  final String? ebookPath;
+  final int? ebookChapterIndex;
+  final String? ebookPositionCfi;
+  final String? ebookReaderPrefsJson;
   final String genresJson;
   final String tagsJson;
   final DateTime createdAt;
@@ -2138,6 +2239,10 @@ class BooksTableData extends DataClass implements Insertable<BooksTableData> {
     this.startedAt,
     this.finishedAt,
     this.lastReadAt,
+    this.ebookPath,
+    this.ebookChapterIndex,
+    this.ebookPositionCfi,
+    this.ebookReaderPrefsJson,
     required this.genresJson,
     required this.tagsJson,
     required this.createdAt,
@@ -2225,6 +2330,18 @@ class BooksTableData extends DataClass implements Insertable<BooksTableData> {
     }
     if (!nullToAbsent || lastReadAt != null) {
       map['last_read_at'] = Variable<DateTime>(lastReadAt);
+    }
+    if (!nullToAbsent || ebookPath != null) {
+      map['ebook_path'] = Variable<String>(ebookPath);
+    }
+    if (!nullToAbsent || ebookChapterIndex != null) {
+      map['ebook_chapter_index'] = Variable<int>(ebookChapterIndex);
+    }
+    if (!nullToAbsent || ebookPositionCfi != null) {
+      map['ebook_position_cfi'] = Variable<String>(ebookPositionCfi);
+    }
+    if (!nullToAbsent || ebookReaderPrefsJson != null) {
+      map['ebook_reader_prefs_json'] = Variable<String>(ebookReaderPrefsJson);
     }
     map['genres_json'] = Variable<String>(genresJson);
     map['tags_json'] = Variable<String>(tagsJson);
@@ -2317,6 +2434,18 @@ class BooksTableData extends DataClass implements Insertable<BooksTableData> {
       lastReadAt: lastReadAt == null && nullToAbsent
           ? const Value.absent()
           : Value(lastReadAt),
+      ebookPath: ebookPath == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ebookPath),
+      ebookChapterIndex: ebookChapterIndex == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ebookChapterIndex),
+      ebookPositionCfi: ebookPositionCfi == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ebookPositionCfi),
+      ebookReaderPrefsJson: ebookReaderPrefsJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ebookReaderPrefsJson),
       genresJson: Value(genresJson),
       tagsJson: Value(tagsJson),
       createdAt: Value(createdAt),
@@ -2370,6 +2499,12 @@ class BooksTableData extends DataClass implements Insertable<BooksTableData> {
       startedAt: serializer.fromJson<DateTime?>(json['startedAt']),
       finishedAt: serializer.fromJson<DateTime?>(json['finishedAt']),
       lastReadAt: serializer.fromJson<DateTime?>(json['lastReadAt']),
+      ebookPath: serializer.fromJson<String?>(json['ebookPath']),
+      ebookChapterIndex: serializer.fromJson<int?>(json['ebookChapterIndex']),
+      ebookPositionCfi: serializer.fromJson<String?>(json['ebookPositionCfi']),
+      ebookReaderPrefsJson: serializer.fromJson<String?>(
+        json['ebookReaderPrefsJson'],
+      ),
       genresJson: serializer.fromJson<String>(json['genresJson']),
       tagsJson: serializer.fromJson<String>(json['tagsJson']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
@@ -2416,6 +2551,10 @@ class BooksTableData extends DataClass implements Insertable<BooksTableData> {
       'startedAt': serializer.toJson<DateTime?>(startedAt),
       'finishedAt': serializer.toJson<DateTime?>(finishedAt),
       'lastReadAt': serializer.toJson<DateTime?>(lastReadAt),
+      'ebookPath': serializer.toJson<String?>(ebookPath),
+      'ebookChapterIndex': serializer.toJson<int?>(ebookChapterIndex),
+      'ebookPositionCfi': serializer.toJson<String?>(ebookPositionCfi),
+      'ebookReaderPrefsJson': serializer.toJson<String?>(ebookReaderPrefsJson),
       'genresJson': serializer.toJson<String>(genresJson),
       'tagsJson': serializer.toJson<String>(tagsJson),
       'createdAt': serializer.toJson<DateTime>(createdAt),
@@ -2458,6 +2597,10 @@ class BooksTableData extends DataClass implements Insertable<BooksTableData> {
     Value<DateTime?> startedAt = const Value.absent(),
     Value<DateTime?> finishedAt = const Value.absent(),
     Value<DateTime?> lastReadAt = const Value.absent(),
+    Value<String?> ebookPath = const Value.absent(),
+    Value<int?> ebookChapterIndex = const Value.absent(),
+    Value<String?> ebookPositionCfi = const Value.absent(),
+    Value<String?> ebookReaderPrefsJson = const Value.absent(),
     String? genresJson,
     String? tagsJson,
     DateTime? createdAt,
@@ -2510,6 +2653,16 @@ class BooksTableData extends DataClass implements Insertable<BooksTableData> {
     startedAt: startedAt.present ? startedAt.value : this.startedAt,
     finishedAt: finishedAt.present ? finishedAt.value : this.finishedAt,
     lastReadAt: lastReadAt.present ? lastReadAt.value : this.lastReadAt,
+    ebookPath: ebookPath.present ? ebookPath.value : this.ebookPath,
+    ebookChapterIndex: ebookChapterIndex.present
+        ? ebookChapterIndex.value
+        : this.ebookChapterIndex,
+    ebookPositionCfi: ebookPositionCfi.present
+        ? ebookPositionCfi.value
+        : this.ebookPositionCfi,
+    ebookReaderPrefsJson: ebookReaderPrefsJson.present
+        ? ebookReaderPrefsJson.value
+        : this.ebookReaderPrefsJson,
     genresJson: genresJson ?? this.genresJson,
     tagsJson: tagsJson ?? this.tagsJson,
     createdAt: createdAt ?? this.createdAt,
@@ -2589,6 +2742,16 @@ class BooksTableData extends DataClass implements Insertable<BooksTableData> {
       lastReadAt: data.lastReadAt.present
           ? data.lastReadAt.value
           : this.lastReadAt,
+      ebookPath: data.ebookPath.present ? data.ebookPath.value : this.ebookPath,
+      ebookChapterIndex: data.ebookChapterIndex.present
+          ? data.ebookChapterIndex.value
+          : this.ebookChapterIndex,
+      ebookPositionCfi: data.ebookPositionCfi.present
+          ? data.ebookPositionCfi.value
+          : this.ebookPositionCfi,
+      ebookReaderPrefsJson: data.ebookReaderPrefsJson.present
+          ? data.ebookReaderPrefsJson.value
+          : this.ebookReaderPrefsJson,
       genresJson: data.genresJson.present
           ? data.genresJson.value
           : this.genresJson,
@@ -2635,6 +2798,10 @@ class BooksTableData extends DataClass implements Insertable<BooksTableData> {
           ..write('startedAt: $startedAt, ')
           ..write('finishedAt: $finishedAt, ')
           ..write('lastReadAt: $lastReadAt, ')
+          ..write('ebookPath: $ebookPath, ')
+          ..write('ebookChapterIndex: $ebookChapterIndex, ')
+          ..write('ebookPositionCfi: $ebookPositionCfi, ')
+          ..write('ebookReaderPrefsJson: $ebookReaderPrefsJson, ')
           ..write('genresJson: $genresJson, ')
           ..write('tagsJson: $tagsJson, ')
           ..write('createdAt: $createdAt, ')
@@ -2679,6 +2846,10 @@ class BooksTableData extends DataClass implements Insertable<BooksTableData> {
     startedAt,
     finishedAt,
     lastReadAt,
+    ebookPath,
+    ebookChapterIndex,
+    ebookPositionCfi,
+    ebookReaderPrefsJson,
     genresJson,
     tagsJson,
     createdAt,
@@ -2722,6 +2893,10 @@ class BooksTableData extends DataClass implements Insertable<BooksTableData> {
           other.startedAt == this.startedAt &&
           other.finishedAt == this.finishedAt &&
           other.lastReadAt == this.lastReadAt &&
+          other.ebookPath == this.ebookPath &&
+          other.ebookChapterIndex == this.ebookChapterIndex &&
+          other.ebookPositionCfi == this.ebookPositionCfi &&
+          other.ebookReaderPrefsJson == this.ebookReaderPrefsJson &&
           other.genresJson == this.genresJson &&
           other.tagsJson == this.tagsJson &&
           other.createdAt == this.createdAt &&
@@ -2763,6 +2938,10 @@ class BooksTableCompanion extends UpdateCompanion<BooksTableData> {
   final Value<DateTime?> startedAt;
   final Value<DateTime?> finishedAt;
   final Value<DateTime?> lastReadAt;
+  final Value<String?> ebookPath;
+  final Value<int?> ebookChapterIndex;
+  final Value<String?> ebookPositionCfi;
+  final Value<String?> ebookReaderPrefsJson;
   final Value<String> genresJson;
   final Value<String> tagsJson;
   final Value<DateTime> createdAt;
@@ -2803,6 +2982,10 @@ class BooksTableCompanion extends UpdateCompanion<BooksTableData> {
     this.startedAt = const Value.absent(),
     this.finishedAt = const Value.absent(),
     this.lastReadAt = const Value.absent(),
+    this.ebookPath = const Value.absent(),
+    this.ebookChapterIndex = const Value.absent(),
+    this.ebookPositionCfi = const Value.absent(),
+    this.ebookReaderPrefsJson = const Value.absent(),
     this.genresJson = const Value.absent(),
     this.tagsJson = const Value.absent(),
     this.createdAt = const Value.absent(),
@@ -2844,6 +3027,10 @@ class BooksTableCompanion extends UpdateCompanion<BooksTableData> {
     this.startedAt = const Value.absent(),
     this.finishedAt = const Value.absent(),
     this.lastReadAt = const Value.absent(),
+    this.ebookPath = const Value.absent(),
+    this.ebookChapterIndex = const Value.absent(),
+    this.ebookPositionCfi = const Value.absent(),
+    this.ebookReaderPrefsJson = const Value.absent(),
     this.genresJson = const Value.absent(),
     this.tagsJson = const Value.absent(),
     required DateTime createdAt,
@@ -2889,6 +3076,10 @@ class BooksTableCompanion extends UpdateCompanion<BooksTableData> {
     Expression<DateTime>? startedAt,
     Expression<DateTime>? finishedAt,
     Expression<DateTime>? lastReadAt,
+    Expression<String>? ebookPath,
+    Expression<int>? ebookChapterIndex,
+    Expression<String>? ebookPositionCfi,
+    Expression<String>? ebookReaderPrefsJson,
     Expression<String>? genresJson,
     Expression<String>? tagsJson,
     Expression<DateTime>? createdAt,
@@ -2932,6 +3123,11 @@ class BooksTableCompanion extends UpdateCompanion<BooksTableData> {
       if (startedAt != null) 'started_at': startedAt,
       if (finishedAt != null) 'finished_at': finishedAt,
       if (lastReadAt != null) 'last_read_at': lastReadAt,
+      if (ebookPath != null) 'ebook_path': ebookPath,
+      if (ebookChapterIndex != null) 'ebook_chapter_index': ebookChapterIndex,
+      if (ebookPositionCfi != null) 'ebook_position_cfi': ebookPositionCfi,
+      if (ebookReaderPrefsJson != null)
+        'ebook_reader_prefs_json': ebookReaderPrefsJson,
       if (genresJson != null) 'genres_json': genresJson,
       if (tagsJson != null) 'tags_json': tagsJson,
       if (createdAt != null) 'created_at': createdAt,
@@ -2975,6 +3171,10 @@ class BooksTableCompanion extends UpdateCompanion<BooksTableData> {
     Value<DateTime?>? startedAt,
     Value<DateTime?>? finishedAt,
     Value<DateTime?>? lastReadAt,
+    Value<String?>? ebookPath,
+    Value<int?>? ebookChapterIndex,
+    Value<String?>? ebookPositionCfi,
+    Value<String?>? ebookReaderPrefsJson,
     Value<String>? genresJson,
     Value<String>? tagsJson,
     Value<DateTime>? createdAt,
@@ -3018,6 +3218,10 @@ class BooksTableCompanion extends UpdateCompanion<BooksTableData> {
       startedAt: startedAt ?? this.startedAt,
       finishedAt: finishedAt ?? this.finishedAt,
       lastReadAt: lastReadAt ?? this.lastReadAt,
+      ebookPath: ebookPath ?? this.ebookPath,
+      ebookChapterIndex: ebookChapterIndex ?? this.ebookChapterIndex,
+      ebookPositionCfi: ebookPositionCfi ?? this.ebookPositionCfi,
+      ebookReaderPrefsJson: ebookReaderPrefsJson ?? this.ebookReaderPrefsJson,
       genresJson: genresJson ?? this.genresJson,
       tagsJson: tagsJson ?? this.tagsJson,
       createdAt: createdAt ?? this.createdAt,
@@ -3133,6 +3337,20 @@ class BooksTableCompanion extends UpdateCompanion<BooksTableData> {
     if (lastReadAt.present) {
       map['last_read_at'] = Variable<DateTime>(lastReadAt.value);
     }
+    if (ebookPath.present) {
+      map['ebook_path'] = Variable<String>(ebookPath.value);
+    }
+    if (ebookChapterIndex.present) {
+      map['ebook_chapter_index'] = Variable<int>(ebookChapterIndex.value);
+    }
+    if (ebookPositionCfi.present) {
+      map['ebook_position_cfi'] = Variable<String>(ebookPositionCfi.value);
+    }
+    if (ebookReaderPrefsJson.present) {
+      map['ebook_reader_prefs_json'] = Variable<String>(
+        ebookReaderPrefsJson.value,
+      );
+    }
     if (genresJson.present) {
       map['genres_json'] = Variable<String>(genresJson.value);
     }
@@ -3190,6 +3408,10 @@ class BooksTableCompanion extends UpdateCompanion<BooksTableData> {
           ..write('startedAt: $startedAt, ')
           ..write('finishedAt: $finishedAt, ')
           ..write('lastReadAt: $lastReadAt, ')
+          ..write('ebookPath: $ebookPath, ')
+          ..write('ebookChapterIndex: $ebookChapterIndex, ')
+          ..write('ebookPositionCfi: $ebookPositionCfi, ')
+          ..write('ebookReaderPrefsJson: $ebookReaderPrefsJson, ')
           ..write('genresJson: $genresJson, ')
           ..write('tagsJson: $tagsJson, ')
           ..write('createdAt: $createdAt, ')
@@ -9356,6 +9578,10 @@ typedef $$BooksTableTableCreateCompanionBuilder = BooksTableCompanion Function({
   Value<DateTime?> startedAt,
   Value<DateTime?> finishedAt,
   Value<DateTime?> lastReadAt,
+  Value<String?> ebookPath,
+  Value<int?> ebookChapterIndex,
+  Value<String?> ebookPositionCfi,
+  Value<String?> ebookReaderPrefsJson,
   Value<String> genresJson,
   Value<String> tagsJson,
   required DateTime createdAt,
@@ -9397,6 +9623,10 @@ typedef $$BooksTableTableUpdateCompanionBuilder = BooksTableCompanion Function({
   Value<DateTime?> startedAt,
   Value<DateTime?> finishedAt,
   Value<DateTime?> lastReadAt,
+  Value<String?> ebookPath,
+  Value<int?> ebookChapterIndex,
+  Value<String?> ebookPositionCfi,
+  Value<String?> ebookReaderPrefsJson,
   Value<String> genresJson,
   Value<String> tagsJson,
   Value<DateTime> createdAt,
@@ -9576,6 +9806,26 @@ class $$BooksTableTableFilterComposer
 
   ColumnFilters<DateTime> get lastReadAt => $composableBuilder(
     column: $table.lastReadAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ebookPath => $composableBuilder(
+    column: $table.ebookPath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get ebookChapterIndex => $composableBuilder(
+    column: $table.ebookChapterIndex,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ebookPositionCfi => $composableBuilder(
+    column: $table.ebookPositionCfi,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ebookReaderPrefsJson => $composableBuilder(
+    column: $table.ebookReaderPrefsJson,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -9779,6 +10029,26 @@ class $$BooksTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get ebookPath => $composableBuilder(
+    column: $table.ebookPath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get ebookChapterIndex => $composableBuilder(
+    column: $table.ebookChapterIndex,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ebookPositionCfi => $composableBuilder(
+    column: $table.ebookPositionCfi,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ebookReaderPrefsJson => $composableBuilder(
+    column: $table.ebookReaderPrefsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get genresJson => $composableBuilder(
     column: $table.genresJson,
     builder: (column) => ColumnOrderings(column),
@@ -9951,6 +10221,24 @@ class $$BooksTableTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get ebookPath =>
+      $composableBuilder(column: $table.ebookPath, builder: (column) => column);
+
+  GeneratedColumn<int> get ebookChapterIndex => $composableBuilder(
+    column: $table.ebookChapterIndex,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get ebookPositionCfi => $composableBuilder(
+    column: $table.ebookPositionCfi,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get ebookReaderPrefsJson => $composableBuilder(
+    column: $table.ebookReaderPrefsJson,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get genresJson => $composableBuilder(
     column: $table.genresJson,
     builder: (column) => column,
@@ -10033,6 +10321,10 @@ class $$BooksTableTableTableManager
                 Value<DateTime?> startedAt = const Value.absent(),
                 Value<DateTime?> finishedAt = const Value.absent(),
                 Value<DateTime?> lastReadAt = const Value.absent(),
+                Value<String?> ebookPath = const Value.absent(),
+                Value<int?> ebookChapterIndex = const Value.absent(),
+                Value<String?> ebookPositionCfi = const Value.absent(),
+                Value<String?> ebookReaderPrefsJson = const Value.absent(),
                 Value<String> genresJson = const Value.absent(),
                 Value<String> tagsJson = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
@@ -10073,6 +10365,10 @@ class $$BooksTableTableTableManager
                 startedAt: startedAt,
                 finishedAt: finishedAt,
                 lastReadAt: lastReadAt,
+                ebookPath: ebookPath,
+                ebookChapterIndex: ebookChapterIndex,
+                ebookPositionCfi: ebookPositionCfi,
+                ebookReaderPrefsJson: ebookReaderPrefsJson,
                 genresJson: genresJson,
                 tagsJson: tagsJson,
                 createdAt: createdAt,
@@ -10115,6 +10411,10 @@ class $$BooksTableTableTableManager
                 Value<DateTime?> startedAt = const Value.absent(),
                 Value<DateTime?> finishedAt = const Value.absent(),
                 Value<DateTime?> lastReadAt = const Value.absent(),
+                Value<String?> ebookPath = const Value.absent(),
+                Value<int?> ebookChapterIndex = const Value.absent(),
+                Value<String?> ebookPositionCfi = const Value.absent(),
+                Value<String?> ebookReaderPrefsJson = const Value.absent(),
                 Value<String> genresJson = const Value.absent(),
                 Value<String> tagsJson = const Value.absent(),
                 required DateTime createdAt,
@@ -10155,6 +10455,10 @@ class $$BooksTableTableTableManager
                 startedAt: startedAt,
                 finishedAt: finishedAt,
                 lastReadAt: lastReadAt,
+                ebookPath: ebookPath,
+                ebookChapterIndex: ebookChapterIndex,
+                ebookPositionCfi: ebookPositionCfi,
+                ebookReaderPrefsJson: ebookReaderPrefsJson,
                 genresJson: genresJson,
                 tagsJson: tagsJson,
                 createdAt: createdAt,
