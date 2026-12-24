@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../data/repositories/readlog_repository.dart';
+import '../../../domain/models/goal_and_profile.dart';
 import '../../../l10n/context_localizations.dart';
 import '../../core/theme/readlog_theme.dart';
 
@@ -76,15 +77,21 @@ class SettingsEntry {
   /// Todas las palabras de la consulta deben aparecer en el título, el
   /// subtítulo o los sinónimos (los anidados solo buscan por su título).
   bool matches(String query) {
-    final tokens = normalizeSearchText(
-      query,
-    ).split(' ').where((token) => token.isNotEmpty);
+    final tokens = normalizeSearchText(query)
+        .split(' ')
+        .where((token) => token.isNotEmpty);
     final haystack = normalizeSearchText(
       isNested ? title : '$title ${subtitle ?? ''} $keywords',
     );
     return tokens.every(haystack.contains);
   }
 }
+
+/// Resumen de una línea para el subtítulo de la fila del índice, por ejemplo
+/// «Portada · Estante · M».
+String shelfDisplaySummary(AppSettings settings) =>
+    '${settings.viewMode.label} · ${settings.layoutMode.label} · '
+    '${settings.bookHeight.label}';
 
 /// Minúsculas y sin tildes, para que "estanteria" encuentre "Estantería".
 String normalizeSearchText(String input) {
@@ -125,7 +132,7 @@ List<SettingsEntry> buildSettingsEntries(
   final catalogKeysTitle = l10n.catalogKeys;
   final themeTitle = l10n.theme;
   final backgroundTitle = l10n.backgrounds;
-  final shelfTitle = l10n.bookshelfSettings;
+  final shelfTitle = l10n.shelvesAndDisplay;
   final speedTitle = l10n.readingSpeed;
 
   return [
@@ -174,7 +181,7 @@ List<SettingsEntry> buildSettingsEntries(
       section: SettingsSection.appearance,
       icon: Icons.collections_bookmark_outlined,
       title: shelfTitle,
-      subtitle: l10n.settingsShelfSubtitle,
+      subtitle: shelfDisplaySummary(settings),
       keywords: l10n.settingsKeywordsShelf,
       route: SettingsRoutes.shelf,
     ),

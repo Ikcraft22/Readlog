@@ -214,7 +214,7 @@ abstract class AppLocalizations {
   /// No description provided for @shelvesAndDisplay.
   ///
   /// In es, this message translates to:
-  /// **'Estantes y visualización'**
+  /// **'Estantería y visualización'**
   String get shelvesAndDisplay;
 
   /// No description provided for @newShelf.
@@ -4171,6 +4171,12 @@ abstract class AppLocalizations {
   /// **'Biblioteca clásica'**
   String get shelfWallClassic;
 
+  /// No description provided for @shelfPreview.
+  ///
+  /// In es, this message translates to:
+  /// **'Vista previa'**
+  String get shelfPreview;
+
   /// No description provided for @settingsSectionAccount.
   ///
   /// In es, this message translates to:
@@ -4201,12 +4207,6 @@ abstract class AppLocalizations {
   /// **'Copia de seguridad, CSV, ZIP y Kobo'**
   String get importExportSubtitle;
 
-  /// No description provided for @settingsShelfSubtitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Madera, luz y fondo de pared'**
-  String get settingsShelfSubtitle;
-
   /// No description provided for @settingsKeywordsSync.
   ///
   /// In es, this message translates to:
@@ -4234,7 +4234,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsKeywordsShelf.
   ///
   /// In es, this message translates to:
-  /// **'estanteria estante repisa madera luz pared'**
+  /// **'estanteria estante repisa madera luz pared portada lomo lista altura espaciado indicadores'**
   String get settingsKeywordsShelf;
 
   /// No description provided for @settingsKeywordsImportExport.

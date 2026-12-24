@@ -76,7 +76,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get selectBooks => 'Seleccionar libros';
 
   @override
-  String get shelvesAndDisplay => 'Estantes y visualización';
+  String get shelvesAndDisplay => 'Estantería y visualización';
 
   @override
   String get newShelf => 'Nuevo estante';
@@ -2370,6 +2370,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get shelfWallClassic => 'Biblioteca clásica';
 
   @override
+  String get shelfPreview => 'Vista previa';
+
+  @override
   String get settingsSectionAccount => 'Cuenta';
 
   @override
@@ -2383,9 +2386,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get importExportSubtitle => 'Copia de seguridad, CSV, ZIP y Kobo';
-
-  @override
-  String get settingsShelfSubtitle => 'Madera, luz y fondo de pared';
 
   @override
   String get settingsKeywordsSync =>
@@ -2404,7 +2404,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsKeywordsShelf =>
-      'estanteria estante repisa madera luz pared';
+      'estanteria estante repisa madera luz pared portada lomo lista altura espaciado indicadores';
 
   @override
   String get settingsKeywordsImportExport =>

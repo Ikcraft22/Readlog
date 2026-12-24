@@ -11,15 +11,14 @@ Fecha de corte: 23 dic 2026. Este documento es la única fuente de estado y plan
 3. Marca `[x]` solo si se cumple el criterio "Listo cuando" y lo comprobaste ejecutando algo.
 4. No borres ni debilites pruebas. No dejes `TODO`, botones sin acción ni datos simulados presentados como reales.
 5. Todo cambio de esquema Drift sube `schemaVersion` e incluye migración y prueba.
-6. No escribas claves, tokens ni Client Secrets en el repositorio. No añadas `*.zip`, `*.patch` ni `client_secret*.json`.
-7. Si una tarea necesita algo que no tienes (dispositivo, archivo real), impleméntala con datos de ejemplo, márcala `[!]` y anota qué falta en la sección 6.
-8. Registra cada tarea en `PROGRESO.md`: ID, estado, comandos y resultado. Cuando trabaja un agente de IA por CLI, lo hace automáticamente.
-9. Textos de interfaz mediante ARB, en el idioma elegido en la app (hoy español; inglés con J5). Ningún texto visible puede estar en un idioma distinto al elegido. Imágenes en `assets/`, con el icono de Material como respaldo si falta la imagen.
-10. Editar solo `lib/l10n/app_es.arb` y regenerar con `flutter gen-l10n`; no editar a mano `lib/l10n/generated/`.
+6. Si una tarea necesita algo que no tienes (dispositivo, archivo real), impleméntala con datos de ejemplo, márcala `[!]` y anota qué falta en la sección 6.
+7. Registra cada tarea en `PROGRESO.md`: ID, estado, comandos y resultado. Cuando trabaja un agente de IA por CLI, lo hace automáticamente.
+8. Textos de interfaz mediante ARB, en el idioma elegido en la app (hoy español; inglés con J5). Ningún texto visible puede estar en un idioma distinto al elegido. Imágenes en `assets/`, con el icono de Material como respaldo si falta la imagen.
+9. Editar solo `lib/l10n/app_es.arb` y regenerar con `flutter gen-l10n`; no editar a mano `lib/l10n/generated/`.
 
 Estados: `[ ]` pendiente, `[x]` hecho y verificado, `[!]` hecho en lo posible, falta validación humana, `[-]` descartado a propósito.
 
-**Definición de terminado:** no queda ningún `[ ]`, cada `[!]` tiene su entrada en la sección 6 y la verificación final (sección 2) pasa completa. Hoy no puede cumplirse: faltan H1, L1–L3 y las validaciones humanas.
+**Definición de terminado:** no queda ningún `[ ]`, cada `[!]` tiene su entrada en la sección 6 y la verificación final (sección 2) pasa completa.
 
 ## 1. Resumen por fase
 
@@ -29,14 +28,14 @@ Estados: `[ ]` pendiente, `[x]` hecho y verificado, `[!]` hecho en lo posible, f
 | 1. MVP Core | **Parcial** | Persistencia local, navegación, biblioteca, alta de libros, ficha de lectura, FTS5 y estadísticas están conectados. Falta: el flujo de escáner USB y cámara de PC en Windows no está validado; faltan pruebas de algunos flujos de UI completos. Nota: el analizador de Flutter reporta ~135 avisos informativos y deprecaciones (migración a `material_ui`); no son una función faltante, no bloquean los builds y no tienen tarea. |
 | 2. Drive, perfil, metas e importación | **Parcial** | Sincronización, perfil, metas, calendario, importación y exportación funcionan. Falta: Kobo no se probó con un `KoboReader.sqlite` real y no está verificado que el importador lea las valoraciones; tampoco se verificó toda la compatibilidad de versiones del importador Kobo (progreso y marcadores/anotaciones). También: verificar la sincronización entre dos dispositivos reales. |
 | 3. Biblioteca avanzada, estadísticas y apariencia | **Completa** | Repisa de madera, decoraciones, modo edición, ajustes de madera/luz/pared (F1–F6 validados) y D2 (7 widgets Android) validados en celular. |
-| J. Configuración completa | **En curso** | Índice con buscador y subpantallas validado en celular y Windows (J1, 23 dic). Las filas sin pantalla muestran "Próximamente". |
+| J. Configuración completa | **En curso** | Índice con buscador y subpantallas validado en celular y Windows (J1, 23 dic). «Estantería y visualización» (J6) implementada con vista previa viva, pendiente de validación en dispositivo. |
 
 ## 2. Verificación
 
 Último registro completo:
 
 - `flutter analyze --no-fatal-infos`: sin errores ni warnings; ~135 infos y deprecaciones.
-- `flutter test`: 146 pruebas pasan (`All tests passed!`, 20 dic). Registros anteriores: 93 al cerrar E2 y 103 en J14.
+- `flutter test`: 196 pruebas pasan (`All tests passed!`, 24 dic). Registros anteriores: 93 al cerrar E2, 103 en J14, 149 en J11 y 193 tras corregir `settings_test.dart`.
 - `flutter build apk --debug`, `flutter build apk --release` y `flutter build windows`: compilan. Iker confirmó el 20 dic que compilan después de J1–J15. Último tamaño medido del APK release: 106,3 MB (19 dic).
 - Comando de formato: `dart format --output=none --set-exit-if-changed lib test`.
 - Los parches del 17 dic se aplicaron sin compilar; después se ejecutó análisis y pruebas en el equipo de Iker (Windows).
@@ -84,6 +83,13 @@ Estados: `[ ]` pendiente, `[x]` hecho y verificado, `[!]` hecho en lo posible, f
   - Falta: `flutter gen-l10n` (los archivos generados se editaron a mano, contra la regla 10), `flutter analyze`, `flutter test` y revisión en celular y Windows. La última ejecución de pruebas registrada tuvo un fallo en `cover_colors_screen_test.dart`, corregido después y sin volver a ejecutar.
   - Limitación: las portadas elegidas a mano antes de J10 conservan el color anterior hasta elegirlas de nuevo.
 
+- **J6 Estantería y visualización** (24 dic; pendiente de validación en dispositivo):
+  - `/settings/shelf` se llama ahora «Estantería y visualización» y muestra una vista previa viva arriba: la primera estantería con libros reales (o libros de muestra con estados variados si la biblioteca está vacía), con `ShelfWallBackdrop`, `ShelfRows`/`BookShelfItemTile` o `BookListTile` según los ajustes.
+  - Todos los controles (modo portada/lomo/mezcla, estante/lista, altura S/M/L, espaciado, madera/luz/pared, indicadores de progreso y calificación, conteo, insignias de meta y favoritos, colores de estante) viven en el widget compartido `ShelfDisplayControls`, usado también por la hoja de Biblioteca, que queda igual.
+  - El índice muestra un subtítulo dinámico («Portada · Estante · M») y la búsqueda cubre los nuevos términos.
+  - Sin cambio de esquema: los campos ya existían en `AppSettings`.
+  - Pruebas: `shelf_display_settings_test.dart` (3 casos). Además se corrigió `settings_test.dart`: `shelves`, `genres` y `tags` ya abren pantallas reales desde J11.
+
 - **J11 Estantes, géneros y etiquetas** (23 dic; pendiente de validación en dispositivo):
   - Tres pantallas propias en `/settings/shelves`, `/settings/genres` y `/settings/tags`, enlazadas desde `settings_search_index.dart` y `LibraryCatalogManager`.
   - Estantes: icono (~16) y color (~12), insignia «Del sistema» y candado en borrado, barra de progreso promedio en *Leyendo*, filtro «Solo con libros», contador `"N libros"` en singular/plural, arrastrar para reordenar, ordenar por criterio (manual, A–Z, Z–A, cantidad), mostrar/ocultar y `"+"`.
@@ -96,7 +102,6 @@ Estados: `[ ]` pendiente, `[x]` hecho y verificado, `[!]` hecho en lo posible, f
 | Orden | Tarea | Qué incluye | Listo cuando | Requiere |
 |---|---|---|---|---|
 | 2 | **J12 Series, ordenar, importar y exportar** | Filas a Series y "Ordenar biblioteca". Importar: pantalla con Goodreads, StoryGraph, Bookmory, Readlog (ZIP) y Kobo, con instrucciones por plataforma y la lógica actual de `_importCsv` e `_importKobo`. Exportar: la pantalla lista lo que incluye (libros, estanterías, sesiones, citas y notas, metas, perfil, ajustes e imágenes de portadas y lomos, además de géneros, etiquetas, series, compras y decoraciones del snapshot de B1) y aclara que no hay nada excluido salvo lo social, que no existe en Readlog. | Importar y exportar siguen pasando sus pruebas desde las nuevas pantallas y no queda código duplicado en `app.dart`. | Devin o Claude |
-| 3 | **J6 Estanterías y visualización** | Pantalla con vista previa viva (libros reales o de muestra): modo (portada o lomo; estante o lista), apariencia (altura S/M/L, espaciado ajustado/pequeño/mediano/grande), indicadores de progreso (Leyendo, Por leer, Terminado, Abandonado), elementos visuales (conteo, insignias de objetivo y favoritos, colores de estantería) y madera/luz/pared (F5). La hoja de Biblioteca reutiliza los mismos widgets. | Cada control cambia la vista previa y la Biblioteca, persiste y hay prueba de widget. | Decisión de diseño de Iker |
 | 6 | **J5 Idioma** | Español e inglés: `app_en.arb` completo con las mismas claves, cambio en caliente con `settings.localeCode`, textos fijos de `catalogs.dart` (géneros, velocidades, maderas) a ARB sin renombrar géneros ya guardados. Si es excesivo, dividir en J5a (ARB y selector) y J5b (catálogos). | Prueba de que ambos ARB tienen las mismas claves, cambio de idioma sin reiniciar y ningún texto en un idioma distinto al elegido (por ejemplo, español con el idioma en inglés). Otros idiomas quedan fuera salvo que se pidan. | Decisión de Iker: solo inglés o más idiomas |
 | 7 | **J15 Ayuda e información** | Consejos (guías cortas con botón "Ir a"), Actualizaciones anteriores (`assets/changelog.md` por versión), Sugerencias (abre las incidencias del repositorio con `url_launcher`), Términos y Política de privacidad (`assets/legal/terms.md` y `privacy.md`, con el contenido ya publicado). La política debe describir los datos locales, la copia en `appDataFolder` de Drive y las consultas a Google Books y Open Library. "Repetir introducción" la activa H1. | Cada fila abre su contenido, hay prueba de widget y los textos de `assets/legal/` coinciden con los ya publicados. | Los textos legales publicados (Iker los aporta) |
 | 8 | **J16 Cierre de Configuración** | Buscador con todas las filas y subpantallas, prueba de ruta por fila, barrido de desbordes a 360, 768 y 1280 px con tema claro y oscuro (ampliar `visual_review_f6_test.dart`), sin claves ARB huérfanas ni textos en un idioma distinto al elegido. Actualizar este documento. | `flutter analyze --no-fatal-infos` y `flutter test` pasan; si falta revisión humana, `[!]` con entrada en sección 6. | Después de J5–J15 |

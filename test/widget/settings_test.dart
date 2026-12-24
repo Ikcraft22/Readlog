@@ -94,9 +94,6 @@ void main() {
 
     for (final id in [
       'language',
-      'shelves',
-      'genres',
-      'tags',
       'summaries',
       'tips',
       'previous-updates',
@@ -110,6 +107,16 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(SettingsPlaceholderScreen), findsOneWidget);
       expect(find.textContaining('Próximamente'), findsOneWidget);
+      await _goBack(tester);
+    }
+
+    // Filas que apuntan a pantallas que ya existen dentro de Configuración.
+    for (final id in ['shelves', 'genres', 'tags']) {
+      final row = find.byKey(ValueKey('settings-row-$id'));
+      expect(row, findsOneWidget, reason: 'falta la fila $id');
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      expect(find.byType(SettingsPlaceholderScreen), findsNothing);
       await _goBack(tester);
     }
 
@@ -142,7 +149,10 @@ void main() {
 
     await tester.enterText(search, 'fondos');
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('settings-row-background')), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('settings-row-background')),
+      findsOneWidget,
+    );
     expect(find.text('Exportar biblioteca'), findsNothing);
     expect(find.byKey(const ValueKey('settings-profile-card')), findsNothing);
 
@@ -278,9 +288,9 @@ void main() {
 
   testWidgets('reading speed presets and slider persist', (tester) async {
     final repository = await _repository(tester);
-    await tester.pumpWidget(_screenApp(ReadingSpeedSettingsScreen(
-      repository: repository,
-    )));
+    await tester.pumpWidget(
+      _screenApp(ReadingSpeedSettingsScreen(repository: repository)),
+    );
     await tester.pumpAndSettle();
 
     final preset = find.byKey(const ValueKey('reading-speed-65'));

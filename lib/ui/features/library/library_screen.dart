@@ -10,8 +10,9 @@ import '../../../domain/models/goal_and_profile.dart';
 import '../../../domain/models/shelf.dart';
 import '../../core/widgets/color_filter_bar.dart';
 import '../../core/widgets/book_cover_widget.dart';
+import '../../core/widgets/book_list_tile.dart';
+import '../../core/widgets/shelf_display_controls.dart';
 import '../../core/widgets/shelf_rows.dart';
-import '../../core/widgets/shelf_style_controls.dart';
 import '../../../l10n/context_localizations.dart';
 import '../add_book/add_book_screens.dart';
 import 'library_catalog_manager.dart';
@@ -1311,151 +1312,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     style: Theme.of(ctx).textTheme.titleLarge,
                   ),
                   const SizedBox(height: 12),
-                  Text(
-                    ctx.l10n.displayMode,
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    children: [
-                      for (final m in ShelfViewMode.values)
-                        ChoiceChip(
-                          label: Text(m.label),
-                          selected: s.viewMode == m,
-                          onSelected: (_) => widget.repository.updateSettings(
-                            s.copyWith(viewMode: m),
-                          ),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    ctx.l10n.layout,
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    children: [
-                      for (final l in ShelfLayoutMode.values)
-                        ChoiceChip(
-                          label: Text(l.label),
-                          selected: s.layoutMode == l,
-                          onSelected: (_) => widget.repository.updateSettings(
-                            s.copyWith(layoutMode: l),
-                          ),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    ctx.l10n.bookHeight,
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    children: [
-                      for (final h in BookHeightSize.values)
-                        ChoiceChip(
-                          label: Text(h.label),
-                          selected: s.bookHeight == h,
-                          onSelected: (_) => widget.repository.updateSettings(
-                            s.copyWith(bookHeight: h),
-                          ),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    ctx.l10n.spacing,
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    children: [
-                      for (final sp in ShelfSpacing.values)
-                        ChoiceChip(
-                          label: Text(sp.label),
-                          selected: s.shelfSpacing == sp,
-                          onSelected: (_) => widget.repository.updateSettings(
-                            s.copyWith(shelfSpacing: sp),
-                          ),
-                        ),
-                    ],
-                  ),
-                  const Divider(height: 24),
-                  ShelfStyleControls(
+                  ShelfDisplayControls(
                     settings: s,
                     onChanged: widget.repository.updateSettings,
-                  ),
-                  const Divider(height: 24),
-                  Text(
-                    ctx.l10n.progressAndRatingIndicators,
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  SwitchListTile(
-                    title: Text(ctx.l10n.progressInReadingBooks),
-                    value: s.showProgressReading,
-                    onChanged: (v) => widget.repository.updateSettings(
-                      s.copyWith(showProgressReading: v),
-                    ),
-                  ),
-                  SwitchListTile(
-                    title: Text(ctx.l10n.progressInToReadBooks),
-                    value: s.showProgressToRead,
-                    onChanged: (v) => widget.repository.updateSettings(
-                      s.copyWith(showProgressToRead: v),
-                    ),
-                  ),
-                  SwitchListTile(
-                    title: Text(ctx.l10n.ratingInFinishedBooks),
-                    value: s.showRatingFinished,
-                    onChanged: (v) => widget.repository.updateSettings(
-                      s.copyWith(showRatingFinished: v),
-                    ),
-                  ),
-                  SwitchListTile(
-                    title: Text(ctx.l10n.progressInAbandonedBooks),
-                    value: s.showProgressAbandoned,
-                    onChanged: (v) => widget.repository.updateSettings(
-                      s.copyWith(showProgressAbandoned: v),
-                    ),
-                  ),
-                  const Divider(height: 20),
-                  Text(
-                    ctx.l10n.visualElements,
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  SwitchListTile(
-                    title: Text(ctx.l10n.bookCountPerShelf),
-                    value: s.showShelfBookCount,
-                    onChanged: (v) => widget.repository.updateSettings(
-                      s.copyWith(showShelfBookCount: v),
-                    ),
-                  ),
-                  SwitchListTile(
-                    title: Text(ctx.l10n.goalBadges),
-                    value: s.showGoalBadges,
-                    onChanged: (v) => widget.repository.updateSettings(
-                      s.copyWith(showGoalBadges: v),
-                    ),
-                  ),
-                  SwitchListTile(
-                    title: Text(ctx.l10n.favoriteBadges),
-                    value: s.showFavoriteBadges,
-                    onChanged: (v) => widget.repository.updateSettings(
-                      s.copyWith(showFavoriteBadges: v),
-                    ),
-                  ),
-                  SwitchListTile(
-                    title: Text(ctx.l10n.shelfColors),
-                    value: s.showShelfColors,
-                    onChanged: (v) => widget.repository.updateSettings(
-                      s.copyWith(showShelfColors: v),
-                    ),
                   ),
                 ],
               ),
@@ -1692,7 +1551,7 @@ class _ShelfSection extends StatelessWidget {
             Column(
               children: [
                 for (final book in books.take(5))
-                  _BookListTile(
+                  BookListTile(
                     book: book,
                     shelfName: shelf.name,
                     isSelected: vm.selectedBookIds.contains(book.id),
@@ -1754,7 +1613,7 @@ class _MergedSearchResultsView extends StatelessWidget {
         itemCount: books.length,
         itemBuilder: (context, i) {
           final b = books[i];
-          return _BookListTile(
+          return BookListTile(
             book: b,
             shelfName: shelfById[b.shelfId]?.name ?? '',
             isSelected: vm.selectedBookIds.contains(b.id),
@@ -1794,90 +1653,6 @@ class _MergedSearchResultsView extends StatelessWidget {
             onLongPress: () => vm.enterSelectionMode(b.id),
           );
         },
-      ),
-    );
-  }
-}
-
-class _BookListTile extends StatelessWidget {
-  const _BookListTile({
-    required this.book,
-    required this.shelfName,
-    required this.isSelected,
-    required this.selectionMode,
-    required this.onTap,
-    required this.onLongPress,
-  });
-
-  final Book book;
-  final String shelfName;
-  final bool isSelected;
-  final bool selectionMode;
-  final VoidCallback onTap;
-  final VoidCallback onLongPress;
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 10),
-      child: ListTile(
-        selected: isSelected,
-        leading: BookCoverThumbnail(book: book, width: 56, height: 84),
-        title: Text(book.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              book.primaryAuthor,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            Wrap(
-              spacing: 4,
-              children: [
-                Chip(
-                  visualDensity: VisualDensity.compact,
-                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  label: Text(context.l10n.bookListStatus(shelfName)),
-                ),
-                for (final genre in book.genres)
-                  Chip(
-                    visualDensity: VisualDensity.compact,
-                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    label: Text(context.l10n.bookListGenre(genre)),
-                  ),
-                if (book.pageCount != null)
-                  Chip(
-                    visualDensity: VisualDensity.compact,
-                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    label: Text(context.l10n.pageAbbreviation(book.pageCount!)),
-                  ),
-              ],
-            ),
-          ],
-        ),
-        trailing: selectionMode
-            ? Icon(
-                isSelected
-                    ? Icons.check_circle_rounded
-                    : Icons.radio_button_unchecked,
-              )
-            : (book.rating != null && book.rating! > 0)
-            ? Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    Icons.star_rounded,
-                    size: 16,
-                    color: Color(0xFFFFB703),
-                  ),
-                  const SizedBox(width: 2),
-                  Text(book.rating!.toStringAsFixed(1)),
-                ],
-              )
-            : null,
-        onTap: onTap,
-        onLongPress: onLongPress,
       ),
     );
   }
