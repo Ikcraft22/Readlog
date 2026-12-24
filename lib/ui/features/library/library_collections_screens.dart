@@ -35,6 +35,16 @@ class SeriesListScreen extends StatelessWidget {
           seriesMap.putIfAbsent(s.name, () => []);
         }
 
+        for (final name in seriesMap.keys) {
+          seriesMap[name]!.sort((a, b) {
+            final ai = a.seriesIndex;
+            final bi = b.seriesIndex;
+            if (ai != null && bi != null) return ai.compareTo(bi);
+            if (ai != null) return -1;
+            if (bi != null) return 1;
+            return a.title.toLowerCase().compareTo(b.title.toLowerCase());
+          });
+        }
         final sortedSeries = seriesMap.keys.toList()..sort();
 
         return Scaffold(
@@ -52,41 +62,75 @@ class SeriesListScreen extends StatelessWidget {
             padding: const EdgeInsets.all(16),
             children: [
               for (final name in sortedSeries)
-                Card(
-                  margin: const EdgeInsets.only(bottom: 12),
-                  child: ExpansionTile(
-                    title: Text(
-                      name,
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    subtitle: Text(
-                      context.l10n.seriesBooksCount(seriesMap[name]!.length),
-                    ),
-                    children: [
-                      for (final b in seriesMap[name]!)
-                        ListTile(
-                          leading: BookCoverThumbnail(
-                            book: b,
-                            width: 36,
-                            height: 54,
-                          ),
-                          title: Text(b.title),
-                          subtitle: Text(
-                            b.seriesIndex != null
-                                ? '#${b.seriesIndex!.toStringAsFixed(b.seriesIndex! % 1 == 0 ? 0 : 1)} · ${b.primaryAuthor}'
-                                : b.primaryAuthor,
-                          ),
-                          onTap: () => context.push('/book/${b.id}'),
+                Builder(
+                  builder: (context) {
+                    final group = seriesMap[name]!;
+                    final totalKey = name.trim().toLowerCase();
+                    final expectedTotal =
+                        repository.seriesTotalCounts[totalKey];
+                    final maxIndex = group
+                        .map((b) => b.seriesIndex?.ceil() ?? 0)
+                        .fold<int>(0, (a, b) => a > b ? a : b);
+                    final targetTotal = expectedTotal ?? maxIndex;
+                    final missing = targetTotal > group.length
+                        ? targetTotal - group.length
+                        : 0;
+                    final countLabel = expectedTotal != null
+                        ? '${group.length} / $expectedTotal libros'
+                        : context.l10n.seriesBooksCount(group.length);
+                    final subtitle = missing > 0
+                        ? '$countLabel · faltan $missing'
+                        : countLabel;
+                    return Card(
+                      margin: const EdgeInsets.only(bottom: 12),
+                      child: ExpansionTile(
+                        title: Text(
+                          name,
+                          style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
-                    ],
-                  ),
+                        subtitle: Text(subtitle),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              tooltip: 'Editar serie',
+                              icon: const Icon(Icons.edit_outlined),
+                              onPressed: () => _editSeriesDialog(
+                                context,
+                                name,
+                                expectedTotal,
+                              ),
+                            ),
+                            const Icon(Icons.expand_more_rounded),
+                          ],
+                        ),
+                        children: [
+                          for (final b in group)
+                            ListTile(
+                              leading: BookCoverThumbnail(
+                                book: b,
+                                width: 36,
+                                height: 54,
+                              ),
+                              title: Text(b.title),
+                              subtitle: Text(
+                                b.seriesIndex != null
+                                    ? '#${b.seriesIndex!.toStringAsFixed(b.seriesIndex! % 1 == 0 ? 0 : 1)} · ${b.primaryAuthor}'
+                                    : b.primaryAuthor,
+                              ),
+                              onTap: () => context.push('/book/${b.id}'),
+                            ),
+                        ],
+                      ),
+                    );
+                  },
                 ),
               Card(
                 child: ExpansionTile(
                   initiallyExpanded: sortedSeries.isEmpty,
                   title: Text(
                     context.l10n.standaloneBooks,
-                    style: TextStyle(fontWeight: FontWeight.bold),
+                    style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                   subtitle: Text(
                     context.l10n.standaloneBooksCount(standalone.length),
@@ -101,6 +145,15 @@ class SeriesListScreen extends StatelessWidget {
                         ),
                         title: Text(b.title),
                         subtitle: Text(b.primaryAuthor),
+                        trailing: IconButton(
+                          tooltip: 'Asignar a serie',
+                          icon: const Icon(Icons.playlist_add_rounded),
+                          onPressed: () => _assignToSeriesDialog(
+                            context,
+                            b,
+                            sortedSeries,
+                          ),
+                        ),
                         onTap: () => context.push('/book/${b.id}'),
                       ),
                   ],
@@ -110,6 +163,130 @@ class SeriesListScreen extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+
+  Future<void> _editSeriesDialog(
+    BuildContext context,
+    String currentName,
+    int? currentTotal,
+  ) async {
+    var name = currentName;
+    var totalText = currentTotal?.toString() ?? '';
+    final result = await showDialog<(String, int?)>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Editar serie'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextFormField(
+              initialValue: currentName,
+              autofocus: true,
+              decoration: InputDecoration(labelText: context.l10n.seriesName),
+              onChanged: (v) => name = v,
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
+              initialValue: totalText,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(
+                labelText: 'Total de libros en la serie (opcional)',
+              ),
+              onChanged: (v) => totalText = v.trim(),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(dialogContext.l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(
+              dialogContext,
+              (name.trim(), int.tryParse(totalText)),
+            ),
+            child: Text(dialogContext.l10n.save),
+          ),
+        ],
+      ),
+    );
+    if (result == null || result.$1.isEmpty) return;
+    final newName = result.$1;
+    final newTotal = result.$2;
+    if (newName != currentName) {
+      await repository.renameSeries(currentName, newName);
+    }
+    await repository.setSeriesTotalCount(
+      newName.trim().toLowerCase(),
+      newTotal,
+    );
+  }
+
+  Future<void> _assignToSeriesDialog(
+    BuildContext context,
+    Book book,
+    List<String> existingSeries,
+  ) async {
+    var selectedName = existingSeries.isNotEmpty ? existingSeries.first : '';
+    var indexText = '';
+    final result = await showDialog<(String, double?)>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Asignar a serie'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (existingSeries.isNotEmpty)
+              DropdownButtonFormField<String>(
+                initialValue: selectedName,
+                decoration: InputDecoration(labelText: context.l10n.seriesName),
+                items: [
+                  for (final s in existingSeries)
+                    DropdownMenuItem(value: s, child: Text(s)),
+                ],
+                onChanged: (v) {
+                  if (v != null) selectedName = v;
+                },
+              )
+            else
+              TextField(
+                autofocus: true,
+                decoration: InputDecoration(labelText: context.l10n.seriesName),
+                onChanged: (v) => selectedName = v.trim(),
+              ),
+            const SizedBox(height: 12),
+            TextField(
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              decoration: const InputDecoration(
+                labelText: 'Número en la serie (opcional)',
+              ),
+              onChanged: (v) => indexText = v.trim(),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(dialogContext.l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(
+              dialogContext,
+              (selectedName.trim(), double.tryParse(indexText)),
+            ),
+            child: Text(dialogContext.l10n.save),
+          ),
+        ],
+      ),
+    );
+    if (result == null || result.$1.isEmpty) return;
+    await repository.upsertBook(
+      book.copyWith(seriesName: result.$1, seriesIndex: result.$2),
+      cacheCover: false,
     );
   }
 

@@ -4782,6 +4782,162 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{days, plural, =1{1 día} other{{days} días}}'**
   String widgetStreakDays(int days);
+
+  /// No description provided for @catalogBookCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{0 libros} =1{1 libro} other{{count} libros}}'**
+  String catalogBookCount(int count);
+
+  /// No description provided for @shelfSortTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Ordenar estantes'**
+  String get shelfSortTooltip;
+
+  /// No description provided for @shelfSortManual.
+  ///
+  /// In es, this message translates to:
+  /// **'Orden manual'**
+  String get shelfSortManual;
+
+  /// No description provided for @shelfSortAlphaAsc.
+  ///
+  /// In es, this message translates to:
+  /// **'Alfabético (A–Z)'**
+  String get shelfSortAlphaAsc;
+
+  /// No description provided for @shelfSortAlphaDesc.
+  ///
+  /// In es, this message translates to:
+  /// **'Alfabético (Z–A)'**
+  String get shelfSortAlphaDesc;
+
+  /// No description provided for @shelfSortBookCount.
+  ///
+  /// In es, this message translates to:
+  /// **'Por cantidad de libros'**
+  String get shelfSortBookCount;
+
+  /// No description provided for @shelfIconLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Icono'**
+  String get shelfIconLabel;
+
+  /// No description provided for @shelfColorLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Color'**
+  String get shelfColorLabel;
+
+  /// No description provided for @editShelfTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar estante'**
+  String get editShelfTitle;
+
+  /// No description provided for @newShelfTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo estante'**
+  String get newShelfTitle;
+
+  /// No description provided for @editAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar'**
+  String get editAction;
+
+  /// No description provided for @catalogSelectedCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 seleccionado} other{{count} seleccionados}}'**
+  String catalogSelectedCount(int count);
+
+  /// No description provided for @catalogSelectAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Seleccionar todo'**
+  String get catalogSelectAll;
+
+  /// No description provided for @catalogDeleteSelectedConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{¿Eliminar el elemento seleccionado? Se quitará de los libros que lo usen.} other{¿Eliminar los {count} elementos seleccionados? Se quitarán de los libros que los usen.}}'**
+  String catalogDeleteSelectedConfirm(int count);
+
+  /// No description provided for @emptyTagsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no tienes etiquetas'**
+  String get emptyTagsTitle;
+
+  /// No description provided for @emptyTagsSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Crea etiquetas para organizar tus libros por tema, estado de ánimo o colección.'**
+  String get emptyTagsSubtitle;
+
+  /// No description provided for @addTagButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir etiqueta'**
+  String get addTagButton;
+
+  /// No description provided for @emptyGenresTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no tienes géneros'**
+  String get emptyGenresTitle;
+
+  /// No description provided for @addGenreButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir género'**
+  String get addGenreButton;
+
+  /// No description provided for @openDedicatedCatalogs.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir vista detallada'**
+  String get openDedicatedCatalogs;
+
+  /// No description provided for @shelfSystemBadge.
+  ///
+  /// In es, this message translates to:
+  /// **'Del sistema'**
+  String get shelfSystemBadge;
+
+  /// No description provided for @shelfOnlyWithBooks.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo con libros'**
+  String get shelfOnlyWithBooks;
+
+  /// No description provided for @shelfReadingProgress.
+  ///
+  /// In es, this message translates to:
+  /// **'Progreso promedio: {percent} %'**
+  String shelfReadingProgress(int percent);
+
+  /// No description provided for @catalogDuplicateTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Posible duplicado'**
+  String get catalogDuplicateTitle;
+
+  /// No description provided for @catalogDuplicateBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya existe «{existing}», que es similar a «{candidate}» (diferencia de tildes o mayúsculas). ¿Quieres añadirlo de todos modos?'**
+  String catalogDuplicateBody(String existing, String candidate);
+
+  /// No description provided for @catalogAddAnyway.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir de todos modos'**
+  String get catalogAddAnyway;
 }
 
 class _AppLocalizationsDelegate

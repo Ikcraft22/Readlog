@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../data/repositories/readlog_repository.dart';
 import '../../../domain/models/book.dart';
+import '../../../domain/models/reading_activity.dart';
 import '../../../domain/use_cases/library_deduplicator.dart';
 import '../../../l10n/context_localizations.dart';
+import '../settings/settings_search_index.dart';
 
 /// Pantalla para unificar autores y géneros escritos de forma distinta.
 ///
@@ -148,14 +151,202 @@ class _LibraryTidyScreenState extends State<LibraryTidyScreen> {
                 ),
               if (suggestions.isEmpty)
                 Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 32),
+                  padding: const EdgeInsets.symmetric(vertical: 16),
                   child: Center(child: Text(l10n.tidyLibraryEmpty)),
                 ),
               for (final s in suggestions) _buildSuggestion(context, s),
+              ..._buildExtendedScanners(context),
             ],
           ),
         );
       },
+    );
+  }
+
+  List<Widget> _buildExtendedScanners(BuildContext context) {
+    final books = widget.repository.books;
+    final theme = Theme.of(context);
+
+    // 1. Probable duplicates: same ISBN or same normalized title + primary author.
+    final byIsbn = <String, List<Book>>{};
+    final byTitleAuthor = <String, List<Book>>{};
+    for (final b in books) {
+      final isbn = (b.isbn13 ?? b.isbn10 ?? '').replaceAll(RegExp(r'\D'), '');
+      if (isbn.length >= 10) {
+        byIsbn.putIfAbsent(isbn, () => []).add(b);
+      }
+      final key =
+          '${normalizeSearchText(b.title)}|${normalizeSearchText(b.primaryAuthor)}';
+      byTitleAuthor.putIfAbsent(key, () => []).add(b);
+    }
+    final duplicateGroups = <String, List<Book>>{};
+    for (final entry in byIsbn.entries) {
+      if (entry.value.length > 1) {
+        duplicateGroups['isbn:${entry.key}'] = entry.value;
+      }
+    }
+    for (final entry in byTitleAuthor.entries) {
+      if (entry.value.length > 1) {
+        final ids = (entry.value.map((b) => b.id).toList()..sort()).join(',');
+        duplicateGroups.putIfAbsent(ids, () => entry.value);
+      }
+    }
+
+    // 2. Incomplete metadata.
+    final noCover = books
+        .where(
+          (b) =>
+              (b.localCoverPath == null || b.localCoverPath!.isEmpty) &&
+              (b.coverUrl == null || b.coverUrl!.isEmpty),
+        )
+        .toList();
+    final noPages = books
+        .where((b) => b.pageCount == null || b.pageCount! <= 0)
+        .toList();
+    final shelfIds = widget.repository.shelves.map((s) => s.id).toSet();
+    final noShelf = books.where((b) => !shelfIds.contains(b.shelfId)).toList();
+
+    // 3. Orphan series (0 books).
+    final usedSeriesNames = books
+        .map((b) => b.seriesName?.trim().toLowerCase())
+        .whereType<String>()
+        .where((s) => s.isNotEmpty)
+        .toSet();
+    final orphanSeries = widget.repository.series
+        .where((s) => !usedSeriesNames.contains(s.name.trim().toLowerCase()))
+        .toList();
+
+    return [
+      if (duplicateGroups.isNotEmpty) ...[
+        const SizedBox(height: 16),
+        Text('Duplicados probables', style: theme.textTheme.titleMedium),
+        const SizedBox(height: 8),
+        for (final group in duplicateGroups.values)
+          Card(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.copy_all_outlined),
+                  title: Text(group.first.title),
+                  subtitle: Text(
+                    '${group.length} copias posibles · ${group.first.primaryAuthor}',
+                  ),
+                ),
+                for (final b in group)
+                  ListTile(
+                    dense: true,
+                    contentPadding: const EdgeInsets.only(left: 56, right: 16),
+                    title: Text(b.title),
+                    subtitle: Text(
+                      b.isbn13 ?? b.isbn10 ?? b.primaryAuthor,
+                    ),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => context.push('/book/${b.id}'),
+                  ),
+              ],
+            ),
+          ),
+      ],
+      if (noCover.isNotEmpty || noPages.isNotEmpty || noShelf.isNotEmpty) ...[
+        const SizedBox(height: 16),
+        Text('Metadatos incompletos', style: theme.textTheme.titleMedium),
+        const SizedBox(height: 8),
+        if (noCover.isNotEmpty)
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.image_not_supported_outlined),
+              title: const Text('Sin portada'),
+              subtitle: Text('${noCover.length} libros'),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => _showBookListSheet(context, 'Libros sin portada', noCover),
+            ),
+          ),
+        if (noPages.isNotEmpty)
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.menu_book_outlined),
+              title: const Text('Sin número de páginas'),
+              subtitle: Text('${noPages.length} libros'),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () =>
+                  _showBookListSheet(context, 'Libros sin páginas', noPages),
+            ),
+          ),
+        if (noShelf.isNotEmpty)
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.shelves),
+              title: const Text('Sin estante asignado'),
+              subtitle: Text('${noShelf.length} libros'),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () =>
+                  _showBookListSheet(context, 'Libros sin estante', noShelf),
+            ),
+          ),
+      ],
+      if (orphanSeries.isNotEmpty) ...[
+        const SizedBox(height: 16),
+        Text('Series huérfanas (0 libros)', style: theme.textTheme.titleMedium),
+        const SizedBox(height: 8),
+        for (final s in orphanSeries)
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.collections_bookmark_outlined),
+              title: Text(s.name),
+              subtitle: const Text('0 libros'),
+              trailing: TextButton(
+                onPressed: _working ? null : () => _deleteOrphanSeries(s),
+                child: Text(context.l10n.delete),
+              ),
+            ),
+          ),
+      ],
+    ];
+  }
+
+  Future<void> _deleteOrphanSeries(BookSeries series) async {
+    setState(() => _working = true);
+    final now = DateTime.now().toUtc();
+    await widget.repository.upsertSeries(
+      BookSeries(
+        id: series.id,
+        name: series.name,
+        description: series.description,
+        updatedAt: now,
+        deletedAt: now,
+      ),
+    );
+    if (mounted) setState(() => _working = false);
+  }
+
+  void _showBookListSheet(
+    BuildContext context,
+    String title,
+    List<Book> books,
+  ) {
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => ListView(
+        shrinkWrap: true,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            child: Text(title, style: Theme.of(context).textTheme.titleMedium),
+          ),
+          for (final b in books)
+            ListTile(
+              title: Text(b.title),
+              subtitle: Text(b.primaryAuthor),
+              trailing: const Icon(Icons.edit_outlined),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                context.push('/book/${b.id}');
+              },
+            ),
+        ],
+      ),
     );
   }
 

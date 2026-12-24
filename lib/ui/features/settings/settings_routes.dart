@@ -6,6 +6,7 @@ import 'about_screen.dart';
 import 'account_screen.dart';
 import 'background_settings_screen.dart';
 import 'calendar_settings_screen.dart';
+import 'catalog_entries_screen.dart';
 import 'catalog_keys_settings_screen.dart';
 import 'cover_colors_screen.dart';
 import 'home_widgets_settings_screen.dart';
@@ -18,6 +19,7 @@ import 'reminders_settings_screen.dart';
 import 'settings_placeholder_screen.dart';
 import 'settings_screen.dart';
 import 'shelf_settings_screen.dart';
+import 'shelves_settings_screen.dart';
 import 'sync_settings_screen.dart';
 import 'theme_settings_screen.dart';
 
@@ -107,6 +109,24 @@ List<GoRoute> settingsRoutes({
       GoRoute(
         path: 'about',
         builder: (_, _) => AboutScreen(appVersionLoader: appVersionLoader),
+      ),
+      GoRoute(
+        path: 'shelves',
+        builder: (_, _) => ShelvesSettingsScreen(repository: repository),
+      ),
+      GoRoute(
+        path: 'genres',
+        builder: (_, _) => CatalogEntriesSettingsScreen(
+          repository: repository,
+          kind: CatalogEntryKind.genre,
+        ),
+      ),
+      GoRoute(
+        path: 'tags',
+        builder: (_, _) => CatalogEntriesSettingsScreen(
+          repository: repository,
+          kind: CatalogEntryKind.tag,
+        ),
       ),
     ],
   ),

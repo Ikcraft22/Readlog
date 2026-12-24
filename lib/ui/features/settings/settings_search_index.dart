@@ -24,6 +24,9 @@ abstract final class SettingsRoutes {
   static const koboSync = '/settings/kobo-sync';
   static const about = '/settings/about';
   static const homeWidgets = '/settings/home-widgets';
+  static const shelves = '/settings/shelves';
+  static const genres = '/settings/genres';
+  static const tags = '/settings/tags';
 
   /// Pantalla provisional de una fila cuya tarea J aún no se construye.
   static String soon(String id) => '/settings/soon/$id';
@@ -230,21 +233,21 @@ List<SettingsEntry> buildSettingsEntries(
       section: SettingsSection.library,
       icon: Icons.shelves,
       title: l10n.shelves,
-      route: SettingsRoutes.soon('shelves'),
+      route: SettingsRoutes.shelves,
     ),
     SettingsEntry(
       id: 'genres',
       section: SettingsSection.library,
       icon: Icons.category_outlined,
       title: l10n.genres,
-      route: SettingsRoutes.soon('genres'),
+      route: SettingsRoutes.genres,
     ),
     SettingsEntry(
       id: 'tags',
       section: SettingsSection.library,
       icon: Icons.label_outline,
       title: l10n.tags,
-      route: SettingsRoutes.soon('tags'),
+      route: SettingsRoutes.tags,
     ),
     SettingsEntry(
       id: 'series',

@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../data/repositories/readlog_repository.dart';
 import '../../../domain/models/shelf.dart';
 import '../../../l10n/context_localizations.dart';
+import '../settings/catalog_entries_screen.dart';
+import '../settings/shelves_settings_screen.dart';
 
 class LibraryCatalogManager extends StatefulWidget {
   const LibraryCatalogManager({super.key, required this.repository});
@@ -49,6 +51,11 @@ class _LibraryCatalogManagerState extends State<LibraryCatalogManager>
           appBar: AppBar(
             title: Text(l10n.libraryCatalogsTitle),
             actions: [
+              IconButton(
+                tooltip: l10n.openDedicatedCatalogs,
+                onPressed: _openDedicatedScreen,
+                icon: const Icon(Icons.open_in_new_rounded),
+              ),
               IconButton(
                 tooltip: l10n.add,
                 onPressed: _createEntry,
@@ -186,6 +193,23 @@ class _LibraryCatalogManagerState extends State<LibraryCatalogManager>
         );
       },
     );
+  }
+
+  void _openDedicatedScreen() {
+    final screen = switch (_CatalogKind.values[_selectedTab]) {
+      _CatalogKind.shelf => ShelvesSettingsScreen(
+        repository: widget.repository,
+      ),
+      _CatalogKind.genre => CatalogEntriesSettingsScreen(
+        repository: widget.repository,
+        kind: CatalogEntryKind.genre,
+      ),
+      _CatalogKind.tag => CatalogEntriesSettingsScreen(
+        repository: widget.repository,
+        kind: CatalogEntryKind.tag,
+      ),
+    };
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
   }
 
   Future<void> _createEntry() async {

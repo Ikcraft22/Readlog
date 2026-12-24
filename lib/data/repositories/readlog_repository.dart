@@ -49,6 +49,7 @@ class ReadlogRepository extends ChangeNotifier {
   List<String> _recentSearches = const [];
   List<String> _genresCatalog = List.of(ReadlogCatalogs.defaultGenres);
   List<String> _tagsCatalog = const [];
+  Map<String, int> _seriesTotalCounts = const {};
 
   UserProfile _profile = const UserProfile();
   AppSettings _settings = const AppSettings();
@@ -74,6 +75,7 @@ class ReadlogRepository extends ChangeNotifier {
   List<String> get recentSearches => _recentSearches;
   List<String> get genresCatalog => _genresCatalog;
   List<String> get tagsCatalog => _tagsCatalog;
+  Map<String, int> get seriesTotalCounts => _seriesTotalCounts;
 
   UserProfile get profile => _profile;
   AppSettings get settings => _settings;
@@ -207,10 +209,42 @@ class ReadlogRepository extends ChangeNotifier {
     final tagRows = await (_db.select(
       _db.tagsTable,
     )..where((t) => t.deletedAt.isNull())).get();
-    _tagsCatalog = {
+    final allTags = {
       ...tagRows.map((r) => r.name),
       ..._books.expand((book) => book.tags),
     }.toList()..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+    final tagOrderPref = await (_db.select(
+      _db.appPreferencesTable,
+    )..where((t) => t.key.equals('tags_order'))).getSingleOrNull();
+    if (tagOrderPref != null) {
+      final savedOrder = (jsonDecode(tagOrderPref.valueJson) as List)
+          .cast<String>();
+      final orderMap = {
+        for (var i = 0; i < savedOrder.length; i++)
+          savedOrder[i].toLowerCase(): i,
+      };
+      allTags.sort((a, b) {
+        final ai = orderMap[a.toLowerCase()];
+        final bi = orderMap[b.toLowerCase()];
+        if (ai != null && bi != null) return ai.compareTo(bi);
+        if (ai != null) return -1;
+        if (bi != null) return 1;
+        return a.toLowerCase().compareTo(b.toLowerCase());
+      });
+    }
+    _tagsCatalog = allTags;
+    final seriesCountsPref = await (_db.select(
+      _db.appPreferencesTable,
+    )..where((t) => t.key.equals('series_total_counts'))).getSingleOrNull();
+    if (seriesCountsPref != null) {
+      final raw = jsonDecode(seriesCountsPref.valueJson) as Map<String, dynamic>;
+      _seriesTotalCounts = {
+        for (final entry in raw.entries)
+          if (entry.value is num) entry.key: (entry.value as num).toInt(),
+      };
+    } else {
+      _seriesTotalCounts = const {};
+    }
 
     await _loadPreferences();
     notifyListeners();
@@ -663,7 +697,11 @@ class ReadlogRepository extends ChangeNotifier {
     return updated;
   }
 
-  Future<void> createCustomShelf(String name) async {
+  Future<void> createCustomShelf(
+    String name, {
+    String iconKey = 'auto_stories',
+    int colorHex = 0xFF6C8EF5,
+  }) async {
     final cleanName = name.trim();
     if (cleanName.isEmpty) throw const FormatException('Shelf name is empty');
     final now = DateTime.now().toUtc();
@@ -672,6 +710,8 @@ class ReadlogRepository extends ChangeNotifier {
         id: _uuid.v4(),
         name: cleanName,
         slug: ShelfSlug.custom,
+        iconKey: iconKey,
+        colorHex: colorHex,
         sortOrder: _shelves.length,
         updatedAt: now,
       ),
@@ -804,6 +844,59 @@ class ReadlogRepository extends ChangeNotifier {
         );
     await _enqueueSync('purchase', updated.id, 'upsert');
     await reloadAll();
+  }
+
+  Future<void> setSeriesTotalCount(String seriesKey, int? total) async {
+    final updated = Map<String, int>.of(_seriesTotalCounts);
+    if (total == null || total <= 0) {
+      updated.remove(seriesKey);
+    } else {
+      updated[seriesKey] = total;
+    }
+    _seriesTotalCounts = updated;
+    await _db
+        .into(_db.appPreferencesTable)
+        .insertOnConflictUpdate(
+          AppPreferencesTableCompanion.insert(
+            key: 'series_total_counts',
+            valueJson: jsonEncode(updated),
+            updatedAt: DateTime.now().toUtc(),
+          ),
+        );
+    notifyListeners();
+  }
+
+  Future<void> renameSeries(String oldName, String newName) async {
+    final cleanNew = newName.trim();
+    if (cleanNew.isEmpty || cleanNew == oldName) return;
+    final now = DateTime.now().toUtc();
+    final existing = _series
+        .where((s) => s.name.trim().toLowerCase() == oldName.trim().toLowerCase())
+        .firstOrNull;
+    if (existing != null) {
+      await upsertSeries(
+        BookSeries(
+          id: existing.id,
+          name: cleanNew,
+          description: existing.description,
+          updatedAt: now,
+        ),
+      );
+    }
+    final matchingBooks = _books
+        .where(
+          (b) => (b.seriesName ?? '').trim().toLowerCase() ==
+              oldName.trim().toLowerCase(),
+        )
+        .toList();
+    for (final book in matchingBooks) {
+      await upsertBook(book.copyWith(seriesName: cleanNew), cacheCover: false);
+    }
+    final oldTotal = _seriesTotalCounts[oldName.trim().toLowerCase()];
+    if (oldTotal != null) {
+      await setSeriesTotalCount(oldName.trim().toLowerCase(), null);
+      await setSeriesTotalCount(cleanNew.toLowerCase(), oldTotal);
+    }
   }
 
   Future<void> upsertSeries(BookSeries item) async {
@@ -993,6 +1086,41 @@ class ReadlogRepository extends ChangeNotifier {
       );
       await _enqueueSync('genre', row.id, 'delete');
     }
+    await reloadAll();
+  }
+
+  Future<void> reorderGenres(List<String> orderedNames) async {
+    final now = DateTime.now().toUtc();
+    final rows = await _db.select(_db.genresTable).get();
+    final rowByName = {
+      for (final row in rows.where((r) => r.deletedAt == null))
+        row.name.toLowerCase(): row,
+    };
+    for (var i = 0; i < orderedNames.length; i++) {
+      final row = rowByName[orderedNames[i].toLowerCase()];
+      if (row != null) {
+        await (_db.update(
+          _db.genresTable,
+        )..where((t) => t.id.equals(row.id))).write(
+          GenresTableCompanion(sortOrder: Value(i), updatedAt: Value(now)),
+        );
+        await _enqueueSync('genre', row.id, 'upsert');
+      }
+    }
+    await reloadAll();
+  }
+
+  Future<void> reorderTags(List<String> orderedNames) async {
+    final now = DateTime.now().toUtc();
+    await _db
+        .into(_db.appPreferencesTable)
+        .insertOnConflictUpdate(
+          AppPreferencesTableCompanion.insert(
+            key: 'tags_order',
+            valueJson: jsonEncode(orderedNames),
+            updatedAt: now,
+          ),
+        );
     await reloadAll();
   }
 

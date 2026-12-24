@@ -2720,4 +2720,113 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String catalogBookCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count libros',
+      one: '1 libro',
+      zero: '0 libros',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shelfSortTooltip => 'Ordenar estantes';
+
+  @override
+  String get shelfSortManual => 'Orden manual';
+
+  @override
+  String get shelfSortAlphaAsc => 'Alfabético (A–Z)';
+
+  @override
+  String get shelfSortAlphaDesc => 'Alfabético (Z–A)';
+
+  @override
+  String get shelfSortBookCount => 'Por cantidad de libros';
+
+  @override
+  String get shelfIconLabel => 'Icono';
+
+  @override
+  String get shelfColorLabel => 'Color';
+
+  @override
+  String get editShelfTitle => 'Editar estante';
+
+  @override
+  String get newShelfTitle => 'Nuevo estante';
+
+  @override
+  String get editAction => 'Editar';
+
+  @override
+  String catalogSelectedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count seleccionados',
+      one: '1 seleccionado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get catalogSelectAll => 'Seleccionar todo';
+
+  @override
+  String catalogDeleteSelectedConfirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '¿Eliminar los $count elementos seleccionados? Se quitarán de los libros que los usen.',
+      one: '¿Eliminar el elemento seleccionado? Se quitará de los libros que lo usen.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get emptyTagsTitle => 'Aún no tienes etiquetas';
+
+  @override
+  String get emptyTagsSubtitle =>
+      'Crea etiquetas para organizar tus libros por tema, estado de ánimo o colección.';
+
+  @override
+  String get addTagButton => 'Añadir etiqueta';
+
+  @override
+  String get emptyGenresTitle => 'Aún no tienes géneros';
+
+  @override
+  String get addGenreButton => 'Añadir género';
+
+  @override
+  String get openDedicatedCatalogs => 'Abrir vista detallada';
+
+  @override
+  String get shelfSystemBadge => 'Del sistema';
+
+  @override
+  String get shelfOnlyWithBooks => 'Solo con libros';
+
+  @override
+  String shelfReadingProgress(int percent) {
+    return 'Progreso promedio: $percent %';
+  }
+
+  @override
+  String get catalogDuplicateTitle => 'Posible duplicado';
+
+  @override
+  String catalogDuplicateBody(String existing, String candidate) {
+    return 'Ya existe «$existing», que es similar a «$candidate» (diferencia de tildes o mayúsculas). ¿Quieres añadirlo de todos modos?';
+  }
+
+  @override
+  String get catalogAddAnyway => 'Añadir de todos modos';
 }
