@@ -756,6 +756,129 @@ class AppLocalizationsEs extends AppLocalizations {
   String get recommendations => 'Recomendaciones';
 
   @override
+  String get gutenbergOptionTitle => 'Libros gratuitos (Gutenberg)';
+
+  @override
+  String get gutenbergOptionSubtitle =>
+      'Dominio público: descarga el EPUB gratis';
+
+  @override
+  String get gutenbergSearchTitle => 'Gutenberg';
+
+  @override
+  String get gutenbergFreeBadge => 'Dominio público';
+
+  @override
+  String gutenbergDownloads(int count) {
+    return '$count descargas';
+  }
+
+  @override
+  String get gutenbergDownload => 'Descargar';
+
+  @override
+  String get gutenbergRead => 'Leer';
+
+  @override
+  String get gutenbergImporting => 'Añadiendo…';
+
+  @override
+  String get gutenbergNoResults =>
+      'No hay libros gratuitos que coincidan.\nPrueba otro título o autor.';
+
+  @override
+  String get gutenbergSearchError =>
+      'No se pudo buscar en Gutenberg. Inténtalo de nuevo.';
+
+  @override
+  String get gutenbergImportError =>
+      'No se pudo añadir el libro. Inténtalo de nuevo.';
+
+  @override
+  String gutenbergAddedToReading(String title) {
+    return '\"$title\" añadido a Por leer.';
+  }
+
+  @override
+  String get done => 'Listo';
+
+  @override
+  String get ebookNoEpub => 'Este libro no tiene un archivo EPUB.';
+
+  @override
+  String get ebookLoadError => 'No se pudo abrir el ebook. Inténtalo de nuevo.';
+
+  @override
+  String get ebookReaderSettings => 'Ajustar lectura';
+
+  @override
+  String get ebookFontSize => 'Tamaño de letra';
+
+  @override
+  String get ebookLineHeight => 'Interlineado';
+
+  @override
+  String get ebookTheme => 'Tema';
+
+  @override
+  String get ebookThemeLight => 'Claro';
+
+  @override
+  String get ebookThemeSepia => 'Sepia';
+
+  @override
+  String get ebookThemeDark => 'Oscuro';
+
+  @override
+  String get ebookUseGlobalSettings => 'Usar ajustes globales';
+
+  @override
+  String get ebookSaveAsDefaults => 'Guardar como predeterminadas';
+
+  @override
+  String get ebookChapters => 'Capítulos';
+
+  @override
+  String ebookChapterNumber(int number) {
+    return 'Capítulo $number';
+  }
+
+  @override
+  String ebookChapterOf(int current, int total) {
+    return 'Capítulo $current de $total';
+  }
+
+  @override
+  String get ebookPreviousChapter => 'Capítulo anterior';
+
+  @override
+  String get ebookNextChapter => 'Capítulo siguiente';
+
+  @override
+  String get ebookAddEbook => 'Agregar Ebook';
+
+  @override
+  String get ebookAddEpubFile => 'Elegir archivo EPUB';
+
+  @override
+  String get ebookSearchGutenbergForBook => 'Buscar en Gutenberg';
+
+  @override
+  String get ebookRemoveEbook => 'Quitar ebook';
+
+  @override
+  String get ebookEpubAttached => 'EPUB añadido al libro.';
+
+  @override
+  String get ebookEpubRemoved => 'EPUB eliminado del libro.';
+
+  @override
+  String get ebookPickEpub => 'Selecciona un archivo .epub';
+
+  @override
+  String get ebookInvalidEpub => 'El archivo no es un EPUB válido.';
+
+  @override
   String addedToBulkQueue(String title) {
     return 'Añadido a lote: $title';
   }

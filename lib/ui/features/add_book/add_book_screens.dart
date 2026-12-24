@@ -68,6 +68,17 @@ Future<void> showAddBookOptionsSheet(
                   context.go('/explore');
                 },
               ),
+              ListTile(
+                leading: const CircleAvatar(
+                  child: Icon(Icons.menu_book_outlined),
+                ),
+                title: Text(ctx.l10n.gutenbergOptionTitle),
+                subtitle: Text(ctx.l10n.gutenbergOptionSubtitle),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  context.push('/add-book/gutenberg');
+                },
+              ),
             ],
           ),
         ),

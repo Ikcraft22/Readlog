@@ -35,7 +35,7 @@ Estados: `[ ]` pendiente, `[x]` hecho y verificado, `[!]` hecho en lo posible, f
 Último registro completo:
 
 - `flutter analyze --no-fatal-infos`: sin errores ni warnings; ~135 infos y deprecaciones.
-- `flutter test`: 203 pruebas pasan (`All tests passed!`, 24 dic). Registros anteriores: 93 al cerrar E2, 103 en J14, 149 en J11, 193 tras corregir `settings_test.dart` y 196 en J6.
+- `flutter test`: 226 pruebas pasan (`All tests passed!`, 24 dic). Registros anteriores: 93 al cerrar E2, 103 en J14, 149 en J11, 193 tras corregir `settings_test.dart`, 196 en J6, 203 en J12 y L1.
 - `flutter build apk --debug`, `flutter build apk --release` y `flutter build windows`: compilan. Iker confirmó el 20 dic que compilan después de J1–J15. Último tamaño medido del APK release: 106,3 MB (19 dic).
 - Comando de formato: `dart format --output=none --set-exit-if-changed lib test`.
 - Los parches del 17 dic se aplicaron sin compilar; después se ejecutó análisis y pruebas en el equipo de Iker (Windows).
@@ -95,6 +95,13 @@ Estados: `[ ]` pendiente, `[x]` hecho y verificado, `[!]` hecho en lo posible, f
   - Medición de APK (release, android-arm64): 62.842.063 bytes sin la dependencia → 62.842.679 con ella (**+616 bytes**); hoy ningún código la importa y el tree-shaking la elimina, el costo real lo medirá L2 al usarla.
   - `xml` bajó de 7.2.0 a 6.6.1 por la restricción del paquete; es transitiva, sin uso directo en el código.
 
+- **L2 Buscar en Gutenberg y lector básico** (24 dic; pendiente de validación en dispositivo):
+  - Backend: `GutenbergService` (búsqueda y descarga EPUB por Gutendex), `EbookService` (`.epub` en almacenamiento privado, capítulos aplanados y metadatos con `epub_pro`), `EbookImportService` (`importFromGutenberg`, `attachFromGutenberg`, `attachEpub`) y `EbookReaderPrefs` por libro; ajustes globales del lector en `AppSettings`.
+  - Esquema v5: `books` gana `ebook_path`, `ebook_chapter_index`, `ebook_position_cfi` y `ebook_reader_prefs_json` con migración `from < 5`.
+  - UI: «Libros gratuitos (Gutenberg)» en el botón + (resultados que no se cierran, «Descargar»→«Leer», libro en «Por leer», marca los ya existentes); «Agregar Ebook»/«Quitar ebook» en la ficha; lector en `/reader/:bookId` con `HtmlWidget` (`flutter_widget_from_html_core`, sin WebView), posición `{"scroll": fracción}`, lista de capítulos, ajustes globales+por libro y sesiones con `chaptersRead`.
+  - Pruebas: unitarias de Gutendex/EbookService/importación/progreso y widget del lector con parser falso. 226 pruebas en verde.
+  - APK release android-arm64: 64.481.403 bytes (+1,64 MB sobre la medición de L1; `flutter_widget_from_html_core`, `html`, `csslib` y `epub_pro`/`archive`).
+
 - **J12 Series, ordenar, importar y exportar** (24 dic; pendiente de validación en dispositivo):
   - Series (`/library/series`) y Ordenar biblioteca ya existían; sus filas del índice no cambiaron.
   - `ImportExportSettingsScreen` reescrita: sección Exportar con cuatro grupos (`ExportGroup`: libros, lectura, biblioteca, cuenta) y checkboxes; sección Importar con una fila por plataforma (Goodreads, StoryGraph, Bookmory y copia de Readlog) que abre una hoja con instrucciones y el mismo selector de archivo, más la fila Kobo que enlaza a `/settings/kobo-sync`.
@@ -116,7 +123,6 @@ Estados: `[ ]` pendiente, `[x]` hecho y verificado, `[!]` hecho en lo posible, f
 | 7 | **J15 Ayuda e información** | Consejos (guías cortas con botón "Ir a"), Actualizaciones anteriores (`assets/changelog.md` por versión), Sugerencias (abre las incidencias del repositorio con `url_launcher`), Términos y Política de privacidad (`assets/legal/terms.md` y `privacy.md`, con el contenido ya publicado). La política debe describir los datos locales, la copia en `appDataFolder` de Drive y las consultas a Google Books y Open Library. "Repetir introducción" la activa H1. | Cada fila abre su contenido, hay prueba de widget y los textos de `assets/legal/` coinciden con los ya publicados. | Los textos legales publicados (Iker los aporta) |
 | 8 | **J16 Cierre de Configuración** | Buscador con todas las filas y subpantallas, prueba de ruta por fila, barrido de desbordes a 360, 768 y 1280 px con tema claro y oscuro (ampliar `visual_review_f6_test.dart`), sin claves ARB huérfanas ni textos en un idioma distinto al elegido. Actualizar este documento. | `flutter analyze --no-fatal-infos` y `flutter test` pasan; si falta revisión humana, `[!]` con entrada en sección 6. | Después de J5–J15 |
 | 10 | **H1 Onboarding** | Solo la primera vez, se puede omitir y repetir desde Configuración. Siete pasos: bienvenida; nombre; ritmo y duración de sesión; hora del recordatorio con permiso; meta anual de libros; "qué estás leyendo ahora"; estilo de estantería. Guarda en perfil, metas y recordatorios existentes. | Aparece solo la primera vez, los datos persisten y hay pruebas de widget. | Después de J5–J16 e I1; antes de L1–L3 |
-| 12 | **L2 Buscar en Gutenberg y lector básico** | L2a: opción "Libros gratuitos (Gutenberg)" en el botón +, con búsqueda por título y autor, descarga del EPUB y alta del libro con sus datos y portada; marca los que ya están en la biblioteca. Cambia la base: `schemaVersion` 5 con migración (regla 6). L2b: abrir el libro en la app, guardar la posición, registrar sesiones y avance. Revisar el tamaño del APK al terminar. | Pruebas de búsqueda con HTTP simulado, descarga, migración, posición y sesiones. | L1 |
 | 13 | **L3 Marcadores y citas desde el lector** | Seleccionar texto para guardarlo como cita o nota, y marcadores. | Pruebas de widget y persistencia. | L2 |
 | — | C13 Kobo real | Probar valoración, progreso y anotaciones con `KoboReader.sqlite`. | Importación verificada. | Archivo real |
 | — | C14 Lector USB | Probar en Windows con un lector tipo teclado; desconectarlo y verificar entrada manual. | ISBN escaneado busca el libro. | Lector físico |

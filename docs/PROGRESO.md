@@ -530,10 +530,14 @@ Rama de trabajo: `feature/plan-pendiente`
 - **Nota:** `xml` resuelve a 6.6.1 (antes 7.2.0) por la restricción de `epub_pro`; es transitiva y el código no la usa directamente.
 - **Verificación:** `flutter pub get`; `flutter analyze` sin errores; `flutter test` 203 pruebas en verde; dos builds release comparadas.
 
-### L2 — Buscar en Gutenberg y lector básico (entrevista 24 dic)
+### L2 — Buscar en Gutenberg y lector básico
 
-- **Estado:** [ ] En curso — decisiones tomadas; esquema v5 implementado.
-- **Esquema v5 (24 dic):** `books` gana `ebook_path`, `ebook_chapter_index`, `ebook_position_cfi` y `ebook_reader_prefs_json` (todas nullable); `Book` las expone en constructor, `copyWith`, `toJson`/`fromJson`; migración `from < 5` con `addColumn` ×4. Los tests de migración que simulan bases antiguas ahora borran también estas columnas. Pendiente: servicio Gutendex, pantalla de búsqueda/descarga, «Agregar Ebook», lector y sesiones.
+- **Estado:** [!] Hecho — pendiente de validación en dispositivo.
+- **Esquema v5 (24 dic):** `books` gana `ebook_path`, `ebook_chapter_index`, `ebook_position_cfi` y `ebook_reader_prefs_json` (todas nullable); `Book` las expone en constructor, `copyWith`, `toJson`/`fromJson`; migración `from < 5` con `addColumn` ×4. Los tests de migración que simulan bases antiguas ahora borran también estas columnas.
+- **Backend:** `GutenbergService` (búsqueda y descarga EPUB vía Gutendex, `http.Client` inyectable), `EbookService` (guarda el `.epub` en almacenamiento privado, aplanado de capítulos y metadatos con `epub_pro`, parser inyectable), `EbookImportService` (`importFromGutenberg`, `attachFromGutenberg`, `attachEpub`) y modelo `EbookReaderPrefs` (tamaño, interlineado, tema; JSON por libro en `ebook_reader_prefs_json`). `AppSettings` gana los ajustes globales del lector.
+- **UI:** opción «Libros gratuitos (Gutenberg)» en la hoja del botón + (`/add-book/gutenberg`, con modo `attachBookId` para adjuntar a un libro existente); pantalla de resultados que no se cierra y cambia «Descargar» por «Leer»; «Agregar Ebook» en la ficha del libro (archivo local o Gutenberg) y «Quitar ebook». Lector en `/reader/:bookId`: capítulos con `HtmlWidget` (`flutter_widget_from_html_core`, sin WebView), posición guardada como `{"scroll": fracción}` en `ebook_position_cfi`, lista de capítulos, ajustes globales+por libro, sesiones con `chaptersRead` y progreso por capítulos.
+- **Verificación:** `flutter test` 226 pruebas en verde (unitarias de Gutendex/EbookService/importación, progreso por capítulos, widget del lector con parser falso); `flutter analyze` sin errores en los archivos tocados.
+- **Medición APK:** release android-arm64 con `--analyze-size`: 64.481.403 bytes frente a los 62.842.679 de la medición de L1 (**+1,64 MB**); el desglose muestra `flutter_widget_from_html_core` 352 KB, `html` 210 KB y `csslib` 107 KB de símbolos Dart, más `epub_pro`/`archive`.
 - **Decisiones de la entrevista:**
   - Nueva opción «Libros gratuitos (Gutenberg)» en la hoja del botón +. La pantalla de resultados no se cierra al añadir: el libro se descarga, queda en «Por leer» y el botón «Descargar» del resultado pasa a «Leer».
   - El lector solo existe para ebooks. Los libros normales tienen la opción «Agregar Ebook», que permite **ambas** vías: elegir un archivo `.epub` del dispositivo o buscar el título en Gutenberg.

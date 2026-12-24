@@ -1441,6 +1441,228 @@ abstract class AppLocalizations {
   /// **'Recomendaciones'**
   String get recommendations;
 
+  /// No description provided for @gutenbergOptionTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Libros gratuitos (Gutenberg)'**
+  String get gutenbergOptionTitle;
+
+  /// No description provided for @gutenbergOptionSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Dominio público: descarga el EPUB gratis'**
+  String get gutenbergOptionSubtitle;
+
+  /// No description provided for @gutenbergSearchTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Gutenberg'**
+  String get gutenbergSearchTitle;
+
+  /// No description provided for @gutenbergFreeBadge.
+  ///
+  /// In es, this message translates to:
+  /// **'Dominio público'**
+  String get gutenbergFreeBadge;
+
+  /// No description provided for @gutenbergDownloads.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} descargas'**
+  String gutenbergDownloads(int count);
+
+  /// No description provided for @gutenbergDownload.
+  ///
+  /// In es, this message translates to:
+  /// **'Descargar'**
+  String get gutenbergDownload;
+
+  /// No description provided for @gutenbergRead.
+  ///
+  /// In es, this message translates to:
+  /// **'Leer'**
+  String get gutenbergRead;
+
+  /// No description provided for @gutenbergImporting.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadiendo…'**
+  String get gutenbergImporting;
+
+  /// No description provided for @gutenbergNoResults.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay libros gratuitos que coincidan.\nPrueba otro título o autor.'**
+  String get gutenbergNoResults;
+
+  /// No description provided for @gutenbergSearchError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo buscar en Gutenberg. Inténtalo de nuevo.'**
+  String get gutenbergSearchError;
+
+  /// No description provided for @gutenbergImportError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo añadir el libro. Inténtalo de nuevo.'**
+  String get gutenbergImportError;
+
+  /// No description provided for @gutenbergAddedToReading.
+  ///
+  /// In es, this message translates to:
+  /// **'\"{title}\" añadido a Por leer.'**
+  String gutenbergAddedToReading(String title);
+
+  /// No description provided for @done.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo'**
+  String get done;
+
+  /// No description provided for @ebookNoEpub.
+  ///
+  /// In es, this message translates to:
+  /// **'Este libro no tiene un archivo EPUB.'**
+  String get ebookNoEpub;
+
+  /// No description provided for @ebookLoadError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo abrir el ebook. Inténtalo de nuevo.'**
+  String get ebookLoadError;
+
+  /// No description provided for @ebookReaderSettings.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajustar lectura'**
+  String get ebookReaderSettings;
+
+  /// No description provided for @ebookFontSize.
+  ///
+  /// In es, this message translates to:
+  /// **'Tamaño de letra'**
+  String get ebookFontSize;
+
+  /// No description provided for @ebookLineHeight.
+  ///
+  /// In es, this message translates to:
+  /// **'Interlineado'**
+  String get ebookLineHeight;
+
+  /// No description provided for @ebookTheme.
+  ///
+  /// In es, this message translates to:
+  /// **'Tema'**
+  String get ebookTheme;
+
+  /// No description provided for @ebookThemeLight.
+  ///
+  /// In es, this message translates to:
+  /// **'Claro'**
+  String get ebookThemeLight;
+
+  /// No description provided for @ebookThemeSepia.
+  ///
+  /// In es, this message translates to:
+  /// **'Sepia'**
+  String get ebookThemeSepia;
+
+  /// No description provided for @ebookThemeDark.
+  ///
+  /// In es, this message translates to:
+  /// **'Oscuro'**
+  String get ebookThemeDark;
+
+  /// No description provided for @ebookUseGlobalSettings.
+  ///
+  /// In es, this message translates to:
+  /// **'Usar ajustes globales'**
+  String get ebookUseGlobalSettings;
+
+  /// No description provided for @ebookSaveAsDefaults.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar como predeterminadas'**
+  String get ebookSaveAsDefaults;
+
+  /// No description provided for @ebookChapters.
+  ///
+  /// In es, this message translates to:
+  /// **'Capítulos'**
+  String get ebookChapters;
+
+  /// No description provided for @ebookChapterNumber.
+  ///
+  /// In es, this message translates to:
+  /// **'Capítulo {number}'**
+  String ebookChapterNumber(int number);
+
+  /// No description provided for @ebookChapterOf.
+  ///
+  /// In es, this message translates to:
+  /// **'Capítulo {current} de {total}'**
+  String ebookChapterOf(int current, int total);
+
+  /// No description provided for @ebookPreviousChapter.
+  ///
+  /// In es, this message translates to:
+  /// **'Capítulo anterior'**
+  String get ebookPreviousChapter;
+
+  /// No description provided for @ebookNextChapter.
+  ///
+  /// In es, this message translates to:
+  /// **'Capítulo siguiente'**
+  String get ebookNextChapter;
+
+  /// No description provided for @ebookAddEbook.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar Ebook'**
+  String get ebookAddEbook;
+
+  /// No description provided for @ebookAddEpubFile.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir archivo EPUB'**
+  String get ebookAddEpubFile;
+
+  /// No description provided for @ebookSearchGutenbergForBook.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar en Gutenberg'**
+  String get ebookSearchGutenbergForBook;
+
+  /// No description provided for @ebookRemoveEbook.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar ebook'**
+  String get ebookRemoveEbook;
+
+  /// No description provided for @ebookEpubAttached.
+  ///
+  /// In es, this message translates to:
+  /// **'EPUB añadido al libro.'**
+  String get ebookEpubAttached;
+
+  /// No description provided for @ebookEpubRemoved.
+  ///
+  /// In es, this message translates to:
+  /// **'EPUB eliminado del libro.'**
+  String get ebookEpubRemoved;
+
+  /// No description provided for @ebookPickEpub.
+  ///
+  /// In es, this message translates to:
+  /// **'Selecciona un archivo .epub'**
+  String get ebookPickEpub;
+
+  /// No description provided for @ebookInvalidEpub.
+  ///
+  /// In es, this message translates to:
+  /// **'El archivo no es un EPUB válido.'**
+  String get ebookInvalidEpub;
+
   /// No description provided for @addedToBulkQueue.
   ///
   /// In es, this message translates to:

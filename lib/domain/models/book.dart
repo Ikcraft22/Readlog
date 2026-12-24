@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 /// Formatos físicos y digitales soportados para un libro.
 enum BookFormat {
   hardcover('hardcover', 'Tapa dura'),
@@ -137,8 +139,32 @@ class Book {
       (isbn13 != null && isbn13!.isNotEmpty) ? isbn13 : isbn10;
 
   double get progressFraction {
+    // Ebook con lectura empezada: progreso por capítulos + scroll.
+    if (ebookPath != null &&
+        ebookChapterIndex != null &&
+        chaptersTotal != null &&
+        chaptersTotal! > 0) {
+      final chapter = ebookChapterIndex!.clamp(0, chaptersTotal! - 1);
+      return ((chapter + ebookScrollFraction) / chaptersTotal!).clamp(0.0, 1.0);
+    }
     if (pageCount == null || pageCount! <= 0) return 0;
     return (currentPage / pageCount!).clamp(0.0, 1.0);
+  }
+
+  /// Fracción de scroll (0–1) dentro del capítulo actual del ebook.
+  /// `ebookPositionCfi` guarda un JSON `{"scroll": x}` (extensible a CFI).
+  double get ebookScrollFraction {
+    final raw = ebookPositionCfi;
+    if (raw == null) return 0;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map<String, dynamic>) {
+        return ((decoded['scroll'] as num?)?.toDouble() ?? 0).clamp(0.0, 1.0);
+      }
+    } on FormatException {
+      // Posición de un formato anterior o corrupta: se empieza arriba.
+    }
+    return 0;
   }
 
   int get progressPercent => (progressFraction * 100).round();

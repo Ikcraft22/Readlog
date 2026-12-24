@@ -4,7 +4,6 @@ import 'package:epub_pro/epub_pro.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../domain/models/book.dart';
-import '../../domain/models/shelf.dart';
 import '../repositories/readlog_repository.dart';
 import 'ebook_service.dart';
 import 'gutenberg_service.dart';
@@ -61,9 +60,34 @@ class EbookImportService {
     return repository.upsertBook(book);
   }
 
+  /// Descarga el EPUB de un resultado de Gutenberg y lo adjunta a un libro
+  /// existente (flujo «Agregar Ebook» → Buscar en Gutenberg).
+  Future<Book> attachFromGutenberg(Book book, GutenbergBookResult result) {
+    return gutenberg
+        .downloadEpub(result)
+        .then(
+          (bytes) => attachEpub(
+            book,
+            bytes,
+            coverUrl: book.coverUrl == null || book.coverUrl!.isEmpty
+                ? result.coverUrl
+                : null,
+            languageCode:
+                book.languageCode == null || book.languageCode!.isEmpty
+                ? result.language
+                : null,
+          ),
+        );
+  }
+
   /// Adjunta un EPUB ya descargado a un libro existente («Agregar Ebook»).
   /// Los libros físicos pasan a formato mixto; el resto a ebook.
-  Future<Book> attachEpub(Book book, Uint8List bytes) async {
+  Future<Book> attachEpub(
+    Book book,
+    Uint8List bytes, {
+    String? coverUrl,
+    String? languageCode,
+  }) async {
     final epubPath = await ebooks.saveEpub(book.id, bytes);
     final parsed = await _safeParse(bytes);
 
@@ -78,6 +102,8 @@ class EbookImportService {
       book.copyWith(
         format: physical ? BookFormat.mixed : BookFormat.ebook,
         ebookPath: epubPath,
+        coverUrl: coverUrl,
+        languageCode: languageCode,
         chaptersTotal: parsed == null
             ? book.chaptersTotal
             : EbookService.chapterCount(parsed),

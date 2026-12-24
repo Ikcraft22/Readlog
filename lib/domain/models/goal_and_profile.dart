@@ -445,6 +445,9 @@ class AppSettings {
     this.reminderMinute = 30,
     this.reminderDays = const [1, 2, 3, 4, 5, 6, 7],
     this.monthlySummaryNotification = true,
+    this.ebookFontScale = 1.0,
+    this.ebookLineHeight = 1.5,
+    this.ebookTheme = 'sepia',
     this.customThemes = const [],
     this.backgroundPhotoPath = '',
   });
@@ -480,6 +483,14 @@ class AppSettings {
   final int reminderMinute;
   final List<int> reminderDays;
   final bool monthlySummaryNotification;
+
+  /// Ajustes globales del lector de ebooks; cada libro puede sobreescribirlos
+  /// en `ebookReaderPrefsJson`.
+  final double ebookFontScale;
+  final double ebookLineHeight;
+
+  /// `light`, `sepia` u `dark`.
+  final String ebookTheme;
 
   /// Hasta [maxCustomThemes] temas propios. `themePreset` los referencia por id.
   final List<CustomTheme> customThemes;
@@ -529,6 +540,9 @@ class AppSettings {
     int? reminderMinute,
     List<int>? reminderDays,
     bool? monthlySummaryNotification,
+    double? ebookFontScale,
+    double? ebookLineHeight,
+    String? ebookTheme,
     List<CustomTheme>? customThemes,
     String? backgroundPhotoPath,
   }) {
@@ -570,6 +584,9 @@ class AppSettings {
       reminderDays: reminderDays ?? this.reminderDays,
       monthlySummaryNotification:
           monthlySummaryNotification ?? this.monthlySummaryNotification,
+      ebookFontScale: ebookFontScale ?? this.ebookFontScale,
+      ebookLineHeight: ebookLineHeight ?? this.ebookLineHeight,
+      ebookTheme: ebookTheme ?? this.ebookTheme,
       customThemes: customThemes ?? this.customThemes,
       backgroundPhotoPath: backgroundPhotoPath ?? this.backgroundPhotoPath,
     );
@@ -607,6 +624,9 @@ class AppSettings {
     'reminderMinute': reminderMinute,
     'reminderDays': reminderDays,
     'monthlySummaryNotification': monthlySummaryNotification,
+    'ebookFontScale': ebookFontScale,
+    'ebookLineHeight': ebookLineHeight,
+    'ebookTheme': ebookTheme,
     'customThemes': [for (final theme in customThemes) theme.toJson()],
     'backgroundPhotoPath': backgroundPhotoPath,
   };
@@ -705,6 +725,9 @@ class AppSettings {
             .toList(),
     monthlySummaryNotification:
         json['monthlySummaryNotification'] as bool? ?? true,
+    ebookFontScale: (json['ebookFontScale'] as num?)?.toDouble() ?? 1.0,
+    ebookLineHeight: (json['ebookLineHeight'] as num?)?.toDouble() ?? 1.5,
+    ebookTheme: json['ebookTheme'] as String? ?? 'sepia',
     backgroundPhotoPath: json['backgroundPhotoPath'] as String? ?? '',
   );
 }

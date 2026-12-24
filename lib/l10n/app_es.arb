@@ -478,6 +478,74 @@
   "searchTitleAuthorIsbnFilters": "Título, autor o ISBN con filtros",
   "addManually": "Agregar manualmente",
   "recommendations": "Recomendaciones",
+  "gutenbergOptionTitle": "Libros gratuitos (Gutenberg)",
+  "gutenbergOptionSubtitle": "Dominio público: descarga el EPUB gratis",
+  "gutenbergSearchTitle": "Gutenberg",
+  "gutenbergFreeBadge": "Dominio público",
+  "gutenbergDownloads": "{count} descargas",
+  "@gutenbergDownloads": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gutenbergDownload": "Descargar",
+  "gutenbergRead": "Leer",
+  "gutenbergImporting": "Añadiendo…",
+  "gutenbergNoResults": "No hay libros gratuitos que coincidan.\nPrueba otro título o autor.",
+  "gutenbergSearchError": "No se pudo buscar en Gutenberg. Inténtalo de nuevo.",
+  "gutenbergImportError": "No se pudo añadir el libro. Inténtalo de nuevo.",
+  "gutenbergAddedToReading": "\"{title}\" añadido a Por leer.",
+  "@gutenbergAddedToReading": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "done": "Listo",
+  "ebookNoEpub": "Este libro no tiene un archivo EPUB.",
+  "ebookLoadError": "No se pudo abrir el ebook. Inténtalo de nuevo.",
+  "ebookReaderSettings": "Ajustar lectura",
+  "ebookFontSize": "Tamaño de letra",
+  "ebookLineHeight": "Interlineado",
+  "ebookTheme": "Tema",
+  "ebookThemeLight": "Claro",
+  "ebookThemeSepia": "Sepia",
+  "ebookThemeDark": "Oscuro",
+  "ebookUseGlobalSettings": "Usar ajustes globales",
+  "ebookSaveAsDefaults": "Guardar como predeterminadas",
+  "ebookChapters": "Capítulos",
+  "ebookChapterNumber": "Capítulo {number}",
+  "@ebookChapterNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "ebookChapterOf": "Capítulo {current} de {total}",
+  "@ebookChapterOf": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "ebookPreviousChapter": "Capítulo anterior",
+  "ebookNextChapter": "Capítulo siguiente",
+  "ebookAddEbook": "Agregar Ebook",
+  "ebookAddEpubFile": "Elegir archivo EPUB",
+  "ebookSearchGutenbergForBook": "Buscar en Gutenberg",
+  "ebookRemoveEbook": "Quitar ebook",
+  "ebookEpubAttached": "EPUB añadido al libro.",
+  "ebookEpubRemoved": "EPUB eliminado del libro.",
+  "ebookPickEpub": "Selecciona un archivo .epub",
+  "ebookInvalidEpub": "El archivo no es un EPUB válido.",
   "addedToBulkQueue": "Añadido a lote: {title}",
   "@addedToBulkQueue": {
     "placeholders": {

@@ -13,7 +13,6 @@ import 'package:readlog/data/services/ebook_import_service.dart';
 import 'package:readlog/data/services/ebook_service.dart';
 import 'package:readlog/data/services/gutenberg_service.dart';
 import 'package:readlog/domain/models/book.dart';
-import 'package:readlog/domain/models/shelf.dart';
 
 const _epubBytes = [80, 75, 3, 4, 9, 9];
 
