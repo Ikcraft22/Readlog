@@ -7,6 +7,8 @@ import 'package:uuid/uuid.dart';
 import '../../../domain/models/book.dart';
 import '../../../domain/models/goal_and_profile.dart';
 import '../../../domain/models/shelf.dart';
+import '../../../domain/use_cases/color_group.dart';
+import '../../../data/services/cover_storage_service.dart';
 import '../../../data/repositories/readlog_repository.dart'
     show ReadlogRepository;
 
@@ -26,6 +28,7 @@ class LibraryViewModel extends ChangeNotifier {
   String? _searchError;
   BookSortOption _sortOption = BookSortOption.manual;
   LibraryFilter _filter = const LibraryFilter();
+  final Set<ColorGroup> _colorGroups = {};
   bool _selectionMode = false;
   final Set<String> _selectedBookIds = {};
 
@@ -36,6 +39,23 @@ class LibraryViewModel extends ChangeNotifier {
   BookSortOption get sortOption => _sortOption;
   LibraryFilter get filter => _filter;
   bool get selectionMode => _selectionMode;
+  Set<ColorGroup> get colorGroups => Set.unmodifiable(_colorGroups);
+
+  ColorGroup _colorGroup(Book book) => colorGroupOf(
+    book.spineColorHex ??
+        CoverStorageService.deterministicSpineColor(book.title),
+  );
+
+  /// Familias presentes en la biblioteca, más las que sigan elegidas.
+  List<ColorGroup> get availableColorGroups {
+    final present = {..._repo.books.map(_colorGroup), ..._colorGroups};
+    return ColorGroup.values.where(present.contains).toList();
+  }
+
+  void toggleColorGroup(ColorGroup group) {
+    if (!_colorGroups.remove(group)) _colorGroups.add(group);
+    notifyListeners();
+  }
   Set<String> get selectedBookIds => Set.unmodifiable(_selectedBookIds);
 
   void _onRepoChanged() {
@@ -96,6 +116,7 @@ class LibraryViewModel extends ChangeNotifier {
 
   void clearFilter() {
     _filter = const LibraryFilter();
+    _colorGroups.clear();
     notifyListeners();
   }
 
@@ -153,6 +174,9 @@ class LibraryViewModel extends ChangeNotifier {
         return false;
       }
 
+      if (_colorGroups.isNotEmpty && !_colorGroups.contains(_colorGroup(b))) {
+        return false;
+      }
       if (_filter.shelfIds.isNotEmpty &&
           !_filter.shelfIds.contains(b.shelfId)) {
         return false;

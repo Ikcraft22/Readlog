@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/constants/catalogs.dart';
 import '../../../data/services/cover_storage_service.dart';
+import '../../../domain/use_cases/spine_text_color.dart';
 import '../../../domain/models/book.dart';
 import '../../../domain/models/goal_and_profile.dart';
 
@@ -330,6 +331,7 @@ class _FallbackCover extends StatelessWidget {
       book.spineColorHex ??
           CoverStorageService.deterministicSpineColor(book.title),
     );
+    final textColor = spineTextColor(baseColor);
     return Container(
       width: width,
       height: height,
@@ -353,7 +355,7 @@ class _FallbackCover extends StatelessWidget {
                 maxLines: compact ? 2 : 4,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  color: Colors.white,
+                  color: textColor,
                   fontWeight: FontWeight.bold,
                   fontSize: width < 65 ? 9 : 11.5,
                   height: 1.15,
@@ -365,7 +367,7 @@ class _FallbackCover extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.78),
+                    color: textColor.withValues(alpha: 0.78),
                     fontSize: width < 65 ? 8 : 9.5,
                   ),
                 ),
@@ -428,8 +430,8 @@ class _SpineView extends StatelessWidget {
               book.title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: spineTextColor(spineColor),
                 fontSize: 10.5,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.3,

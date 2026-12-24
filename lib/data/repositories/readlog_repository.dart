@@ -11,6 +11,7 @@ import '../../domain/models/book.dart';
 import '../../domain/models/goal_and_profile.dart';
 import '../../domain/models/reading_activity.dart';
 import '../../domain/models/shelf.dart';
+import '../../domain/use_cases/cover_color.dart';
 import '../../domain/use_cases/sync_merger.dart';
 import '../local/app_database.dart';
 import '../services/cover_storage_service.dart';
@@ -319,6 +320,13 @@ class ReadlogRepository extends ChangeNotifier {
       );
       if (cached != null) {
         finalBook = finalBook.copyWith(localCoverPath: cached);
+        // Libro sin color propio: se toma de la portada recién descargada.
+        if (book.spineColorHex == null && _settings.extractCoverColors) {
+          final color = await _coverColorFromFile(cached);
+          if (color != null) {
+            finalBook = finalBook.copyWith(spineColorHex: color);
+          }
+        }
       }
     }
 
@@ -370,6 +378,54 @@ class ReadlogRepository extends ChangeNotifier {
     await _enqueueSync('book', finalBook.id, 'upsert');
     await reloadAll();
     return finalBook;
+  }
+
+  /// Libros con portada cuyo color sigue siendo el asignado por el título.
+  /// Los que tienen foto de lomo conservan el color del lomo.
+  List<Book> get booksPendingCoverColor => [
+    for (final book in _books)
+      if (_needsCoverColor(book)) book,
+  ];
+
+  bool _needsCoverColor(Book book) {
+    if (book.localSpinePath?.isNotEmpty ?? false) return false;
+    final hasCover =
+        (book.localCoverPath?.isNotEmpty ?? false) ||
+        (book.coverUrl?.trim().isNotEmpty ?? false);
+    return hasCover &&
+        (book.spineColorHex == null ||
+            book.spineColorHex ==
+                CoverStorageService.deterministicSpineColor(book.title));
+  }
+
+  /// Genera el color de los libros pendientes. Devuelve cuántos cambiaron; los
+  /// que no tienen una portada legible siguen pendientes.
+  Future<int> generateCoverColors() async {
+    if (kIsWeb) return 0;
+    var updated = 0;
+    for (final book in booksPendingCoverColor) {
+      var path = book.localCoverPath;
+      if (path == null || !File(path).existsSync()) {
+        path = await _covers.cacheNetworkCover(book.coverUrl ?? '', book.id);
+      }
+      if (path == null) continue;
+      final color = await _coverColorFromFile(path);
+      if (color == null) continue;
+      await upsertBook(
+        book.copyWith(localCoverPath: path, spineColorHex: color),
+        cacheCover: false,
+      );
+      updated++;
+    }
+    return updated;
+  }
+
+  Future<int?> _coverColorFromFile(String path) async {
+    try {
+      return await compute(dominantCoverColor, await File(path).readAsBytes());
+    } on FileSystemException {
+      return null;
+    }
   }
 
   Future<void> deleteBooks(List<String> bookIds) async {

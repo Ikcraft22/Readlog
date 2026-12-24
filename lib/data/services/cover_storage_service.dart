@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:ui';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
@@ -191,29 +190,5 @@ class CoverStorageService {
       (acc, c) => (acc * 31 + c) & 0x7fffffff,
     );
     return palette[hash % palette.length];
-  }
-
-  /// Extrae un color dominante aproximado de bytes de imagen sin bloquear el hilo principal.
-  static int extractApproximateColor(Uint8List bytes) {
-    if (bytes.length < 32) return 0xFF4A5568;
-    var r = 0;
-    var g = 0;
-    var b = 0;
-    var count = 0;
-    final step = (bytes.length / 64).floor().clamp(3, 4096);
-    for (var i = 16; i + 2 < bytes.length; i += step) {
-      r += bytes[i];
-      g += bytes[i + 1];
-      b += bytes[i + 2];
-      count++;
-    }
-    if (count == 0) return 0xFF4A5568;
-    final color = Color.fromARGB(
-      255,
-      (r ~/ count).clamp(40, 215),
-      (g ~/ count).clamp(40, 215),
-      (b ~/ count).clamp(40, 215),
-    );
-    return color.toARGB32();
   }
 }

@@ -17,6 +17,7 @@ abstract final class SettingsRoutes {
   static const readingSpeed = '/settings/reading-speed';
   static const calendar = '/settings/calendar';
   static const profileDesign = '/settings/profile-design';
+  static const coverColors = '/settings/cover-colors';
   static const reminders = '/settings/reminders';
   static const account = '/settings/account';
   static const notifications = '/settings/notifications';
@@ -204,7 +205,7 @@ List<SettingsEntry> buildSettingsEntries(
       icon: Icons.color_lens_outlined,
       title: l10n.settingsCoverColors,
       subtitle: l10n.settingsCoverColorsSubtitle,
-      route: SettingsRoutes.soon('cover-colors'),
+      route: SettingsRoutes.coverColors,
     ),
     SettingsEntry(
       id: 'import-export',

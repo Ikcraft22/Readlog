@@ -106,7 +106,7 @@ Base: los archivos de referencia de la app (`Agregar libro.md`, `Configuracion.m
 | Estantes y visualización | Pendiente | J6. |
 | Diseño del perfil (tarjetas, vista de estantes, orden) | Hecho, sin validar | J7: escrito sin compilar; falta `gen-l10n`, pruebas y revisión en dispositivo. J8 ya añadió las tarjetas nuevas. |
 | Calendario: líneas, días fuera del mes, primer día | Hecho, sin validar | J9. |
-| Colores de portada (extracción por portada y gráfico) | Pendiente | J10. Hoy el color se calcula con bytes comprimidos, no con píxeles. |
+| Colores de portada (extracción por portada y gráfico) | Hecho, sin validar | J10. Color dominante desde los píxeles, generación por lote y anillo explorable. |
 | Biblioteca: estantes, géneros y etiquetas | Parcial | C7 y J11. |
 | Series | Hecho | Ver sección 2. |
 | Ordenar biblioteca | Hecho | C12. |
@@ -143,6 +143,7 @@ En Readlog, el temporizador, las sesiones y las relecturas existen. Escanear cit
 - Sincronización con Google Drive en `appDataFolder`, por archivo de dispositivo.
 - Búsqueda FTS5 sin tildes.
 - Editor de lomo fotográfico (C9) y decoraciones ilustradas.
+- Miniaturas sincronizadas con el anillo de colores, tono predominante y filtro por color en Biblioteca (J10, sin validar).
 - Ajustes de madera, luz y pared de la estantería (F5).
 - Lector de ebooks (L1–L3, pendiente de definir el alcance).
 

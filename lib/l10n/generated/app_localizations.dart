@@ -3187,6 +3187,156 @@ abstract class AppLocalizations {
   /// **'Anillo de colores'**
   String get settingsCoverColorsSubtitle;
 
+  /// No description provided for @coverColorsExtract.
+  ///
+  /// In es, this message translates to:
+  /// **'Extraer color de las portadas'**
+  String get coverColorsExtract;
+
+  /// No description provided for @coverColorsExtractHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Usa el color dominante de cada portada nueva'**
+  String get coverColorsExtractHint;
+
+  /// No description provided for @coverColorsAllDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos tus libros ya tienen colores'**
+  String get coverColorsAllDone;
+
+  /// No description provided for @coverColorsGenerate.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Generar colores (1 libro)} other{Generar colores ({count} libros)}}'**
+  String coverColorsGenerate(int count);
+
+  /// No description provided for @coverColorsGenerated.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{No se pudo leer ninguna portada} =1{Color generado para 1 libro} other{Colores generados para {count} libros}}'**
+  String coverColorsGenerated(int count);
+
+  /// No description provided for @coverColorsRingTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu biblioteca en color'**
+  String get coverColorsRingTitle;
+
+  /// No description provided for @coverColorsRingHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada porción es un libro, según sus páginas. Toca o desliza por el anillo para explorar'**
+  String get coverColorsRingHint;
+
+  /// No description provided for @coverColorsPages.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 página} other{{count} páginas}}'**
+  String coverColorsPages(int count);
+
+  /// No description provided for @coverColorsOpenBook.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver libro'**
+  String get coverColorsOpenBook;
+
+  /// No description provided for @coverColorsToneWarm.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu tono predominante es cálido'**
+  String get coverColorsToneWarm;
+
+  /// No description provided for @coverColorsToneCold.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu tono predominante es frío'**
+  String get coverColorsToneCold;
+
+  /// No description provided for @coverColorsToneNeutral.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu tono predominante es neutro'**
+  String get coverColorsToneNeutral;
+
+  /// No description provided for @colorGroupRed.
+  ///
+  /// In es, this message translates to:
+  /// **'Rojos'**
+  String get colorGroupRed;
+
+  /// No description provided for @colorGroupOrange.
+  ///
+  /// In es, this message translates to:
+  /// **'Naranjas'**
+  String get colorGroupOrange;
+
+  /// No description provided for @colorGroupYellow.
+  ///
+  /// In es, this message translates to:
+  /// **'Amarillos'**
+  String get colorGroupYellow;
+
+  /// No description provided for @colorGroupGreen.
+  ///
+  /// In es, this message translates to:
+  /// **'Verdes'**
+  String get colorGroupGreen;
+
+  /// No description provided for @colorGroupBlue.
+  ///
+  /// In es, this message translates to:
+  /// **'Azules'**
+  String get colorGroupBlue;
+
+  /// No description provided for @colorGroupPurple.
+  ///
+  /// In es, this message translates to:
+  /// **'Morados'**
+  String get colorGroupPurple;
+
+  /// No description provided for @colorGroupPink.
+  ///
+  /// In es, this message translates to:
+  /// **'Rosas'**
+  String get colorGroupPink;
+
+  /// No description provided for @colorGroupLight.
+  ///
+  /// In es, this message translates to:
+  /// **'Claros'**
+  String get colorGroupLight;
+
+  /// No description provided for @colorGroupDark.
+  ///
+  /// In es, this message translates to:
+  /// **'Oscuros'**
+  String get colorGroupDark;
+
+  /// No description provided for @colorGroupGray.
+  ///
+  /// In es, this message translates to:
+  /// **'Grises'**
+  String get colorGroupGray;
+
+  /// No description provided for @coverColorsTonePages.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{promedio de 1 página} other{promedio de {count} páginas}}'**
+  String coverColorsTonePages(int count);
+
+  /// No description provided for @coverColorsEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Añade libros para ver el anillo'**
+  String get coverColorsEmpty;
+
+  /// No description provided for @coverColorsTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 libro} other{{count} libros}}'**
+  String coverColorsTotal(int count);
+
   /// No description provided for @settingsSeriesSubtitle.
   ///
   /// In es, this message translates to:

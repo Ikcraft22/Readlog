@@ -8,6 +8,7 @@ import '../../../data/repositories/readlog_repository.dart';
 import '../../../domain/models/book.dart';
 import '../../../domain/models/goal_and_profile.dart';
 import '../../../domain/models/shelf.dart';
+import '../../core/widgets/color_filter_bar.dart';
 import '../../core/widgets/book_cover_widget.dart';
 import '../../core/widgets/shelf_rows.dart';
 import '../../core/widgets/shelf_style_controls.dart';
@@ -60,7 +61,10 @@ class _LibraryScreenState extends State<LibraryScreen> {
         final goalBookIds = repo.goals.expand((g) => g.selectedBookIds).toSet();
 
         final showAllMerged =
-            _searching || !_vm.filter.isEmpty || _vm.searchQuery.isNotEmpty;
+            _searching ||
+            !_vm.filter.isEmpty ||
+            _vm.colorGroups.isNotEmpty ||
+            _vm.searchQuery.isNotEmpty;
         final allFiltered = _vm.filterAndSortBooks(repo.books);
 
         return Scaffold(
@@ -306,6 +310,12 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   ],
                 ),
               ),
+              if (repo.books.isNotEmpty)
+                ColorFilterBar(
+                  groups: _vm.availableColorGroups,
+                  selected: _vm.colorGroups,
+                  onToggle: _vm.toggleColorGroup,
+                ),
               Expanded(
                 child: _vm.searchError != null
                     ? Center(

@@ -1768,6 +1768,124 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsCoverColorsSubtitle => 'Anillo de colores';
 
   @override
+  String get coverColorsExtract => 'Extraer color de las portadas';
+
+  @override
+  String get coverColorsExtractHint =>
+      'Usa el color dominante de cada portada nueva';
+
+  @override
+  String get coverColorsAllDone => 'Todos tus libros ya tienen colores';
+
+  @override
+  String coverColorsGenerate(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Generar colores ($count libros)',
+      one: 'Generar colores (1 libro)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String coverColorsGenerated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Colores generados para $count libros',
+      one: 'Color generado para 1 libro',
+      zero: 'No se pudo leer ninguna portada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get coverColorsRingTitle => 'Tu biblioteca en color';
+
+  @override
+  String get coverColorsRingHint =>
+      'Cada porción es un libro, según sus páginas. Toca o desliza por el anillo para explorar';
+
+  @override
+  String coverColorsPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count páginas',
+      one: '1 página',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get coverColorsOpenBook => 'Ver libro';
+
+  @override
+  String get coverColorsToneWarm => 'Tu tono predominante es cálido';
+
+  @override
+  String get coverColorsToneCold => 'Tu tono predominante es frío';
+
+  @override
+  String get coverColorsToneNeutral => 'Tu tono predominante es neutro';
+
+  @override
+  String get colorGroupRed => 'Rojos';
+
+  @override
+  String get colorGroupOrange => 'Naranjas';
+
+  @override
+  String get colorGroupYellow => 'Amarillos';
+
+  @override
+  String get colorGroupGreen => 'Verdes';
+
+  @override
+  String get colorGroupBlue => 'Azules';
+
+  @override
+  String get colorGroupPurple => 'Morados';
+
+  @override
+  String get colorGroupPink => 'Rosas';
+
+  @override
+  String get colorGroupLight => 'Claros';
+
+  @override
+  String get colorGroupDark => 'Oscuros';
+
+  @override
+  String get colorGroupGray => 'Grises';
+
+  @override
+  String coverColorsTonePages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'promedio de $count páginas',
+      one: 'promedio de 1 página',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get coverColorsEmpty => 'Añade libros para ver el anillo';
+
+  @override
+  String coverColorsTotal(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count libros',
+      one: '1 libro',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get settingsSeriesSubtitle => 'Ver todas las series';
 
   @override
