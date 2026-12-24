@@ -521,3 +521,11 @@ Rama de trabajo: `feature/plan-pendiente`
 - **Cambio:** `ImportExportService` gana `ExportGroup` y `filterSnapshot` (pura, exporta un `SyncSnapshot` parcial; la importación ya tolera entidades ausentes y el merge por id hace ganar a lo importado). `ImportExportSettingsScreen` reescrita como `StatefulWidget`: sección Exportar con los cuatro checkboxes y botón, sección Importar con las cinco filas; el checkbox de Libros queda deshabilitado mientras Lectura esté activa. La lógica de `_importKobo` se eliminó (Kobo ya tiene pantalla propia) y `_importCsv` se reutiliza para CSV/ZIP. Índice del buscador: entradas anidadas por plataforma (`nested-import-<plataforma>`); ~26 claves ARB nuevas.
 - **Pruebas:** `test/unit/export_groups_test.dart` (4 casos de `filterSnapshot`); `test/widget/import_export_settings_test.dart` (3 casos: contenido de la pantalla, re-inclusión de libros al marcar Lectura, hoja de instrucciones por plataforma).
 - **Verificación:** `flutter gen-l10n`; `flutter analyze` sin errores en los archivos tocados; `flutter test` 203 pruebas en verde; `dart format` aplicado.
+
+### L1 — Lector de ebooks: alcance
+
+- **Estado:** [x] Hecho (decisión de paquete y medición de APK).
+- **Cambio:** se añade `epub_pro` 5.6.0 a `pubspec.yaml` (parser puro Dart, carga perezosa del ZIP, soporte CFI para posición exacta; no impone UI de lectura). Elegido frente a `epub_rtl` (0.1.0 inmaduro), `advanced_epub_reader` (beta con UI propia) y `epub_view` (widget completo con menos control de progreso).
+- **Medición:** APK release android-arm64: 62.842.063 bytes sin la dependencia y 62.842.679 con ella (+616 bytes); hoy ningún código la usa y el tree-shaking la elimina casi por completo. El costo real se medirá en L2.
+- **Nota:** `xml` resuelve a 6.6.1 (antes 7.2.0) por la restricción de `epub_pro`; es transitiva y el código no la usa directamente.
+- **Verificación:** `flutter pub get`; `flutter analyze` sin errores; `flutter test` 203 pruebas en verde; dos builds release comparadas.
