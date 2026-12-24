@@ -132,6 +132,12 @@ class ReadlogApp extends StatefulWidget {
           builder: (context, state) => EbookReaderScreen(
             repository: repository,
             bookId: state.pathParameters['bookId']!,
+            initialChapterIndex: int.tryParse(
+              state.uri.queryParameters['chapter'] ?? '',
+            ),
+            initialScrollFraction: double.tryParse(
+              state.uri.queryParameters['scroll'] ?? '',
+            ),
           ),
         ),
         GoRoute(

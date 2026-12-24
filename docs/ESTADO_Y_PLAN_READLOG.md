@@ -35,7 +35,7 @@ Estados: `[ ]` pendiente, `[x]` hecho y verificado, `[!]` hecho en lo posible, f
 Último registro completo:
 
 - `flutter analyze --no-fatal-infos`: sin errores ni warnings; ~135 infos y deprecaciones.
-- `flutter test`: 226 pruebas pasan (`All tests passed!`, 24 dic). Registros anteriores: 93 al cerrar E2, 103 en J14, 149 en J11, 193 tras corregir `settings_test.dart`, 196 en J6, 203 en J12 y L1.
+- `flutter test`: 232 pruebas pasan (`All tests passed!`, 24 dic). Registros anteriores: 93 al cerrar E2, 103 en J14, 149 en J11, 193 tras corregir `settings_test.dart`, 196 en J6, 203 en J12 y L1, 226 en L2.
 - `flutter build apk --debug`, `flutter build apk --release` y `flutter build windows`: compilan. Iker confirmó el 20 dic que compilan después de J1–J15. Último tamaño medido del APK release: 106,3 MB (19 dic).
 - Comando de formato: `dart format --output=none --set-exit-if-changed lib test`.
 - Los parches del 17 dic se aplicaron sin compilar; después se ejecutó análisis y pruebas en el equipo de Iker (Windows).
@@ -102,6 +102,12 @@ Estados: `[ ]` pendiente, `[x]` hecho y verificado, `[!]` hecho en lo posible, f
   - Pruebas: unitarias de Gutendex/EbookService/importación/progreso y widget del lector con parser falso. 226 pruebas en verde.
   - APK release android-arm64: 64.481.403 bytes (+1,64 MB sobre la medición de L1; `flutter_widget_from_html_core`, `html`, `csslib` y `epub_pro`/`archive`).
 
+- **L3 Marcadores y citas desde el lector** (24 dic; pendiente de validación en dispositivo):
+  - Esquema v6: `quote_notes.chapter_index` y tabla `ebook_bookmarks` (capítulo + fracción de scroll + etiqueta). `QuoteNote.chapterIndex` y modelo `EbookBookmark`; sync Drive con tipo `bookmark`, `SyncSnapshot`/`SyncMerger`, exportación ZIP con `ebook_bookmarks.csv` y columna `chapterIndex` en `quotes_notes.csv`.
+  - Lector: `SelectionArea` en el capítulo, botón «Guardar cita o nota» (texto del portapapeles → diálogo cita/nota con `chapterIndex`), botón marcador por capítulo y salto por `?chapter=&scroll=`.
+  - Ficha: pestaña «Marcadores» solo con EPUB (saltar borra/abre posición); citas de ebook muestran «Capítulo N» en ficha y en `/library/quotes`.
+  - Pruebas: `ebook_bookmarks_test.dart` (5 casos) y widget del lector con portapapeles simulado; tests de migración actualizados a v6. 232 pruebas en verde.
+
 - **J12 Series, ordenar, importar y exportar** (24 dic; pendiente de validación en dispositivo):
   - Series (`/library/series`) y Ordenar biblioteca ya existían; sus filas del índice no cambiaron.
   - `ImportExportSettingsScreen` reescrita: sección Exportar con cuatro grupos (`ExportGroup`: libros, lectura, biblioteca, cuenta) y checkboxes; sección Importar con una fila por plataforma (Goodreads, StoryGraph, Bookmory y copia de Readlog) que abre una hoja con instrucciones y el mismo selector de archivo, más la fila Kobo que enlaza a `/settings/kobo-sync`.
@@ -123,7 +129,7 @@ Estados: `[ ]` pendiente, `[x]` hecho y verificado, `[!]` hecho en lo posible, f
 | 7 | **J15 Ayuda e información** | Consejos (guías cortas con botón "Ir a"), Actualizaciones anteriores (`assets/changelog.md` por versión), Sugerencias (abre las incidencias del repositorio con `url_launcher`), Términos y Política de privacidad (`assets/legal/terms.md` y `privacy.md`, con el contenido ya publicado). La política debe describir los datos locales, la copia en `appDataFolder` de Drive y las consultas a Google Books y Open Library. "Repetir introducción" la activa H1. | Cada fila abre su contenido, hay prueba de widget y los textos de `assets/legal/` coinciden con los ya publicados. | Los textos legales publicados (Iker los aporta) |
 | 8 | **J16 Cierre de Configuración** | Buscador con todas las filas y subpantallas, prueba de ruta por fila, barrido de desbordes a 360, 768 y 1280 px con tema claro y oscuro (ampliar `visual_review_f6_test.dart`), sin claves ARB huérfanas ni textos en un idioma distinto al elegido. Actualizar este documento. | `flutter analyze --no-fatal-infos` y `flutter test` pasan; si falta revisión humana, `[!]` con entrada en sección 6. | Después de J5–J15 |
 | 10 | **H1 Onboarding** | Solo la primera vez, se puede omitir y repetir desde Configuración. Siete pasos: bienvenida; nombre; ritmo y duración de sesión; hora del recordatorio con permiso; meta anual de libros; "qué estás leyendo ahora"; estilo de estantería. Guarda en perfil, metas y recordatorios existentes. | Aparece solo la primera vez, los datos persisten y hay pruebas de widget. | Después de J5–J16 e I1; antes de L1–L3 |
-| 13 | **L3 Marcadores y citas desde el lector** | Seleccionar texto para guardarlo como cita o nota, y marcadores. | Pruebas de widget y persistencia. | L2 |
+
 | — | C13 Kobo real | Probar valoración, progreso y anotaciones con `KoboReader.sqlite`. | Importación verificada. | Archivo real |
 | — | C14 Lector USB | Probar en Windows con un lector tipo teclado; desconectarlo y verificar entrada manual. | ISBN escaneado busca el libro. | Lector físico |
 

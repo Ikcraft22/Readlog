@@ -196,6 +196,7 @@ class QuoteNote {
     required this.bookId,
     required this.content,
     this.pageNumber,
+    this.chapterIndex,
     this.kind = QuoteNoteKind.quote,
     this.isFavorite = false,
     required this.createdAt,
@@ -207,6 +208,9 @@ class QuoteNote {
   final String bookId;
   final String content;
   final int? pageNumber;
+
+  /// Índice de capítulo para citas tomadas desde el lector de ebooks.
+  final int? chapterIndex;
   final QuoteNoteKind kind;
   final bool isFavorite;
   final DateTime createdAt;
@@ -218,6 +222,7 @@ class QuoteNote {
     String? bookId,
     String? content,
     int? pageNumber,
+    int? chapterIndex,
     QuoteNoteKind? kind,
     bool? isFavorite,
     DateTime? createdAt,
@@ -229,6 +234,7 @@ class QuoteNote {
       bookId: bookId ?? this.bookId,
       content: content ?? this.content,
       pageNumber: pageNumber ?? this.pageNumber,
+      chapterIndex: chapterIndex ?? this.chapterIndex,
       kind: kind ?? this.kind,
       isFavorite: isFavorite ?? this.isFavorite,
       createdAt: createdAt ?? this.createdAt,
@@ -242,6 +248,7 @@ class QuoteNote {
     'bookId': bookId,
     'content': content,
     'pageNumber': pageNumber,
+    'chapterIndex': chapterIndex,
     'kind': kind.code,
     'isFavorite': isFavorite,
     'createdAt': createdAt.toUtc().toIso8601String(),
@@ -254,8 +261,78 @@ class QuoteNote {
     bookId: json['bookId'] as String,
     content: json['content'] as String,
     pageNumber: (json['pageNumber'] as num?)?.toInt(),
+    chapterIndex: (json['chapterIndex'] as num?)?.toInt(),
     kind: QuoteNoteKind.fromCode(json['kind'] as String?),
     isFavorite: json['isFavorite'] as bool? ?? false,
+    createdAt: DateTime.parse(json['createdAt'] as String),
+    updatedAt: DateTime.parse(json['updatedAt'] as String),
+    deletedAt: json['deletedAt'] != null
+        ? DateTime.parse(json['deletedAt'] as String)
+        : null,
+  );
+}
+
+/// Posición guardada dentro de un ebook (capítulo + fracción de scroll).
+class EbookBookmark {
+  const EbookBookmark({
+    required this.id,
+    required this.bookId,
+    required this.chapterIndex,
+    this.scrollFraction = 0,
+    this.label,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+  });
+
+  final String id;
+  final String bookId;
+  final int chapterIndex;
+  final double scrollFraction;
+  final String? label;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+
+  EbookBookmark copyWith({
+    String? id,
+    String? bookId,
+    int? chapterIndex,
+    double? scrollFraction,
+    String? label,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    DateTime? deletedAt,
+  }) {
+    return EbookBookmark(
+      id: id ?? this.id,
+      bookId: bookId ?? this.bookId,
+      chapterIndex: chapterIndex ?? this.chapterIndex,
+      scrollFraction: scrollFraction ?? this.scrollFraction,
+      label: label ?? this.label,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'bookId': bookId,
+    'chapterIndex': chapterIndex,
+    'scrollFraction': scrollFraction,
+    'label': label,
+    'createdAt': createdAt.toUtc().toIso8601String(),
+    'updatedAt': updatedAt.toUtc().toIso8601String(),
+    'deletedAt': deletedAt?.toUtc().toIso8601String(),
+  };
+
+  factory EbookBookmark.fromJson(Map<String, dynamic> json) => EbookBookmark(
+    id: json['id'] as String,
+    bookId: json['bookId'] as String,
+    chapterIndex: (json['chapterIndex'] as num).toInt(),
+    scrollFraction: (json['scrollFraction'] as num?)?.toDouble() ?? 0,
+    label: json['label'] as String?,
     createdAt: DateTime.parse(json['createdAt'] as String),
     updatedAt: DateTime.parse(json['updatedAt'] as String),
     deletedAt: json['deletedAt'] != null

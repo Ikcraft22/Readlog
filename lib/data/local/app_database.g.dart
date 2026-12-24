@@ -4817,6 +4817,17 @@ class $QuoteNotesTableTable extends QuoteNotesTable
     requiredDuringInsert: false,
     defaultValue: const Constant('quote'),
   );
+  static const VerificationMeta _chapterIndexMeta = const VerificationMeta(
+    'chapterIndex',
+  );
+  @override
+  late final GeneratedColumn<int> chapterIndex = GeneratedColumn<int>(
+    'chapter_index',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _isFavoriteMeta = const VerificationMeta(
     'isFavorite',
   );
@@ -4872,6 +4883,7 @@ class $QuoteNotesTableTable extends QuoteNotesTable
     content,
     pageNumber,
     kind,
+    chapterIndex,
     isFavorite,
     createdAt,
     updatedAt,
@@ -4920,6 +4932,15 @@ class $QuoteNotesTableTable extends QuoteNotesTable
       context.handle(
         _kindMeta,
         kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    }
+    if (data.containsKey('chapter_index')) {
+      context.handle(
+        _chapterIndexMeta,
+        chapterIndex.isAcceptableOrUnknown(
+          data['chapter_index']!,
+          _chapterIndexMeta,
+        ),
       );
     }
     if (data.containsKey('is_favorite')) {
@@ -4979,6 +5000,10 @@ class $QuoteNotesTableTable extends QuoteNotesTable
         DriftSqlType.string,
         data['${effectivePrefix}kind'],
       )!,
+      chapterIndex: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}chapter_index'],
+      ),
       isFavorite: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}is_favorite'],
@@ -5011,6 +5036,7 @@ class QuoteNotesTableData extends DataClass
   final String content;
   final int? pageNumber;
   final String kind;
+  final int? chapterIndex;
   final bool isFavorite;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -5021,6 +5047,7 @@ class QuoteNotesTableData extends DataClass
     required this.content,
     this.pageNumber,
     required this.kind,
+    this.chapterIndex,
     required this.isFavorite,
     required this.createdAt,
     required this.updatedAt,
@@ -5036,6 +5063,9 @@ class QuoteNotesTableData extends DataClass
       map['page_number'] = Variable<int>(pageNumber);
     }
     map['kind'] = Variable<String>(kind);
+    if (!nullToAbsent || chapterIndex != null) {
+      map['chapter_index'] = Variable<int>(chapterIndex);
+    }
     map['is_favorite'] = Variable<bool>(isFavorite);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
@@ -5054,6 +5084,9 @@ class QuoteNotesTableData extends DataClass
           ? const Value.absent()
           : Value(pageNumber),
       kind: Value(kind),
+      chapterIndex: chapterIndex == null && nullToAbsent
+          ? const Value.absent()
+          : Value(chapterIndex),
       isFavorite: Value(isFavorite),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
@@ -5074,6 +5107,7 @@ class QuoteNotesTableData extends DataClass
       content: serializer.fromJson<String>(json['content']),
       pageNumber: serializer.fromJson<int?>(json['pageNumber']),
       kind: serializer.fromJson<String>(json['kind']),
+      chapterIndex: serializer.fromJson<int?>(json['chapterIndex']),
       isFavorite: serializer.fromJson<bool>(json['isFavorite']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
@@ -5089,6 +5123,7 @@ class QuoteNotesTableData extends DataClass
       'content': serializer.toJson<String>(content),
       'pageNumber': serializer.toJson<int?>(pageNumber),
       'kind': serializer.toJson<String>(kind),
+      'chapterIndex': serializer.toJson<int?>(chapterIndex),
       'isFavorite': serializer.toJson<bool>(isFavorite),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
@@ -5102,6 +5137,7 @@ class QuoteNotesTableData extends DataClass
     String? content,
     Value<int?> pageNumber = const Value.absent(),
     String? kind,
+    Value<int?> chapterIndex = const Value.absent(),
     bool? isFavorite,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -5112,6 +5148,7 @@ class QuoteNotesTableData extends DataClass
     content: content ?? this.content,
     pageNumber: pageNumber.present ? pageNumber.value : this.pageNumber,
     kind: kind ?? this.kind,
+    chapterIndex: chapterIndex.present ? chapterIndex.value : this.chapterIndex,
     isFavorite: isFavorite ?? this.isFavorite,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -5126,6 +5163,9 @@ class QuoteNotesTableData extends DataClass
           ? data.pageNumber.value
           : this.pageNumber,
       kind: data.kind.present ? data.kind.value : this.kind,
+      chapterIndex: data.chapterIndex.present
+          ? data.chapterIndex.value
+          : this.chapterIndex,
       isFavorite: data.isFavorite.present
           ? data.isFavorite.value
           : this.isFavorite,
@@ -5143,6 +5183,7 @@ class QuoteNotesTableData extends DataClass
           ..write('content: $content, ')
           ..write('pageNumber: $pageNumber, ')
           ..write('kind: $kind, ')
+          ..write('chapterIndex: $chapterIndex, ')
           ..write('isFavorite: $isFavorite, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
@@ -5158,6 +5199,7 @@ class QuoteNotesTableData extends DataClass
     content,
     pageNumber,
     kind,
+    chapterIndex,
     isFavorite,
     createdAt,
     updatedAt,
@@ -5172,6 +5214,7 @@ class QuoteNotesTableData extends DataClass
           other.content == this.content &&
           other.pageNumber == this.pageNumber &&
           other.kind == this.kind &&
+          other.chapterIndex == this.chapterIndex &&
           other.isFavorite == this.isFavorite &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
@@ -5184,6 +5227,7 @@ class QuoteNotesTableCompanion extends UpdateCompanion<QuoteNotesTableData> {
   final Value<String> content;
   final Value<int?> pageNumber;
   final Value<String> kind;
+  final Value<int?> chapterIndex;
   final Value<bool> isFavorite;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
@@ -5195,6 +5239,7 @@ class QuoteNotesTableCompanion extends UpdateCompanion<QuoteNotesTableData> {
     this.content = const Value.absent(),
     this.pageNumber = const Value.absent(),
     this.kind = const Value.absent(),
+    this.chapterIndex = const Value.absent(),
     this.isFavorite = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -5207,6 +5252,7 @@ class QuoteNotesTableCompanion extends UpdateCompanion<QuoteNotesTableData> {
     required String content,
     this.pageNumber = const Value.absent(),
     this.kind = const Value.absent(),
+    this.chapterIndex = const Value.absent(),
     this.isFavorite = const Value.absent(),
     required DateTime createdAt,
     required DateTime updatedAt,
@@ -5223,6 +5269,7 @@ class QuoteNotesTableCompanion extends UpdateCompanion<QuoteNotesTableData> {
     Expression<String>? content,
     Expression<int>? pageNumber,
     Expression<String>? kind,
+    Expression<int>? chapterIndex,
     Expression<bool>? isFavorite,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
@@ -5235,6 +5282,7 @@ class QuoteNotesTableCompanion extends UpdateCompanion<QuoteNotesTableData> {
       if (content != null) 'content': content,
       if (pageNumber != null) 'page_number': pageNumber,
       if (kind != null) 'kind': kind,
+      if (chapterIndex != null) 'chapter_index': chapterIndex,
       if (isFavorite != null) 'is_favorite': isFavorite,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
@@ -5249,6 +5297,7 @@ class QuoteNotesTableCompanion extends UpdateCompanion<QuoteNotesTableData> {
     Value<String>? content,
     Value<int?>? pageNumber,
     Value<String>? kind,
+    Value<int?>? chapterIndex,
     Value<bool>? isFavorite,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
@@ -5261,6 +5310,7 @@ class QuoteNotesTableCompanion extends UpdateCompanion<QuoteNotesTableData> {
       content: content ?? this.content,
       pageNumber: pageNumber ?? this.pageNumber,
       kind: kind ?? this.kind,
+      chapterIndex: chapterIndex ?? this.chapterIndex,
       isFavorite: isFavorite ?? this.isFavorite,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -5286,6 +5336,9 @@ class QuoteNotesTableCompanion extends UpdateCompanion<QuoteNotesTableData> {
     }
     if (kind.present) {
       map['kind'] = Variable<String>(kind.value);
+    }
+    if (chapterIndex.present) {
+      map['chapter_index'] = Variable<int>(chapterIndex.value);
     }
     if (isFavorite.present) {
       map['is_favorite'] = Variable<bool>(isFavorite.value);
@@ -5313,7 +5366,531 @@ class QuoteNotesTableCompanion extends UpdateCompanion<QuoteNotesTableData> {
           ..write('content: $content, ')
           ..write('pageNumber: $pageNumber, ')
           ..write('kind: $kind, ')
+          ..write('chapterIndex: $chapterIndex, ')
           ..write('isFavorite: $isFavorite, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $EbookBookmarksTableTable extends EbookBookmarksTable
+    with TableInfo<$EbookBookmarksTableTable, EbookBookmarksTableData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $EbookBookmarksTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bookIdMeta = const VerificationMeta('bookId');
+  @override
+  late final GeneratedColumn<String> bookId = GeneratedColumn<String>(
+    'book_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _chapterIndexMeta = const VerificationMeta(
+    'chapterIndex',
+  );
+  @override
+  late final GeneratedColumn<int> chapterIndex = GeneratedColumn<int>(
+    'chapter_index',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _scrollFractionMeta = const VerificationMeta(
+    'scrollFraction',
+  );
+  @override
+  late final GeneratedColumn<double> scrollFraction = GeneratedColumn<double>(
+    'scroll_fraction',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _labelMeta = const VerificationMeta('label');
+  @override
+  late final GeneratedColumn<String> label = GeneratedColumn<String>(
+    'label',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    bookId,
+    chapterIndex,
+    scrollFraction,
+    label,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'ebook_bookmarks';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<EbookBookmarksTableData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('book_id')) {
+      context.handle(
+        _bookIdMeta,
+        bookId.isAcceptableOrUnknown(data['book_id']!, _bookIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bookIdMeta);
+    }
+    if (data.containsKey('chapter_index')) {
+      context.handle(
+        _chapterIndexMeta,
+        chapterIndex.isAcceptableOrUnknown(
+          data['chapter_index']!,
+          _chapterIndexMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_chapterIndexMeta);
+    }
+    if (data.containsKey('scroll_fraction')) {
+      context.handle(
+        _scrollFractionMeta,
+        scrollFraction.isAcceptableOrUnknown(
+          data['scroll_fraction']!,
+          _scrollFractionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('label')) {
+      context.handle(
+        _labelMeta,
+        label.isAcceptableOrUnknown(data['label']!, _labelMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  EbookBookmarksTableData map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return EbookBookmarksTableData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      bookId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}book_id'],
+      )!,
+      chapterIndex: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}chapter_index'],
+      )!,
+      scrollFraction: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}scroll_fraction'],
+      )!,
+      label: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}label'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+    );
+  }
+
+  @override
+  $EbookBookmarksTableTable createAlias(String alias) {
+    return $EbookBookmarksTableTable(attachedDatabase, alias);
+  }
+}
+
+class EbookBookmarksTableData extends DataClass
+    implements Insertable<EbookBookmarksTableData> {
+  final String id;
+  final String bookId;
+  final int chapterIndex;
+  final double scrollFraction;
+  final String? label;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  const EbookBookmarksTableData({
+    required this.id,
+    required this.bookId,
+    required this.chapterIndex,
+    required this.scrollFraction,
+    this.label,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['book_id'] = Variable<String>(bookId);
+    map['chapter_index'] = Variable<int>(chapterIndex);
+    map['scroll_fraction'] = Variable<double>(scrollFraction);
+    if (!nullToAbsent || label != null) {
+      map['label'] = Variable<String>(label);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    return map;
+  }
+
+  EbookBookmarksTableCompanion toCompanion(bool nullToAbsent) {
+    return EbookBookmarksTableCompanion(
+      id: Value(id),
+      bookId: Value(bookId),
+      chapterIndex: Value(chapterIndex),
+      scrollFraction: Value(scrollFraction),
+      label: label == null && nullToAbsent
+          ? const Value.absent()
+          : Value(label),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+    );
+  }
+
+  factory EbookBookmarksTableData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return EbookBookmarksTableData(
+      id: serializer.fromJson<String>(json['id']),
+      bookId: serializer.fromJson<String>(json['bookId']),
+      chapterIndex: serializer.fromJson<int>(json['chapterIndex']),
+      scrollFraction: serializer.fromJson<double>(json['scrollFraction']),
+      label: serializer.fromJson<String?>(json['label']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'bookId': serializer.toJson<String>(bookId),
+      'chapterIndex': serializer.toJson<int>(chapterIndex),
+      'scrollFraction': serializer.toJson<double>(scrollFraction),
+      'label': serializer.toJson<String?>(label),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+    };
+  }
+
+  EbookBookmarksTableData copyWith({
+    String? id,
+    String? bookId,
+    int? chapterIndex,
+    double? scrollFraction,
+    Value<String?> label = const Value.absent(),
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+  }) => EbookBookmarksTableData(
+    id: id ?? this.id,
+    bookId: bookId ?? this.bookId,
+    chapterIndex: chapterIndex ?? this.chapterIndex,
+    scrollFraction: scrollFraction ?? this.scrollFraction,
+    label: label.present ? label.value : this.label,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+  );
+  EbookBookmarksTableData copyWithCompanion(EbookBookmarksTableCompanion data) {
+    return EbookBookmarksTableData(
+      id: data.id.present ? data.id.value : this.id,
+      bookId: data.bookId.present ? data.bookId.value : this.bookId,
+      chapterIndex: data.chapterIndex.present
+          ? data.chapterIndex.value
+          : this.chapterIndex,
+      scrollFraction: data.scrollFraction.present
+          ? data.scrollFraction.value
+          : this.scrollFraction,
+      label: data.label.present ? data.label.value : this.label,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('EbookBookmarksTableData(')
+          ..write('id: $id, ')
+          ..write('bookId: $bookId, ')
+          ..write('chapterIndex: $chapterIndex, ')
+          ..write('scrollFraction: $scrollFraction, ')
+          ..write('label: $label, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    bookId,
+    chapterIndex,
+    scrollFraction,
+    label,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is EbookBookmarksTableData &&
+          other.id == this.id &&
+          other.bookId == this.bookId &&
+          other.chapterIndex == this.chapterIndex &&
+          other.scrollFraction == this.scrollFraction &&
+          other.label == this.label &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt);
+}
+
+class EbookBookmarksTableCompanion
+    extends UpdateCompanion<EbookBookmarksTableData> {
+  final Value<String> id;
+  final Value<String> bookId;
+  final Value<int> chapterIndex;
+  final Value<double> scrollFraction;
+  final Value<String?> label;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<int> rowid;
+  const EbookBookmarksTableCompanion({
+    this.id = const Value.absent(),
+    this.bookId = const Value.absent(),
+    this.chapterIndex = const Value.absent(),
+    this.scrollFraction = const Value.absent(),
+    this.label = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  EbookBookmarksTableCompanion.insert({
+    required String id,
+    required String bookId,
+    required int chapterIndex,
+    this.scrollFraction = const Value.absent(),
+    this.label = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       bookId = Value(bookId),
+       chapterIndex = Value(chapterIndex),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<EbookBookmarksTableData> custom({
+    Expression<String>? id,
+    Expression<String>? bookId,
+    Expression<int>? chapterIndex,
+    Expression<double>? scrollFraction,
+    Expression<String>? label,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (bookId != null) 'book_id': bookId,
+      if (chapterIndex != null) 'chapter_index': chapterIndex,
+      if (scrollFraction != null) 'scroll_fraction': scrollFraction,
+      if (label != null) 'label': label,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  EbookBookmarksTableCompanion copyWith({
+    Value<String>? id,
+    Value<String>? bookId,
+    Value<int>? chapterIndex,
+    Value<double>? scrollFraction,
+    Value<String?>? label,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<int>? rowid,
+  }) {
+    return EbookBookmarksTableCompanion(
+      id: id ?? this.id,
+      bookId: bookId ?? this.bookId,
+      chapterIndex: chapterIndex ?? this.chapterIndex,
+      scrollFraction: scrollFraction ?? this.scrollFraction,
+      label: label ?? this.label,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (bookId.present) {
+      map['book_id'] = Variable<String>(bookId.value);
+    }
+    if (chapterIndex.present) {
+      map['chapter_index'] = Variable<int>(chapterIndex.value);
+    }
+    if (scrollFraction.present) {
+      map['scroll_fraction'] = Variable<double>(scrollFraction.value);
+    }
+    if (label.present) {
+      map['label'] = Variable<String>(label.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('EbookBookmarksTableCompanion(')
+          ..write('id: $id, ')
+          ..write('bookId: $bookId, ')
+          ..write('chapterIndex: $chapterIndex, ')
+          ..write('scrollFraction: $scrollFraction, ')
+          ..write('label: $label, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
@@ -8930,6 +9507,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $QuoteNotesTableTable quoteNotesTable = $QuoteNotesTableTable(
     this,
   );
+  late final $EbookBookmarksTableTable ebookBookmarksTable =
+      $EbookBookmarksTableTable(this);
   late final $PurchaseRecordsTableTable purchaseRecordsTable =
       $PurchaseRecordsTableTable(this);
   late final $ShelfDecorationsTableTable shelfDecorationsTable =
@@ -8955,6 +9534,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     bookReadsTable,
     readingSessionsTable,
     quoteNotesTable,
+    ebookBookmarksTable,
     purchaseRecordsTable,
     shelfDecorationsTable,
     readingGoalsTable,
@@ -11190,6 +11770,7 @@ typedef $$QuoteNotesTableTableCreateCompanionBuilder =
       required String content,
       Value<int?> pageNumber,
       Value<String> kind,
+      Value<int?> chapterIndex,
       Value<bool> isFavorite,
       required DateTime createdAt,
       required DateTime updatedAt,
@@ -11203,6 +11784,7 @@ typedef $$QuoteNotesTableTableUpdateCompanionBuilder =
       Value<String> content,
       Value<int?> pageNumber,
       Value<String> kind,
+      Value<int?> chapterIndex,
       Value<bool> isFavorite,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
@@ -11241,6 +11823,11 @@ class $$QuoteNotesTableTableFilterComposer
 
   ColumnFilters<String> get kind => $composableBuilder(
     column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get chapterIndex => $composableBuilder(
+    column: $table.chapterIndex,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -11299,6 +11886,11 @@ class $$QuoteNotesTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get chapterIndex => $composableBuilder(
+    column: $table.chapterIndex,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get isFavorite => $composableBuilder(
     column: $table.isFavorite,
     builder: (column) => ColumnOrderings(column),
@@ -11345,6 +11937,11 @@ class $$QuoteNotesTableTableAnnotationComposer
 
   GeneratedColumn<String> get kind =>
       $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<int> get chapterIndex => $composableBuilder(
+    column: $table.chapterIndex,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<bool> get isFavorite => $composableBuilder(
     column: $table.isFavorite,
@@ -11403,6 +12000,7 @@ class $$QuoteNotesTableTableTableManager
                 Value<String> content = const Value.absent(),
                 Value<int?> pageNumber = const Value.absent(),
                 Value<String> kind = const Value.absent(),
+                Value<int?> chapterIndex = const Value.absent(),
                 Value<bool> isFavorite = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
@@ -11414,6 +12012,7 @@ class $$QuoteNotesTableTableTableManager
                 content: content,
                 pageNumber: pageNumber,
                 kind: kind,
+                chapterIndex: chapterIndex,
                 isFavorite: isFavorite,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
@@ -11427,6 +12026,7 @@ class $$QuoteNotesTableTableTableManager
                 required String content,
                 Value<int?> pageNumber = const Value.absent(),
                 Value<String> kind = const Value.absent(),
+                Value<int?> chapterIndex = const Value.absent(),
                 Value<bool> isFavorite = const Value.absent(),
                 required DateTime createdAt,
                 required DateTime updatedAt,
@@ -11438,6 +12038,7 @@ class $$QuoteNotesTableTableTableManager
                 content: content,
                 pageNumber: pageNumber,
                 kind: kind,
+                chapterIndex: chapterIndex,
                 isFavorite: isFavorite,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
@@ -11482,6 +12083,295 @@ typedef $$QuoteNotesTableTableProcessedTableManager =
         >,
       ),
       QuoteNotesTableData,
+      PrefetchHooks Function()
+    >;
+typedef $$EbookBookmarksTableTableCreateCompanionBuilder =
+    EbookBookmarksTableCompanion Function({
+      required String id,
+      required String bookId,
+      required int chapterIndex,
+      Value<double> scrollFraction,
+      Value<String?> label,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+typedef $$EbookBookmarksTableTableUpdateCompanionBuilder =
+    EbookBookmarksTableCompanion Function({
+      Value<String> id,
+      Value<String> bookId,
+      Value<int> chapterIndex,
+      Value<double> scrollFraction,
+      Value<String?> label,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+
+class $$EbookBookmarksTableTableFilterComposer
+    extends Composer<_$AppDatabase, $EbookBookmarksTableTable> {
+  $$EbookBookmarksTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get bookId => $composableBuilder(
+    column: $table.bookId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get chapterIndex => $composableBuilder(
+    column: $table.chapterIndex,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get scrollFraction => $composableBuilder(
+    column: $table.scrollFraction,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get label => $composableBuilder(
+    column: $table.label,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$EbookBookmarksTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $EbookBookmarksTableTable> {
+  $$EbookBookmarksTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get bookId => $composableBuilder(
+    column: $table.bookId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get chapterIndex => $composableBuilder(
+    column: $table.chapterIndex,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get scrollFraction => $composableBuilder(
+    column: $table.scrollFraction,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get label => $composableBuilder(
+    column: $table.label,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$EbookBookmarksTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $EbookBookmarksTableTable> {
+  $$EbookBookmarksTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get bookId =>
+      $composableBuilder(column: $table.bookId, builder: (column) => column);
+
+  GeneratedColumn<int> get chapterIndex => $composableBuilder(
+    column: $table.chapterIndex,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get scrollFraction => $composableBuilder(
+    column: $table.scrollFraction,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get label =>
+      $composableBuilder(column: $table.label, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+}
+
+class $$EbookBookmarksTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $EbookBookmarksTableTable,
+          EbookBookmarksTableData,
+          $$EbookBookmarksTableTableFilterComposer,
+          $$EbookBookmarksTableTableOrderingComposer,
+          $$EbookBookmarksTableTableAnnotationComposer,
+          $$EbookBookmarksTableTableCreateCompanionBuilder,
+          $$EbookBookmarksTableTableUpdateCompanionBuilder,
+          (
+            EbookBookmarksTableData,
+            BaseReferences<
+              _$AppDatabase,
+              $EbookBookmarksTableTable,
+              EbookBookmarksTableData
+            >,
+          ),
+          EbookBookmarksTableData,
+          PrefetchHooks Function()
+        > {
+  $$EbookBookmarksTableTableTableManager(
+    _$AppDatabase db,
+    $EbookBookmarksTableTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$EbookBookmarksTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$EbookBookmarksTableTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$EbookBookmarksTableTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> bookId = const Value.absent(),
+                Value<int> chapterIndex = const Value.absent(),
+                Value<double> scrollFraction = const Value.absent(),
+                Value<String?> label = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => EbookBookmarksTableCompanion(
+                id: id,
+                bookId: bookId,
+                chapterIndex: chapterIndex,
+                scrollFraction: scrollFraction,
+                label: label,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String bookId,
+                required int chapterIndex,
+                Value<double> scrollFraction = const Value.absent(),
+                Value<String?> label = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => EbookBookmarksTableCompanion.insert(
+                id: id,
+                bookId: bookId,
+                chapterIndex: chapterIndex,
+                scrollFraction: scrollFraction,
+                label: label,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $EbookBookmarksTableTable,
+                    EbookBookmarksTableData
+                  >(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $EbookBookmarksTableTable,
+                    EbookBookmarksTableData
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$EbookBookmarksTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $EbookBookmarksTableTable,
+      EbookBookmarksTableData,
+      $$EbookBookmarksTableTableFilterComposer,
+      $$EbookBookmarksTableTableOrderingComposer,
+      $$EbookBookmarksTableTableAnnotationComposer,
+      $$EbookBookmarksTableTableCreateCompanionBuilder,
+      $$EbookBookmarksTableTableUpdateCompanionBuilder,
+      (
+        EbookBookmarksTableData,
+        BaseReferences<
+          _$AppDatabase,
+          $EbookBookmarksTableTable,
+          EbookBookmarksTableData
+        >,
+      ),
+      EbookBookmarksTableData,
       PrefetchHooks Function()
     >;
 typedef $$PurchaseRecordsTableTableCreateCompanionBuilder =
@@ -13552,6 +14442,8 @@ class $AppDatabaseManager {
       $$ReadingSessionsTableTableTableManager(_db, _db.readingSessionsTable);
   $$QuoteNotesTableTableTableManager get quoteNotesTable =>
       $$QuoteNotesTableTableTableManager(_db, _db.quoteNotesTable);
+  $$EbookBookmarksTableTableTableManager get ebookBookmarksTable =>
+      $$EbookBookmarksTableTableTableManager(_db, _db.ebookBookmarksTable);
   $$PurchaseRecordsTableTableTableManager get purchaseRecordsTable =>
       $$PurchaseRecordsTableTableTableManager(_db, _db.purchaseRecordsTable);
   $$ShelfDecorationsTableTableTableManager get shelfDecorationsTable =>

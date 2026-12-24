@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:drift/native.dart';
 import 'package:epub_pro/epub_pro.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -153,5 +154,65 @@ void main() {
       tester.element(find.byType(EbookReaderScreen)),
     );
     expect(find.text(l10n.ebookNoEpub), findsOneWidget);
+  });
+
+  testWidgets('bookmark toggle and quote from clipboard', (tester) async {
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    // Portapapeles simulado: el lector toma el texto seleccionado de ahí.
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform, (call) async {
+          if (call.method == 'Clipboard.getData') {
+            return <String, dynamic>{'text': 'Una cita del capítulo'};
+          }
+          return null;
+        });
+    addTearDown(
+      () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+
+    await tester.runAsync(() async {
+      await tester.pumpWidget(
+        _wrap(
+          EbookReaderScreen(
+            repository: repository,
+            bookId: 'ebook-1',
+            ebookService: ebooks,
+          ),
+        ),
+      );
+      for (var i = 0; i < 50; i++) {
+        await tester.pump();
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        if (find.text('Capítulo uno').evaluate().isNotEmpty) break;
+      }
+    });
+    await tester.pump();
+
+    // Marcador: se guarda en el capítulo actual y se puede quitar.
+    await tester.tap(find.byIcon(Icons.bookmark_border));
+    await tester.pump();
+    expect(repository.bookmarks, hasLength(1));
+    expect(repository.bookmarks.single.chapterIndex, 0);
+    expect(repository.bookmarks.single.bookId, 'ebook-1');
+
+    await tester.tap(find.byIcon(Icons.bookmark));
+    await tester.pump();
+    expect(repository.bookmarks, isEmpty);
+
+    // Cita: toma el texto del portapapeles y guarda con chapterIndex.
+    await tester.tap(find.byIcon(Icons.format_quote_outlined));
+    await tester.pump();
+    expect(find.text('Una cita del capítulo'), findsOneWidget);
+    await tester.tap(find.text('Guardar'));
+    await tester.pump();
+
+    expect(repository.quotes, hasLength(1));
+    expect(repository.quotes.single.content, 'Una cita del capítulo');
+    expect(repository.quotes.single.chapterIndex, 0);
   });
 }

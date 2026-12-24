@@ -117,6 +117,11 @@ void main() {
       await legacyDatabase.customStatement(
         'ALTER TABLE reading_sessions DROP COLUMN chapters_read',
       );
+      await legacyDatabase.customStatement(
+        'ALTER TABLE quote_notes DROP COLUMN chapter_index',
+      );
+      await legacyDatabase.customStatement('DROP TABLE ebook_bookmarks');
+
       await legacyDatabase.customStatement('PRAGMA user_version = 3');
     } finally {
       await legacyDatabase.close();

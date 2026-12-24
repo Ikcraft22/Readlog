@@ -161,7 +161,25 @@ class QuoteNotesTable extends Table {
   TextColumn get content => text()();
   IntColumn get pageNumber => integer().nullable()();
   TextColumn get kind => text().withDefault(const Constant('quote'))();
+  IntColumn get chapterIndex => integer().nullable()();
   BoolColumn get isFavorite => boolean().withDefault(const Constant(false))();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class EbookBookmarksTable extends Table {
+  @override
+  String get tableName => 'ebook_bookmarks';
+
+  TextColumn get id => text()();
+  TextColumn get bookId => text()();
+  IntColumn get chapterIndex => integer()();
+  RealColumn get scrollFraction => real().withDefault(const Constant(0))();
+  TextColumn get label => text().nullable()();
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();
   DateTimeColumn get deletedAt => dateTime().nullable()();
@@ -306,6 +324,7 @@ class PendingSyncOpsTable extends Table {
     BookReadsTable,
     ReadingSessionsTable,
     QuoteNotesTable,
+    EbookBookmarksTable,
     PurchaseRecordsTable,
     ShelfDecorationsTable,
     ReadingGoalsTable,
@@ -324,7 +343,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -349,6 +368,10 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(booksTable, booksTable.ebookChapterIndex);
         await m.addColumn(booksTable, booksTable.ebookPositionCfi);
         await m.addColumn(booksTable, booksTable.ebookReaderPrefsJson);
+      }
+      if (from < 6) {
+        await m.addColumn(quoteNotesTable, quoteNotesTable.chapterIndex);
+        await m.createTable(ebookBookmarksTable);
       }
     },
   );
@@ -748,8 +771,20 @@ class AppDatabase extends _$AppDatabase {
     bookId: r.bookId,
     content: r.content,
     pageNumber: r.pageNumber,
+    chapterIndex: r.chapterIndex,
     kind: QuoteNoteKind.fromCode(r.kind),
     isFavorite: r.isFavorite,
+    createdAt: r.createdAt,
+    updatedAt: r.updatedAt,
+    deletedAt: r.deletedAt,
+  );
+
+  EbookBookmark bookmarkFromRow(EbookBookmarksTableData r) => EbookBookmark(
+    id: r.id,
+    bookId: r.bookId,
+    chapterIndex: r.chapterIndex,
+    scrollFraction: r.scrollFraction,
+    label: r.label,
     createdAt: r.createdAt,
     updatedAt: r.updatedAt,
     deletedAt: r.deletedAt,

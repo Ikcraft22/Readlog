@@ -879,6 +879,28 @@ class AppLocalizationsEs extends AppLocalizations {
   String get ebookInvalidEpub => 'El archivo no es un EPUB válido.';
 
   @override
+  String get ebookQuote => 'Guardar cita o nota';
+
+  @override
+  String get ebookQuoteCopyFirst =>
+      'Selecciona y copia el texto del capítulo antes de guardar la cita.';
+
+  @override
+  String get quoteSaved => 'Cita guardada.';
+
+  @override
+  String get ebookBookmarkAdd => 'Guardar marcador';
+
+  @override
+  String get ebookBookmarkRemove => 'Quitar marcador de este capítulo';
+
+  @override
+  String get ebookBookmarks => 'Marcadores';
+
+  @override
+  String get noBookmarksYet => 'Aún no hay marcadores en este libro.';
+
+  @override
   String addedToBulkQueue(String title) {
     return 'Añadido a lote: $title';
   }

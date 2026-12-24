@@ -538,6 +538,16 @@ Rama de trabajo: `feature/plan-pendiente`
 - **UI:** opción «Libros gratuitos (Gutenberg)» en la hoja del botón + (`/add-book/gutenberg`, con modo `attachBookId` para adjuntar a un libro existente); pantalla de resultados que no se cierra y cambia «Descargar» por «Leer»; «Agregar Ebook» en la ficha del libro (archivo local o Gutenberg) y «Quitar ebook». Lector en `/reader/:bookId`: capítulos con `HtmlWidget` (`flutter_widget_from_html_core`, sin WebView), posición guardada como `{"scroll": fracción}` en `ebook_position_cfi`, lista de capítulos, ajustes globales+por libro, sesiones con `chaptersRead` y progreso por capítulos.
 - **Verificación:** `flutter test` 226 pruebas en verde (unitarias de Gutendex/EbookService/importación, progreso por capítulos, widget del lector con parser falso); `flutter analyze` sin errores en los archivos tocados.
 - **Medición APK:** release android-arm64 con `--analyze-size`: 64.481.403 bytes frente a los 62.842.679 de la medición de L1 (**+1,64 MB**); el desglose muestra `flutter_widget_from_html_core` 352 KB, `html` 210 KB y `csslib` 107 KB de símbolos Dart, más `epub_pro`/`archive`.
+
+### L3 — Marcadores y citas desde el lector
+
+- **Estado:** [!] Hecho — pendiente de validación en dispositivo.
+- **Entrevista:** el texto de la cita se toma del portapapeles tras seleccionar con `SelectionArea` (botón «Guardar cita o nota»); la posición de la cita de ebook se guarda en `quote_notes.chapter_index` (esquema v6); los marcadores son posiciones guardadas solo para ebooks.
+- **Esquema v6:** `quote_notes` gana `chapter_index` (nullable) y nueva tabla `ebook_bookmarks` (`chapter_index`, `scroll_fraction`, `label`); migración `from < 6`. `QuoteNote` expone `chapterIndex` en constructor/copyWith/toJson/fromJson; nuevo modelo `EbookBookmark`.
+- **Sync e importación:** `SyncSnapshot`/`SyncMerger` incluyen `bookmarks`; el repositorio hace CRUD con borrado lógico y los encola como tipo `bookmark`; `filterSnapshot` los agrupa en Lectura; el ZIP exporta `ebook_bookmarks.csv` y `quotes_notes.csv` gana la columna `chapterIndex`.
+- **Lector:** `SelectionArea` alrededor del capítulo; botón de cita (portapapeles → diálogo cita/nota → `QuoteNote` con `chapterIndex`); botón marcador por capítulo (capítulo + fracción de scroll) y parámetros `?chapter=&scroll=` para saltar a una posición.
+- **Ficha:** pestaña «Marcadores» solo en libros con EPUB (tocar un marcador abre el lector en esa posición); las citas de ebook muestran «Capítulo N» en vez de página, también en `/library/quotes`.
+- **Verificación:** `flutter test` 232 pruebas en verde (unitarias de marcadores/snapshot/merger, widget del lector con portapapeles simulado, tests de migración actualizados a v6); `flutter analyze` sin errores en los archivos tocados.
 - **Decisiones de la entrevista:**
   - Nueva opción «Libros gratuitos (Gutenberg)» en la hoja del botón +. La pantalla de resultados no se cierra al añadir: el libro se descarga, queda en «Por leer» y el botón «Descargar» del resultado pasa a «Leer».
   - El lector solo existe para ebooks. Los libros normales tienen la opción «Agregar Ebook», que permite **ambas** vías: elegir un archivo `.epub` del dispositivo o buscar el título en Gutenberg.

@@ -88,6 +88,7 @@ class SyncSnapshot {
     this.bookReads = const [],
     this.sessions = const [],
     this.quotes = const [],
+    this.bookmarks = const [],
     this.purchases = const [],
     this.decorations = const [],
     this.goals = const [],
@@ -108,6 +109,7 @@ class SyncSnapshot {
   final List<BookRead> bookReads;
   final List<ReadingSession> sessions;
   final List<QuoteNote> quotes;
+  final List<EbookBookmark> bookmarks;
   final List<PurchaseRecord> purchases;
   final List<ShelfDecoration> decorations;
   final List<ReadingGoal> goals;
@@ -128,6 +130,7 @@ class SyncSnapshot {
     'bookReads': bookReads.map((e) => e.toJson()).toList(),
     'sessions': sessions.map((e) => e.toJson()).toList(),
     'quotes': quotes.map((e) => e.toJson()).toList(),
+    'bookmarks': bookmarks.map((e) => e.toJson()).toList(),
     'purchases': purchases.map((e) => e.toJson()).toList(),
     'decorations': decorations.map((e) => e.toJson()).toList(),
     'goals': goals.map((e) => e.toJson()).toList(),
@@ -166,6 +169,9 @@ class SyncSnapshot {
         .toList(),
     quotes: (json['quotes'] as List<dynamic>? ?? const [])
         .map((e) => QuoteNote.fromJson(e as Map<String, dynamic>))
+        .toList(),
+    bookmarks: (json['bookmarks'] as List<dynamic>? ?? const [])
+        .map((e) => EbookBookmark.fromJson(e as Map<String, dynamic>))
         .toList(),
     purchases: (json['purchases'] as List<dynamic>? ?? const [])
         .map((e) => PurchaseRecord.fromJson(e as Map<String, dynamic>))
@@ -256,6 +262,12 @@ class SyncMerger {
       quotes: _mergeSnapshotLists(
         ordered,
         (snapshot) => snapshot.quotes,
+        idOf: (e) => e.id,
+        updatedAtOf: (e) => e.updatedAt,
+      ),
+      bookmarks: _mergeSnapshotLists(
+        ordered,
+        (snapshot) => snapshot.bookmarks,
         idOf: (e) => e.id,
         updatedAtOf: (e) => e.updatedAt,
       ),

@@ -1663,6 +1663,48 @@ abstract class AppLocalizations {
   /// **'El archivo no es un EPUB válido.'**
   String get ebookInvalidEpub;
 
+  /// No description provided for @ebookQuote.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar cita o nota'**
+  String get ebookQuote;
+
+  /// No description provided for @ebookQuoteCopyFirst.
+  ///
+  /// In es, this message translates to:
+  /// **'Selecciona y copia el texto del capítulo antes de guardar la cita.'**
+  String get ebookQuoteCopyFirst;
+
+  /// No description provided for @quoteSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Cita guardada.'**
+  String get quoteSaved;
+
+  /// No description provided for @ebookBookmarkAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar marcador'**
+  String get ebookBookmarkAdd;
+
+  /// No description provided for @ebookBookmarkRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar marcador de este capítulo'**
+  String get ebookBookmarkRemove;
+
+  /// No description provided for @ebookBookmarks.
+  ///
+  /// In es, this message translates to:
+  /// **'Marcadores'**
+  String get ebookBookmarks;
+
+  /// No description provided for @noBookmarksYet.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay marcadores en este libro.'**
+  String get noBookmarksYet;
+
   /// No description provided for @addedToBulkQueue.
   ///
   /// In es, this message translates to:

@@ -76,6 +76,7 @@ class ImportExportService {
       bookReads: reading ? snapshot.bookReads : const [],
       sessions: reading ? snapshot.sessions : const [],
       quotes: reading ? snapshot.quotes : const [],
+      bookmarks: reading ? snapshot.bookmarks : const [],
       purchases: library ? snapshot.purchases : const [],
       decorations: library ? snapshot.decorations : const [],
       goals: reading ? snapshot.goals : const [],
@@ -141,6 +142,7 @@ class ImportExportService {
     final shelves = snapshot.shelves;
     final sessions = snapshot.sessions;
     final quotes = snapshot.quotes;
+    final bookmarks = snapshot.bookmarks;
     final goals = snapshot.goals;
     final shelfNameById = {for (final s in shelves) s.id: s.name};
     final archive = Archive();
@@ -210,6 +212,7 @@ class ImportExportService {
         'bookId',
         'kind',
         'pageNumber',
+        'chapterIndex',
         'content',
         'isFavorite',
         'createdAt',
@@ -220,9 +223,24 @@ class ImportExportService {
           q.bookId,
           q.kind.code,
           q.pageNumber ?? '',
+          q.chapterIndex ?? '',
           q.content,
           q.isFavorite,
           q.createdAt.toIso8601String(),
+        ],
+      ),
+    ]);
+
+    addCsv('ebook_bookmarks.csv', [
+      ['id', 'bookId', 'chapterIndex', 'scrollFraction', 'label', 'createdAt'],
+      ...bookmarks.map(
+        (b) => [
+          b.id,
+          b.bookId,
+          b.chapterIndex,
+          b.scrollFraction,
+          b.label ?? '',
+          b.createdAt.toIso8601String(),
         ],
       ),
     ]);

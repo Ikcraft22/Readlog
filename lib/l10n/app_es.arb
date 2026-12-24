@@ -546,6 +546,13 @@
   "ebookEpubRemoved": "EPUB eliminado del libro.",
   "ebookPickEpub": "Selecciona un archivo .epub",
   "ebookInvalidEpub": "El archivo no es un EPUB válido.",
+  "ebookQuote": "Guardar cita o nota",
+  "ebookQuoteCopyFirst": "Selecciona y copia el texto del capítulo antes de guardar la cita.",
+  "quoteSaved": "Cita guardada.",
+  "ebookBookmarkAdd": "Guardar marcador",
+  "ebookBookmarkRemove": "Quitar marcador de este capítulo",
+  "ebookBookmarks": "Marcadores",
+  "noBookmarksYet": "Aún no hay marcadores en este libro.",
   "addedToBulkQueue": "Añadido a lote: {title}",
   "@addedToBulkQueue": {
     "placeholders": {

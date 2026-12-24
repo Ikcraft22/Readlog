@@ -119,6 +119,9 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
             .where((s) => s.bookId == book.id)
             .toList();
         final quotes = repo.quotes.where((q) => q.bookId == book.id).toList();
+        final bookmarks = repo.bookmarks
+            .where((b) => b.bookId == book.id)
+            .toList();
         final purchases = repo.purchases
             .where((p) => p.bookId == book.id)
             .toList();
@@ -126,7 +129,7 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
           ..sort((a, b) => a.readNumber.compareTo(b.readNumber));
 
         return DefaultTabController(
-          length: 4,
+          length: book.ebookPath != null ? 5 : 4,
           child: Scaffold(
             appBar: AppBar(
               title: Text(book.title, overflow: TextOverflow.ellipsis),
@@ -510,6 +513,8 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                       Tab(text: context.l10n.bookInfoTab),
                       Tab(text: context.l10n.sessionsTab),
                       Tab(text: context.l10n.quotesAndNotes),
+                      if (book.ebookPath != null)
+                        Tab(text: context.l10n.ebookBookmarks),
                       Tab(text: context.l10n.purchasesLoansTab),
                     ],
                   ),
@@ -527,6 +532,12 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                     onAdd: () => _openAddQuoteDialog(context, book),
                     onDelete: repo.deleteQuoteNote,
                   ),
+                  if (book.ebookPath != null)
+                    _BookBookmarksTab(
+                      bookmarks: bookmarks,
+                      bookId: book.id,
+                      onDelete: repo.deleteBookmark,
+                    ),
                   _BookPurchasesTab(
                     purchases: purchases,
                     onAdd: () => _openAddPurchaseDialog(context, book),
@@ -1453,12 +1464,53 @@ class _BookQuotesTab extends StatelessWidget {
                     : Icons.sticky_note_2_outlined,
               ),
               title: Text(q.content),
-              subtitle: q.pageNumber != null
+              subtitle: q.chapterIndex != null
+                  ? Text(context.l10n.ebookChapterNumber(q.chapterIndex! + 1))
+                  : q.pageNumber != null
                   ? Text(context.l10n.pageNumberFull(q.pageNumber!))
                   : null,
               trailing: IconButton(
                 icon: const Icon(Icons.delete_outline),
                 onPressed: () => onDelete(q.id),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _BookBookmarksTab extends StatelessWidget {
+  const _BookBookmarksTab({
+    required this.bookmarks,
+    required this.bookId,
+    required this.onDelete,
+  });
+
+  final List<EbookBookmark> bookmarks;
+  final String bookId;
+  final ValueChanged<String> onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        if (bookmarks.isEmpty) Center(child: Text(context.l10n.noBookmarksYet)),
+        for (final b in bookmarks)
+          Card(
+            margin: const EdgeInsets.only(bottom: 8),
+            child: ListTile(
+              leading: const Icon(Icons.bookmark_outline),
+              title: Text(context.l10n.ebookChapterNumber(b.chapterIndex + 1)),
+              subtitle: Text('${(b.scrollFraction * 100).round()} %'),
+              trailing: IconButton(
+                icon: const Icon(Icons.delete_outline),
+                onPressed: () => onDelete(b.id),
+              ),
+              onTap: () => context.push(
+                '/book/$bookId/read'
+                '?chapter=${b.chapterIndex}&scroll=${b.scrollFraction}',
               ),
             ),
           ),

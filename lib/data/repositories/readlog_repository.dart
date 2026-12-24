@@ -42,6 +42,7 @@ class ReadlogRepository extends ChangeNotifier {
   List<BookRead> _bookReads = const [];
   List<ReadingSession> _sessions = const [];
   List<QuoteNote> _quotes = const [];
+  List<EbookBookmark> _bookmarks = const [];
   List<PurchaseRecord> _purchases = const [];
   List<ShelfDecoration> _decorations = const [];
   List<ReadingGoal> _goals = const [];
@@ -68,6 +69,7 @@ class ReadlogRepository extends ChangeNotifier {
   List<BookRead> get bookReads => _bookReads;
   List<ReadingSession> get sessions => _sessions;
   List<QuoteNote> get quotes => _quotes;
+  List<EbookBookmark> get bookmarks => _bookmarks;
   List<PurchaseRecord> get purchases => _purchases;
   List<ShelfDecoration> get decorations => _decorations;
   List<ReadingGoal> get goals => _goals;
@@ -166,6 +168,13 @@ class ReadlogRepository extends ChangeNotifier {
               ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
             .get();
     _quotes = quoteRows.map(_db.quoteNoteFromRow).toList();
+
+    final bookmarkRows =
+        await (_db.select(_db.ebookBookmarksTable)
+              ..where((t) => t.deletedAt.isNull())
+              ..orderBy([(t) => OrderingTerm.asc(t.chapterIndex)]))
+            .get();
+    _bookmarks = bookmarkRows.map(_db.bookmarkFromRow).toList();
 
     final purchaseRows =
         await (_db.select(_db.purchaseRecordsTable)
@@ -806,6 +815,7 @@ class ReadlogRepository extends ChangeNotifier {
             bookId: updated.bookId,
             content: updated.content,
             pageNumber: Value(updated.pageNumber),
+            chapterIndex: Value(updated.chapterIndex),
             kind: Value(updated.kind.code),
             isFavorite: Value(updated.isFavorite),
             createdAt: updated.createdAt,
@@ -825,6 +835,41 @@ class ReadlogRepository extends ChangeNotifier {
       QuoteNotesTableCompanion(deletedAt: Value(now), updatedAt: Value(now)),
     );
     await _enqueueSync('quote', id, 'delete');
+    await reloadAll();
+  }
+
+  Future<void> upsertBookmark(EbookBookmark item) async {
+    final now = DateTime.now().toUtc();
+    final updated = item.copyWith(updatedAt: now);
+    await _db
+        .into(_db.ebookBookmarksTable)
+        .insertOnConflictUpdate(
+          EbookBookmarksTableCompanion.insert(
+            id: updated.id,
+            bookId: updated.bookId,
+            chapterIndex: updated.chapterIndex,
+            scrollFraction: Value(updated.scrollFraction),
+            label: Value(updated.label),
+            createdAt: updated.createdAt,
+            updatedAt: updated.updatedAt,
+            deletedAt: Value(updated.deletedAt),
+          ),
+        );
+    await _enqueueSync('bookmark', updated.id, 'upsert');
+    await reloadAll();
+  }
+
+  Future<void> deleteBookmark(String id) async {
+    final now = DateTime.now().toUtc();
+    await (_db.update(
+      _db.ebookBookmarksTable,
+    )..where((t) => t.id.equals(id))).write(
+      EbookBookmarksTableCompanion(
+        deletedAt: Value(now),
+        updatedAt: Value(now),
+      ),
+    );
+    await _enqueueSync('bookmark', id, 'delete');
     await reloadAll();
   }
 
@@ -1324,6 +1369,7 @@ class ReadlogRepository extends ChangeNotifier {
           bookReads: local.bookReads,
           sessions: local.sessions,
           quotes: local.quotes,
+          bookmarks: local.bookmarks,
           purchases: local.purchases,
           decorations: local.decorations,
           goals: local.goals,
@@ -1419,6 +1465,7 @@ class ReadlogRepository extends ChangeNotifier {
       'book_read',
       'session',
       'quote',
+      'bookmark',
       'purchase',
       'decoration',
       'goal',
@@ -1467,6 +1514,9 @@ class ReadlogRepository extends ChangeNotifier {
       quotes: snapshot.quotes
           .where((item) => contains('quote', item.id))
           .toList(),
+      bookmarks: snapshot.bookmarks
+          .where((item) => contains('bookmark', item.id))
+          .toList(),
       purchases: snapshot.purchases
           .where((item) => contains('purchase', item.id))
           .toList(),
@@ -1510,6 +1560,7 @@ class ReadlogRepository extends ChangeNotifier {
     final allReads = await _db.select(_db.bookReadsTable).get();
     final allSessions = await _db.select(_db.readingSessionsTable).get();
     final allQuotes = await _db.select(_db.quoteNotesTable).get();
+    final allBookmarks = await _db.select(_db.ebookBookmarksTable).get();
     final allPurchases = await _db.select(_db.purchaseRecordsTable).get();
     final allDecos = await _db.select(_db.shelfDecorationsTable).get();
     final allGoals = await _db.select(_db.readingGoalsTable).get();
@@ -1542,6 +1593,10 @@ class ReadlogRepository extends ChangeNotifier {
           .toList(),
       quotes: allQuotes
           .map(_db.quoteNoteFromRow)
+          .where((e) => includeDeleted || e.deletedAt == null)
+          .toList(),
+      bookmarks: allBookmarks
+          .map(_db.bookmarkFromRow)
           .where((e) => includeDeleted || e.deletedAt == null)
           .toList(),
       purchases: allPurchases
@@ -1703,11 +1758,28 @@ class ReadlogRepository extends ChangeNotifier {
                 bookId: q.bookId,
                 content: q.content,
                 pageNumber: Value(q.pageNumber),
+                chapterIndex: Value(q.chapterIndex),
                 kind: Value(q.kind.code),
                 isFavorite: Value(q.isFavorite),
                 createdAt: q.createdAt,
                 updatedAt: q.updatedAt,
                 deletedAt: Value(q.deletedAt),
+              ),
+            );
+      }
+      for (final b in snapshot.bookmarks) {
+        await _db
+            .into(_db.ebookBookmarksTable)
+            .insertOnConflictUpdate(
+              EbookBookmarksTableCompanion.insert(
+                id: b.id,
+                bookId: b.bookId,
+                chapterIndex: b.chapterIndex,
+                scrollFraction: Value(b.scrollFraction),
+                label: Value(b.label),
+                createdAt: b.createdAt,
+                updatedAt: b.updatedAt,
+                deletedAt: Value(b.deletedAt),
               ),
             );
       }
@@ -1900,6 +1972,7 @@ class ReadlogRepository extends ChangeNotifier {
       bookReads: snapshot.bookReads,
       sessions: snapshot.sessions,
       quotes: snapshot.quotes,
+      bookmarks: snapshot.bookmarks,
       purchases: snapshot.purchases,
       decorations: snapshot.decorations,
       goals: snapshot.goals,
@@ -1953,6 +2026,11 @@ class ReadlogRepository extends ChangeNotifier {
         mediaRestoredSnapshot.quotes,
         (item) => item.id,
       ),
+      bookmarks: mergeBackupEntities(
+        current.bookmarks,
+        mediaRestoredSnapshot.bookmarks,
+        (item) => item.id,
+      ),
       purchases: mergeBackupEntities(
         current.purchases,
         mediaRestoredSnapshot.purchases,
@@ -1999,6 +2077,9 @@ class ReadlogRepository extends ChangeNotifier {
     }
     for (final entity in snapshot.quotes) {
       await _enqueueSync('quote', entity.id, 'upsert');
+    }
+    for (final entity in snapshot.bookmarks) {
+      await _enqueueSync('bookmark', entity.id, 'upsert');
     }
     for (final entity in snapshot.purchases) {
       await _enqueueSync('purchase', entity.id, 'upsert');

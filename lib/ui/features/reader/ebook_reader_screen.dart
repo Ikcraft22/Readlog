@@ -4,12 +4,15 @@ import 'dart:convert';
 import 'package:epub_pro/epub_pro.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../../data/repositories/readlog_repository.dart';
 import '../../../data/services/ebook_service.dart';
 import '../../../domain/models/book.dart';
 import '../../../domain/models/ebook_reader_prefs.dart';
+import '../../../domain/models/reading_activity.dart';
 import '../../../l10n/context_localizations.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
@@ -22,10 +25,16 @@ class EbookReaderScreen extends StatefulWidget {
     required this.repository,
     required this.bookId,
     this.ebookService,
+    this.initialChapterIndex,
+    this.initialScrollFraction,
   });
 
   final ReadlogRepository repository;
   final String bookId;
+
+  /// Posición de salto (por ejemplo desde un marcador de la ficha).
+  final int? initialChapterIndex;
+  final double? initialScrollFraction;
 
   /// Inyectable en pruebas.
   final EbookService? ebookService;
@@ -97,9 +106,12 @@ class _EbookReaderScreenState extends State<EbookReaderScreen> {
       final chapters = EbookService.flattenChapters(epub);
       if (chapters.isEmpty) throw const FormatException('sin capítulos');
 
-      final savedIndex = book.ebookChapterIndex ?? 0;
+      final savedIndex =
+          widget.initialChapterIndex ?? book.ebookChapterIndex ?? 0;
       final index = savedIndex.clamp(0, chapters.length - 1);
       final prefs = EbookReaderPrefs.fromJsonString(book.ebookReaderPrefsJson);
+      final scrollFraction =
+          widget.initialScrollFraction ?? book.ebookScrollFraction;
 
       setState(() {
         _book = book;
@@ -108,11 +120,11 @@ class _EbookReaderScreenState extends State<EbookReaderScreen> {
         _prefs = prefs ?? _prefsFromSettings();
         _customPrefs = prefs != null;
         _visitedChapters.add(index);
-        _scrollFractions[index] = book.ebookScrollFraction;
-        _fractionNotifier.value = book.ebookScrollFraction;
+        _scrollFractions[index] = scrollFraction;
+        _fractionNotifier.value = scrollFraction;
         _loading = false;
       });
-      _restoreScroll(book.ebookScrollFraction);
+      _restoreScroll(scrollFraction);
     } on Object {
       if (!mounted) return;
       setState(() {
@@ -202,6 +214,126 @@ class _EbookReaderScreenState extends State<EbookReaderScreen> {
       await _savePosition();
     } on Object {
       // Salir del lector nunca debe fallar por un error de guardado.
+    }
+  }
+
+  List<EbookBookmark> get _bookBookmarks => widget.repository.bookmarks
+      .where((b) => b.bookId == widget.bookId)
+      .toList();
+
+  EbookBookmark? get _currentBookmark {
+    for (final b in _bookBookmarks) {
+      if (b.chapterIndex == _index) return b;
+    }
+    return null;
+  }
+
+  Future<void> _toggleBookmark() async {
+    final book = _book;
+    if (book == null) return;
+    final existing = _currentBookmark;
+    if (existing != null) {
+      await widget.repository.deleteBookmark(existing.id);
+    } else {
+      final now = DateTime.now().toUtc();
+      await widget.repository.upsertBookmark(
+        EbookBookmark(
+          id: const Uuid().v4(),
+          bookId: book.id,
+          chapterIndex: _index,
+          scrollFraction: _currentScrollFraction(),
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+    }
+    if (mounted) setState(() {});
+  }
+
+  /// Cita/nota desde el lector: el texto se toma del portapapeles tras
+  /// copiarlo con la selección del capítulo (SelectionArea).
+  Future<void> _saveQuote() async {
+    final book = _book;
+    if (book == null) return;
+    final l10n = context.l10n;
+    var text = '';
+    try {
+      text = (await Clipboard.getData(Clipboard.kTextPlain))?.text ?? '';
+    } on Object {
+      text = '';
+    }
+    text = text.trim();
+    if (text.isEmpty) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.ebookQuoteCopyFirst)));
+      return;
+    }
+
+    QuoteNoteKind kind = QuoteNoteKind.quote;
+    final controller = TextEditingController(text: text);
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => AlertDialog(
+          title: Text(l10n.addQuoteOrNote),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SegmentedButton<QuoteNoteKind>(
+                segments: [
+                  ButtonSegment(
+                    value: QuoteNoteKind.quote,
+                    label: Text(l10n.quote),
+                  ),
+                  ButtonSegment(
+                    value: QuoteNoteKind.note,
+                    label: Text(l10n.note),
+                  ),
+                ],
+                selected: {kind},
+                onSelectionChanged: (s) => setDialogState(() => kind = s.first),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: controller,
+                maxLines: 4,
+                decoration: InputDecoration(labelText: l10n.text),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: Text(l10n.save),
+            ),
+          ],
+        ),
+      ),
+    );
+    final content = controller.text.trim();
+    controller.dispose();
+    if (saved != true || content.isEmpty || !mounted) return;
+
+    final now = DateTime.now().toUtc();
+    await widget.repository.upsertQuoteNote(
+      QuoteNote(
+        id: const Uuid().v4(),
+        bookId: book.id,
+        content: content,
+        chapterIndex: _index,
+        kind: kind,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    if (mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.quoteSaved)));
     }
   }
 
@@ -405,6 +537,20 @@ class _EbookReaderScreenState extends State<EbookReaderScreen> {
         ),
         actions: [
           IconButton(
+            tooltip: l10n.ebookQuote,
+            icon: const Icon(Icons.format_quote_outlined),
+            onPressed: _chapters.isEmpty ? null : _saveQuote,
+          ),
+          IconButton(
+            tooltip: _currentBookmark != null
+                ? l10n.ebookBookmarkRemove
+                : l10n.ebookBookmarkAdd,
+            icon: Icon(
+              _currentBookmark != null ? Icons.bookmark : Icons.bookmark_border,
+            ),
+            onPressed: _chapters.isEmpty ? null : _toggleBookmark,
+          ),
+          IconButton(
             tooltip: l10n.ebookChapters,
             icon: const Icon(Icons.list_alt_outlined),
             onPressed: _chapters.isEmpty ? null : _openChapterList,
@@ -441,15 +587,17 @@ class _EbookReaderScreenState extends State<EbookReaderScreen> {
                     ),
                   ),
                 Expanded(
-                  child: SingleChildScrollView(
-                    controller: _scrollController,
-                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-                    child: HtmlWidget(
-                      chapter?.htmlContent ?? '',
-                      textStyle: TextStyle(
-                        color: colors.foreground,
-                        fontSize: 16 * _prefs.fontScale,
-                        height: _prefs.lineHeight,
+                  child: SelectionArea(
+                    child: SingleChildScrollView(
+                      controller: _scrollController,
+                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+                      child: HtmlWidget(
+                        chapter?.htmlContent ?? '',
+                        textStyle: TextStyle(
+                          color: colors.foreground,
+                          fontSize: 16 * _prefs.fontScale,
+                          height: _prefs.lineHeight,
+                        ),
                       ),
                     ),
                   ),

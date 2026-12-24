@@ -446,7 +446,11 @@ class _QuotesAndNotesScreenState extends State<QuotesAndNotesScreen> {
                               subtitle: Text(
                                 [
                                   book?.title ?? context.l10n.deletedBook,
-                                  if (q.pageNumber != null)
+                                  if (q.chapterIndex != null)
+                                    context.l10n.ebookChapterNumber(
+                                      q.chapterIndex! + 1,
+                                    )
+                                  else if (q.pageNumber != null)
                                     context.l10n.pageNumber(q.pageNumber!),
                                   q.kind.label,
                                 ].join(' · '),
