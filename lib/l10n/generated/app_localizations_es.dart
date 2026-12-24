@@ -1605,15 +1605,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get exportLibrary => 'Exportar biblioteca';
 
   @override
-  String get exportLibraryDescription =>
-      'Guardar ZIP con libros, sesiones, citas y metas.';
-
-  @override
-  String get importCsvZip => 'Importar CSV o ZIP';
-
-  @override
-  String get importCsvZipDescription =>
-      'Goodreads, StoryGraph, Bookmory o CSV/ZIP de Readlog.';
+  String get exportLibraryDescription => 'Elige qué incluir y guarda el ZIP.';
 
   @override
   String get importKoboDatabase => 'Importar base de Kobo';
@@ -1621,6 +1613,73 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get importKoboDescription =>
       'Progreso, marcadores y anotaciones desde KoboReader.sqlite.';
+
+  @override
+  String get exportSection => 'Exportar';
+
+  @override
+  String get importSection => 'Importar';
+
+  @override
+  String get exportContentsNote =>
+      'Por defecto se incluye todo; lo social no existe en Readlog. Si incluyes Lectura, los libros van siempre con ella.';
+
+  @override
+  String get exportGroupBooks => 'Libros e imágenes';
+
+  @override
+  String get exportGroupReading => 'Lectura: sesiones, citas, notas y metas';
+
+  @override
+  String get exportGroupLibrary =>
+      'Biblioteca: estantes, géneros, etiquetas, series, compras y decoraciones';
+
+  @override
+  String get exportGroupAccount => 'Cuenta: perfil y ajustes';
+
+  @override
+  String get importFromGoodreads => 'Importar desde Goodreads';
+
+  @override
+  String get importFromStoryGraph => 'Importar desde StoryGraph';
+
+  @override
+  String get importFromBookmory => 'Importar desde Bookmory';
+
+  @override
+  String get importFromReadlog => 'Importar copia de Readlog';
+
+  @override
+  String get importGoodreadsSubtitle =>
+      'CSV o ZIP de tu biblioteca de Goodreads';
+
+  @override
+  String get importStoryGraphSubtitle => 'CSV de StoryGraph';
+
+  @override
+  String get importBookmorySubtitle => 'CSV de Bookmory';
+
+  @override
+  String get importReadlogSubtitle => 'Copia completa readlog_export.zip';
+
+  @override
+  String get importInstructionsGoodreads =>
+      'En Goodreads ve a Configuración → Importar/Exportar y pulsa «Export Library». Descarga el ZIP y elige aquí el archivo (vale el ZIP o el CSV que contiene).';
+
+  @override
+  String get importInstructionsStoryGraph =>
+      'En StoryGraph ve a Ajustes → Importar/Exportar y pulsa «Export data» para descargar tu CSV.';
+
+  @override
+  String get importInstructionsBookmory =>
+      'En Bookmory exporta tu biblioteca a CSV desde la opción de exportación de tu cuenta.';
+
+  @override
+  String get importInstructionsReadlog =>
+      'En la otra instalación de Readlog: Configuración → Importar y exportar → Exportar biblioteca. Elige el archivo readlog_export.zip.';
+
+  @override
+  String get selectFile => 'Seleccionar archivo';
 
   @override
   String get searchServices => 'Servicios de búsqueda';

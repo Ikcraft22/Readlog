@@ -390,20 +390,19 @@ List<SettingsEntry> buildSettingsEntries(
       parentTitle: importExportTitle,
       route: SettingsRoutes.importExport,
     ),
-    SettingsEntry(
-      id: 'nested-import-csv',
-      icon: Icons.download_rounded,
-      title: l10n.importCsvZip,
-      parentTitle: importExportTitle,
-      route: SettingsRoutes.importExport,
-    ),
-    SettingsEntry(
-      id: 'nested-import-kobo',
-      icon: Icons.menu_book_outlined,
-      title: l10n.importKoboDatabase,
-      parentTitle: importExportTitle,
-      route: SettingsRoutes.importExport,
-    ),
+    for (final (id, title) in [
+      ('goodreads', l10n.importFromGoodreads),
+      ('storygraph', l10n.importFromStoryGraph),
+      ('bookmory', l10n.importFromBookmory),
+      ('readlog', l10n.importFromReadlog),
+    ])
+      SettingsEntry(
+        id: 'nested-import-$id',
+        icon: Icons.download_rounded,
+        title: title,
+        parentTitle: importExportTitle,
+        route: SettingsRoutes.importExport,
+      ),
     SettingsEntry(
       id: 'nested-google-books',
       icon: Icons.key_outlined,

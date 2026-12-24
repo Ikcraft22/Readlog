@@ -2878,20 +2878,8 @@ abstract class AppLocalizations {
   /// No description provided for @exportLibraryDescription.
   ///
   /// In es, this message translates to:
-  /// **'Guardar ZIP con libros, sesiones, citas y metas.'**
+  /// **'Elige qué incluir y guarda el ZIP.'**
   String get exportLibraryDescription;
-
-  /// No description provided for @importCsvZip.
-  ///
-  /// In es, this message translates to:
-  /// **'Importar CSV o ZIP'**
-  String get importCsvZip;
-
-  /// No description provided for @importCsvZipDescription.
-  ///
-  /// In es, this message translates to:
-  /// **'Goodreads, StoryGraph, Bookmory o CSV/ZIP de Readlog.'**
-  String get importCsvZipDescription;
 
   /// No description provided for @importKoboDatabase.
   ///
@@ -2904,6 +2892,126 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Progreso, marcadores y anotaciones desde KoboReader.sqlite.'**
   String get importKoboDescription;
+
+  /// No description provided for @exportSection.
+  ///
+  /// In es, this message translates to:
+  /// **'Exportar'**
+  String get exportSection;
+
+  /// No description provided for @importSection.
+  ///
+  /// In es, this message translates to:
+  /// **'Importar'**
+  String get importSection;
+
+  /// No description provided for @exportContentsNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Por defecto se incluye todo; lo social no existe en Readlog. Si incluyes Lectura, los libros van siempre con ella.'**
+  String get exportContentsNote;
+
+  /// No description provided for @exportGroupBooks.
+  ///
+  /// In es, this message translates to:
+  /// **'Libros e imágenes'**
+  String get exportGroupBooks;
+
+  /// No description provided for @exportGroupReading.
+  ///
+  /// In es, this message translates to:
+  /// **'Lectura: sesiones, citas, notas y metas'**
+  String get exportGroupReading;
+
+  /// No description provided for @exportGroupLibrary.
+  ///
+  /// In es, this message translates to:
+  /// **'Biblioteca: estantes, géneros, etiquetas, series, compras y decoraciones'**
+  String get exportGroupLibrary;
+
+  /// No description provided for @exportGroupAccount.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta: perfil y ajustes'**
+  String get exportGroupAccount;
+
+  /// No description provided for @importFromGoodreads.
+  ///
+  /// In es, this message translates to:
+  /// **'Importar desde Goodreads'**
+  String get importFromGoodreads;
+
+  /// No description provided for @importFromStoryGraph.
+  ///
+  /// In es, this message translates to:
+  /// **'Importar desde StoryGraph'**
+  String get importFromStoryGraph;
+
+  /// No description provided for @importFromBookmory.
+  ///
+  /// In es, this message translates to:
+  /// **'Importar desde Bookmory'**
+  String get importFromBookmory;
+
+  /// No description provided for @importFromReadlog.
+  ///
+  /// In es, this message translates to:
+  /// **'Importar copia de Readlog'**
+  String get importFromReadlog;
+
+  /// No description provided for @importGoodreadsSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'CSV o ZIP de tu biblioteca de Goodreads'**
+  String get importGoodreadsSubtitle;
+
+  /// No description provided for @importStoryGraphSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'CSV de StoryGraph'**
+  String get importStoryGraphSubtitle;
+
+  /// No description provided for @importBookmorySubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'CSV de Bookmory'**
+  String get importBookmorySubtitle;
+
+  /// No description provided for @importReadlogSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Copia completa readlog_export.zip'**
+  String get importReadlogSubtitle;
+
+  /// No description provided for @importInstructionsGoodreads.
+  ///
+  /// In es, this message translates to:
+  /// **'En Goodreads ve a Configuración → Importar/Exportar y pulsa «Export Library». Descarga el ZIP y elige aquí el archivo (vale el ZIP o el CSV que contiene).'**
+  String get importInstructionsGoodreads;
+
+  /// No description provided for @importInstructionsStoryGraph.
+  ///
+  /// In es, this message translates to:
+  /// **'En StoryGraph ve a Ajustes → Importar/Exportar y pulsa «Export data» para descargar tu CSV.'**
+  String get importInstructionsStoryGraph;
+
+  /// No description provided for @importInstructionsBookmory.
+  ///
+  /// In es, this message translates to:
+  /// **'En Bookmory exporta tu biblioteca a CSV desde la opción de exportación de tu cuenta.'**
+  String get importInstructionsBookmory;
+
+  /// No description provided for @importInstructionsReadlog.
+  ///
+  /// In es, this message translates to:
+  /// **'En la otra instalación de Readlog: Configuración → Importar y exportar → Exportar biblioteca. Elige el archivo readlog_export.zip.'**
+  String get importInstructionsReadlog;
+
+  /// No description provided for @selectFile.
+  ///
+  /// In es, this message translates to:
+  /// **'Seleccionar archivo'**
+  String get selectFile;
 
   /// No description provided for @searchServices.
   ///

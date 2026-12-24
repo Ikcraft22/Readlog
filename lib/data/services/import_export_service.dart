@@ -42,9 +42,48 @@ class BackupMediaAsset {
   final Uint8List bytes;
 }
 
+/// Grupos de la exportación selectiva de la biblioteca.
+enum ExportGroup { books, reading, library, account }
+
 class ImportExportService {
   const ImportExportService._();
   static const _uuid = Uuid();
+
+  /// Devuelve una copia del snapshot con solo los grupos elegidos.
+  ///
+  /// Las citas, sesiones, lecturas y metas necesitan sus libros: si se
+  /// incluye [ExportGroup.reading], los libros van siempre con ella.
+  static SyncSnapshot filterSnapshot(
+    SyncSnapshot snapshot,
+    Set<ExportGroup> groups,
+  ) {
+    final includeBooks =
+        groups.contains(ExportGroup.books) ||
+        groups.contains(ExportGroup.reading);
+    final reading = groups.contains(ExportGroup.reading);
+    final library = groups.contains(ExportGroup.library);
+    final account = groups.contains(ExportGroup.account);
+    return SyncSnapshot(
+      schemaVersion: snapshot.schemaVersion,
+      exportedAt: snapshot.exportedAt,
+      deviceId: snapshot.deviceId,
+      profile: account ? snapshot.profile : null,
+      profileUpdatedAt: account ? snapshot.profileUpdatedAt : null,
+      settings: account ? snapshot.settings : null,
+      settingsUpdatedAt: account ? snapshot.settingsUpdatedAt : null,
+      shelves: library ? snapshot.shelves : const [],
+      books: includeBooks ? snapshot.books : const [],
+      bookReads: reading ? snapshot.bookReads : const [],
+      sessions: reading ? snapshot.sessions : const [],
+      quotes: reading ? snapshot.quotes : const [],
+      purchases: library ? snapshot.purchases : const [],
+      decorations: library ? snapshot.decorations : const [],
+      goals: reading ? snapshot.goals : const [],
+      series: library ? snapshot.series : const [],
+      genres: library ? snapshot.genres : const [],
+      tags: library ? snapshot.tags : const [],
+    );
+  }
 
   static ImportResult parseImportFile({
     required String fileName,

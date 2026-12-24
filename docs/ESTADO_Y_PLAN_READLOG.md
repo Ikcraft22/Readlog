@@ -28,14 +28,14 @@ Estados: `[ ]` pendiente, `[x]` hecho y verificado, `[!]` hecho en lo posible, f
 | 1. MVP Core | **Parcial** | Persistencia local, navegación, biblioteca, alta de libros, ficha de lectura, FTS5 y estadísticas están conectados. Falta: el flujo de escáner USB y cámara de PC en Windows no está validado; faltan pruebas de algunos flujos de UI completos. Nota: el analizador de Flutter reporta ~135 avisos informativos y deprecaciones (migración a `material_ui`); no son una función faltante, no bloquean los builds y no tienen tarea. |
 | 2. Drive, perfil, metas e importación | **Parcial** | Sincronización, perfil, metas, calendario, importación y exportación funcionan. Falta: Kobo no se probó con un `KoboReader.sqlite` real y no está verificado que el importador lea las valoraciones; tampoco se verificó toda la compatibilidad de versiones del importador Kobo (progreso y marcadores/anotaciones). También: verificar la sincronización entre dos dispositivos reales. |
 | 3. Biblioteca avanzada, estadísticas y apariencia | **Completa** | Repisa de madera, decoraciones, modo edición, ajustes de madera/luz/pared (F1–F6 validados) y D2 (7 widgets Android) validados en celular. |
-| J. Configuración completa | **En curso** | Índice con buscador y subpantallas validado en celular y Windows (J1, 23 dic). «Estantería y visualización» (J6) implementada con vista previa viva, pendiente de validación en dispositivo. |
+| J. Configuración completa | **En curso** | Índice con buscador y subpantallas validado en celular y Windows (J1, 23 dic). «Estantería y visualización» (J6) y «Importar y exportar» (J12) implementadas, pendientes de validación en dispositivo. |
 
 ## 2. Verificación
 
 Último registro completo:
 
 - `flutter analyze --no-fatal-infos`: sin errores ni warnings; ~135 infos y deprecaciones.
-- `flutter test`: 196 pruebas pasan (`All tests passed!`, 24 dic). Registros anteriores: 93 al cerrar E2, 103 en J14, 149 en J11 y 193 tras corregir `settings_test.dart`.
+- `flutter test`: 203 pruebas pasan (`All tests passed!`, 24 dic). Registros anteriores: 93 al cerrar E2, 103 en J14, 149 en J11, 193 tras corregir `settings_test.dart` y 196 en J6.
 - `flutter build apk --debug`, `flutter build apk --release` y `flutter build windows`: compilan. Iker confirmó el 20 dic que compilan después de J1–J15. Último tamaño medido del APK release: 106,3 MB (19 dic).
 - Comando de formato: `dart format --output=none --set-exit-if-changed lib test`.
 - Los parches del 17 dic se aplicaron sin compilar; después se ejecutó análisis y pruebas en el equipo de Iker (Windows).
@@ -90,6 +90,12 @@ Estados: `[ ]` pendiente, `[x]` hecho y verificado, `[!]` hecho en lo posible, f
   - Sin cambio de esquema: los campos ya existían en `AppSettings`.
   - Pruebas: `shelf_display_settings_test.dart` (3 casos). Además se corrigió `settings_test.dart`: `shelves`, `genres` y `tags` ya abren pantallas reales desde J11.
 
+- **J12 Series, ordenar, importar y exportar** (24 dic; pendiente de validación en dispositivo):
+  - Series (`/library/series`) y Ordenar biblioteca ya existían; sus filas del índice no cambiaron.
+  - `ImportExportSettingsScreen` reescrita: sección Exportar con cuatro grupos (`ExportGroup`: libros, lectura, biblioteca, cuenta) y checkboxes; sección Importar con una fila por plataforma (Goodreads, StoryGraph, Bookmory y copia de Readlog) que abre una hoja con instrucciones y el mismo selector de archivo, más la fila Kobo que enlaza a `/settings/kobo-sync`.
+  - `ImportExportService` ganó `ExportGroup` y `filterSnapshot` (función pura): Lectura siempre arrastra Libros; la pantalla además deshabilita el checkbox de Libros mientras Lectura esté activa.
+  - Pruebas: `export_groups_test.dart` (4 casos) y `import_export_settings_test.dart` (3 casos). 203 pruebas en verde.
+
 - **J11 Estantes, géneros y etiquetas** (23 dic; pendiente de validación en dispositivo):
   - Tres pantallas propias en `/settings/shelves`, `/settings/genres` y `/settings/tags`, enlazadas desde `settings_search_index.dart` y `LibraryCatalogManager`.
   - Estantes: icono (~16) y color (~12), insignia «Del sistema» y candado en borrado, barra de progreso promedio en *Leyendo*, filtro «Solo con libros», contador `"N libros"` en singular/plural, arrastrar para reordenar, ordenar por criterio (manual, A–Z, Z–A, cantidad), mostrar/ocultar y `"+"`.
@@ -101,7 +107,6 @@ Estados: `[ ]` pendiente, `[x]` hecho y verificado, `[!]` hecho en lo posible, f
 
 | Orden | Tarea | Qué incluye | Listo cuando | Requiere |
 |---|---|---|---|---|
-| 2 | **J12 Series, ordenar, importar y exportar** | Filas a Series y "Ordenar biblioteca". Importar: pantalla con Goodreads, StoryGraph, Bookmory, Readlog (ZIP) y Kobo, con instrucciones por plataforma y la lógica actual de `_importCsv` e `_importKobo`. Exportar: la pantalla lista lo que incluye (libros, estanterías, sesiones, citas y notas, metas, perfil, ajustes e imágenes de portadas y lomos, además de géneros, etiquetas, series, compras y decoraciones del snapshot de B1) y aclara que no hay nada excluido salvo lo social, que no existe en Readlog. | Importar y exportar siguen pasando sus pruebas desde las nuevas pantallas y no queda código duplicado en `app.dart`. | Devin o Claude |
 | 6 | **J5 Idioma** | Español e inglés: `app_en.arb` completo con las mismas claves, cambio en caliente con `settings.localeCode`, textos fijos de `catalogs.dart` (géneros, velocidades, maderas) a ARB sin renombrar géneros ya guardados. Si es excesivo, dividir en J5a (ARB y selector) y J5b (catálogos). | Prueba de que ambos ARB tienen las mismas claves, cambio de idioma sin reiniciar y ningún texto en un idioma distinto al elegido (por ejemplo, español con el idioma en inglés). Otros idiomas quedan fuera salvo que se pidan. | Decisión de Iker: solo inglés o más idiomas |
 | 7 | **J15 Ayuda e información** | Consejos (guías cortas con botón "Ir a"), Actualizaciones anteriores (`assets/changelog.md` por versión), Sugerencias (abre las incidencias del repositorio con `url_launcher`), Términos y Política de privacidad (`assets/legal/terms.md` y `privacy.md`, con el contenido ya publicado). La política debe describir los datos locales, la copia en `appDataFolder` de Drive y las consultas a Google Books y Open Library. "Repetir introducción" la activa H1. | Cada fila abre su contenido, hay prueba de widget y los textos de `assets/legal/` coinciden con los ya publicados. | Los textos legales publicados (Iker los aporta) |
 | 8 | **J16 Cierre de Configuración** | Buscador con todas las filas y subpantallas, prueba de ruta por fila, barrido de desbordes a 360, 768 y 1280 px con tema claro y oscuro (ampliar `visual_review_f6_test.dart`), sin claves ARB huérfanas ni textos en un idioma distinto al elegido. Actualizar este documento. | `flutter analyze --no-fatal-infos` y `flutter test` pasan; si falta revisión humana, `[!]` con entrada en sección 6. | Después de J5–J15 |

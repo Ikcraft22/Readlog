@@ -3,23 +3,41 @@ import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:path/path.dart' as p;
 
 import '../../../data/repositories/readlog_repository.dart';
 import '../../../data/services/import_export_service.dart';
-import '../../../data/services/kobo_import_service_platform.dart';
 import '../../../l10n/context_localizations.dart';
 import 'settings_common.dart';
 
-class ImportExportSettingsScreen extends StatelessWidget {
+/// Plataformas desde las que se puede importar la biblioteca.
+enum _ImportPlatform { goodreads, storyGraph, bookmory, readlog }
+
+class ImportExportSettingsScreen extends StatefulWidget {
   const ImportExportSettingsScreen({super.key, required this.repository});
 
   final ReadlogRepository repository;
 
+  @override
+  State<ImportExportSettingsScreen> createState() =>
+      _ImportExportSettingsScreenState();
+}
+
+class _ImportExportSettingsScreenState
+    extends State<ImportExportSettingsScreen> {
+  ReadlogRepository get repository => widget.repository;
+
+  /// Por defecto se exporta todo; el usuario puede excluir grupos.
+  final Set<ExportGroup> _groups = ExportGroup.values.toSet();
+
   Future<void> _exportLibrary(BuildContext context) async {
     final l10n = context.l10n;
     try {
-      final snapshot = await repository.buildSnapshot(includeDeleted: false);
+      final snapshot = ImportExportService.filterSnapshot(
+        await repository.buildSnapshot(includeDeleted: false),
+        _groups,
+      );
       final mediaAssets = <BackupMediaAsset>[];
       for (final book in snapshot.books) {
         for (final (kind, path) in [
@@ -95,7 +113,10 @@ class ImportExportSettingsScreen extends StatelessWidget {
       );
     } on FormatException catch (error) {
       if (!context.mounted) return;
-      showSettingsMessage(context, context.l10n.invalidFileError(error.message));
+      showSettingsMessage(
+        context,
+        context.l10n.invalidFileError(error.message),
+      );
       return;
     }
     if (!context.mounted) return;
@@ -160,75 +181,180 @@ class ImportExportSettingsScreen extends StatelessWidget {
     );
   }
 
-  Future<void> _importKobo(BuildContext context) async {
-    final files = await FilePicker.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: const ['sqlite', 'db'],
-    );
-    if (!context.mounted) return;
-    if (files.isEmpty) return;
-    final path = files.single.path;
-    if (path == null) {
-      showSettingsMessage(context, context.l10n.cannotAccessKoboFile);
-      return;
-    }
+  String _platformTitle(BuildContext context, _ImportPlatform platform) =>
+      switch (platform) {
+        _ImportPlatform.goodreads => context.l10n.importFromGoodreads,
+        _ImportPlatform.storyGraph => context.l10n.importFromStoryGraph,
+        _ImportPlatform.bookmory => context.l10n.importFromBookmory,
+        _ImportPlatform.readlog => context.l10n.importFromReadlog,
+      };
 
-    try {
-      final result = KoboImportService.importFromFile(
-        sqlitePath: path,
-        existingBooks: repository.books,
-        shelves: repository.shelves,
-      );
-      for (final book in result.booksToUpsert) {
-        await repository.upsertBook(book, cacheCover: false);
-      }
-      for (final quote in result.quotesToInsert) {
-        await repository.upsertQuoteNote(quote);
-      }
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            context.l10n.koboImportSummary(
-              result.summary.booksMatchedOrAdded,
-              result.summary.highlightsImported,
+  String _platformSubtitle(BuildContext context, _ImportPlatform platform) =>
+      switch (platform) {
+        _ImportPlatform.goodreads => context.l10n.importGoodreadsSubtitle,
+        _ImportPlatform.storyGraph => context.l10n.importStoryGraphSubtitle,
+        _ImportPlatform.bookmory => context.l10n.importBookmorySubtitle,
+        _ImportPlatform.readlog => context.l10n.importReadlogSubtitle,
+      };
+
+  String _platformInstructions(
+    BuildContext context,
+    _ImportPlatform platform,
+  ) => switch (platform) {
+    _ImportPlatform.goodreads => context.l10n.importInstructionsGoodreads,
+    _ImportPlatform.storyGraph => context.l10n.importInstructionsStoryGraph,
+    _ImportPlatform.bookmory => context.l10n.importInstructionsBookmory,
+    _ImportPlatform.readlog => context.l10n.importInstructionsReadlog,
+  };
+
+  IconData _platformIcon(_ImportPlatform platform) => switch (platform) {
+    _ImportPlatform.goodreads => Icons.menu_book_outlined,
+    _ImportPlatform.storyGraph => Icons.auto_stories_outlined,
+    _ImportPlatform.bookmory => Icons.import_contacts_outlined,
+    _ImportPlatform.readlog => Icons.archive_outlined,
+  };
+
+  /// Hoja con las instrucciones de la plataforma y el botón para elegir el
+  /// archivo. Todos los CSV/ZIP pasan por el mismo selector y el analizador
+  /// detecta el origen.
+  Future<void> _showPlatformSheet(
+    BuildContext context,
+    _ImportPlatform platform,
+  ) async {
+    final l10n = context.l10n;
+    await showModalBottomSheet<void>(
+      context: context,
+      builder: (sheetContext) => Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              _platformTitle(sheetContext, platform),
+              style: Theme.of(sheetContext).textTheme.titleLarge,
             ),
-          ),
+            const SizedBox(height: 12),
+            Text(_platformInstructions(sheetContext, platform)),
+            const SizedBox(height: 20),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                icon: const Icon(Icons.file_open_outlined),
+                label: Text(l10n.selectFile),
+                onPressed: () {
+                  Navigator.pop(sheetContext);
+                  _importCsv(context);
+                },
+              ),
+            ),
+          ],
         ),
-      );
-    } catch (error) {
-      if (!context.mounted) return;
-      showSettingsMessage(context, context.l10n.koboImportError('$error'));
-    }
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    String groupLabel(ExportGroup group) => switch (group) {
+      ExportGroup.books => l10n.exportGroupBooks,
+      ExportGroup.reading => l10n.exportGroupReading,
+      ExportGroup.library => l10n.exportGroupLibrary,
+      ExportGroup.account => l10n.exportGroupAccount,
+    };
     return SettingsPage(
-      title: context.l10n.importExport,
+      title: l10n.importExport,
       children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 8),
+          child: Text(
+            l10n.exportSection.toUpperCase(),
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+              letterSpacing: 0.8,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
         Card(
           child: Column(
             children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    l10n.exportContentsNote,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
+              ),
+              for (final group in ExportGroup.values)
+                Builder(
+                  builder: (context) {
+                    // Las citas, sesiones y metas necesitan sus libros: con
+                    // Lectura activa, Libros va siempre incluida.
+                    final booksForced =
+                        group == ExportGroup.books &&
+                        _groups.contains(ExportGroup.reading);
+                    return CheckboxListTile(
+                      key: ValueKey('export-group-${group.name}'),
+                      title: Text(groupLabel(group)),
+                      value: booksForced || _groups.contains(group),
+                      onChanged: booksForced
+                          ? null
+                          : (checked) => setState(() {
+                              if (checked ?? false) {
+                                _groups.add(group);
+                                if (group == ExportGroup.reading) {
+                                  _groups.add(ExportGroup.books);
+                                }
+                              } else {
+                                _groups.remove(group);
+                              }
+                            }),
+                    );
+                  },
+                ),
+              const Divider(height: 1),
               ListTile(
                 leading: const Icon(Icons.upload_rounded),
-                title: Text(context.l10n.exportLibrary),
-                subtitle: Text(context.l10n.exportLibraryDescription),
+                title: Text(l10n.exportLibrary),
+                subtitle: Text(l10n.exportLibraryDescription),
+                enabled: _groups.isNotEmpty,
                 onTap: () => _exportLibrary(context),
               ),
-              const Divider(height: 1),
+            ],
+          ),
+        ),
+        const SizedBox(height: 24),
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 8),
+          child: Text(
+            l10n.importSection.toUpperCase(),
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+              letterSpacing: 0.8,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+        Card(
+          child: Column(
+            children: [
+              for (final platform in _ImportPlatform.values) ...[
+                ListTile(
+                  leading: Icon(_platformIcon(platform)),
+                  title: Text(_platformTitle(context, platform)),
+                  subtitle: Text(_platformSubtitle(context, platform)),
+                  onTap: () => _showPlatformSheet(context, platform),
+                ),
+                const Divider(height: 1),
+              ],
               ListTile(
-                leading: const Icon(Icons.download_rounded),
-                title: Text(context.l10n.importCsvZip),
-                subtitle: Text(context.l10n.importCsvZipDescription),
-                onTap: () => _importCsv(context),
-              ),
-              const Divider(height: 1),
-              ListTile(
-                leading: const Icon(Icons.menu_book_outlined),
-                title: Text(context.l10n.importKoboDatabase),
-                subtitle: Text(context.l10n.importKoboDescription),
-                onTap: () => _importKobo(context),
+                leading: const Icon(Icons.tablet_outlined),
+                title: Text(l10n.settingsKoboSync),
+                subtitle: Text(l10n.importKoboDescription),
+                onTap: () => context.push('/settings/kobo-sync'),
               ),
             ],
           ),
