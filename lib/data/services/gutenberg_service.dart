@@ -53,7 +53,9 @@ class GutenbergService {
       'search': query.trim(),
       'page': '$page',
     });
-    final response = await _client.get(uri);
+    final response = await _client
+        .get(uri)
+        .timeout(const Duration(seconds: 15));
     if (response.statusCode == 429) {
       throw const CatalogRateLimitException('Project Gutenberg');
     }
@@ -70,7 +72,10 @@ class GutenbergService {
 
   /// Descarga el EPUB de un resultado como bytes.
   Future<Uint8List> downloadEpub(GutenbergBookResult book) async {
-    final response = await _client.get(Uri.parse(book.epubUrl));
+    // Los EPUB pueden ser de varios MB: margen amplio pero acotado.
+    final response = await _client
+        .get(Uri.parse(book.epubUrl))
+        .timeout(const Duration(seconds: 60));
     if (response.statusCode == 429) {
       throw const CatalogRateLimitException('Project Gutenberg');
     }
@@ -84,7 +89,9 @@ class GutenbergService {
 
   /// Descarga el EPUB por id de Gutendex (buscando sus formatos).
   Future<Uint8List> downloadEpubById(int id) async {
-    final response = await _client.get(Uri.https(_base, '/books/$id'));
+    final response = await _client
+        .get(Uri.https(_base, '/books/$id'))
+        .timeout(const Duration(seconds: 15));
     if (response.statusCode != 200) {
       throw FormatException('Gutendex respondió ${response.statusCode}');
     }
@@ -94,7 +101,9 @@ class GutenbergService {
     if (epubUrl == null) {
       throw const FormatException('Este libro no tiene EPUB disponible');
     }
-    final epub = await _client.get(Uri.parse(epubUrl));
+    final epub = await _client
+        .get(Uri.parse(epubUrl))
+        .timeout(const Duration(seconds: 60));
     if (epub.statusCode != 200) {
       throw FormatException(
         'No se pudo descargar el EPUB (${epub.statusCode})',

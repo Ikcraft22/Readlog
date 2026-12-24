@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -186,6 +187,11 @@ class BookSearchService {
     if (builtQuery.isEmpty) return [];
 
     var results = <OnlineBookResult>[];
+    // Open Library se pide en paralelo: solo se usa si Google no devuelve
+    // nada, así el peor caso baja de ~20 s a ~10 s.
+    final openLibraryFuture = searchOpenLibrary(
+      query.trim().isNotEmpty ? query : builtQuery,
+    );
     try {
       results = await searchGoogleBooks(
         builtQuery,
@@ -199,9 +205,11 @@ class BookSearchService {
     }
 
     if (results.isEmpty) {
-      results = await searchOpenLibrary(
-        query.trim().isNotEmpty ? query : builtQuery,
-      );
+      results = await openLibraryFuture;
+    } else {
+      // Google ganó: el resultado de OL no se usa, pero hay que escuchar
+      // su error para que no quede una excepción async sin manejar.
+      unawaited(openLibraryFuture.catchError((_) => <OnlineBookResult>[]));
     }
 
     var filtered = results.where((b) {

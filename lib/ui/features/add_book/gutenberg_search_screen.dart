@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -68,6 +70,8 @@ class _GutenbergSearchScreenState extends State<GutenbergSearchScreen> {
       await widget.repository.addRecentSearch(query);
     } on CatalogRateLimitException catch (error) {
       errorMessage = error.userMessage;
+    } on TimeoutException {
+      errorMessage = l10n.gutenbergSearchError;
     } on FormatException {
       errorMessage = l10n.gutenbergSearchError;
     }
