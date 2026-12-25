@@ -70,18 +70,9 @@ Estados: `[ ]` pendiente, `[x]` hecho y verificado, `[!]` hecho en lo posible, f
 - K1 y K3: sin archivos de build en el repositorio; pruebas de widget de la cuenta (4 casos).
 - Google Drive funciona en Android y Windows.
 - Licencia MIT y coautores en el README. Incidencia de arranque móvil corregida.
+- **J10 Colores de portada** (validado por Iker, 25 dic): pantalla `/settings/cover-colors` con interruptor `extractCoverColors`, generación por lote, anillo «Tu biblioteca en color» y filtro por familias de color en Biblioteca; color dominante calculado desde los píxeles con `image` (los libros con foto de lomo conservan el color del lomo) y lomo en color complementario cuando el blanco no se lee. Limitación conocida: las portadas elegidas a mano antes de J10 conservan el color anterior hasta elegirlas de nuevo.
 
 ## 4. Implementado, pendiente de validación
-
-- **J10 Colores de portada** (23 dic, Claude; pendiente de commit):
-  - Pantalla `/settings/cover-colors`: interruptor `extractCoverColors`, generación por lote y anillo "Tu biblioteca en color".
-  - Color dominante calculado desde los píxeles con el paquete `image`; los libros con foto de lomo conservan el color del lomo.
-  - Anillo explorable, botón "Ver libro", miniaturas sincronizadas y línea de tono predominante.
-  - Filtro por familias de color en Biblioteca.
-  - Título del lomo en color complementario cuando el blanco no se lee.
-  - Iker revisó el anillo, "Ver libro" y las miniaturas; no confirmó la estadística ni el filtro.
-  - Falta: `flutter gen-l10n` (los archivos generados se editaron a mano, contra la regla 10), `flutter analyze`, `flutter test` y revisión en celular y Windows. La última ejecución de pruebas registrada tuvo un fallo en `cover_colors_screen_test.dart`, corregido después y sin volver a ejecutar.
-  - Limitación: las portadas elegidas a mano antes de J10 conservan el color anterior hasta elegirlas de nuevo.
 
 - **J6 Estantería y visualización** (24 dic; pendiente de validación en dispositivo):
   - `/settings/shelf` se llama ahora «Estantería y visualización» y muestra una vista previa viva arriba: la primera estantería con libros reales (o libros de muestra con estados variados si la biblioteca está vacía), con `ShelfWallBackdrop`, `ShelfRows`/`BookShelfItemTile` o `BookListTile` según los ajustes.
