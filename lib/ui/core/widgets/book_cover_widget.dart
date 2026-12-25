@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -57,11 +58,17 @@ class BookShelfItemTile extends StatelessWidget {
 
   /// Ancho que ocupa el libro en el estante (el estante lo usa para repartir
   /// los objetos en filas).
+  bool get _hasSpinePhoto =>
+      book.localSpinePath != null && book.localSpinePath!.isNotEmpty;
+
   double get width {
     final height = settings.bookHeight.height;
-    return _showSpine
-        ? (height * 0.25).clamp(32.0, 52.0).toDouble()
-        : height * 0.67;
+    // Con foto de lomo se usa el ancho estrecho de siempre; sin ella el libro
+    // se muestra de pie, con su portada, y ocupa el ancho de una portada.
+    if (_showSpine && _hasSpinePhoto) {
+      return (height * 0.25).clamp(32.0, 52.0).toDouble();
+    }
+    return height * 0.67;
   }
 
   @override
@@ -84,13 +91,15 @@ class BookShelfItemTile extends StatelessWidget {
                   width: 2.5,
                 )
               : null,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.42),
-              blurRadius: 8,
-              offset: const Offset(2, 4),
-            ),
-          ],
+          boxShadow: (_showSpine && !_hasSpinePhoto)
+              ? null
+              : [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.42),
+                    blurRadius: 8,
+                    offset: const Offset(2, 4),
+                  ),
+                ],
         ),
         child: Stack(
           clipBehavior: Clip.none,
@@ -98,7 +107,13 @@ class BookShelfItemTile extends StatelessWidget {
             ClipRRect(
               borderRadius: BorderRadius.circular(_showSpine ? 4 : 7),
               child: _showSpine
-                  ? _SpineView(book: book, width: width, height: height)
+                  ? (_hasSpinePhoto
+                        ? _SpineView(book: book, width: width, height: height)
+                        : _StandingBookView(
+                            book: book,
+                            width: width,
+                            height: height,
+                          ))
                   : _CoverView(book: book, width: width, height: height),
             ),
             if (settings.showFavoriteBadges && book.isFavorite)
@@ -374,6 +389,241 @@ class _FallbackCover extends StatelessWidget {
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+/// Libro de pie visto de frente: una franja de lomo a la izquierda y la
+/// portada a la derecha, con un poco de sombra de bisel.
+// Libro de pie como cubo 2.5D visto desde una esquina: lomo a la izquierda,
+// portada a la derecha y tapa de paginas arriba. Ajusta estas constantes para
+// cambiar el aspecto sin tocar la geometria.
+const double _kCornerFraction = 0.30; // ancho del lomo / ancho del libro
+const double _kSpineTilt = 0.12; // tan de la inclinacion del lomo
+const double _kCoverTilt = 0.16; // tan de la inclinacion de la portada
+
+class _StandingBookView extends StatelessWidget {
+  const _StandingBookView({
+    required this.book,
+    required this.width,
+    required this.height,
+  });
+
+  final Book book;
+  final double width;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final spineColor = Color(
+      book.spineColorHex ??
+          CoverStorageService.deterministicSpineColor(book.title),
+    );
+    final hasFrontImage =
+        (book.localCoverPath?.isNotEmpty ?? false) ||
+        (book.coverUrl?.isNotEmpty ?? false);
+
+    final cornerX = width * _kCornerFraction;
+    final coverW = width - cornerX;
+    final riseLeft = cornerX * _kSpineTilt;
+    final riseRight = coverW * _kCoverTilt;
+    final cornerTop = riseLeft + riseRight;
+    final faceH = height - cornerTop;
+
+    return SizedBox(
+      width: width,
+      height: height,
+      child: Stack(
+        clipBehavior: Clip.hardEdge,
+        children: [
+          Positioned.fill(
+            child: CustomPaint(
+              painter: _CubeTopPainter(
+                cornerX: cornerX,
+                cornerTop: cornerTop,
+                riseLeft: riseLeft,
+                riseRight: riseRight,
+              ),
+            ),
+          ),
+          // Cara izquierda: lomo, se aleja hacia la izquierda.
+          Positioned(
+            left: 0,
+            top: cornerTop,
+            width: cornerX,
+            height: faceH,
+            child: Transform(
+              alignment: Alignment.topRight,
+              transform: Matrix4.skewY(math.atan(_kSpineTilt)),
+              child: _StandingSpineStrip(
+                book: book,
+                color: spineColor,
+                width: cornerX,
+                height: faceH,
+                // Sin portada, la de reserva ya muestra el titulo.
+                showTitle: hasFrontImage,
+              ),
+            ),
+          ),
+          // Cara derecha: portada, se aleja hacia la derecha.
+          Positioned(
+            left: cornerX,
+            top: cornerTop,
+            width: coverW,
+            height: faceH,
+            child: Transform(
+              alignment: Alignment.topLeft,
+              transform: Matrix4.skewY(-math.atan(_kCoverTilt)),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  _CoverView(book: book, width: coverW, height: faceH),
+                  const DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          Color(0x33FFFFFF),
+                          Color(0x00000000),
+                          Color(0x40000000),
+                        ],
+                        stops: [0.0, 0.25, 1.0],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          // Arista de la esquina cercana.
+          Positioned(
+            left: cornerX - 0.5,
+            top: cornerTop,
+            width: 1,
+            height: faceH,
+            child: const ColoredBox(color: Color(0x66FFFFFF)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CubeTopPainter extends CustomPainter {
+  const _CubeTopPainter({
+    required this.cornerX,
+    required this.cornerTop,
+    required this.riseLeft,
+    required this.riseRight,
+  });
+
+  final double cornerX;
+  final double cornerTop;
+  final double riseLeft;
+  final double riseRight;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // Sombra suave de apoyo bajo la esquina cercana.
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(size.width / 2, size.height - 1),
+        width: size.width * 0.95,
+        height: 7,
+      ),
+      Paint()
+        ..color = const Color(0x99000000)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+    );
+
+    final corner = Offset(cornerX, cornerTop);
+    final left = Offset(0, cornerTop - riseLeft);
+    final right = Offset(size.width, cornerTop - riseRight);
+    final back = Offset(size.width - cornerX, cornerTop - riseLeft - riseRight);
+    final top = Path()
+      ..moveTo(corner.dx, corner.dy)
+      ..lineTo(left.dx, left.dy)
+      ..lineTo(back.dx, back.dy)
+      ..lineTo(right.dx, right.dy)
+      ..close();
+    canvas.drawPath(
+      top,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.bottomLeft,
+          end: Alignment.topRight,
+          colors: [Color(0xFFF6EEDF), Color(0xFFD8CBB2)],
+        ).createShader(Offset.zero & size),
+    );
+    canvas.drawPath(
+      top,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.8
+        ..color = const Color(0x55000000),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_CubeTopPainter old) =>
+      old.cornerX != cornerX ||
+      old.cornerTop != cornerTop ||
+      old.riseLeft != riseLeft ||
+      old.riseRight != riseRight;
+}
+
+class _StandingSpineStrip extends StatelessWidget {
+  const _StandingSpineStrip({
+    required this.book,
+    required this.color,
+    required this.width,
+    required this.height,
+    required this.showTitle,
+  });
+
+  final Book book;
+  final Color color;
+  final double width;
+  final double height;
+  final bool showTitle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: [
+            Color.lerp(color, Colors.black, 0.35)!,
+            color,
+            Color.lerp(color, Colors.white, 0.12)!,
+          ],
+          stops: const [0.0, 0.55, 1.0],
+        ),
+      ),
+      child: !showTitle
+          ? null
+          : Center(
+        child: RotatedBox(
+          quarterTurns: 3,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+            child: Text(
+              book.title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: spineTextColor(color),
+                fontSize: width < 16 ? 8.5 : 10,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.2,
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
