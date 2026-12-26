@@ -128,6 +128,17 @@ void main() {
       expect(find.text('Pedro Páramo'), findsOneWidget);
       expect(tester.takeException(), isNull);
 
+      // 2b. Vista Lomo plano (color de portada y titulo)
+      await tester.runAsync(() async {
+        await repository.updateSettings(
+          repository.settings.copyWith(viewMode: ShelfViewMode.spineFlat),
+        );
+      });
+      await tester.pumpAndSettle();
+      expect(find.byType(ShelfLedgeBar), findsAtLeastNWidgets(1));
+      expect(find.text('Pedro Páramo'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
       // 3. Vista Mixta
       await tester.runAsync(() async {
         await repository.updateSettings(

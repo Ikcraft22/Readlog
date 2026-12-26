@@ -52,7 +52,8 @@ class ColorFilterBar extends StatelessWidget {
                           ? Icon(
                               Icons.check,
                               size: 14,
-                              color: group == ColorGroup.light ||
+                              color:
+                                  group == ColorGroup.light ||
                                       group == ColorGroup.yellow
                                   ? Colors.black
                                   : Colors.white,

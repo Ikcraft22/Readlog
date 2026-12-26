@@ -35,9 +35,13 @@ class BookShelfItemTile extends StatelessWidget {
   final VoidCallback? onLongPress;
 
   bool get _showSpine {
-    if (forceSpine || settings.viewMode == ShelfViewMode.spine3d) return true;
+    if (forceSpine ||
+        settings.viewMode == ShelfViewMode.spine3d ||
+        settings.viewMode == ShelfViewMode.spineFlat) {
+      return true;
+    }
     if (settings.viewMode == ShelfViewMode.mixed) {
-      return book.hashCode.isEven || book.localSpinePath != null;
+      return _hasSpinePhoto || book.hashCode % 3 != 0;
     }
     return false;
   }
@@ -61,12 +65,36 @@ class BookShelfItemTile extends StatelessWidget {
   bool get _hasSpinePhoto =>
       book.localSpinePath != null && book.localSpinePath!.isNotEmpty;
 
+  /// Lomo rectangular (foto del lomo, o color de portada y titulo): se usa con
+  /// foto propia, cuando el modo elegido es «Lomo plano» y en modo mixto en los
+  /// libros sin foto de lomo que no se muestran como lomo 3D.
+  bool get _flatSpine {
+    if (!_showSpine) return false;
+    if (_hasSpinePhoto || settings.viewMode == ShelfViewMode.spineFlat) {
+      return true;
+    }
+    if (settings.viewMode == ShelfViewMode.mixed) {
+      return book.hashCode % 3 == 2;
+    }
+    return false;
+  }
+
   double get width {
     final height = settings.bookHeight.height;
     // Con foto de lomo se usa el ancho estrecho de siempre; sin ella el libro
     // se muestra de pie, con su portada, y ocupa el ancho de una portada.
-    if (_showSpine && _hasSpinePhoto) {
+    if (_flatSpine) {
       return (height * 0.25).clamp(32.0, 52.0).toDouble();
+    }
+    if (_showSpine) {
+      // Cubo 2.5D: el ancho se calcula para que la cara de la portada
+      // conserve su proporcion (~0,67) y no se recorte; el lomo se suma.
+      const coverAspect = 0.67;
+      const rise =
+          _kCornerFraction * _kSpineTilt + (1 - _kCornerFraction) * _kCoverTilt;
+      return coverAspect *
+          height /
+          ((1 - _kCornerFraction) + coverAspect * rise);
     }
     return height * 0.67;
   }
@@ -91,7 +119,7 @@ class BookShelfItemTile extends StatelessWidget {
                   width: 2.5,
                 )
               : null,
-          boxShadow: (_showSpine && !_hasSpinePhoto)
+          boxShadow: (_showSpine && !_flatSpine)
               ? null
               : [
                   BoxShadow(
@@ -107,7 +135,7 @@ class BookShelfItemTile extends StatelessWidget {
             ClipRRect(
               borderRadius: BorderRadius.circular(_showSpine ? 4 : 7),
               child: _showSpine
-                  ? (_hasSpinePhoto
+                  ? (_flatSpine
                         ? _SpineView(book: book, width: width, height: height)
                         : _StandingBookView(
                             book: book,
@@ -607,24 +635,27 @@ class _StandingSpineStrip extends StatelessWidget {
       child: !showTitle
           ? null
           : Center(
-        child: RotatedBox(
-          quarterTurns: 3,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-            child: Text(
-              book.title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: spineTextColor(color),
-                fontSize: width < 16 ? 8.5 : 10,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.2,
+              child: RotatedBox(
+                quarterTurns: 3,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
+                  child: Text(
+                    book.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: spineTextColor(color),
+                      fontSize: width < 16 ? 8.5 : 10,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.2,
+                    ),
+                  ),
+                ),
               ),
             ),
-          ),
-        ),
-      ),
     );
   }
 }

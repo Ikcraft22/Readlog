@@ -33,7 +33,10 @@ class _CoverColorsScreenState extends State<CoverColorsScreen> {
     try {
       final updated = await widget.repository.generateCoverColors();
       if (mounted) {
-        showSettingsMessage(context, context.l10n.coverColorsGenerated(updated));
+        showSettingsMessage(
+          context,
+          context.l10n.coverColorsGenerated(updated),
+        );
       }
     } finally {
       if (mounted) setState(() => _generating = false);
@@ -106,8 +109,7 @@ class _CoverColorsScreenState extends State<CoverColorsScreen> {
                     const SizedBox(height: 16),
                     if (books.isEmpty)
                       Text(l10n.coverColorsEmpty)
-                    else
-                    ...[
+                    else ...[
                       _ColorRing(books: books, settings: settings),
                       const SizedBox(height: 16),
                       Text(
@@ -273,9 +275,8 @@ class _ColorRingState extends State<_ColorRing> {
     );
     return ScrollConfiguration(
       // En escritorio la fila también se arrastra con el ratón.
-      behavior: ScrollConfiguration.of(
-        context,
-      ).copyWith(dragDevices: PointerDeviceKind.values.toSet()),
+      behavior: ScrollConfiguration.of(context)
+          .copyWith(dragDevices: PointerDeviceKind.values.toSet()),
       child: SingleChildScrollView(
         controller: _thumbs,
         scrollDirection: Axis.horizontal,

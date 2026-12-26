@@ -272,7 +272,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     const SizedBox(width: 8),
                     ChoiceChip(
                       avatar: Icon(
-                        settings.viewMode == ShelfViewMode.spine3d
+                        settings.viewMode == ShelfViewMode.spine3d ||
+                                settings.viewMode == ShelfViewMode.spineFlat
                             ? Icons.view_column_rounded
                             : Icons.image_outlined,
                         size: 17,
@@ -282,7 +283,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       onSelected: (_) {
                         final next = switch (settings.viewMode) {
                           ShelfViewMode.cover => ShelfViewMode.spine3d,
-                          ShelfViewMode.spine3d => ShelfViewMode.mixed,
+                          ShelfViewMode.spine3d => ShelfViewMode.spineFlat,
+                          ShelfViewMode.spineFlat => ShelfViewMode.mixed,
                           ShelfViewMode.mixed => ShelfViewMode.cover,
                         };
                         repo.updateSettings(settings.copyWith(viewMode: next));

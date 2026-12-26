@@ -140,7 +140,7 @@ En Readlog, el temporizador, las sesiones y las relecturas existen. Escanear cit
 ## 7. Funciones propias de Readlog (no vienen de la app de referencia)
 
 - Exportación e importación de backup completo (ZIP con snapshot, imágenes y ajustes).
-- Sincronización con Google Drive en `appDataFolder`, por archivo de dispositivo.
+- Sincronización con Google Drive en `appDataFolder`, por archivo de dispositivo; las portadas y lomos propios viajan como archivos `readlog_cover_<bookId>`/`readlog_spine_<bookId>` y la portada prevalece sobre la de `coverUrl`.
 - Búsqueda FTS5 sin tildes.
 - Editor de lomo fotográfico (C9) y decoraciones ilustradas.
 - Miniaturas sincronizadas con el anillo de colores, tono predominante y filtro por color en Biblioteca (J10, validado).
