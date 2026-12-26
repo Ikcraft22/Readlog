@@ -28,14 +28,14 @@ Estados: `[ ]` pendiente, `[x]` hecho y verificado, `[!]` hecho en lo posible, f
 | 1. MVP Core | **Parcial** | Persistencia local, navegación, biblioteca, alta de libros, ficha de lectura, FTS5 y estadísticas están conectados. Falta: el flujo de escáner USB y cámara de PC en Windows no está validado; faltan pruebas de algunos flujos de UI completos. Nota: el analizador de Flutter reporta ~135 avisos informativos y deprecaciones (migración a `material_ui`); no son una función faltante, no bloquean los builds y no tienen tarea. |
 | 2. Drive, perfil, metas e importación | **Parcial** | Sincronización, perfil, metas, calendario, importación y exportación funcionan. Falta: Kobo no se probó con un `KoboReader.sqlite` real y no está verificado que el importador lea las valoraciones; tampoco se verificó toda la compatibilidad de versiones del importador Kobo (progreso y marcadores/anotaciones). También: verificar la sincronización entre dos dispositivos reales. |
 | 3. Biblioteca avanzada, estadísticas y apariencia | **Completa** | Repisa de madera, decoraciones, modo edición, ajustes de madera/luz/pared (F1–F6 validados) y D2 (7 widgets Android) validados en celular. |
-| J. Configuración completa | **En curso** | Índice con buscador y subpantallas validado en celular y Windows (J1, 23 dic). «Estantería y visualización» (J6) y «Importar y exportar» (J12) implementadas, pendientes de validación en dispositivo. |
+| J. Configuración completa | **En curso** | Índice con buscador y subpantallas validado en celular y Windows (J1, 23 dic). «Estantería y visualización» (J6), «Estantes, géneros y etiquetas» (J11) e «Importar y exportar» (J12) validadas en dispositivo (25 dic). |
 
 ## 2. Verificación
 
 Último registro completo:
 
 - `flutter analyze --no-fatal-infos`: sin errores ni warnings; ~135 infos y deprecaciones.
-- `flutter test`: 232 pruebas pasan (`All tests passed!`, 24 dic). Registros anteriores: 93 al cerrar E2, 103 en J14, 149 en J11, 193 tras corregir `settings_test.dart`, 196 en J6, 203 en J12 y L1, 226 en L2.
+- `flutter test`: 255 pruebas pasan (`All tests passed!`, 25 dic). Registros anteriores: 93 al cerrar E2, 103 en J14, 149 en J11, 193 tras corregir `settings_test.dart`, 196 en J6, 203 en J12 y L1, 226 en L2, 232 en L3, 238 en L4 y 250 en L5 (luego 255 tras corregir un test de migración v3 que simulaba el esquema sin `pdf_path`).
 - `flutter build apk --debug`, `flutter build apk --release` y `flutter build windows`: compilan. Iker confirmó el 20 dic que compilan después de J1–J15. Último tamaño medido del APK release: 106,3 MB (19 dic).
 - Comando de formato: `dart format --output=none --set-exit-if-changed lib test`.
 - Los parches del 17 dic se aplicaron sin compilar; después se ejecutó análisis y pruebas en el equipo de Iker (Windows).
@@ -71,15 +71,11 @@ Estados: `[ ]` pendiente, `[x]` hecho y verificado, `[!]` hecho en lo posible, f
 - Google Drive funciona en Android y Windows.
 - Licencia MIT y coautores en el README. Incidencia de arranque móvil corregida.
 - **J10 Colores de portada** (validado por Iker, 25 dic): pantalla `/settings/cover-colors` con interruptor `extractCoverColors`, generación por lote, anillo «Tu biblioteca en color» y filtro por familias de color en Biblioteca; color dominante calculado desde los píxeles con `image` (los libros con foto de lomo conservan el color del lomo) y lomo en color complementario cuando el blanco no se lee. Limitación conocida: las portadas elegidas a mano antes de J10 conservan el color anterior hasta elegirlas de nuevo.
+- **J11 Estantes, géneros y etiquetas** (validado por Iker, 25 dic): pantallas propias `/settings/shelves`, `/settings/genres` y `/settings/tags` con icono/color por estante, «Del sistema», reordenar, contadores, barra de progreso en *Leyendo* y selección múltiple con borrado en lote; aviso de duplicados por tildes/mayúsculas. Series ordena por número de volumen con libros faltantes y «Asignar a serie»; «Ordenar y limpiar biblioteca» añade escáner de duplicados, metadatos incompletos y series huérfanas.
+- **J6 Estantería y visualización** (validado por Iker, 25 dic): `/settings/shelf` ahora «Estantería y visualización» con vista previa viva (libros reales o de muestra) y todos los controles en el widget compartido `ShelfDisplayControls`, también usado por la hoja de Biblioteca; subtítulo dinámico en el índice («Portada · Estante · M»).
+- **J12 Series, ordenar, importar y exportar** (validado por Iker, 25 dic): Exportar con cuatro grupos y checkboxes (Lectura arrastra Libros; citas/sesiones/compras/metas necesitan sus libros); Importar con una fila por plataforma (Goodreads, StoryGraph, Bookmory, copia de Readlog) y Kobo enlazando a su pantalla de sincronización.
 
 ## 4. Implementado, pendiente de validación
-
-- **J6 Estantería y visualización** (24 dic; pendiente de validación en dispositivo):
-  - `/settings/shelf` se llama ahora «Estantería y visualización» y muestra una vista previa viva arriba: la primera estantería con libros reales (o libros de muestra con estados variados si la biblioteca está vacía), con `ShelfWallBackdrop`, `ShelfRows`/`BookShelfItemTile` o `BookListTile` según los ajustes.
-  - Todos los controles (modo portada/lomo/mezcla, estante/lista, altura S/M/L, espaciado, madera/luz/pared, indicadores de progreso y calificación, conteo, insignias de meta y favoritos, colores de estante) viven en el widget compartido `ShelfDisplayControls`, usado también por la hoja de Biblioteca, que queda igual.
-  - El índice muestra un subtítulo dinámico («Portada · Estante · M») y la búsqueda cubre los nuevos términos.
-  - Sin cambio de esquema: los campos ya existían en `AppSettings`.
-  - Pruebas: `shelf_display_settings_test.dart` (3 casos). Además se corrigió `settings_test.dart`: `shelves`, `genres` y `tags` ya abren pantallas reales desde J11.
 
 - **L1 Lector de ebooks: alcance** (24 dic):
   - Paquete elegido: `epub_pro` 5.6.0 (parser puro Dart, carga perezosa del ZIP, soporte CFI para posición exacta capítulo + offset; no impone UI).
@@ -87,7 +83,7 @@ Estados: `[ ]` pendiente, `[x]` hecho y verificado, `[!]` hecho en lo posible, f
   - `xml` bajó de 7.2.0 a 6.6.1 por la restricción del paquete; es transitiva, sin uso directo en el código.
 
 - **L2 Buscar en Gutenberg y lector básico** (24 dic; pendiente de validación en dispositivo):
-  - Backend: `GutenbergService` (búsqueda y descarga EPUB por Gutendex), `EbookService` (`.epub` en almacenamiento privado, capítulos aplanados y metadatos con `epub_pro`), `EbookImportService` (`importFromGutenberg`, `attachFromGutenberg`, `attachEpub`) y `EbookReaderPrefs` por libro; ajustes globales del lector en `AppSettings`.
+  - Backend: `GutenbergService` (búsqueda y descarga EPUB; desde el 25 dic usa el feed OPDS oficial de `gutenberg.org` porque Gutendex estaba caído), `EbookService` (`.epub` en almacenamiento privado, capítulos aplanados y metadatos con `epub_pro`), `EbookImportService` (`importFromGutenberg`, `attachFromGutenberg`, `attachEpub`, `importEpub`, `importPdf`, `attachPdf`, `detachPdf`) y `EbookReaderPrefs` por libro; ajustes globales del lector en `AppSettings`.
   - Esquema v5: `books` gana `ebook_path`, `ebook_chapter_index`, `ebook_position_cfi` y `ebook_reader_prefs_json` con migración `from < 5`.
   - UI: «Libros gratuitos (Gutenberg)» en el botón + (resultados que no se cierran, «Descargar»→«Leer», libro en «Por leer», marca los ya existentes); «Agregar Ebook»/«Quitar ebook» en la ficha; lector en `/reader/:bookId` con `HtmlWidget` (`flutter_widget_from_html_core`, sin WebView), posición `{"scroll": fracción}`, lista de capítulos, ajustes globales+por libro y sesiones con `chaptersRead`.
   - Pruebas: unitarias de Gutendex/EbookService/importación/progreso y widget del lector con parser falso. 226 pruebas en verde.
@@ -99,18 +95,20 @@ Estados: `[ ]` pendiente, `[x]` hecho y verificado, `[!]` hecho en lo posible, f
   - Ficha: pestaña «Marcadores» solo con EPUB (saltar borra/abre posición); citas de ebook muestran «Capítulo N» en ficha y en `/library/quotes`.
   - Pruebas: `ebook_bookmarks_test.dart` (5 casos) y widget del lector con portapapeles simulado; tests de migración actualizados a v6. 232 pruebas en verde.
 
-- **J12 Series, ordenar, importar y exportar** (24 dic; pendiente de validación en dispositivo):
-  - Series (`/library/series`) y Ordenar biblioteca ya existían; sus filas del índice no cambiaron.
-  - `ImportExportSettingsScreen` reescrita: sección Exportar con cuatro grupos (`ExportGroup`: libros, lectura, biblioteca, cuenta) y checkboxes; sección Importar con una fila por plataforma (Goodreads, StoryGraph, Bookmory y copia de Readlog) que abre una hoja con instrucciones y el mismo selector de archivo, más la fila Kobo que enlaza a `/settings/kobo-sync`.
-  - `ImportExportService` ganó `ExportGroup` y `filterSnapshot` (función pura): Lectura siempre arrastra Libros; la pantalla además deshabilita el checkbox de Libros mientras Lectura esté activa.
-  - Pruebas: `export_groups_test.dart` (4 casos) y `import_export_settings_test.dart` (3 casos). 203 pruebas en verde.
+- **L4 EPUB/PDF: archivos locales y lector PDF** (25 dic; pendiente de validación en dispositivo):
+  - Esquema v7: `books` gana `pdf_path` (nullable) con migración `from < 7`; `Book` lo expone en constructor/copyWith/toJson/fromJson (sync Drive y ZIP lo llevan gratis). El progreso del PDF reutiliza `currentPage`/`pageCount` como la lectura física.
+  - Paquete nuevo `pdfrx` 3.9.0 (pdfium): `PdfService` guarda el `.pdf` en almacenamiento privado (`documents/`), cuenta páginas con `PdfDocument.openData` (contador inyectable) y `PdfReaderScreen` en `/book/:id/read-pdf` con `PdfViewer.file`, posición = página actual, sesiones con páginas visitadas y `pageCount` actualizado al leer.
+  - `EbookImportService`: `importPdf` (libro nuevo en «Por leer», título del nombre de archivo, `pageCount` del PDF), `attachPdf`/`detachPdf` (formato mixto/ebook como el EPUB), `importEpub` (EPUB local como libro nuevo con metadatos de `epub_pro`).
+  - UI: hoja del botón + gana «Importar archivo EPUB/PDF»; «Agregar Ebook» de la ficha ahora es «Añadir EPUB/PDF» (un solo picker `.epub`/`.pdf` que valida y adjunta según extensión); menú con «Leer PDF»/«Quitar PDF» por archivo y «Agregar» mientras falte alguno.
+  - Gutenberg no ofrece PDF: la descarga sigue siendo EPUB; el PDF solo entra por archivo local.
+  - Pruebas: `ebook_import_service_test.dart` +4 casos PDF (importar, adjuntar a físico → mixto, quitar PDF, mixto conserva ebook); tests de migración actualizados a v7 (`pdf_path`). 238 pruebas en verde.
 
-- **J11 Estantes, géneros y etiquetas** (23 dic; pendiente de validación en dispositivo):
-  - Tres pantallas propias en `/settings/shelves`, `/settings/genres` y `/settings/tags`, enlazadas desde `settings_search_index.dart` y `LibraryCatalogManager`.
-  - Estantes: icono (~16) y color (~12), insignia «Del sistema» y candado en borrado, barra de progreso promedio en *Leyendo*, filtro «Solo con libros», contador `"N libros"` en singular/plural, arrastrar para reordenar, ordenar por criterio (manual, A–Z, Z–A, cantidad), mostrar/ocultar y `"+"`.
-  - Géneros y etiquetas: editar, borrar, arrastrar (`genresTable.sortOrder` y `tags_order`), selección múltiple con barra contextual (contador, seleccionar todo, eliminar en lote), aviso de duplicados por tildes/mayúsculas con opción «Añadir de todos modos», estado vacío con «Añadir etiqueta».
-  - Mejoras extra: **Series** ordena por `#1, #2…`, muestra libros faltantes y botón «Asignar a serie» en independientes; **Ordenar y limpiar biblioteca** añade escáner de duplicados probables, metadatos incompletos (con hoja de acceso rápido) y series huérfanas (0 libros) con limpieza en un clic.
-  - Pruebas: `catalog_settings_screens_test.dart` (3/3 pasan).
+- **L5 Fuentes de libros configurables** (25 dic; pendiente de validación en dispositivo):
+  - Modelo `BookSource` (`domain/models/book_source.dart`): id, nombre, dominio, tipo `api`/`site`, activada y marca de personalizada. Se guarda en `AppSettings.bookSources` (JSON de ajustes, sin cambio de esquema) con las tres predefinidas — Gutenberg (OPDS), Open Library y Internet Archive — más las que el usuario añada.
+  - Servicios: `OpenLibraryService` (`search.json`, solo `ebook_access=public` con `ia`), `InternetArchiveService` (`advancedsearch.php`, mediatype texts), `ArchiveOrgService` (localiza el `.epub` en `metadata/{id}` y lo descarga; compartido por ambas), `GoogleSiteSearchService` (Custom Search `site:<dominio> <título>` si hay API key + CX, si no la URL de Google para el navegador) y `BookSourceSearchService` (despacha por fuente y normaliza a `SourceBookResult`).
+  - `EbookImportService` gana `importDownloadedEpub` y `attachDownloaded` genéricos; `importFromGutenberg`/`attachFromGutenberg` delegan en ellos.
+  - UI: `/add-book/gutenberg` ahora abre `SourceSearchScreen` (selector de fuente con chips, resultados con portada/fuente/badge «Gratis», fuentes `site:` con resultados de Google o botón «Abrir en el navegador»); la hoja del botón + y «Añadir EPUB/PDF» de la ficha apuntan a ella con texto genérico. Nueva pantalla `/settings/book-sources` («Fuentes de libros») con interruptores, alta/borrado de fuentes personalizadas y credenciales de Google Custom Search.
+  - Pruebas: `book_sources_test.dart` (12 casos: modelo, ajustes, parsers de Open Library/Internet Archive/archive.org y Google CSE). 255 pruebas en verde.
 
 ## 5. Pendiente
 
@@ -156,7 +154,7 @@ Readlog es local-first: sin servidor propio ni pagos. Si algún día hay servido
 
 - **Base de datos:** Drift/SQLite, `schemaVersion` 4 (v2 IDs fijos, v3 FTS5, v4 reseñas y capítulos). Todo cambio de tablas sube la versión con migración y prueba.
 - **Búsqueda:** `books_fts` con tokenizador `unicode61 remove_diacritics 2` sobre título, autores e ISBN; triggers mantienen el índice.
-- **Sincronización:** cada dispositivo escribe solo `readlog_changes_<deviceId>` en `appDataFolder` de Drive y lee los de los demás; merge por `updatedAt` UTC con desempate por `deviceId`; borrados como tombstones; la cola solo se vacía tras subir con éxito.
+- **Sincronización:** cada dispositivo escribe solo `readlog_changes_<deviceId>` en `appDataFolder` de Drive y lee los de los demás; merge por `updatedAt` UTC con desempate por `deviceId`; borrados como tombstones; la cola solo se vacía tras subir con éxito. Las imágenes propias (portadas y lomos elegidos a mano o restaurados) también viajan como archivos `readlog_cover_<bookId>.<ext>` y `readlog_spine_<bookId>.<ext>`; la portada tiene prioridad sobre la de `coverUrl` en los demás dispositivos y las cacheadas de red no se suben.
 - **Backup ZIP:** CSV legibles más snapshot JSON completo e imágenes locales; la importación fusiona por ID y la copia importada prevalece.
 - **Importación:** solo de Readlog (ZIP), Goodreads, StoryGraph, Bookmory y Kobo; no se importa desde la app de referencia.
 - **Ajustes en JSON (sin migración Drift):** `AppSettings` y `UserProfile` con valores por defecto en `fromJson`. Temas propios en `AppSettings.customThemes` (máximo 3, ids `custom_1`..`custom_3`); `backgroundPhotoPath` para "Tu foto". `calendarTimelineLines` (always, withoutEntries, never) vive en `AppSettings` (`lib/domain/models/goal_and_profile.dart`), no en `UserProfile`, y se migró del booleano `calendarShowTimelineLines`.

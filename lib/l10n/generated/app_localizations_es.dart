@@ -879,6 +879,53 @@ class AppLocalizationsEs extends AppLocalizations {
   String get ebookInvalidEpub => 'El archivo no es un EPUB válido.';
 
   @override
+  String get ebookAddDocument => 'Añadir EPUB/PDF';
+
+  @override
+  String get ebookPickDocument => 'Selecciona un archivo .epub o .pdf';
+
+  @override
+  String get ebookPdfAttached => 'PDF añadido al libro.';
+
+  @override
+  String get ebookPdfRemoved => 'PDF eliminado del libro.';
+
+  @override
+  String get ebookInvalidPdf => 'El archivo no es un PDF válido.';
+
+  @override
+  String get ebookReadPdf => 'Leer PDF';
+
+  @override
+  String get ebookRemovePdf => 'Quitar PDF';
+
+  @override
+  String get ebookImportFile => 'Importar archivo EPUB/PDF';
+
+  @override
+  String get ebookImportFileSubtitle => 'EPUB o PDF desde tu dispositivo';
+
+  @override
+  String get ebookImportFileError =>
+      'No se pudo importar el archivo. Inténtalo de nuevo.';
+
+  @override
+  String documentAddedToReading(String title) {
+    return '\"$title\" añadido a Por leer.';
+  }
+
+  @override
+  String get pdfNoFile => 'Este libro no tiene un archivo PDF.';
+
+  @override
+  String get pdfLoadError => 'No se pudo abrir el PDF. Inténtalo de nuevo.';
+
+  @override
+  String pdfPageOf(int current, int total) {
+    return 'Página $current de $total';
+  }
+
+  @override
   String get ebookQuote => 'Guardar cita o nota';
 
   @override
@@ -3033,4 +3080,107 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get catalogAddAnyway => 'Añadir de todos modos';
+
+  @override
+  String get freeLibrariesTitle => 'Bibliotecas libres';
+
+  @override
+  String get freeLibrariesOptionTitle => 'Bibliotecas de libros gratis';
+
+  @override
+  String get freeLibrariesOptionSubtitle =>
+      'Gutenberg, Open Library, Internet Archive y más';
+
+  @override
+  String get bookSources => 'Fuentes de libros';
+
+  @override
+  String get bookSourcesSubtitle => 'Bibliotecas y sitios para buscar EPUB';
+
+  @override
+  String get settingsKeywordsBookSources =>
+      'fuentes bibliotecas gutenberg openlibrary archive internet epub descargar gratis';
+
+  @override
+  String get addBookSource => 'Añadir fuente';
+
+  @override
+  String get sourceNameLabel => 'Nombre';
+
+  @override
+  String get sourceDomainLabel => 'Dominio';
+
+  @override
+  String get sourceFieldsRequired =>
+      'Escribe el nombre y el dominio de la fuente.';
+
+  @override
+  String get sourceDomainInvalid =>
+      'Dominio no válido. Usa algo como manybooks.net.';
+
+  @override
+  String get sourceKindApi => 'API';
+
+  @override
+  String get sourceKindSite => 'Búsqueda web';
+
+  @override
+  String get googleCseTitle => 'Google Custom Search';
+
+  @override
+  String get googleCseConfigured =>
+      'Configurado: los resultados se muestran en la app';
+
+  @override
+  String get googleCseNotConfigured =>
+      'Sin configurar: la búsqueda web abre Google en el navegador';
+
+  @override
+  String get googleCseExplanation =>
+      'Opcional. Permite mostrar dentro de Readlog los resultados de las fuentes sin API (site:dominio). Crea un motor en programmablesearchengine.google.com y copia la API key y el CX.';
+
+  @override
+  String get googleCseApiKey => 'API key de Google';
+
+  @override
+  String get googleCseCx => 'CX del motor de búsqueda';
+
+  @override
+  String siteSearchNeedsGoogle(String query, String domain) {
+    return 'Esta fuente no tiene API. Para buscar «$query» se abrirá Google con site:$domain.';
+  }
+
+  @override
+  String get openInBrowser => 'Abrir en el navegador';
+
+  @override
+  String get sourceSearchError => 'No se pudo buscar. Inténtalo de nuevo.';
+
+  @override
+  String get sourceNoResults => 'Sin resultados en esta fuente.';
+
+  @override
+  String sourceAddedToReading(String title) {
+    return '\"$title\" añadido a Por leer.';
+  }
+
+  @override
+  String get sourceImportError =>
+      'No se pudo añadir el libro. Inténtalo de nuevo.';
+
+  @override
+  String get download => 'Descargar';
+
+  @override
+  String get read => 'Leer';
+
+  @override
+  String get importing => 'Añadiendo…';
+
+  @override
+  String get freeBadge => 'Gratis';
+
+  @override
+  String get noBookSourcesEnabled =>
+      'No hay fuentes activas. Actívalas en Configuración → Fuentes de libros.';
 }

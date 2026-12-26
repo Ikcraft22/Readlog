@@ -99,9 +99,7 @@ class CoverStorageService {
     required String extension,
   }) async {
     if (kIsWeb) {
-      throw UnsupportedError(
-        'El fondo con foto no está disponible en Web.',
-      );
+      throw UnsupportedError('El fondo con foto no está disponible en Web.');
     }
     if (bytes.isEmpty) {
       throw const FormatException('La foto está vacía.');
@@ -149,13 +147,32 @@ class CoverStorageService {
     return dest.path;
   }
 
+  /// Nombre de archivo que usa [cacheNetworkCover] para [url] y [bookId].
+  static String networkCoverFileName(String url, String bookId) {
+    final hash = md5.convert(url.codeUnits).toString().substring(0, 8);
+    return '${bookId}_$hash.jpg';
+  }
+
+  /// Indica si [path] es la portada descargada de [coverUrl] (reproducible
+  /// desde la URL) y no una imagen propia del usuario: portada elegida a
+  /// mano, restaurada de una copia o incrustada en un ebook.
+  static bool isNetworkCachedCover(
+    String? path, {
+    required String bookId,
+    required String? coverUrl,
+  }) {
+    if (path == null || path.isEmpty) return false;
+    final url = coverUrl?.trim() ?? '';
+    if (url.isEmpty) return false;
+    return p.basename(path) == networkCoverFileName(url, bookId);
+  }
+
   /// Descarga y cachea una portada remota si aún no existe en disco.
   Future<String?> cacheNetworkCover(String url, String bookId) async {
     if (kIsWeb || url.trim().isEmpty) return null;
     try {
       final dir = await _coversDir();
-      final hash = md5.convert(url.codeUnits).toString().substring(0, 8);
-      final dest = File(p.join(dir.path, '${bookId}_$hash.jpg'));
+      final dest = File(p.join(dir.path, networkCoverFileName(url, bookId)));
       if (await dest.exists()) return dest.path;
 
       final resp = await _client

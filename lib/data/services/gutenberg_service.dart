@@ -1,11 +1,11 @@
-import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
+import 'package:xml/xml.dart';
 
 import 'book_search_service.dart' show CatalogRateLimitException;
 
-/// Resultado de búsqueda en Project Gutenberg vía Gutendex.
+/// Resultado de búsqueda en Project Gutenberg.
 class GutenbergBookResult {
   const GutenbergBookResult({
     required this.id,
@@ -18,40 +18,43 @@ class GutenbergBookResult {
     this.downloadCount,
   });
 
-  /// Id numérico de Gutendex/Gutenberg.
+  /// Id numérico de Project Gutenberg.
   final int id;
   final String title;
   final List<String> authors;
   final String? coverUrl;
 
-  /// URL directa del EPUB (`formats['application/epub+zip']`).
+  /// URL de descarga del EPUB (`/ebooks/{id}.epub3.images`).
   final String epubUrl;
   final String? language;
   final List<String> subjects;
   final int? downloadCount;
 }
 
-/// Cliente de la API pública Gutendex (Project Gutenberg).
+/// Cliente de Project Gutenberg usando el feed OPDS oficial
+/// (`gutenberg.org/ebooks/search.opds/`).
 ///
-/// Gutendex es un servicio de terceros sin límites documentados: las
-/// búsquedas van con pausa entre peticiones y los errores HTTP se
-/// propagan como [CatalogRateLimitException] cuando toca reintentar.
+/// Gutendex (la API comunitaria usada antes) es un servicio de un solo
+/// mantenedor que se cae con frecuencia; el catálogo OPDS de Gutenberg es
+/// el canal oficial y estable. Los EPUB se descargan directamente de
+/// `gutenberg.org`, que redirige al archivo real en su caché.
 class GutenbergService {
   GutenbergService({http.Client? client}) : _client = client ?? http.Client();
 
   final http.Client _client;
 
-  static const _base = 'gutendex.com';
+  static const _base = 'www.gutenberg.org';
+  static const _booksPerPage = 25;
 
-  /// Busca libros por título o autor. Devuelve solo obras con EPUB
-  /// disponible, las más descargadas primero (orden de Gutendex).
+  /// Busca libros por título, autor o palabra clave. Devuelve las obras
+  /// de la página pedida (25 por página, orden del catálogo de Gutenberg).
   Future<List<GutenbergBookResult>> searchBooks(
     String query, {
     int page = 1,
   }) async {
-    final uri = Uri.https(_base, '/books', {
-      'search': query.trim(),
-      'page': '$page',
+    final uri = Uri.https(_base, '/ebooks/search.opds/', {
+      'query': query.trim(),
+      if (page > 1) 'start_index': '${(page - 1) * _booksPerPage + 1}',
     });
     final response = await _client
         .get(uri)
@@ -60,22 +63,26 @@ class GutenbergService {
       throw const CatalogRateLimitException('Project Gutenberg');
     }
     if (response.statusCode != 200) {
-      throw FormatException('Gutendex respondió ${response.statusCode}');
+      throw FormatException('Gutenberg respondió ${response.statusCode}');
     }
-    final body = jsonDecode(response.body) as Map<String, dynamic>;
-    final results = (body['results'] as List<dynamic>? ?? const [])
-        .map((item) => _parseBook(item as Map<String, dynamic>))
-        .whereType<GutenbergBookResult>()
-        .toList();
-    return results;
+    return _parseFeed(response.body);
   }
 
   /// Descarga el EPUB de un resultado como bytes.
+  ///
+  /// Prueba primero el EPUB3 y, si el libro solo tiene EPUB2, reintenta
+  /// con la variante sin `3`.
   Future<Uint8List> downloadEpub(GutenbergBookResult book) async {
-    // Los EPUB pueden ser de varios MB: margen amplio pero acotado.
-    final response = await _client
-        .get(Uri.parse(book.epubUrl))
-        .timeout(const Duration(seconds: 60));
+    var response = await _getEpub(book.epubUrl);
+    if (response == null || response.statusCode == 404) {
+      final fallback = book.epubUrl.replaceFirst('epub3.images', 'epub.images');
+      if (fallback != book.epubUrl) {
+        response = await _getEpub(fallback);
+      }
+    }
+    if (response == null) {
+      throw const FormatException('No se pudo descargar el EPUB');
+    }
     if (response.statusCode == 429) {
       throw const CatalogRateLimitException('Project Gutenberg');
     }
@@ -87,62 +94,90 @@ class GutenbergService {
     return response.bodyBytes;
   }
 
-  /// Descarga el EPUB por id de Gutendex (buscando sus formatos).
-  Future<Uint8List> downloadEpubById(int id) async {
-    final response = await _client
-        .get(Uri.https(_base, '/books/$id'))
-        .timeout(const Duration(seconds: 15));
-    if (response.statusCode != 200) {
-      throw FormatException('Gutendex respondió ${response.statusCode}');
+  Future<http.Response?> _getEpub(String url) async {
+    // Los EPUB pueden ser de varios MB: margen amplio pero acotado.
+    try {
+      return await _client
+          .get(Uri.parse(url))
+          .timeout(const Duration(seconds: 60));
+    } on Object {
+      return null;
     }
-    final body = jsonDecode(response.body) as Map<String, dynamic>;
-    final formats = body['formats'] as Map<String, dynamic>? ?? const {};
-    final epubUrl = formats['application/epub+zip'] as String?;
-    if (epubUrl == null) {
-      throw const FormatException('Este libro no tiene EPUB disponible');
-    }
-    final epub = await _client
-        .get(Uri.parse(epubUrl))
-        .timeout(const Duration(seconds: 60));
-    if (epub.statusCode != 200) {
-      throw FormatException(
-        'No se pudo descargar el EPUB (${epub.statusCode})',
-      );
-    }
-    return epub.bodyBytes;
   }
 
-  GutenbergBookResult? _parseBook(Map<String, dynamic> item) {
-    final formats = item['formats'] as Map<String, dynamic>? ?? const {};
-    final epubUrl = formats['application/epub+zip'] as String?;
-    if (epubUrl == null || epubUrl.isEmpty) return null;
+  /// Descarga el EPUB por id de Project Gutenberg.
+  Future<Uint8List> downloadEpubById(int id) {
+    return downloadEpub(_resultForId(id));
+  }
 
-    final title = (item['title'] as String? ?? '').trim();
+  /// Construye la URL del EPUB a partir del id de Gutenberg.
+  static String epubUrlForId(int id) =>
+      'https://$_base/ebooks/$id.epub3.images';
+
+  static GutenbergBookResult _resultForId(int id) => GutenbergBookResult(
+    id: id,
+    title: '',
+    authors: const [],
+    epubUrl: epubUrlForId(id),
+  );
+
+  /// Portada de tamaño medio del catálogo de Gutenberg.
+  static String? coverUrlForId(int id) =>
+      'https://$_base/cache/epub/$id/pg$id.cover.medium.jpg';
+
+  List<GutenbergBookResult> _parseFeed(String body) {
+    final document = XmlDocument.parse(body);
+    final results = <GutenbergBookResult>[];
+    for (final element in document.descendants.whereType<XmlElement>()) {
+      if (element.name.local != 'entry') continue;
+      final book = _parseEntry(element);
+      if (book != null) results.add(book);
+    }
+    return results;
+  }
+
+  GutenbergBookResult? _parseEntry(XmlElement entry) {
+    final id = _entryId(entry);
+    if (id == null) return null;
+
+    final title = _childText(entry, 'title')?.trim() ?? '';
     if (title.isEmpty) return null;
 
-    final authors = (item['authors'] as List<dynamic>? ?? const [])
-        .map((a) => (a as Map<String, dynamic>)['name'] as String? ?? '')
-        .where((name) => name.isNotEmpty)
-        .toList();
-
-    final subjects = (item['subjects'] as List<dynamic>? ?? const [])
-        .map((s) => s.toString())
-        .toList();
-
-    final covers = formats['image/jpeg'] as String?;
+    // En el feed OPDS, <content> lleva el nombre del autor.
+    final author = _childText(entry, 'content')?.trim() ?? '';
 
     return GutenbergBookResult(
-      id: (item['id'] as num).toInt(),
+      id: id,
       title: title,
-      authors: authors,
-      coverUrl: covers,
-      epubUrl: epubUrl,
-      language:
-          item['languages'] is List && (item['languages'] as List).isNotEmpty
-          ? (item['languages'] as List).first.toString()
-          : null,
-      subjects: subjects,
-      downloadCount: (item['download_count'] as num?)?.toInt(),
+      authors: author.isEmpty ? const [] : [author],
+      coverUrl: coverUrlForId(id),
+      epubUrl: epubUrlForId(id),
     );
+  }
+
+  /// El `<id>` de la entrada es `https://www.gutenberg.org/ebooks/{id}.opds`.
+  int? _entryId(XmlElement entry) {
+    final idText = _childText(entry, 'id') ?? '';
+    final match = RegExp(r'/ebooks/(\d+)').firstMatch(idText);
+    if (match != null) return int.tryParse(match.group(1)!);
+    // Respaldo: enlace rel="subsection" con href="/ebooks/{id}.opds".
+    for (final link
+        in entry.descendants.whereType<XmlElement>().where(
+          (e) => e.name.local == 'link',
+        )) {
+      if (link.getAttribute('rel') == 'subsection') {
+        final href = link.getAttribute('href') ?? '';
+        final m = RegExp(r'/ebooks/(\d+)').firstMatch(href);
+        if (m != null) return int.tryParse(m.group(1)!);
+      }
+    }
+    return null;
+  }
+
+  String? _childText(XmlElement parent, String localName) {
+    for (final child in parent.childElements) {
+      if (child.name.local == localName) return child.innerText;
+    }
+    return null;
   }
 }

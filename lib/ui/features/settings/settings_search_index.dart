@@ -12,6 +12,7 @@ abstract final class SettingsRoutes {
   static const sync = '/settings/sync';
   static const importExport = '/settings/import-export';
   static const catalogKeys = '/settings/catalog-keys';
+  static const bookSources = '/settings/book-sources';
   static const theme = '/settings/theme';
   static const background = '/settings/background';
   static const shelf = '/settings/shelf';
@@ -234,6 +235,15 @@ List<SettingsEntry> buildSettingsEntries(
       subtitle: l10n.googleBooksOptional,
       keywords: l10n.settingsKeywordsCatalogKeys,
       route: SettingsRoutes.catalogKeys,
+    ),
+    SettingsEntry(
+      id: 'book-sources',
+      section: SettingsSection.library,
+      icon: Icons.travel_explore_outlined,
+      title: l10n.bookSources,
+      subtitle: l10n.bookSourcesSubtitle,
+      keywords: l10n.settingsKeywordsBookSources,
+      route: SettingsRoutes.bookSources,
     ),
     SettingsEntry(
       id: 'shelves',

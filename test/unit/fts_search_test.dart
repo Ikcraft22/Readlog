@@ -138,6 +138,9 @@ void main() {
           'ALTER TABLE books DROP COLUMN ebook_reader_prefs_json',
         );
         await legacyDatabase.customStatement(
+          'ALTER TABLE books DROP COLUMN pdf_path',
+        );
+        await legacyDatabase.customStatement(
           'ALTER TABLE reading_sessions DROP COLUMN chapters_read',
         );
         await legacyDatabase.customStatement(

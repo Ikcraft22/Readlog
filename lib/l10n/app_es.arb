@@ -546,6 +546,37 @@
   "ebookEpubRemoved": "EPUB eliminado del libro.",
   "ebookPickEpub": "Selecciona un archivo .epub",
   "ebookInvalidEpub": "El archivo no es un EPUB válido.",
+  "ebookAddDocument": "Añadir EPUB/PDF",
+  "ebookPickDocument": "Selecciona un archivo .epub o .pdf",
+  "ebookPdfAttached": "PDF añadido al libro.",
+  "ebookPdfRemoved": "PDF eliminado del libro.",
+  "ebookInvalidPdf": "El archivo no es un PDF válido.",
+  "ebookReadPdf": "Leer PDF",
+  "ebookRemovePdf": "Quitar PDF",
+  "ebookImportFile": "Importar archivo EPUB/PDF",
+  "ebookImportFileSubtitle": "EPUB o PDF desde tu dispositivo",
+  "ebookImportFileError": "No se pudo importar el archivo. Inténtalo de nuevo.",
+  "documentAddedToReading": "\"{title}\" añadido a Por leer.",
+  "@documentAddedToReading": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfNoFile": "Este libro no tiene un archivo PDF.",
+  "pdfLoadError": "No se pudo abrir el PDF. Inténtalo de nuevo.",
+  "pdfPageOf": "Página {current} de {total}",
+  "@pdfPageOf": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "ebookQuote": "Guardar cita o nota",
   "ebookQuoteCopyFirst": "Selecciona y copia el texto del capítulo antes de guardar la cita.",
   "quoteSaved": "Cita guardada.",
@@ -1759,5 +1790,41 @@
   "catalogDuplicateTitle": "Posible duplicado",
   "catalogDuplicateBody": "Ya existe «{existing}», que es similar a «{candidate}» (diferencia de tildes o mayúsculas). ¿Quieres añadirlo de todos modos?",
   "@catalogDuplicateBody": {"placeholders": {"existing": {"type": "String"}, "candidate": {"type": "String"}}},
-  "catalogAddAnyway": "Añadir de todos modos"
+  "catalogAddAnyway": "Añadir de todos modos",
+  "freeLibrariesTitle": "Bibliotecas libres",
+  "freeLibrariesOptionTitle": "Bibliotecas de libros gratis",
+  "freeLibrariesOptionSubtitle": "Gutenberg, Open Library, Internet Archive y más",
+  "bookSources": "Fuentes de libros",
+  "bookSourcesSubtitle": "Bibliotecas y sitios para buscar EPUB",
+  "settingsKeywordsBookSources": "fuentes bibliotecas gutenberg openlibrary archive internet epub descargar gratis",
+  "addBookSource": "Añadir fuente",
+  "sourceNameLabel": "Nombre",
+  "sourceDomainLabel": "Dominio",
+  "sourceFieldsRequired": "Escribe el nombre y el dominio de la fuente.",
+  "sourceDomainInvalid": "Dominio no válido. Usa algo como manybooks.net.",
+  "sourceKindApi": "API",
+  "sourceKindSite": "Búsqueda web",
+  "googleCseTitle": "Google Custom Search",
+  "googleCseConfigured": "Configurado: los resultados se muestran en la app",
+  "googleCseNotConfigured": "Sin configurar: la búsqueda web abre Google en el navegador",
+  "googleCseExplanation": "Opcional. Permite mostrar dentro de Readlog los resultados de las fuentes sin API (site:dominio). Crea un motor en programmablesearchengine.google.com y copia la API key y el CX.",
+  "googleCseApiKey": "API key de Google",
+  "googleCseCx": "CX del motor de búsqueda",
+  "siteSearchNeedsGoogle": "Esta fuente no tiene API. Para buscar «{query}» se abrirá Google con site:{domain}.",
+  "@siteSearchNeedsGoogle": {
+    "placeholders": {"query": {"type": "String"}, "domain": {"type": "String"}}
+  },
+  "openInBrowser": "Abrir en el navegador",
+  "sourceSearchError": "No se pudo buscar. Inténtalo de nuevo.",
+  "sourceNoResults": "Sin resultados en esta fuente.",
+  "sourceAddedToReading": "\"{title}\" añadido a Por leer.",
+  "@sourceAddedToReading": {
+    "placeholders": {"title": {"type": "String"}}
+  },
+  "sourceImportError": "No se pudo añadir el libro. Inténtalo de nuevo.",
+  "download": "Descargar",
+  "read": "Leer",
+  "importing": "Añadiendo…",
+  "freeBadge": "Gratis",
+  "noBookSourcesEnabled": "No hay fuentes activas. Actívalas en Configuración → Fuentes de libros."
 }

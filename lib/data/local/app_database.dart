@@ -99,6 +99,7 @@ class BooksTable extends Table {
   DateTimeColumn get finishedAt => dateTime().nullable()();
   DateTimeColumn get lastReadAt => dateTime().nullable()();
   TextColumn get ebookPath => text().nullable()();
+  TextColumn get pdfPath => text().nullable()();
   IntColumn get ebookChapterIndex => integer().nullable()();
   TextColumn get ebookPositionCfi => text().nullable()();
   TextColumn get ebookReaderPrefsJson => text().nullable()();
@@ -343,7 +344,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -372,6 +373,9 @@ class AppDatabase extends _$AppDatabase {
       if (from < 6) {
         await m.addColumn(quoteNotesTable, quoteNotesTable.chapterIndex);
         await m.createTable(ebookBookmarksTable);
+      }
+      if (from < 7) {
+        await m.addColumn(booksTable, booksTable.pdfPath);
       }
     },
   );
@@ -724,6 +728,7 @@ class AppDatabase extends _$AppDatabase {
     finishedAt: r.finishedAt,
     lastReadAt: r.lastReadAt,
     ebookPath: r.ebookPath,
+    pdfPath: r.pdfPath,
     ebookChapterIndex: r.ebookChapterIndex,
     ebookPositionCfi: r.ebookPositionCfi,
     ebookReaderPrefsJson: r.ebookReaderPrefsJson,

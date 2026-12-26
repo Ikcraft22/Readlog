@@ -11,6 +11,9 @@ import 'package:uuid/uuid.dart';
 import '../../../core/constants/catalogs.dart';
 import '../../../data/repositories/readlog_repository.dart';
 import '../../../data/services/book_search_service.dart';
+import '../../../data/services/ebook_import_service.dart';
+import '../../../data/services/ebook_service.dart';
+import '../../../data/services/gutenberg_service.dart';
 import '../../../domain/models/book.dart';
 import '../../../domain/use_cases/isbn_utils.dart';
 import '../../../l10n/context_localizations.dart';
@@ -60,6 +63,17 @@ Future<void> showAddBookOptionsSheet(
                 },
               ),
               ListTile(
+                leading: const CircleAvatar(
+                  child: Icon(Icons.upload_file_outlined),
+                ),
+                title: Text(ctx.l10n.ebookImportFile),
+                subtitle: Text(ctx.l10n.ebookImportFileSubtitle),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _importDocumentFile(context, repository);
+                },
+              ),
+              ListTile(
                 leading: const CircleAvatar(child: Icon(Icons.auto_awesome)),
                 title: Text(ctx.l10n.recommendations),
                 subtitle: Text(ctx.l10n.recommendationsSubtitle),
@@ -72,8 +86,8 @@ Future<void> showAddBookOptionsSheet(
                 leading: const CircleAvatar(
                   child: Icon(Icons.menu_book_outlined),
                 ),
-                title: Text(ctx.l10n.gutenbergOptionTitle),
-                subtitle: Text(ctx.l10n.gutenbergOptionSubtitle),
+                title: Text(ctx.l10n.freeLibrariesTitle),
+                subtitle: Text(ctx.l10n.freeLibrariesOptionSubtitle),
                 onTap: () {
                   Navigator.pop(ctx);
                   context.push('/add-book/gutenberg');
@@ -85,6 +99,99 @@ Future<void> showAddBookOptionsSheet(
       ),
     ),
   );
+}
+
+/// Importa un archivo EPUB o PDF local como libro nuevo en «Por leer».
+Future<void> _importDocumentFile(
+  BuildContext context,
+  ReadlogRepository repository,
+) async {
+  final l10n = context.l10n;
+  final files = await FilePicker.pickFiles(
+    type: FileType.custom,
+    allowedExtensions: const ['epub', 'pdf'],
+  );
+  if (files.isEmpty || !context.mounted) return;
+  final path = files.single.path;
+  if (path == null) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(l10n.cannotAccessSelectedFile)),
+    );
+    return;
+  }
+  final isPdf = path.toLowerCase().endsWith('.pdf');
+  final fileName = path.split(RegExp(r'[\\/]')).last;
+  final fallbackTitle = fileName.replaceFirst(
+    RegExp(r'\.(epub|pdf)$', caseSensitive: false),
+    '',
+  );
+
+  final Uint8List bytes;
+  try {
+    bytes = await File(path).readAsBytes();
+  } on Object {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.ebookImportFileError)),
+      );
+    }
+    return;
+  }
+  if (!context.mounted) return;
+
+  final importer = EbookImportService(
+    gutenberg: GutenbergService(),
+    ebooks: EbookService(),
+    repository: repository,
+  );
+
+  // Validación temprana: un archivo ilegible no se importa.
+  int? pdfPages;
+  String? epubTitle;
+  List<String>? epubAuthors;
+  try {
+    if (isPdf) {
+      pdfPages = await importer.pdfs.pageCount(bytes);
+    } else {
+      final parsed = await EbookService().parseEpub(bytes);
+      epubTitle = parsed.title;
+      epubAuthors = parsed.authors.whereType<String>().toList();
+    }
+  } on Object {
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(isPdf ? l10n.ebookInvalidPdf : l10n.ebookInvalidEpub),
+      ),
+    );
+    return;
+  }
+  if (!context.mounted) return;
+
+  try {
+    final book = isPdf
+        ? await importer.importPdf(
+            bytes,
+            title: fallbackTitle.isEmpty ? fileName : fallbackTitle,
+            pageCount: pdfPages,
+          )
+        : await importer.importEpub(
+            bytes,
+            title: (epubTitle?.trim().isEmpty ?? true)
+                ? fallbackTitle
+                : epubTitle!.trim(),
+            authors: epubAuthors,
+          );
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(l10n.documentAddedToReading(book.title))),
+    );
+  } on Object {
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(l10n.ebookImportFileError)),
+    );
+  }
 }
 
 // ============================================================================

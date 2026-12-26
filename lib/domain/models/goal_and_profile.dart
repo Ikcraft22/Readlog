@@ -1,3 +1,5 @@
+import 'book_source.dart';
+
 enum GoalMetric {
   books('books', 'Libros'),
   pages('pages', 'Páginas'),
@@ -307,6 +309,7 @@ class UserProfile {
 enum ShelfViewMode {
   cover('cover', 'Portada'),
   spine3d('spine3d', 'Lomo 3D'),
+  spineFlat('spineFlat', 'Lomo plano'),
   mixed('mixed', 'Mezclar portadas y lomos');
 
   const ShelfViewMode(this.code, this.label);
@@ -450,6 +453,9 @@ class AppSettings {
     this.ebookTheme = 'sepia',
     this.customThemes = const [],
     this.backgroundPhotoPath = '',
+    this.bookSources = BookSource.defaultList,
+    this.googleCseApiKey = '',
+    this.googleCseCx = '',
   });
 
   final String themePreset;
@@ -498,6 +504,14 @@ class AppSettings {
   /// Ruta local de «Tu foto» (fondo `photo`); vacía si no hay foto.
   final String backgroundPhotoPath;
 
+  /// Fuentes del buscador de libros gratuitos (predefinidas + personalizadas).
+  final List<BookSource> bookSources;
+
+  /// Credenciales de Google Custom Search para las fuentes tipo `site:`.
+  /// Vacías = la búsqueda web se abre en el navegador.
+  final String googleCseApiKey;
+  final String googleCseCx;
+
   /// Primer id libre entre `custom_1` y `custom_3`, o vacío si ya hay tres.
   String nextCustomThemeId() {
     for (var n = 1; n <= maxCustomThemes; n++) {
@@ -545,6 +559,9 @@ class AppSettings {
     String? ebookTheme,
     List<CustomTheme>? customThemes,
     String? backgroundPhotoPath,
+    List<BookSource>? bookSources,
+    String? googleCseApiKey,
+    String? googleCseCx,
   }) {
     return AppSettings(
       themePreset: themePreset ?? this.themePreset,
@@ -589,6 +606,9 @@ class AppSettings {
       ebookTheme: ebookTheme ?? this.ebookTheme,
       customThemes: customThemes ?? this.customThemes,
       backgroundPhotoPath: backgroundPhotoPath ?? this.backgroundPhotoPath,
+      bookSources: bookSources ?? this.bookSources,
+      googleCseApiKey: googleCseApiKey ?? this.googleCseApiKey,
+      googleCseCx: googleCseCx ?? this.googleCseCx,
     );
   }
 
@@ -629,6 +649,9 @@ class AppSettings {
     'ebookTheme': ebookTheme,
     'customThemes': [for (final theme in customThemes) theme.toJson()],
     'backgroundPhotoPath': backgroundPhotoPath,
+    'bookSources': [for (final source in bookSources) source.toJson()],
+    'googleCseApiKey': googleCseApiKey,
+    'googleCseCx': googleCseCx,
   };
 
   /// Lee los ajustes. Si el JSON es anterior a los temas propios (no tiene
@@ -729,7 +752,21 @@ class AppSettings {
     ebookLineHeight: (json['ebookLineHeight'] as num?)?.toDouble() ?? 1.5,
     ebookTheme: json['ebookTheme'] as String? ?? 'sepia',
     backgroundPhotoPath: json['backgroundPhotoPath'] as String? ?? '',
+    bookSources: _bookSourcesFromJson(json),
+    googleCseApiKey: json['googleCseApiKey'] as String? ?? '',
+    googleCseCx: json['googleCseCx'] as String? ?? '',
   );
+
+  /// Si el JSON es anterior a las fuentes de libros, devuelve las
+  /// predefinidas; si la lista existe pero está vacía, se respeta.
+  static List<BookSource> _bookSourcesFromJson(Map<String, dynamic> json) {
+    final raw = json['bookSources'];
+    if (raw is! List) return BookSource.defaultList;
+    return [
+      for (final item in raw)
+        if (item is Map<String, dynamic>) BookSource.fromJson(item),
+    ];
+  }
 }
 
 enum BookSortOption {

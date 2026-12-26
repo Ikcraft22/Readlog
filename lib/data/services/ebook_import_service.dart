@@ -7,6 +7,7 @@ import '../../domain/models/book.dart';
 import '../repositories/readlog_repository.dart';
 import 'ebook_service.dart';
 import 'gutenberg_service.dart';
+import 'pdf_service.dart';
 
 /// Orquesta la llegada de ebooks a la biblioteca: descarga desde
 /// Gutenberg, guarda el EPUB en almacenamiento privado, parsea sus
@@ -16,11 +17,14 @@ class EbookImportService {
     required this.gutenberg,
     required this.ebooks,
     required this.repository,
+    PdfService? pdfs,
     Uuid? uuid,
-  }) : _uuid = uuid ?? const Uuid();
+  }) : pdfs = pdfs ?? PdfService(),
+       _uuid = uuid ?? const Uuid();
 
   final GutenbergService gutenberg;
   final EbookService ebooks;
+  final PdfService pdfs;
   final ReadlogRepository repository;
   final Uuid _uuid;
 
@@ -29,8 +33,29 @@ class EbookImportService {
   Future<Book> importFromGutenberg(
     GutenbergBookResult result, {
     String? shelfId,
+  }) {
+    return importDownloadedEpub(
+      download: () => gutenberg.downloadEpub(result),
+      title: result.title,
+      authors: result.authors,
+      coverUrl: result.coverUrl,
+      languageCode: result.language,
+      shelfId: shelfId,
+    );
+  }
+
+  /// Descarga un EPUB a través de la función de la fuente elegida y crea
+  /// el libro en «Por leer». Es el punto de entrada genérico para todas
+  /// las fuentes del buscador de libros gratuitos.
+  Future<Book> importDownloadedEpub({
+    required Future<Uint8List> Function() download,
+    required String title,
+    List<String> authors = const [],
+    String? coverUrl,
+    String? languageCode,
+    String? shelfId,
   }) async {
-    final bytes = await gutenberg.downloadEpub(result);
+    final bytes = await download();
     final bookId = _uuid.v4();
     final epubPath = await ebooks.saveEpub(bookId, bytes);
     final parsed = await _safeParse(bytes);
@@ -43,13 +68,13 @@ class EbookImportService {
     final metadata = parsed?.schema?.package?.metadata;
     final book = Book(
       id: bookId,
-      title: _nonEmpty(parsed?.title) ?? result.title,
-      authors: _mergedAuthors(parsed, result.authors),
+      title: _nonEmpty(parsed?.title) ?? _nonEmpty(title) ?? 'EPUB',
+      authors: _mergedAuthors(parsed, authors),
       publisher: _nonEmpty(_firstOrNull(metadata?.publishers)),
       languageCode:
-          _nonEmpty(_firstOrNull(metadata?.languages)) ?? result.language,
+          _nonEmpty(_firstOrNull(metadata?.languages)) ?? languageCode,
       description: _nonEmpty(metadata?.description),
-      coverUrl: result.coverUrl,
+      coverUrl: coverUrl,
       format: BookFormat.ebook,
       shelfId: targetShelf,
       ebookPath: epubPath,
@@ -63,21 +88,149 @@ class EbookImportService {
   /// Descarga el EPUB de un resultado de Gutenberg y lo adjunta a un libro
   /// existente (flujo «Agregar Ebook» → Buscar en Gutenberg).
   Future<Book> attachFromGutenberg(Book book, GutenbergBookResult result) {
-    return gutenberg
-        .downloadEpub(result)
-        .then(
-          (bytes) => attachEpub(
-            book,
-            bytes,
-            coverUrl: book.coverUrl == null || book.coverUrl!.isEmpty
-                ? result.coverUrl
-                : null,
-            languageCode:
-                book.languageCode == null || book.languageCode!.isEmpty
-                ? result.language
-                : null,
-          ),
-        );
+    return attachDownloaded(
+      book,
+      () => gutenberg.downloadEpub(result),
+      coverUrl: result.coverUrl,
+      languageCode: result.language,
+    );
+  }
+
+  /// Descarga y adjunta el EPUB de cualquier fuente del buscador.
+  Future<Book> attachDownloaded(
+    Book book,
+    Future<Uint8List> Function() download, {
+    String? coverUrl,
+    String? languageCode,
+  }) async {
+    final bytes = await download();
+    return attachEpub(
+      book,
+      bytes,
+      coverUrl: book.coverUrl == null || book.coverUrl!.isEmpty
+          ? coverUrl
+          : null,
+      languageCode: book.languageCode == null || book.languageCode!.isEmpty
+          ? languageCode
+          : null,
+    );
+  }
+
+  /// Importa un EPUB local como libro nuevo en «Por leer».
+  ///
+  /// A diferencia de Gutenberg, el archivo ya está en el dispositivo:
+  /// se copian sus bytes al almacenamiento privado y se parsean sus
+  /// metadatos (título, autores, idioma y capítulos).
+  Future<Book> importEpub(
+    Uint8List bytes, {
+    String? title,
+    List<String>? authors,
+    String? languageCode,
+    String? shelfId,
+  }) async {
+    final bookId = _uuid.v4();
+    final epubPath = await ebooks.saveEpub(bookId, bytes);
+    final parsed = await _safeParse(bytes);
+
+    final targetShelf =
+        shelfId ??
+        (repository.shelfBySlug(ShelfSlug.toRead)?.id ??
+            repository.shelves.first.id);
+
+    final metadata = parsed?.schema?.package?.metadata;
+    final book = Book(
+      id: bookId,
+      title:
+          _nonEmpty(title) ??
+          _nonEmpty(parsed?.title) ??
+          _nonEmpty(metadata?.titles.firstOrNull) ??
+          'EPUB',
+      authors: _mergedAuthors(parsed, authors ?? const []),
+      publisher: _nonEmpty(_firstOrNull(metadata?.publishers)),
+      languageCode:
+          _nonEmpty(languageCode) ??
+          _nonEmpty(_firstOrNull(metadata?.languages)),
+      description: _nonEmpty(metadata?.description),
+      format: BookFormat.ebook,
+      shelfId: targetShelf,
+      ebookPath: epubPath,
+      chaptersTotal: parsed == null ? null : EbookService.chapterCount(parsed),
+      createdAt: DateTime.now().toUtc(),
+      updatedAt: DateTime.now().toUtc(),
+    );
+    return repository.upsertBook(book);
+  }
+
+  /// Importa un PDF local como libro nuevo en «Por leer».
+  ///
+  /// Los PDF no llevan metadatos fiables: el título lo aporta quien llama
+  /// (normalmente el nombre del archivo) y las páginas alimentan el
+  /// progreso (`pageCount`).
+  Future<Book> importPdf(
+    Uint8List bytes, {
+    required String title,
+    List<String> authors = const [],
+    String? shelfId,
+    int? pageCount,
+  }) async {
+    final bookId = _uuid.v4();
+    final pdfPath = await pdfs.savePdf(bookId, bytes);
+
+    final targetShelf =
+        shelfId ??
+        (repository.shelfBySlug(ShelfSlug.toRead)?.id ??
+            repository.shelves.first.id);
+
+    final book = Book(
+      id: bookId,
+      title: title,
+      authors: authors,
+      format: BookFormat.ebook,
+      shelfId: targetShelf,
+      pdfPath: pdfPath,
+      pageCount: pageCount,
+      createdAt: DateTime.now().toUtc(),
+      updatedAt: DateTime.now().toUtc(),
+    );
+    return repository.upsertBook(book);
+  }
+
+  /// Adjunta un PDF ya descargado a un libro existente. Si el libro no
+  /// tenía número de páginas, se usa el del PDF para el progreso.
+  Future<Book> attachPdf(
+    Book book,
+    Uint8List bytes, {
+    int? pageCount,
+  }) async {
+    final pdfPath = await pdfs.savePdf(book.id, bytes);
+    final physical = switch (book.format) {
+      BookFormat.hardcover ||
+      BookFormat.paperback ||
+      BookFormat.audiobook => true,
+      _ => false,
+    };
+    return repository.upsertBook(
+      book.copyWith(
+        format: physical ? BookFormat.mixed : BookFormat.ebook,
+        pdfPath: pdfPath,
+        pageCount: book.pageCount ?? pageCount,
+      ),
+    );
+  }
+
+  /// Quita el PDF de un libro. Un libro mixto vuelve a ebook si conserva
+  /// el EPUB, o a tapa blanda si se queda sin formato digital.
+  Future<Book> detachPdf(Book book) async {
+    final path = book.pdfPath;
+    if (path != null) await pdfs.deletePdf(path);
+    return repository.upsertBook(
+      book.copyWith(
+        clearPdfPath: true,
+        format: book.format == BookFormat.mixed
+            ? (book.ebookPath != null ? BookFormat.ebook : BookFormat.paperback)
+            : book.format,
+      ),
+    );
   }
 
   /// Adjunta un EPUB ya descargado a un libro existente («Agregar Ebook»).
@@ -112,6 +265,7 @@ class EbookImportService {
   }
 
   /// Quita el EPUB de un libro y vuelve a formato físico si era mixto.
+  /// Si queda un PDF, el libro pasa a ebook en lugar de físico.
   Future<Book> detachEpub(Book book) async {
     final path = book.ebookPath;
     if (path != null) await ebooks.deleteEpub(path);
@@ -122,7 +276,7 @@ class EbookImportService {
         clearEbookPositionCfi: true,
         clearEbookReaderPrefsJson: true,
         format: book.format == BookFormat.mixed
-            ? BookFormat.paperback
+            ? (book.pdfPath != null ? BookFormat.ebook : BookFormat.paperback)
             : book.format,
       ),
     );

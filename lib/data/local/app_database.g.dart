@@ -1516,6 +1516,17 @@ class $BooksTableTable extends BooksTable
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _pdfPathMeta = const VerificationMeta(
+    'pdfPath',
+  );
+  @override
+  late final GeneratedColumn<String> pdfPath = GeneratedColumn<String>(
+    'pdf_path',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _ebookChapterIndexMeta = const VerificationMeta(
     'ebookChapterIndex',
   );
@@ -1642,6 +1653,7 @@ class $BooksTableTable extends BooksTable
     finishedAt,
     lastReadAt,
     ebookPath,
+    pdfPath,
     ebookChapterIndex,
     ebookPositionCfi,
     ebookReaderPrefsJson,
@@ -1915,6 +1927,12 @@ class $BooksTableTable extends BooksTable
         ebookPath.isAcceptableOrUnknown(data['ebook_path']!, _ebookPathMeta),
       );
     }
+    if (data.containsKey('pdf_path')) {
+      context.handle(
+        _pdfPathMeta,
+        pdfPath.isAcceptableOrUnknown(data['pdf_path']!, _pdfPathMeta),
+      );
+    }
     if (data.containsKey('ebook_chapter_index')) {
       context.handle(
         _ebookChapterIndexMeta,
@@ -2121,6 +2139,10 @@ class $BooksTableTable extends BooksTable
         DriftSqlType.string,
         data['${effectivePrefix}ebook_path'],
       ),
+      pdfPath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pdf_path'],
+      ),
       ebookChapterIndex: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}ebook_chapter_index'],
@@ -2197,6 +2219,7 @@ class BooksTableData extends DataClass implements Insertable<BooksTableData> {
   final DateTime? finishedAt;
   final DateTime? lastReadAt;
   final String? ebookPath;
+  final String? pdfPath;
   final int? ebookChapterIndex;
   final String? ebookPositionCfi;
   final String? ebookReaderPrefsJson;
@@ -2240,6 +2263,7 @@ class BooksTableData extends DataClass implements Insertable<BooksTableData> {
     this.finishedAt,
     this.lastReadAt,
     this.ebookPath,
+    this.pdfPath,
     this.ebookChapterIndex,
     this.ebookPositionCfi,
     this.ebookReaderPrefsJson,
@@ -2333,6 +2357,9 @@ class BooksTableData extends DataClass implements Insertable<BooksTableData> {
     }
     if (!nullToAbsent || ebookPath != null) {
       map['ebook_path'] = Variable<String>(ebookPath);
+    }
+    if (!nullToAbsent || pdfPath != null) {
+      map['pdf_path'] = Variable<String>(pdfPath);
     }
     if (!nullToAbsent || ebookChapterIndex != null) {
       map['ebook_chapter_index'] = Variable<int>(ebookChapterIndex);
@@ -2437,6 +2464,9 @@ class BooksTableData extends DataClass implements Insertable<BooksTableData> {
       ebookPath: ebookPath == null && nullToAbsent
           ? const Value.absent()
           : Value(ebookPath),
+      pdfPath: pdfPath == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pdfPath),
       ebookChapterIndex: ebookChapterIndex == null && nullToAbsent
           ? const Value.absent()
           : Value(ebookChapterIndex),
@@ -2500,6 +2530,7 @@ class BooksTableData extends DataClass implements Insertable<BooksTableData> {
       finishedAt: serializer.fromJson<DateTime?>(json['finishedAt']),
       lastReadAt: serializer.fromJson<DateTime?>(json['lastReadAt']),
       ebookPath: serializer.fromJson<String?>(json['ebookPath']),
+      pdfPath: serializer.fromJson<String?>(json['pdfPath']),
       ebookChapterIndex: serializer.fromJson<int?>(json['ebookChapterIndex']),
       ebookPositionCfi: serializer.fromJson<String?>(json['ebookPositionCfi']),
       ebookReaderPrefsJson: serializer.fromJson<String?>(
@@ -2552,6 +2583,7 @@ class BooksTableData extends DataClass implements Insertable<BooksTableData> {
       'finishedAt': serializer.toJson<DateTime?>(finishedAt),
       'lastReadAt': serializer.toJson<DateTime?>(lastReadAt),
       'ebookPath': serializer.toJson<String?>(ebookPath),
+      'pdfPath': serializer.toJson<String?>(pdfPath),
       'ebookChapterIndex': serializer.toJson<int?>(ebookChapterIndex),
       'ebookPositionCfi': serializer.toJson<String?>(ebookPositionCfi),
       'ebookReaderPrefsJson': serializer.toJson<String?>(ebookReaderPrefsJson),
@@ -2598,6 +2630,7 @@ class BooksTableData extends DataClass implements Insertable<BooksTableData> {
     Value<DateTime?> finishedAt = const Value.absent(),
     Value<DateTime?> lastReadAt = const Value.absent(),
     Value<String?> ebookPath = const Value.absent(),
+    Value<String?> pdfPath = const Value.absent(),
     Value<int?> ebookChapterIndex = const Value.absent(),
     Value<String?> ebookPositionCfi = const Value.absent(),
     Value<String?> ebookReaderPrefsJson = const Value.absent(),
@@ -2654,6 +2687,7 @@ class BooksTableData extends DataClass implements Insertable<BooksTableData> {
     finishedAt: finishedAt.present ? finishedAt.value : this.finishedAt,
     lastReadAt: lastReadAt.present ? lastReadAt.value : this.lastReadAt,
     ebookPath: ebookPath.present ? ebookPath.value : this.ebookPath,
+    pdfPath: pdfPath.present ? pdfPath.value : this.pdfPath,
     ebookChapterIndex: ebookChapterIndex.present
         ? ebookChapterIndex.value
         : this.ebookChapterIndex,
@@ -2743,6 +2777,7 @@ class BooksTableData extends DataClass implements Insertable<BooksTableData> {
           ? data.lastReadAt.value
           : this.lastReadAt,
       ebookPath: data.ebookPath.present ? data.ebookPath.value : this.ebookPath,
+      pdfPath: data.pdfPath.present ? data.pdfPath.value : this.pdfPath,
       ebookChapterIndex: data.ebookChapterIndex.present
           ? data.ebookChapterIndex.value
           : this.ebookChapterIndex,
@@ -2799,6 +2834,7 @@ class BooksTableData extends DataClass implements Insertable<BooksTableData> {
           ..write('finishedAt: $finishedAt, ')
           ..write('lastReadAt: $lastReadAt, ')
           ..write('ebookPath: $ebookPath, ')
+          ..write('pdfPath: $pdfPath, ')
           ..write('ebookChapterIndex: $ebookChapterIndex, ')
           ..write('ebookPositionCfi: $ebookPositionCfi, ')
           ..write('ebookReaderPrefsJson: $ebookReaderPrefsJson, ')
@@ -2847,6 +2883,7 @@ class BooksTableData extends DataClass implements Insertable<BooksTableData> {
     finishedAt,
     lastReadAt,
     ebookPath,
+    pdfPath,
     ebookChapterIndex,
     ebookPositionCfi,
     ebookReaderPrefsJson,
@@ -2894,6 +2931,7 @@ class BooksTableData extends DataClass implements Insertable<BooksTableData> {
           other.finishedAt == this.finishedAt &&
           other.lastReadAt == this.lastReadAt &&
           other.ebookPath == this.ebookPath &&
+          other.pdfPath == this.pdfPath &&
           other.ebookChapterIndex == this.ebookChapterIndex &&
           other.ebookPositionCfi == this.ebookPositionCfi &&
           other.ebookReaderPrefsJson == this.ebookReaderPrefsJson &&
@@ -2939,6 +2977,7 @@ class BooksTableCompanion extends UpdateCompanion<BooksTableData> {
   final Value<DateTime?> finishedAt;
   final Value<DateTime?> lastReadAt;
   final Value<String?> ebookPath;
+  final Value<String?> pdfPath;
   final Value<int?> ebookChapterIndex;
   final Value<String?> ebookPositionCfi;
   final Value<String?> ebookReaderPrefsJson;
@@ -2983,6 +3022,7 @@ class BooksTableCompanion extends UpdateCompanion<BooksTableData> {
     this.finishedAt = const Value.absent(),
     this.lastReadAt = const Value.absent(),
     this.ebookPath = const Value.absent(),
+    this.pdfPath = const Value.absent(),
     this.ebookChapterIndex = const Value.absent(),
     this.ebookPositionCfi = const Value.absent(),
     this.ebookReaderPrefsJson = const Value.absent(),
@@ -3028,6 +3068,7 @@ class BooksTableCompanion extends UpdateCompanion<BooksTableData> {
     this.finishedAt = const Value.absent(),
     this.lastReadAt = const Value.absent(),
     this.ebookPath = const Value.absent(),
+    this.pdfPath = const Value.absent(),
     this.ebookChapterIndex = const Value.absent(),
     this.ebookPositionCfi = const Value.absent(),
     this.ebookReaderPrefsJson = const Value.absent(),
@@ -3077,6 +3118,7 @@ class BooksTableCompanion extends UpdateCompanion<BooksTableData> {
     Expression<DateTime>? finishedAt,
     Expression<DateTime>? lastReadAt,
     Expression<String>? ebookPath,
+    Expression<String>? pdfPath,
     Expression<int>? ebookChapterIndex,
     Expression<String>? ebookPositionCfi,
     Expression<String>? ebookReaderPrefsJson,
@@ -3124,6 +3166,7 @@ class BooksTableCompanion extends UpdateCompanion<BooksTableData> {
       if (finishedAt != null) 'finished_at': finishedAt,
       if (lastReadAt != null) 'last_read_at': lastReadAt,
       if (ebookPath != null) 'ebook_path': ebookPath,
+      if (pdfPath != null) 'pdf_path': pdfPath,
       if (ebookChapterIndex != null) 'ebook_chapter_index': ebookChapterIndex,
       if (ebookPositionCfi != null) 'ebook_position_cfi': ebookPositionCfi,
       if (ebookReaderPrefsJson != null)
@@ -3172,6 +3215,7 @@ class BooksTableCompanion extends UpdateCompanion<BooksTableData> {
     Value<DateTime?>? finishedAt,
     Value<DateTime?>? lastReadAt,
     Value<String?>? ebookPath,
+    Value<String?>? pdfPath,
     Value<int?>? ebookChapterIndex,
     Value<String?>? ebookPositionCfi,
     Value<String?>? ebookReaderPrefsJson,
@@ -3219,6 +3263,7 @@ class BooksTableCompanion extends UpdateCompanion<BooksTableData> {
       finishedAt: finishedAt ?? this.finishedAt,
       lastReadAt: lastReadAt ?? this.lastReadAt,
       ebookPath: ebookPath ?? this.ebookPath,
+      pdfPath: pdfPath ?? this.pdfPath,
       ebookChapterIndex: ebookChapterIndex ?? this.ebookChapterIndex,
       ebookPositionCfi: ebookPositionCfi ?? this.ebookPositionCfi,
       ebookReaderPrefsJson: ebookReaderPrefsJson ?? this.ebookReaderPrefsJson,
@@ -3340,6 +3385,9 @@ class BooksTableCompanion extends UpdateCompanion<BooksTableData> {
     if (ebookPath.present) {
       map['ebook_path'] = Variable<String>(ebookPath.value);
     }
+    if (pdfPath.present) {
+      map['pdf_path'] = Variable<String>(pdfPath.value);
+    }
     if (ebookChapterIndex.present) {
       map['ebook_chapter_index'] = Variable<int>(ebookChapterIndex.value);
     }
@@ -3409,6 +3457,7 @@ class BooksTableCompanion extends UpdateCompanion<BooksTableData> {
           ..write('finishedAt: $finishedAt, ')
           ..write('lastReadAt: $lastReadAt, ')
           ..write('ebookPath: $ebookPath, ')
+          ..write('pdfPath: $pdfPath, ')
           ..write('ebookChapterIndex: $ebookChapterIndex, ')
           ..write('ebookPositionCfi: $ebookPositionCfi, ')
           ..write('ebookReaderPrefsJson: $ebookReaderPrefsJson, ')
@@ -10159,6 +10208,7 @@ typedef $$BooksTableTableCreateCompanionBuilder = BooksTableCompanion Function({
   Value<DateTime?> finishedAt,
   Value<DateTime?> lastReadAt,
   Value<String?> ebookPath,
+  Value<String?> pdfPath,
   Value<int?> ebookChapterIndex,
   Value<String?> ebookPositionCfi,
   Value<String?> ebookReaderPrefsJson,
@@ -10204,6 +10254,7 @@ typedef $$BooksTableTableUpdateCompanionBuilder = BooksTableCompanion Function({
   Value<DateTime?> finishedAt,
   Value<DateTime?> lastReadAt,
   Value<String?> ebookPath,
+  Value<String?> pdfPath,
   Value<int?> ebookChapterIndex,
   Value<String?> ebookPositionCfi,
   Value<String?> ebookReaderPrefsJson,
@@ -10391,6 +10442,11 @@ class $$BooksTableTableFilterComposer
 
   ColumnFilters<String> get ebookPath => $composableBuilder(
     column: $table.ebookPath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get pdfPath => $composableBuilder(
+    column: $table.pdfPath,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -10614,6 +10670,11 @@ class $$BooksTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get pdfPath => $composableBuilder(
+    column: $table.pdfPath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get ebookChapterIndex => $composableBuilder(
     column: $table.ebookChapterIndex,
     builder: (column) => ColumnOrderings(column),
@@ -10804,6 +10865,9 @@ class $$BooksTableTableAnnotationComposer
   GeneratedColumn<String> get ebookPath =>
       $composableBuilder(column: $table.ebookPath, builder: (column) => column);
 
+  GeneratedColumn<String> get pdfPath =>
+      $composableBuilder(column: $table.pdfPath, builder: (column) => column);
+
   GeneratedColumn<int> get ebookChapterIndex => $composableBuilder(
     column: $table.ebookChapterIndex,
     builder: (column) => column,
@@ -10902,6 +10966,7 @@ class $$BooksTableTableTableManager
                 Value<DateTime?> finishedAt = const Value.absent(),
                 Value<DateTime?> lastReadAt = const Value.absent(),
                 Value<String?> ebookPath = const Value.absent(),
+                Value<String?> pdfPath = const Value.absent(),
                 Value<int?> ebookChapterIndex = const Value.absent(),
                 Value<String?> ebookPositionCfi = const Value.absent(),
                 Value<String?> ebookReaderPrefsJson = const Value.absent(),
@@ -10946,6 +11011,7 @@ class $$BooksTableTableTableManager
                 finishedAt: finishedAt,
                 lastReadAt: lastReadAt,
                 ebookPath: ebookPath,
+                pdfPath: pdfPath,
                 ebookChapterIndex: ebookChapterIndex,
                 ebookPositionCfi: ebookPositionCfi,
                 ebookReaderPrefsJson: ebookReaderPrefsJson,
@@ -10992,6 +11058,7 @@ class $$BooksTableTableTableManager
                 Value<DateTime?> finishedAt = const Value.absent(),
                 Value<DateTime?> lastReadAt = const Value.absent(),
                 Value<String?> ebookPath = const Value.absent(),
+                Value<String?> pdfPath = const Value.absent(),
                 Value<int?> ebookChapterIndex = const Value.absent(),
                 Value<String?> ebookPositionCfi = const Value.absent(),
                 Value<String?> ebookReaderPrefsJson = const Value.absent(),
@@ -11036,6 +11103,7 @@ class $$BooksTableTableTableManager
                 finishedAt: finishedAt,
                 lastReadAt: lastReadAt,
                 ebookPath: ebookPath,
+                pdfPath: pdfPath,
                 ebookChapterIndex: ebookChapterIndex,
                 ebookPositionCfi: ebookPositionCfi,
                 ebookReaderPrefsJson: ebookReaderPrefsJson,

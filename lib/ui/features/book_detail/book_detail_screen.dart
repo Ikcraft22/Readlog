@@ -173,8 +173,12 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                     if (v == 'read_ebook') {
                       context.push('/book/${book.id}/read');
                     }
+                    if (v == 'read_pdf') {
+                      context.push('/book/${book.id}/read-pdf');
+                    }
                     if (v == 'add_ebook') await _showAddEbookSheet(book);
                     if (v == 'remove_ebook') await _removeEbook(book);
+                    if (v == 'remove_pdf') await _removePdf(book);
                     if (v == 'delete') {
                       await repo.deleteBooks([book.id]);
                       if (context.mounted) context.pop();
@@ -211,10 +215,21 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                         value: 'remove_ebook',
                         child: Text(menuContext.l10n.ebookRemoveEbook),
                       ),
-                    ] else
+                    ],
+                    if (book.pdfPath != null) ...[
+                      PopupMenuItem(
+                        value: 'read_pdf',
+                        child: Text(menuContext.l10n.ebookReadPdf),
+                      ),
+                      PopupMenuItem(
+                        value: 'remove_pdf',
+                        child: Text(menuContext.l10n.ebookRemovePdf),
+                      ),
+                    ],
+                    if (book.ebookPath == null || book.pdfPath == null)
                       PopupMenuItem(
                         value: 'add_ebook',
-                        child: Text(menuContext.l10n.ebookAddEbook),
+                        child: Text(menuContext.l10n.ebookAddDocument),
                       ),
                     PopupMenuDivider(),
                     PopupMenuItem(
@@ -782,17 +797,17 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
           children: [
             ListTile(
               leading: const Icon(Icons.upload_file_outlined),
-              title: Text(l10n.ebookAddEpubFile),
-              subtitle: Text(l10n.ebookPickEpub),
+              title: Text(l10n.ebookAddDocument),
+              subtitle: Text(l10n.ebookPickDocument),
               onTap: () {
                 Navigator.pop(sheetContext);
-                _pickEpub(book);
+                _pickDocument(book);
               },
             ),
             ListTile(
               leading: const Icon(Icons.menu_book_outlined),
-              title: Text(l10n.ebookSearchGutenbergForBook),
-              subtitle: Text(l10n.gutenbergOptionSubtitle),
+              title: Text(l10n.freeLibrariesTitle),
+              subtitle: Text(l10n.freeLibrariesOptionSubtitle),
               onTap: () {
                 Navigator.pop(sheetContext);
                 context.push('/add-book/gutenberg?attach=${book.id}');
@@ -804,11 +819,11 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
     );
   }
 
-  Future<void> _pickEpub(Book book) async {
+  Future<void> _pickDocument(Book book) async {
     final l10n = context.l10n;
     final files = await FilePicker.pickFiles(
       type: FileType.custom,
-      allowedExtensions: const ['epub'],
+      allowedExtensions: const ['epub', 'pdf'],
     );
     if (files.isEmpty || !mounted) return;
     final path = files.single.path;
@@ -817,28 +832,73 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
           .showSnackBar(SnackBar(content: Text(l10n.cannotAccessSelectedFile)));
       return;
     }
+    final isPdf = path.toLowerCase().endsWith('.pdf');
     final Uint8List bytes;
     try {
       bytes = await File(path).readAsBytes();
-      // Validación temprana: un archivo que no es EPUB no se adjunta.
-      await EbookService().parseEpub(bytes);
+      if (isPdf) {
+        // Validación temprana: un archivo que no es PDF no se adjunta.
+        await _ebookImporter().pdfs.pageCount(bytes);
+      } else {
+        await EbookService().parseEpub(bytes);
+      }
     } on Object {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l10n.ebookInvalidEpub)));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(isPdf ? l10n.ebookInvalidPdf : l10n.ebookInvalidEpub),
+        ),
+      );
       return;
     }
     try {
-      await _ebookImporter().attachEpub(book, bytes);
+      if (isPdf) {
+        final pages = await _ebookImporter().pdfs.pageCount(bytes);
+        await _ebookImporter().attachPdf(book, bytes, pageCount: pages);
+      } else {
+        await _ebookImporter().attachEpub(book, bytes);
+      }
     } on Object {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l10n.ebookInvalidEpub)));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(isPdf ? l10n.ebookInvalidPdf : l10n.ebookInvalidEpub),
+        ),
+      );
       return;
     }
     if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(isPdf ? l10n.ebookPdfAttached : l10n.ebookEpubAttached),
+      ),
+    );
+  }
+
+  Future<void> _removePdf(Book book) async {
+    final l10n = context.l10n;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.ebookRemovePdf),
+        content: Text(book.title),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(dialogContext.l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(dialogContext.l10n.remove),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    await _ebookImporter().detachPdf(book);
+    if (!mounted) return;
     ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(l10n.ebookEpubAttached)));
+        .showSnackBar(SnackBar(content: Text(l10n.ebookPdfRemoved)));
   }
 
   Future<void> _removeEbook(Book book) async {

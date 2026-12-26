@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'core/constants/background_catalog.dart';
 import 'data/repositories/readlog_repository.dart';
+import 'data/services/book_source_search_service.dart';
 import 'data/services/book_search_service.dart';
 import 'data/services/ebook_import_service.dart';
 import 'data/services/ebook_service.dart';
@@ -13,7 +14,7 @@ import 'ui/core/theme/readlog_theme.dart';
 import 'ui/core/widgets/background_image_layer.dart';
 import 'ui/core/widgets/responsive_scaffold.dart';
 import 'ui/features/add_book/add_book_screens.dart';
-import 'ui/features/add_book/gutenberg_search_screen.dart';
+import 'ui/features/add_book/source_search_screen.dart';
 import 'ui/features/book_detail/book_detail_screen.dart';
 import 'ui/features/library/library_collections_screens.dart';
 import 'ui/features/library/library_screen.dart';
@@ -22,6 +23,7 @@ import 'ui/features/library/shelf_detail_screen.dart';
 import 'ui/features/profile/goals_screen.dart';
 import 'ui/features/profile/profile_screen.dart';
 import 'ui/features/reader/ebook_reader_screen.dart';
+import 'ui/features/reader/pdf_reader_screen.dart';
 import 'ui/features/settings/settings_routes.dart';
 import 'ui/features/stats/stats_screen.dart';
 import 'l10n/generated/app_localizations.dart';
@@ -109,9 +111,9 @@ class ReadlogApp extends StatefulWidget {
         ),
         GoRoute(
           path: '/add-book/gutenberg',
-          builder: (context, state) => GutenbergSearchScreen(
+          builder: (context, state) => SourceSearchScreen(
             repository: repository,
-            gutenberg: GutenbergService(),
+            searchService: BookSourceSearchService(),
             importer: EbookImportService(
               gutenberg: GutenbergService(),
               ebooks: EbookService(),
@@ -138,6 +140,13 @@ class ReadlogApp extends StatefulWidget {
             initialScrollFraction: double.tryParse(
               state.uri.queryParameters['scroll'] ?? '',
             ),
+          ),
+        ),
+        GoRoute(
+          path: '/book/:bookId/read-pdf',
+          builder: (context, state) => PdfReaderScreen(
+            repository: repository,
+            bookId: state.pathParameters['bookId']!,
           ),
         ),
         GoRoute(

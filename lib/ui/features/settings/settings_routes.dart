@@ -5,6 +5,7 @@ import '../../../data/services/reading_reminder_service.dart';
 import 'about_screen.dart';
 import 'account_screen.dart';
 import 'background_settings_screen.dart';
+import 'book_sources_settings_screen.dart';
 import 'calendar_settings_screen.dart';
 import 'catalog_entries_screen.dart';
 import 'catalog_keys_settings_screen.dart';
@@ -47,6 +48,10 @@ List<GoRoute> settingsRoutes({
       GoRoute(
         path: 'catalog-keys',
         builder: (_, _) => CatalogKeysSettingsScreen(repository: repository),
+      ),
+      GoRoute(
+        path: 'book-sources',
+        builder: (_, _) => BookSourcesSettingsScreen(repository: repository),
       ),
       GoRoute(
         path: 'theme',

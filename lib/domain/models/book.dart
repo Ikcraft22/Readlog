@@ -79,6 +79,7 @@ class Book {
     this.finishedAt,
     this.lastReadAt,
     this.ebookPath,
+    this.pdfPath,
     this.ebookChapterIndex,
     this.ebookPositionCfi,
     this.ebookReaderPrefsJson,
@@ -123,6 +124,7 @@ class Book {
   final DateTime? finishedAt;
   final DateTime? lastReadAt;
   final String? ebookPath;
+  final String? pdfPath;
   final int? ebookChapterIndex;
   final String? ebookPositionCfi;
   final String? ebookReaderPrefsJson;
@@ -216,6 +218,8 @@ class Book {
     DateTime? lastReadAt,
     String? ebookPath,
     bool clearEbookPath = false,
+    String? pdfPath,
+    bool clearPdfPath = false,
     int? ebookChapterIndex,
     bool clearEbookChapterIndex = false,
     String? ebookPositionCfi,
@@ -274,6 +278,7 @@ class Book {
       finishedAt: clearFinishedAt ? null : (finishedAt ?? this.finishedAt),
       lastReadAt: lastReadAt ?? this.lastReadAt,
       ebookPath: clearEbookPath ? null : (ebookPath ?? this.ebookPath),
+      pdfPath: clearPdfPath ? null : (pdfPath ?? this.pdfPath),
       ebookChapterIndex: clearEbookChapterIndex
           ? null
           : (ebookChapterIndex ?? this.ebookChapterIndex),
@@ -326,6 +331,7 @@ class Book {
     'finishedAt': finishedAt?.toUtc().toIso8601String(),
     'lastReadAt': lastReadAt?.toUtc().toIso8601String(),
     'ebookPath': ebookPath,
+    'pdfPath': pdfPath,
     'ebookChapterIndex': ebookChapterIndex,
     'ebookPositionCfi': ebookPositionCfi,
     'ebookReaderPrefsJson': ebookReaderPrefsJson,
@@ -380,6 +386,7 @@ class Book {
         ? DateTime.parse(json['lastReadAt'] as String)
         : null,
     ebookPath: json['ebookPath'] as String?,
+    pdfPath: json['pdfPath'] as String?,
     ebookChapterIndex: (json['ebookChapterIndex'] as num?)?.toInt(),
     ebookPositionCfi: json['ebookPositionCfi'] as String?,
     ebookReaderPrefsJson: json['ebookReaderPrefsJson'] as String?,

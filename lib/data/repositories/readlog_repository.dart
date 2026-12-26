@@ -2,8 +2,10 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
+import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
 
 import '../../core/constants/catalogs.dart';
@@ -133,6 +135,127 @@ class ReadlogRepository extends ChangeNotifier {
     } finally {
       _restoringCovers = false;
     }
+  }
+
+  /// Sincroniza las imágenes propias de los libros (portadas y lomos
+  /// elegidos a mano o restaurados) con Drive: sube las que solo existen en
+  /// este dispositivo y descarga las que publicó otro, que tienen prioridad
+  /// sobre la portada de `coverUrl`. Las imágenes son un extra: ningún fallo
+  /// debe romper la sincronización.
+  Future<void> _syncDriveMediaFiles() async {
+    if (kIsWeb) return;
+    final List<RemoteMediaFile> remoteFiles;
+    try {
+      remoteFiles = await _drive.listRemoteMediaFiles();
+    } catch (_) {
+      return;
+    }
+
+    final remoteByKey = <String, RemoteMediaFile>{};
+    for (final file in remoteFiles) {
+      final key = '${file.bookId}:${file.kind}';
+      final current = remoteByKey[key];
+      if (current == null || file.modifiedTime.isAfter(current.modifiedTime)) {
+        remoteByKey[key] = file;
+      }
+    }
+
+    var localChanged = false;
+    final activeBookIds = <String>{};
+    for (final book in _books) {
+      activeBookIds.add(book.id);
+      try {
+        final coverChanged = await _syncBookImageFile(
+          book: book,
+          kind: 'cover',
+          localPath: book.localCoverPath,
+          isAuto: CoverStorageService.isNetworkCachedCover(
+            book.localCoverPath,
+            bookId: book.id,
+            coverUrl: book.coverUrl,
+          ),
+          remote: remoteByKey['${book.id}:cover'],
+        );
+        final spineChanged = await _syncBookImageFile(
+          book: book,
+          kind: 'spine',
+          localPath: book.localSpinePath,
+          isAuto: false,
+          remote: remoteByKey['${book.id}:spine'],
+        );
+        localChanged = localChanged || coverChanged || spineChanged;
+      } catch (_) {
+        // Un libro con imagen fallida no impide sincronizar el resto.
+      }
+    }
+
+    // Imágenes remotas de libros ya borrados: se limpian de Drive.
+    final deletedFileIds = <String>{};
+    for (final entry in remoteByKey.entries) {
+      final bookId = entry.key.substring(0, entry.key.indexOf(':'));
+      if (activeBookIds.contains(bookId)) continue;
+      deletedFileIds.add(entry.value.fileId);
+    }
+    for (final fileId in deletedFileIds) {
+      try {
+        await _drive.deleteRemoteFile(fileId);
+      } catch (_) {}
+    }
+
+    if (localChanged) await reloadAll();
+  }
+
+  /// Sincroniza una imagen propia del libro (`kind`: `cover` o `spine`) con
+  /// Drive. Devuelve `true` si la ruta local en la base de datos cambió.
+  Future<bool> _syncBookImageFile({
+    required Book book,
+    required String kind,
+    required String? localPath,
+    required bool isAuto,
+    required RemoteMediaFile? remote,
+  }) async {
+    final hasLocalFile =
+        localPath != null &&
+        localPath.isNotEmpty &&
+        await File(localPath).exists();
+
+    if (hasLocalFile && !isAuto) {
+      // Imagen propia: se sube si falta en Drive o si el contenido difiere.
+      final bytes = await File(localPath).readAsBytes();
+      final remoteMd5 = remote?.md5Checksum;
+      if (remote == null ||
+          remoteMd5 == null ||
+          remoteMd5 != md5.convert(bytes).toString()) {
+        await _drive.pushMediaFile(
+          kind: kind,
+          bookId: book.id,
+          bytes: bytes,
+          extension: p.extension(localPath),
+        );
+      }
+      return false;
+    }
+
+    if (remote == null) return false;
+
+    // La imagen publicada en Drive manda sobre la de `coverUrl` (portadas) o
+    // sobre una ruta local inexistente (lomos): se descarga y se persiste
+    // como imagen propia del libro.
+    final bytes = await _drive.downloadRemoteFile(remote.fileId);
+    if (bytes == null || bytes.isEmpty) return false;
+    final saved = await _covers.persistBackupImage(
+      bytes,
+      kind: kind,
+      extension: remote.extension,
+    );
+    await (_db.update(
+      _db.booksTable,
+    )..where((t) => t.id.equals(book.id))).write(
+      kind == 'cover'
+          ? BooksTableCompanion(localCoverPath: Value(saved))
+          : BooksTableCompanion(localSpinePath: Value(saved)),
+    );
+    return true;
   }
 
   Future<void> reloadAll() async {
@@ -412,6 +535,7 @@ class ReadlogRepository extends ChangeNotifier {
             finishedAt: Value(finalBook.finishedAt),
             lastReadAt: Value(finalBook.lastReadAt),
             ebookPath: Value(finalBook.ebookPath),
+            pdfPath: Value(finalBook.pdfPath),
             ebookChapterIndex: Value(finalBook.ebookChapterIndex),
             ebookPositionCfi: Value(finalBook.ebookPositionCfi),
             ebookReaderPrefsJson: Value(finalBook.ebookReaderPrefsJson),
@@ -1443,6 +1567,11 @@ class ReadlogRepository extends ChangeNotifier {
           );
       _syncState = SyncConnectionState.idle;
       await reloadAll();
+      try {
+        await _syncDriveMediaFiles();
+      } catch (_) {
+        // Las imágenes son un extra: no deben marcar la sync como fallida.
+      }
       unawaited(restoreMissingCovers());
       final remainingOps = await _db.select(_db.pendingSyncOpsTable).get();
       if (remainingOps.isNotEmpty) _scheduleSync();

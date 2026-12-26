@@ -1663,6 +1663,90 @@ abstract class AppLocalizations {
   /// **'El archivo no es un EPUB válido.'**
   String get ebookInvalidEpub;
 
+  /// No description provided for @ebookAddDocument.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir EPUB/PDF'**
+  String get ebookAddDocument;
+
+  /// No description provided for @ebookPickDocument.
+  ///
+  /// In es, this message translates to:
+  /// **'Selecciona un archivo .epub o .pdf'**
+  String get ebookPickDocument;
+
+  /// No description provided for @ebookPdfAttached.
+  ///
+  /// In es, this message translates to:
+  /// **'PDF añadido al libro.'**
+  String get ebookPdfAttached;
+
+  /// No description provided for @ebookPdfRemoved.
+  ///
+  /// In es, this message translates to:
+  /// **'PDF eliminado del libro.'**
+  String get ebookPdfRemoved;
+
+  /// No description provided for @ebookInvalidPdf.
+  ///
+  /// In es, this message translates to:
+  /// **'El archivo no es un PDF válido.'**
+  String get ebookInvalidPdf;
+
+  /// No description provided for @ebookReadPdf.
+  ///
+  /// In es, this message translates to:
+  /// **'Leer PDF'**
+  String get ebookReadPdf;
+
+  /// No description provided for @ebookRemovePdf.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar PDF'**
+  String get ebookRemovePdf;
+
+  /// No description provided for @ebookImportFile.
+  ///
+  /// In es, this message translates to:
+  /// **'Importar archivo EPUB/PDF'**
+  String get ebookImportFile;
+
+  /// No description provided for @ebookImportFileSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'EPUB o PDF desde tu dispositivo'**
+  String get ebookImportFileSubtitle;
+
+  /// No description provided for @ebookImportFileError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo importar el archivo. Inténtalo de nuevo.'**
+  String get ebookImportFileError;
+
+  /// No description provided for @documentAddedToReading.
+  ///
+  /// In es, this message translates to:
+  /// **'\"{title}\" añadido a Por leer.'**
+  String documentAddedToReading(String title);
+
+  /// No description provided for @pdfNoFile.
+  ///
+  /// In es, this message translates to:
+  /// **'Este libro no tiene un archivo PDF.'**
+  String get pdfNoFile;
+
+  /// No description provided for @pdfLoadError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo abrir el PDF. Inténtalo de nuevo.'**
+  String get pdfLoadError;
+
+  /// No description provided for @pdfPageOf.
+  ///
+  /// In es, this message translates to:
+  /// **'Página {current} de {total}'**
+  String pdfPageOf(int current, int total);
+
   /// No description provided for @ebookQuote.
   ///
   /// In es, this message translates to:
@@ -5310,6 +5394,186 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Añadir de todos modos'**
   String get catalogAddAnyway;
+
+  /// No description provided for @freeLibrariesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Bibliotecas libres'**
+  String get freeLibrariesTitle;
+
+  /// No description provided for @freeLibrariesOptionTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Bibliotecas de libros gratis'**
+  String get freeLibrariesOptionTitle;
+
+  /// No description provided for @freeLibrariesOptionSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Gutenberg, Open Library, Internet Archive y más'**
+  String get freeLibrariesOptionSubtitle;
+
+  /// No description provided for @bookSources.
+  ///
+  /// In es, this message translates to:
+  /// **'Fuentes de libros'**
+  String get bookSources;
+
+  /// No description provided for @bookSourcesSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Bibliotecas y sitios para buscar EPUB'**
+  String get bookSourcesSubtitle;
+
+  /// No description provided for @settingsKeywordsBookSources.
+  ///
+  /// In es, this message translates to:
+  /// **'fuentes bibliotecas gutenberg openlibrary archive internet epub descargar gratis'**
+  String get settingsKeywordsBookSources;
+
+  /// No description provided for @addBookSource.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir fuente'**
+  String get addBookSource;
+
+  /// No description provided for @sourceNameLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get sourceNameLabel;
+
+  /// No description provided for @sourceDomainLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Dominio'**
+  String get sourceDomainLabel;
+
+  /// No description provided for @sourceFieldsRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe el nombre y el dominio de la fuente.'**
+  String get sourceFieldsRequired;
+
+  /// No description provided for @sourceDomainInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Dominio no válido. Usa algo como manybooks.net.'**
+  String get sourceDomainInvalid;
+
+  /// No description provided for @sourceKindApi.
+  ///
+  /// In es, this message translates to:
+  /// **'API'**
+  String get sourceKindApi;
+
+  /// No description provided for @sourceKindSite.
+  ///
+  /// In es, this message translates to:
+  /// **'Búsqueda web'**
+  String get sourceKindSite;
+
+  /// No description provided for @googleCseTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Google Custom Search'**
+  String get googleCseTitle;
+
+  /// No description provided for @googleCseConfigured.
+  ///
+  /// In es, this message translates to:
+  /// **'Configurado: los resultados se muestran en la app'**
+  String get googleCseConfigured;
+
+  /// No description provided for @googleCseNotConfigured.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin configurar: la búsqueda web abre Google en el navegador'**
+  String get googleCseNotConfigured;
+
+  /// No description provided for @googleCseExplanation.
+  ///
+  /// In es, this message translates to:
+  /// **'Opcional. Permite mostrar dentro de Readlog los resultados de las fuentes sin API (site:dominio). Crea un motor en programmablesearchengine.google.com y copia la API key y el CX.'**
+  String get googleCseExplanation;
+
+  /// No description provided for @googleCseApiKey.
+  ///
+  /// In es, this message translates to:
+  /// **'API key de Google'**
+  String get googleCseApiKey;
+
+  /// No description provided for @googleCseCx.
+  ///
+  /// In es, this message translates to:
+  /// **'CX del motor de búsqueda'**
+  String get googleCseCx;
+
+  /// No description provided for @siteSearchNeedsGoogle.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta fuente no tiene API. Para buscar «{query}» se abrirá Google con site:{domain}.'**
+  String siteSearchNeedsGoogle(String query, String domain);
+
+  /// No description provided for @openInBrowser.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir en el navegador'**
+  String get openInBrowser;
+
+  /// No description provided for @sourceSearchError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo buscar. Inténtalo de nuevo.'**
+  String get sourceSearchError;
+
+  /// No description provided for @sourceNoResults.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin resultados en esta fuente.'**
+  String get sourceNoResults;
+
+  /// No description provided for @sourceAddedToReading.
+  ///
+  /// In es, this message translates to:
+  /// **'\"{title}\" añadido a Por leer.'**
+  String sourceAddedToReading(String title);
+
+  /// No description provided for @sourceImportError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo añadir el libro. Inténtalo de nuevo.'**
+  String get sourceImportError;
+
+  /// No description provided for @download.
+  ///
+  /// In es, this message translates to:
+  /// **'Descargar'**
+  String get download;
+
+  /// No description provided for @read.
+  ///
+  /// In es, this message translates to:
+  /// **'Leer'**
+  String get read;
+
+  /// No description provided for @importing.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadiendo…'**
+  String get importing;
+
+  /// No description provided for @freeBadge.
+  ///
+  /// In es, this message translates to:
+  /// **'Gratis'**
+  String get freeBadge;
+
+  /// No description provided for @noBookSourcesEnabled.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay fuentes activas. Actívalas en Configuración → Fuentes de libros.'**
+  String get noBookSourcesEnabled;
 }
 
 class _AppLocalizationsDelegate

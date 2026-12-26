@@ -227,6 +227,28 @@ class DriveSyncAccount {
   final String? displayName;
 }
 
+/// Imagen de libro (portada o lomo) almacenada como archivo en
+/// `appDataFolder` de Drive. [kind] vale `'cover'` o `'spine'`.
+class RemoteMediaFile {
+  const RemoteMediaFile({
+    required this.bookId,
+    required this.kind,
+    required this.fileId,
+    required this.fileName,
+    required this.extension,
+    required this.modifiedTime,
+    this.md5Checksum,
+  });
+
+  final String bookId;
+  final String kind;
+  final String fileId;
+  final String fileName;
+  final String extension;
+  final DateTime modifiedTime;
+  final String? md5Checksum;
+}
+
 /// Servicio de sincronización Local-First <-> Google Drive (`appDataFolder`).
 ///
 /// Usa Google Drive REST API v3 directamente sobre HTTP para mantener el cliente
@@ -241,9 +263,24 @@ class GoogleDriveSyncService {
   static const driveScope = 'https://www.googleapis.com/auth/drive.appdata';
   static const snapshotFileName = 'readlog_snapshot_v1.json';
   static const deviceChangesPrefix = 'readlog_changes_';
+  static const coverFilePrefix = 'readlog_cover_';
+  static const spineFilePrefix = 'readlog_spine_';
 
   static String deviceSnapshotFileName(String deviceId) =>
       '$deviceChangesPrefix${base64Url.encode(utf8.encode(deviceId)).replaceAll('=', '')}.json';
+
+  static String mediaFilePrefix(String kind) =>
+      kind == 'spine' ? spineFilePrefix : coverFilePrefix;
+
+  /// Nombre remoto de una imagen propia del libro (`kind`: `cover` o
+  /// `spine`). Los identificadores de libro son UUID, así que el nombre es
+  /// seguro en cualquier plataforma.
+  static String mediaFileName(String kind, String bookId, String extension) {
+    final safeExtension = RegExp(r'^\.[a-zA-Z0-9]{1,8}$').hasMatch(extension)
+        ? extension.toLowerCase()
+        : '.img';
+    return '${mediaFilePrefix(kind)}$bookId$safeExtension';
+  }
 
   static const _kTokenKey = 'readlog_gdrive_access_token';
   static const _kRefreshTokenKey = 'readlog_gdrive_refresh_token';
@@ -545,6 +582,7 @@ class GoogleDriveSyncService {
   Future<List<Map<String, dynamic>>> _listRemoteFiles(
     String accessToken, {
     required String query,
+    String fields = 'nextPageToken,files(id,name,modifiedTime)',
   }) async {
     final files = <Map<String, dynamic>>[];
     String? pageToken;
@@ -552,7 +590,7 @@ class GoogleDriveSyncService {
       final queryParameters = <String, String>{
         'spaces': 'appDataFolder',
         'q': query,
-        'fields': 'nextPageToken,files(id,name,modifiedTime)',
+        'fields': fields,
       };
       if (pageToken != null) queryParameters['pageToken'] = pageToken;
       final uri = Uri.https(
@@ -744,12 +782,205 @@ class GoogleDriveSyncService {
     }
   }
 
+  /// Lista las imágenes de libros (portadas y lomos) publicadas en
+  /// `appDataFolder`.
+  Future<List<RemoteMediaFile>> listRemoteMediaFiles({
+    String? tokenOverride,
+  }) async {
+    final token = tokenOverride ?? await _getValidAccessToken();
+    if (token == null) return const [];
+
+    final files = await _listRemoteFiles(
+      token,
+      query:
+          "(name contains '$coverFilePrefix' or name contains '$spineFilePrefix') and trashed = false",
+      fields: 'nextPageToken,files(id,name,modifiedTime,md5Checksum)',
+    );
+    final media = <RemoteMediaFile>[];
+    for (final file in files) {
+      final fileId = file['id'] as String?;
+      final name = file['name'] as String? ?? '';
+      if (fileId == null) continue;
+      final kind = name.startsWith(spineFilePrefix)
+          ? 'spine'
+          : name.startsWith(coverFilePrefix)
+          ? 'cover'
+          : null;
+      if (kind == null) continue;
+      final rest = name.substring(mediaFilePrefix(kind).length);
+      final dot = rest.lastIndexOf('.');
+      if (dot <= 0) continue;
+      media.add(
+        RemoteMediaFile(
+          bookId: rest.substring(0, dot),
+          kind: kind,
+          fileId: fileId,
+          fileName: name,
+          extension: rest.substring(dot),
+          modifiedTime:
+              DateTime.tryParse(file['modifiedTime'] as String? ?? '') ??
+              DateTime.fromMillisecondsSinceEpoch(0),
+          md5Checksum: file['md5Checksum'] as String?,
+        ),
+      );
+    }
+    return media;
+  }
+
+  /// Sube o actualiza una imagen propia del libro (`kind`: `cover` o
+  /// `spine`). Si existe una variante remota con otra extensión, se borra
+  /// para mantener un solo archivo por libro y tipo. Devuelve el
+  /// `md5Checksum` que Drive asigna, si lo informa.
+  Future<String?> pushMediaFile({
+    required String kind,
+    required String bookId,
+    required Uint8List bytes,
+    required String extension,
+    String? tokenOverride,
+  }) async {
+    final token = tokenOverride ?? await _getValidAccessToken();
+    if (token == null) {
+      throw StateError('No hay sesión activa de Google Drive.');
+    }
+    final fileName = mediaFileName(kind, bookId, extension);
+    final prefix = mediaFilePrefix(kind);
+    final existing = await _listRemoteFiles(
+      token,
+      query: "name contains '$prefix$bookId' and trashed = false",
+    );
+    String? targetId;
+    for (final file in existing) {
+      final id = file['id'] as String?;
+      if (id == null) continue;
+      if (file['name'] == fileName) {
+        targetId = id;
+      } else {
+        await _deleteRemoteFile(id, token);
+      }
+    }
+
+    final mimeType = _mediaMimeType(fileName);
+    if (targetId != null) {
+      final uri = Uri.https(
+        'www.googleapis.com',
+        '/upload/drive/v3/files/$targetId',
+        {'uploadType': 'media'},
+      );
+      final resp = await _client.patch(
+        uri,
+        headers: {'Authorization': 'Bearer $token', 'Content-Type': mimeType},
+        body: bytes,
+      );
+      if (resp.statusCode != 200) {
+        throw HttpException('Drive cover update error: ${resp.statusCode}');
+      }
+      return _md5ChecksumFrom(resp);
+    }
+
+    final boundary =
+        'readlog_boundary_${DateTime.now().millisecondsSinceEpoch}';
+    final metadata = jsonEncode({
+      'name': fileName,
+      'parents': ['appDataFolder'],
+      'mimeType': mimeType,
+    });
+    final body = <int>[
+      ...utf8.encode(
+        '--$boundary\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n$metadata\r\n',
+      ),
+      ...utf8.encode('--$boundary\r\nContent-Type: $mimeType\r\n\r\n'),
+      ...bytes,
+      ...utf8.encode('\r\n--$boundary--'),
+    ];
+    final uri = Uri.https('www.googleapis.com', '/upload/drive/v3/files', {
+      'uploadType': 'multipart',
+    });
+    final resp = await _client.post(
+      uri,
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'multipart/related; boundary=$boundary',
+      },
+      body: body,
+    );
+    if (resp.statusCode != 200 && resp.statusCode != 201) {
+      throw HttpException('Drive cover upload error: ${resp.statusCode}');
+    }
+    return _md5ChecksumFrom(resp);
+  }
+
+  /// Descarga los bytes de un archivo de `appDataFolder` (imágenes propias).
+  Future<Uint8List?> downloadRemoteFile(
+    String fileId, {
+    String? tokenOverride,
+  }) async {
+    final token = tokenOverride ?? await _getValidAccessToken();
+    if (token == null) return null;
+    final uri = Uri.https('www.googleapis.com', '/drive/v3/files/$fileId', {
+      'alt': 'media',
+    });
+    final resp = await _client.get(
+      uri,
+      headers: {'Authorization': 'Bearer $token'},
+    );
+    if (resp.statusCode != 200) {
+      throw HttpException('Drive download error: ${resp.statusCode}');
+    }
+    return resp.bodyBytes;
+  }
+
+  /// Borra un archivo de `appDataFolder`. Tolera que ya no exista.
+  Future<void> deleteRemoteFile(String fileId, {String? tokenOverride}) async {
+    final token = tokenOverride ?? await _getValidAccessToken();
+    if (token == null) return;
+    await _deleteRemoteFile(fileId, token);
+  }
+
+  Future<void> _deleteRemoteFile(String fileId, String token) async {
+    final resp = await _client.delete(
+      Uri.https('www.googleapis.com', '/drive/v3/files/$fileId'),
+      headers: {'Authorization': 'Bearer $token'},
+    );
+    if (resp.statusCode != 204 &&
+        resp.statusCode != 200 &&
+        resp.statusCode != 404) {
+      throw HttpException('Drive delete error: ${resp.statusCode}');
+    }
+  }
+
+  static String _mediaMimeType(String fileName) {
+    final dot = fileName.lastIndexOf('.');
+    final extension = dot >= 0 ? fileName.substring(dot).toLowerCase() : '';
+    return switch (extension) {
+      '.png' => 'image/png',
+      '.webp' => 'image/webp',
+      '.gif' => 'image/gif',
+      '.bmp' => 'image/bmp',
+      '.svg' => 'image/svg+xml',
+      _ => 'image/jpeg',
+    };
+  }
+
+  static String? _md5ChecksumFrom(http.Response resp) {
+    try {
+      final data = jsonDecode(resp.body);
+      if (data is Map<String, dynamic>) {
+        return data['md5Checksum'] as String?;
+      }
+    } on FormatException {
+      // Respuesta no JSON: el checksum se retomará en el próximo listado.
+    }
+    return null;
+  }
+
   /// Borra todos los archivos de Readlog en `appDataFolder`. Intenta borrar
   /// todos y, si alguno falla, lanza un error al final.
   Future<void> deleteAllUserFiles() async {
     final token = await _getValidAccessToken();
     if (token == null || token.isEmpty) {
-      throw const HttpException('Drive: sin sesión válida para borrar la copia');
+      throw const HttpException(
+        'Drive: sin sesión válida para borrar la copia',
+      );
     }
     final files = await _listRemoteFiles(token, query: 'trashed = false');
     var failed = 0;

@@ -12,6 +12,7 @@ import 'package:readlog/data/repositories/readlog_repository.dart';
 import 'package:readlog/data/services/ebook_import_service.dart';
 import 'package:readlog/data/services/ebook_service.dart';
 import 'package:readlog/data/services/gutenberg_service.dart';
+import 'package:readlog/data/services/pdf_service.dart';
 import 'package:readlog/domain/models/book.dart';
 
 const _epubBytes = [80, 75, 3, 4, 9, 9];
@@ -61,6 +62,10 @@ void main() {
     importer = EbookImportService(
       gutenberg: gutenberg,
       ebooks: ebooks,
+      pdfs: PdfService(
+        documentsDirectory: tempDir,
+        pageCounter: (bytes) async => 120,
+      ),
       repository: repository,
     );
   });
@@ -154,6 +159,82 @@ void main() {
       Uint8List.fromList(_epubBytes),
     );
     expect(updated.format, BookFormat.ebook);
+  });
+
+  test('importPdf creates an ebook book with page progress', () async {
+    final book = await importer.importPdf(
+      Uint8List.fromList([1, 2, 3]),
+      title: 'Memorias',
+      pageCount: 120,
+    );
+
+    expect(book.format, BookFormat.ebook);
+    expect(book.title, 'Memorias');
+    expect(book.pdfPath, isNotNull);
+    expect(book.pageCount, 120);
+    expect(book.shelfId, repository.shelfBySlug(ShelfSlug.toRead)!.id);
+    expect(File(book.pdfPath!).existsSync(), isTrue);
+  });
+
+  test('attachPdf turns a physical book into mixed', () async {
+    final now = DateTime.now().toUtc();
+    final physical = Book(
+      id: 'book-pdf-physical',
+      title: 'Cien años de soledad',
+      format: BookFormat.paperback,
+      shelfId: repository.shelves.first.id,
+      pageCount: 400,
+      createdAt: now,
+      updatedAt: now,
+    );
+    await repository.upsertBook(physical);
+
+    final updated = await importer.attachPdf(
+      physical,
+      Uint8List.fromList([4, 5, 6]),
+      pageCount: 120,
+    );
+
+    expect(updated.format, BookFormat.mixed);
+    expect(updated.pdfPath, isNotNull);
+    // El número de páginas físico se conserva.
+    expect(updated.pageCount, 400);
+    expect(File(updated.pdfPath!).existsSync(), isTrue);
+  });
+
+  test('detachPdf removes the file and clears pdf fields', () async {
+    final book = await importer.importPdf(
+      Uint8List.fromList([7, 8, 9]),
+      title: 'El principito',
+      pageCount: 96,
+    );
+    final path = book.pdfPath!;
+
+    final detached = await importer.detachPdf(book);
+
+    expect(detached.pdfPath, isNull);
+    expect(detached.format, BookFormat.ebook);
+    expect(File(path).existsSync(), isFalse);
+  });
+
+  test('detachPdf on mixed book keeps ebook when epub remains', () async {
+    final now = DateTime.now().toUtc();
+    final mixed = Book(
+      id: 'book-mixed',
+      title: 'Mixto',
+      format: BookFormat.mixed,
+      shelfId: repository.shelves.first.id,
+      ebookPath: '/tmp/fake.epub',
+      pdfPath: '/tmp/fake.pdf',
+      createdAt: now,
+      updatedAt: now,
+    );
+    await repository.upsertBook(mixed);
+
+    final detached = await importer.detachPdf(mixed);
+
+    expect(detached.format, BookFormat.ebook);
+    expect(detached.pdfPath, isNull);
   });
 
   test('detachEpub removes the file and clears ebook fields', () async {
